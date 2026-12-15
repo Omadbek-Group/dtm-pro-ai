@@ -120,3 +120,30 @@ Har urinishda savollar bazadan (yoki to‘plamdan) tasodifiy olinadi, savollar v
 
 ## Jonli kuzatuv
 O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqtni ko‘radi (10 soniyada yangilanadi).
+
+## IELTS va yangi CEFR (Listening, Reading, Writing)
+
+- **IELTS mock** (Academic yoki General Training): Listening, Reading, Writing Task 1 va Task 2.
+  - Listening/Reading bandi rasmiy 40 savollik jadval bo‘yicha (savol kam bo‘lsa — foizga moslab).
+  - Writing = (Task 1 + 2 × Task 2) / 3; Overall — o‘rtacha, 0,5 gacha yaxlitlanadi. Speaking yo‘q.
+  - Vaqt: Listening 30, Reading 60, Writing 60 daqiqa (savollar kam bo‘lsa — mutanosib qisqaradi).
+- **CEFR mock**: bazada matnlar bo‘lsa — Listening + Reading + Grammar/Vocabulary + Writing.
+- **Matnlar** (Savollar bazasi → Reading / Listening): matn yoki audio (MP3, 20 MB gacha) + savollar.
+  - Savol turlari: test, TRUE/FALSE/NOT GIVEN (tartibi aralashtirilmaydi), bo‘sh joyni yozish (`18|eighteen`).
+  - Audio bo‘lmasa, brauzer skriptni ovoz chiqarib o‘qiydi («Ism: gap» — har xil ovoz). 2 marta tinglash mumkin.
+  - Namuna: 2 ta Reading va 2 ta Listening matni (`backend/english.py`).
+- Matnlarni ingliz tili o‘qituvchisi yoki bosh admin qo‘shadi; ingliz tili o‘qituvchisi IELTS/CEFR mock yarata oladi.
+
+## Yozma ishlar: fayl yuklash va avtomatik taxmin
+
+- O‘quvchi yozma ishni yozadi yoki fayl yuklaydi: Word, PDF, TXT (matni olinadi) yoki qo‘lda yozilgan ish surati.
+- `backend/autograde.py` matnni darhol taxminiy baholaydi (sun’iy intellektsiz, matn ko‘rsatkichlari bo‘yicha):
+  topshiriqqa javob (hajm, mavzuga moslik), izchillik (paragraf, bog‘lovchilar), so‘z boyligi, grammatika (gap tuzilishi).
+- O‘qituvchi taxminni ko‘radi, «Taxminni qo‘yish» bilan qabul qiladi yoki o‘zgartiradi. IELTS uchun band (0–9) qo‘yiladi.
+- Imtihondagi Writing tekshirilguncha yakuniy natijada avtomatik taxmin hisoblanadi, tekshirilgach — o‘qituvchi bahosi.
+- Rasm ko‘rinishidagi ishga taxmin berilmaydi — uni o‘qituvchi baholaydi.
+
+## Fan o‘qituvchisi doirasi
+
+- Fan o‘qituvchisi «O‘quvchilar» ro‘yxatida faqat o‘z fanidan imtihon topshirgan yoki yozma ish yuborgan o‘quvchilarni,
+  natijalarni esa faqat o‘z fani bo‘yicha ko‘radi. Bosh admin hammasini ko‘radi.

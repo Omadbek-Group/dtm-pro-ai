@@ -42,14 +42,15 @@ def answer_key(main, att=None):
     """To‘g‘ri javoblar. att berilsa — o‘quvchi ko‘rgan (aralashtirilgan) variant harflarida."""
     import json as _json
     with sqlite3.connect(main.DB) as c:
-        rows = {str(k): (_json.loads(o), a) for k, o, a in c.execute("SELECT id, options, answer FROM questions")}
+        rows = {str(k): (_json.loads(o), a, t) for k, o, a, t in
+                c.execute("SELECT id, options, answer, IFNULL(qtype,'mcq') FROM questions")}
     if att is None:
-        return {k: a for k, (_, a) in rows.items()}
+        return {k: a for k, (_, a, _t) in rows.items()}
     out = {}
     for b in att["blocks"]:
         for q in b["questions"]:
-            opts, a = rows[str(q["id"])]
-            out[str(q["id"])] = chr(65 + q["options"].index(opts[ord(a) - 65]))
+            opts, a, t = rows[str(q["id"])]
+            out[str(q["id"])] = a.split("|")[0] if t == "text" else chr(65 + q["options"].index(opts[ord(a) - 65]))
     return out
 
 
@@ -150,16 +151,19 @@ def test_cefr_with_writing_graded_by_teacher(client, main, S, T):
     att = client.post("/api/attempts/start", json={"kind": "cefr"}, headers=S).json()
     assert att["writing_prompt"]
     ids = all_qids(att)
-    assert len(ids) == 30
+    assert [b["name"] for b in att["blocks"]] == ["Listening", "Reading", "Grammar · Vocabulary"]
+    assert att["passages"] and att["writing_tasks"][0]["key"] == "w1"
     key = answer_key(main, att)
     r = client.post(f"/api/attempts/{att['id']}/submit",
-                    json={"answers": {str(i): key[str(i)] for i in ids[:15]}, "writing": "My essay text is here."},
+                    json={"answers": {str(i): key[str(i)] for i in ids[:len(ids) // 2]}, "writing": "My essay text is here."},
                     headers=S).json()
     assert r["level"] in {"A1", "A2", "B1", "B2", "C1"} and r["writing"]["status"] == "pending"
+    assert r["writing"]["auto"]["score"] > 0                      # avtomatik taxmin bor
+    mcq = round(len(ids) // 2 / len(ids) * 100, 1)
     w = [x for x in client.get("/api/writings", headers=T).json() if x["kind"] == "cefr"][0]
     assert client.post(f"/api/writings/{w['id']}/grade", json={"score": 100, "feedback": "Good"}, headers=T).status_code == 200
     r2 = client.get(f"/api/attempts/{att['id']}", headers=S).json()
-    assert r2["percent"] == round(50 * 0.75 + 100 * 0.25, 1)
+    assert r2["percent"] == round(mcq * 0.75 + 100 * 0.25, 1)
     assert r2["writing"]["status"] == "checked"
 
 

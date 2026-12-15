@@ -6,6 +6,7 @@ import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText } from '../ui';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
+import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 
@@ -52,7 +53,7 @@ export function TeacherHome({ nav, user }) {
           <div className="quick">
             <button className="ghost" onClick={() => nav('t_live')}><Activity size={15} /> Jonli kuzatuv ({s.in_progress})</button>
             <button className="ghost" onClick={() => nav('t_mocks')}><Plus size={15} /> Yangi mock</button>
-            {(user.is_admin || /ingliz|ona tili|adabiyot/i.test(user.subject)) && <button className="ghost" onClick={() => nav('t_writings')}><PenLine size={15} /> Yozma ishlarni tekshirish</button>}
+            <button className="ghost" onClick={() => nav('t_writings')}><PenLine size={15} /> Yozma ishlarni tekshirish</button>
             <button className="ghost" onClick={() => nav('t_questions')}><Database size={15} /> Savollar bazasi ({s.questions})</button>
           </div>
         </div>
@@ -74,7 +75,7 @@ export function TeacherResults({ openAttempt, notify }) {
     <>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="cefr">CEFR</option><option value="subject">Fan mock</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">CEFR</option><option value="subject">Fan mock</option>
         </select>
         <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
           <option value="">Barcha (amaliy + mock)</option>
@@ -140,20 +141,25 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
   const [f, setF] = useState({
-    title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo',
+    title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo', module: 'academic',
     starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? 50000 : 0, location: 'Onlayn', source: '',
   });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const save = async (e) => {
     e.preventDefault();
-    try { await post('/teacher/mocks', { ...f, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
+    try { await post('/teacher/mocks', { ...f, subject: f.kind === 'ielts' ? f.module : f.subject, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
   };
   return (
     <form className="form panel" onSubmit={save}>
       <h3>Yangi mock sessiyasi</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        <label>Turi<select value={f.kind} onChange={set('kind')} disabled={!user.is_admin}><option value="dtm">DTM mock (90 savol)</option><option value="cefr">CEFR (Ingliz tili)</option><option value="subject">Fan mock (35 savol, Rasch)</option></select></label>
+        <label>Turi<select value={f.kind} onChange={set('kind')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
+          {user.is_admin && <option value="dtm">DTM mock (90 savol)</option>}
+          {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">CEFR (Ingliz tili)</option></>}
+          <option value="subject">Fan mock (35 savol, Rasch)</option>
+        </select></label>
+        {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
         {f.kind === 'dtm' && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
@@ -273,7 +279,8 @@ export function TeacherWritings({ notify }) {
   const save = async (id) => {
     const d = draft[id] || {};
     try {
-      await post(`/writings/${id}/grade`, { score: Number(d.score), feedback: d.feedback || '' });
+      const w = list.find((x) => x.id === id);
+      await post(`/writings/${id}/grade`, w.kind === 'ielts' ? { band: Number(d.score), feedback: d.feedback || '' } : { score: Number(d.score), feedback: d.feedback || '' });
       notify('Baho saqlandi.');
       reload();
     } catch (e) { notify(e.message, true); }
@@ -297,16 +304,21 @@ export function TeacherWritings({ notify }) {
                 <b>{w.title}</b>
                 <p>{w.student_name}{w.group_name && ' · ' + w.group_name} · {w.subject} · {fmtDate(w.created_at)}</p>
               </div>
-              <div>{w.kind === 'cefr' && <Badge color="teal">CEFR Writing</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
+              <div>{w.kind === 'cefr' && <Badge color="teal">CEFR Writing</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
             </div>
-            <div className="workbody">{w.body}</div>
+            {w.body && <div className="workbody">{w.body}</div>}
+            <WritingFiles files={w.files} />
+            <AutoEstimate auto={w.auto} kind={w.kind} />
             {w.status !== 'checked' ? (
               <div className="grading">
-                <label>Ball (0–100)<input type="number" min={0} max={100} value={d.score ?? ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, score: e.target.value } })} /></label>
+                <label>{w.kind === 'ielts' ? 'Band (0–9)' : 'Ball (0–100)'}
+                  <input type="number" min={0} max={w.kind === 'ielts' ? 9 : 100} step={w.kind === 'ielts' ? 0.5 : 1} value={d.score ?? ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, score: e.target.value } })} />
+                  {w.auto && <button type="button" className="ghost sm" onClick={() => setDraft({ ...draft, [w.id]: { ...d, score: w.kind === 'ielts' ? w.auto.band : w.auto.score, feedback: d.feedback || w.auto.tips.join(' ') } })}>Taxminni qo‘yish</button>}
+                </label>
                 <label>Izoh<textarea rows={2} value={d.feedback || ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, feedback: e.target.value } })} placeholder="Kuchli tomonlari va tuzatish kerak bo‘lgan jihatlar…" /></label>
                 <button className="primary" disabled={d.score === undefined || d.score === ''} onClick={() => save(w.id)}>Saqlash</button>
               </div>
-            ) : <div className="graded">Bahosi: <b>{w.score}/100</b>{w.feedback && ' · ' + w.feedback}</div>}
+            ) : <div className="graded">Bahosi: <b>{w.band != null ? `Band ${w.band}` : `${w.score}/100`}</b>{w.feedback && ' · ' + w.feedback}</div>}
           </div>
         );
       }) : <Empty>{tab === 'pending' ? 'Tekshiriladigan ish yo‘q.' : 'Tekshirilgan ish yo‘q.'}</Empty>}
@@ -317,6 +329,8 @@ export function TeacherWritings({ notify }) {
 export function QuestionBank({ notify, user }) {
   const [subject, setSubject] = useState(user.subject || 'Kimyo');
   const [imp, setImp] = useState(false);
+  const [texts, setTexts] = useState(false);
+  const canTexts = user.is_admin || user.subject === 'Ingliz tili';
   const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject)), [subject]);
   const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0 };
   const [f, setF] = useState(null);
@@ -346,8 +360,10 @@ export function QuestionBank({ notify, user }) {
         <div className="quick">
           <button className="primary" onClick={() => { setImp(!imp); setF(null); }}>{imp ? 'Yopish' : 'PDF / Word yuklash'}</button>
           <button className="ghost" onClick={() => { setF(f ? null : { ...empty }); setImp(false); }}><Plus size={15} /> {f ? 'Yopish' : 'Savol qo‘shish'}</button>
+          {canTexts && <button className={texts ? 'primary' : 'ghost'} onClick={() => setTexts(!texts)}>Reading / Listening</button>}
         </div>
       </div>
+      {texts && <PassagesAdmin notify={notify} />}
       {imp && <ImportPanel user={user} subjects={subjects} notify={notify} onDone={(subj) => { setImp(false); setSubject(subj); reload(); }} />}
       {d?.sources?.length > 0 && (
         <div className="blockchips">

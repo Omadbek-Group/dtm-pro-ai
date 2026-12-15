@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
 import { Badge, Bar, fmtDate, levelTone, RichText } from '../ui';
+import { AutoEstimate, IeltsBands } from './English';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
   cefr: 'Taxminiy CEFR darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65).',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
+  ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
 
 export default function ResultView({ result, onBack }) {
@@ -58,14 +60,16 @@ export default function ResultView({ result, onBack }) {
         <div className="bigscore">
           {result.kind === 'dtm' ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
+          ) : result.kind === 'ielts' ? (
+            <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
           ) : (
             <><b>{num(result.percent)}%</b><span>{result.correct} / {result.total} to‘g‘ri</span></>
           )}
-          {result.level && <Badge color={levelTone(result.kind, result.level)}>{result.kind === 'cefr' ? 'CEFR ' : ''}{result.level}</Badge>}
+          {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.kind === 'cefr' ? 'CEFR ' : ''}{result.level}</Badge>}
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
-      {result.rasch && (
+      {result.rasch && result.kind !== 'ielts' && (
         <div className="panel raschcard">
           <div>
             <h3>Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
@@ -85,38 +89,56 @@ export default function ResultView({ result, onBack }) {
         </div>
       )}
 
+      {result.kind === 'ielts' && <IeltsBands breakdown={result.breakdown} overall={result.score} />}
+
       <div className="panel">
-        <h3>Bloklar bo‘yicha natija</h3>
+        <h3>Bo‘limlar bo‘yicha natija</h3>
         <table className="table compact">
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
           <tbody>
-            {result.breakdown.map((b) => (
+            {result.breakdown.map((b) => (b.section === 'writing' ? (
+              <tr key={b.name}>
+                <td><b>{b.name}</b> {b.auto ? <Badge color="amber">taxminiy</Badge> : <Badge color="green">o‘qituvchi</Badge>}</td>
+                <td>—</td>
+                <td>{b.band != null ? `Band ${num(b.band)}` : `${num(b.score)} / 100`}</td>
+                <td><Bar value={b.band != null ? b.band : b.score} max={b.band != null ? 9 : 100} /></td>
+              </tr>
+            ) : (
               <tr key={b.name}>
                 <td><b>{b.name}</b>{b.weight !== 1 && <small className="muted"> · {num(b.weight)} ball</small>}</td>
                 <td>{b.correct} / {b.total}</td>
-                <td>{num(b.score)} / {num(b.max)}</td>
+                <td>{b.band != null ? `Band ${num(b.band)}` : `${num(b.score)} / ${num(b.max)}`}</td>
                 <td><Bar value={b.correct} max={b.total} /></td>
               </tr>
-            ))}
+            )))}
           </tbody>
         </table>
       </div>
 
-      {result.kind === 'cefr' && (
+      {(result.writing_tasks?.length > 0 || (result.kind === 'cefr' && result.writing)) && (
         <div className="panel">
           <h3>Writing</h3>
-          {result.writing ? (
-            <>
-              <p className="muted">{result.writing_prompt}</p>
-              <div className="workbody">{result.writing.body}</div>
-              {result.writing.status === 'checked' ? (
-                <div className="graded">O‘qituvchi bahosi: <b>{num(result.writing.score)}/100</b>{result.writing.feedback && ' · ' + result.writing.feedback}
-                  <br />Test qismi: {num(result.mcq_percent)}% → yakuniy natija: <b>{num(result.percent)}%</b></div>
-              ) : (
-                <div className="pendingbox">Writing o‘qituvchi tekshiruvida. Tekshirilgach yakuniy CEFR darajasi yangilanadi.</div>
-              )}
-            </>
-          ) : <p className="muted">Writing topshirilmagan.</p>}
+          {(result.writing_tasks?.length ? result.writing_tasks : [{ key: 'w1', title: 'Writing', prompt: result.writing_prompt }]).map((t) => {
+            const w = (result.writings || []).find((x) => (x.task || 'w1') === t.key) || (t.key === 'w1' && !result.writings?.length ? result.writing : null);
+            return (
+              <div key={t.key} className="wtask">
+                <h4>{t.title}</h4>
+                <RichText as="p" className="muted" text={t.prompt} />
+                {w ? (
+                  <>
+                    <div className="workbody">{w.body}</div>
+                    {w.status === 'checked' ? (
+                      <div className="graded">O‘qituvchi bahosi: <b>{result.kind === 'ielts' ? `Band ${num(w.band ?? Math.round(w.score / 100 * 18) / 2)}` : `${num(w.score)}/100`}</b>{w.feedback && ' · ' + w.feedback}</div>
+                    ) : (
+                      <div className="pendingbox">O‘qituvchi tekshiruvida. Hozircha yakuniy natijada avtomatik taxmin hisobga olingan; o‘qituvchi baholagach natija yangilanadi.</div>
+                    )}
+                    <AutoEstimate auto={w.auto} kind={result.kind} />
+                  </>
+                ) : <p className="muted">Topshirilmagan — 0 ball.</p>}
+              </div>
+            );
+          })}
+          {result.kind === 'cefr' && <p className="muted small">Test qismi: {num(result.mcq_percent)}% (75 %) + Writing (25 %) → yakuniy natija: <b>{num(result.percent)}%</b></p>}
         </div>
       )}
 
@@ -130,8 +152,15 @@ export default function ResultView({ result, onBack }) {
           </div>
         </div>
         <div className="review">
-          {shown.map((q) => (
-            <div key={q.id} className={'rq ' + (q.is_correct ? 'ok' : q.chosen ? 'bad' : 'skip')}>
+          {shown.map((q, i) => (
+            <React.Fragment key={q.id}>
+            {q.passage_id && result.passages?.[q.passage_id] && shown[i - 1]?.passage_id !== q.passage_id && (
+              <details className="rpassage">
+                <summary>{result.passages[q.passage_id].section === 'listening' ? 'Listening skripti' : 'Reading matni'}: {result.passages[q.passage_id].title}</summary>
+                <RichText as="div" className="passagebody" text={result.passages[q.passage_id].body} />
+              </details>
+            )}
+            <div className={'rq ' + (q.is_correct ? 'ok' : q.chosen ? 'bad' : 'skip')}>
               <div className="rqhead">
                 {q.is_correct ? <CheckCircle2 size={17} /> : q.chosen ? <XCircle size={17} /> : <MinusCircle size={17} />}
                 <small>{q.blockName}{q.topic ? ' · ' + q.topic : ''}</small>
@@ -142,15 +171,23 @@ export default function ResultView({ result, onBack }) {
                 )}
               </div>
               <RichText as="p" text={q.prompt} />
-              <div className="rqopts">
-                {q.options.map((o, j) => {
-                  const L = String.fromCharCode(65 + j);
-                  const cls = L === q.answer ? 'right' : L === q.chosen ? 'wrong' : '';
-                  return <span key={L} className={cls}><b>{L}</b> <RichText text={o} /></span>;
-                })}
-              </div>
+              {q.qtype === 'text' ? (
+                <div className="rqopts">
+                  {q.chosen && <span className={q.is_correct ? 'right' : 'wrong'}><b>Sizning javobingiz</b> {q.chosen}</span>}
+                  {!q.is_correct && <span className="right"><b>To‘g‘ri javob</b> {q.answer}</span>}
+                </div>
+              ) : (
+                <div className="rqopts">
+                  {q.options.map((o, j) => {
+                    const L = String.fromCharCode(65 + j);
+                    const cls = L === q.answer ? 'right' : L === q.chosen ? 'wrong' : '';
+                    return <span key={L} className={cls}><b>{L}</b> <RichText text={o} /></span>;
+                  })}
+                </div>
+              )}
               {!q.chosen && <small className="muted">Javob berilmagan</small>}
             </div>
+            </React.Fragment>
           ))}
         </div>
       </div>

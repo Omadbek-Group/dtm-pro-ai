@@ -35,7 +35,6 @@ const TEACHER_NAV = [
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => u.is_admin || !ADMIN_ONLY.has(id))
-  .filter(([id]) => id !== 't_writings' || u.is_admin || /ingliz|ona tili|adabiyot/i.test(u.subject))
   .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I] : [id, t, I]));
 const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
 TITLES.home = 'Umumiy ko‘rinish';

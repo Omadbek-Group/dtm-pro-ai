@@ -457,3 +457,49 @@ header h2 { font-size: 25px; margin: 5px 0; }
 .diffchip { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #f0fdfa; color: #0f766e; font-weight: 600; }
 .preview { padding: 8px 10px; border: 1px dashed #cbd5e1; border-radius: 10px; margin-top: 6px; }
 sup, sub { font-size: 0.72em; }
+
+/* IELTS / CEFR: Reading, Listening, Writing */
+.question.withpassage { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+.passage { border-right: 1px solid var(--line); padding-right: 20px; max-height: 70vh; overflow: auto; }
+.passagehead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--ink2); }
+.passagebody { font-size: 14.5px; line-height: 1.85; white-space: pre-wrap; }
+.listen { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--tealsoft); color: var(--teal); margin-bottom: 14px; }
+.listen > div { flex: 1; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.gapinput { width: 100%; max-width: 360px; padding: 12px 14px; font-size: 16px; border: 2px solid var(--line); border-radius: 10px; margin-bottom: 18px; }
+.gapinput:focus { outline: none; border-color: #8190f0; box-shadow: 0 0 0 3px #5365e81a; }
+.taskprompt { background: #f7f8fc; border-radius: 10px; padding: 14px 16px; margin: 14px 0; line-height: 1.7; white-space: pre-wrap; }
+small.warn { color: var(--amber); font-weight: 700; }
+.bands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0; }
+.bandcard { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.bandcard b { font-size: 30px; font-family: 'DM Sans'; }
+.bandcard.total { background: var(--brand); color: #fff; border-color: var(--brand); }
+.autoest { border: 1px solid #c7e9e1; background: #f3fbf8; border-radius: 12px; padding: 12px 14px; margin: 10px 0; display: flex; flex-direction: column; gap: 8px; }
+.autohead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--teal); }
+.autohead b { color: var(--ink); }
+.critrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.critrow span { display: flex; flex-direction: column; background: #fff; border-radius: 8px; padding: 6px 10px; min-width: 120px; }
+.critrow b { font-size: 16px; }
+.tips { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+.wfiles { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.wfiles img { width: 140px; height: 110px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.wtask { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+.wtask:first-of-type { border-top: 0; margin-top: 0; }
+.rpassage { margin: 8px 0; padding: 10px 14px; border: 1px dashed var(--line); border-radius: 10px; }
+.rpassage summary { cursor: pointer; font-weight: 700; }
+.dropzone.small { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 14px; border: 2px dashed var(--line); border-radius: 12px; }
+.filechips { display: flex; flex-wrap: wrap; gap: 6px; }
+.filechips span { display: inline-flex; align-items: center; gap: 6px; background: #eef1f6; border-radius: 20px; padding: 4px 10px; font-size: 12px; }
+.filechips button { border: 0; background: none; cursor: pointer; padding: 0; display: flex; }
+.passageform { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 12px 0; }
+.pq { border-left: 3px solid var(--brandsoft); padding: 8px 0 8px 12px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 8px; }
+.pq .span2 { grid-column: span 2; }
+.pqopts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; align-items: center; }
+.pqopts label { display: flex; align-items: center; gap: 6px; flex-direction: row; }
+.pqopts label.right input:not([type=radio]) { border-color: var(--green); }
+@media (max-width: 900px) {
+  .question.withpassage { grid-template-columns: 1fr; }
+  .passage { border-right: 0; padding-right: 0; max-height: 45vh; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .bands { grid-template-columns: repeat(2, 1fr); }
+}
+.pqopts label input[type=radio] { width: auto; flex: none; margin: 0; }
+.pqopts label input:not([type=radio]) { flex: 1; min-width: 0; }

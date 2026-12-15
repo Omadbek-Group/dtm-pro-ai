@@ -2,6 +2,7 @@ import { RichText } from '../ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine } from 'lucide-react';
 import { post, put } from '../api';
+import { ListenPlayer, ReadingText } from './English';
 
 const pad = (n) => String(n).padStart(2, '0');
 function fmtLeft(ms) {
@@ -16,6 +17,10 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     return out;
   }, [attempt]);
   const isCefr = attempt.kind === 'cefr';
+  const tasks = attempt.writing_tasks?.length ? attempt.writing_tasks
+    : isCefr ? [{ key: 'w1', title: 'Writing', prompt: attempt.writing_prompt, min_words: 150 }] : [];
+  const hasWriting = tasks.length > 0;
+  const passages = attempt.passages || {};
   const local = `attempt_${attempt.id}`;
   const stored = useMemo(() => {
     try { return JSON.parse(localStorage.getItem(local) || '{}'); } catch { return {}; }
@@ -23,9 +28,9 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
 
   const [answers, setAnswers] = useState({ ...(attempt.answers || {}), ...(stored.answers || {}) });
   const [flags, setFlags] = useState(stored.flags || {});
-  const [writing, setWriting] = useState(stored.writing || '');
+  const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : {}));
   const [idx, setIdx] = useState(0);
-  const [onWriting, setOnWriting] = useState(false);
+  const [onWriting, setOnWriting] = useState(false);   // false yoki topshiriq kaliti
   const [saveState, setSaveState] = useState('saved');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -37,8 +42,8 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
 
   // localStorage zaxira
   useEffect(() => {
-    localStorage.setItem(local, JSON.stringify({ answers, flags, writing }));
-  }, [answers, flags, writing, local]);
+    localStorage.setItem(local, JSON.stringify({ answers, flags, writings }));
+  }, [answers, flags, writings, local]);
 
   // serverga avtomatik saqlash
   const first = useRef(true);
@@ -58,7 +63,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     submitted.current = true;
     setBusy(true);
     try {
-      const r = await post(`/attempts/${attempt.id}/submit`, { answers, writing: isCefr ? writing : null });
+      const r = await post(`/attempts/${attempt.id}/submit`, hasWriting ? { answers, writings, writing: writings[tasks[0].key] || null } : { answers });
       localStorage.removeItem(local);
       onFinish(r);
     } catch (e) {
@@ -66,7 +71,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
       setErr(e.message);
       setBusy(false);
     }
-  }, [answers, writing, attempt.id, isCefr, local, onFinish]);
+  }, [answers, writings, attempt.id, hasWriting, local, onFinish]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // taymer
   useEffect(() => {
@@ -94,6 +99,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     const h = (e) => {
       if (onWriting || confirm || ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
       const k = e.key.toUpperCase();
+      if (q?.qtype === 'text') return;
       const n = q?.options.length || 4;
       if (/^[1-6]$/.test(k) && Number(k) <= n) choose(String.fromCharCode(64 + Number(k)));
       else if (/^[A-F]$/.test(k) && k.charCodeAt(0) - 64 <= n) choose(k);
@@ -106,7 +112,9 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
 
   const answered = flat.filter((x) => answers[x.id]).length;
   const unanswered = flat.length - answered;
-  const words = writing.trim() ? writing.trim().split(/\s+/).length : 0;
+  const wc = (t) => (t && t.trim() ? t.trim().split(/\s+/).length : 0);
+  const task = tasks.find((t) => t.key === onWriting);
+  const passage = q?.passage_id ? passages[q.passage_id] : null;
   const danger = left < 5 * 60 * 1000;
 
   return (
@@ -137,30 +145,44 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
             </button>
           );
         })}
-        {isCefr && (
-          <button className={onWriting ? 'on' : ''} onClick={() => setOnWriting(true)}>
-            <PenLine size={13} /> Writing <small>{words} so‘z</small>
+        {tasks.map((t) => (
+          <button key={t.key} className={onWriting === t.key ? 'on' : ''} onClick={() => setOnWriting(t.key)}>
+            <PenLine size={13} /> {t.title} <small>{wc(writings[t.key])} so‘z</small>
           </button>
-        )}
+        ))}
       </div>
 
       <div className="runbody">
         <div className="qpanel">
-          {onWriting ? (
+          {task ? (
             <div className="question big">
-              <div className="qmeta"><span>WRITING</span><span>O‘qituvchi tekshiradi · yakuniy natijaning 25 %</span></div>
-              <h3>{attempt.writing_prompt}</h3>
-              <textarea rows={14} value={writing} onChange={(e) => setWriting(e.target.value)} placeholder="Write your answer here…" />
-              <div className="formfoot"><small>{words} so‘z · {writing.length} belgi</small></div>
+              <div className="qmeta">
+                <span>{task.title.toUpperCase()}</span>
+                <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}kamida {task.min_words} so‘z · avtomatik taxmin + o‘qituvchi bahosi</span>
+              </div>
+              <RichText as="div" className="taskprompt" text={task.prompt} />
+              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder="Write your answer here…" spellCheck={false} />
+              <div className="formfoot">
+                <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])} / {task.min_words} so‘z</small>
+                {tasks.indexOf(task) < tasks.length - 1
+                  ? <button className="primary" onClick={() => setOnWriting(tasks[tasks.indexOf(task) + 1].key)}>Keyingi topshiriq <ChevronRight size={16} /></button>
+                  : <button className="primary" onClick={() => setConfirm(true)}>Yakunlash <Send size={15} /></button>}
+              </div>
             </div>
           ) : q ? (
-            <div className="question big">
+            <div className={'question big' + (passage?.section === 'reading' ? ' withpassage' : '')}>
+              {passage?.section === 'reading' && <ReadingText passage={passage} />}
+              {passage?.section === 'listening' && <ListenPlayer passage={passage} storeKey={attempt.id} />}
+              <div className="qside">
               <div className="qmeta">
                 <span>SAVOL {idx + 1} / {flat.length}</span>
                 <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               <RichText as="h3" text={q.prompt} />
-              <div className="options">
+              {q.qtype === 'text' ? (
+                <input className="gapinput" value={answers[q.id] || ''} maxLength={120} placeholder="Javobni yozing…"
+                  onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
+              ) : <div className="options">
                 {q.options.map((opt, j) => {
                   const letter = String.fromCharCode(65 + j);
                   return (
@@ -169,7 +191,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
                     </button>
                   );
                 })}
-              </div>
+              </div>}
               <div className="qnav">
                 <button className="ghost" onClick={() => go(idx - 1)} disabled={idx === 0}><ChevronLeft size={16} /> Oldingi</button>
                 <button className={'ghost ' + (flags[q.id] ? 'flagged' : '')} onClick={() => setFlags((f) => ({ ...f, [q.id]: !f[q.id] }))}>
@@ -177,13 +199,14 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
                 </button>
                 {idx < flat.length - 1 ? (
                   <button className="primary" onClick={() => go(idx + 1)}>Keyingi <ChevronRight size={16} /></button>
-                ) : isCefr ? (
-                  <button className="primary" onClick={() => setOnWriting(true)}>Writing’ga o‘tish <ChevronRight size={16} /></button>
+                ) : hasWriting ? (
+                  <button className="primary" onClick={() => setOnWriting(tasks[0].key)}>Writing’ga o‘tish <ChevronRight size={16} /></button>
                 ) : (
                   <button className="primary" onClick={() => setConfirm(true)}>Yakunlash <Send size={15} /></button>
                 )}
               </div>
               <p className="hint">Klaviatura: A–D yoki 1–4 — javob tanlash, ← → — savollar orasida o‘tish.</p>
+              </div>
             </div>
           ) : (
             <p className="muted">Savollar topilmadi.</p>
@@ -218,7 +241,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
           <div className="modal">
             <h2>Imtihonni yakunlaysizmi?</h2>
             <p>{answered} ta savolga javob berdingiz.{unanswered > 0 && <> <b className="warn">{unanswered} ta savol javobsiz qoldi.</b></>}</p>
-            {isCefr && !words && <p className="warn">Writing qismi bo‘sh — u 0 ball deb hisoblanadi.</p>}
+            {tasks.filter((t) => !wc(writings[t.key])).map((t) => <p key={t.key} className="warn">{t.title} bo‘sh — u 0 ball deb hisoblanadi.</p>)}
             {attempt.mock_id && <p className="muted">Bu rejalashtirilgan mock — yakunlagandan keyin qayta topshirib bo‘lmaydi. Natija e’lon qilingan kuni ochiladi.</p>}
             {err && <p className="error">{err}</p>}
             <div className="modalbtns">

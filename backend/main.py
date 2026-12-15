@@ -21,6 +21,8 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import autograde
+import english
 import exams
 import importer
 import rasch
@@ -110,6 +112,10 @@ CREATE TABLE IF NOT EXISTS writings(
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind TEXT DEFAULT 'free', attempt_id INTEGER, subject TEXT, title TEXT, body TEXT,
     status TEXT DEFAULT 'pending', score REAL, feedback TEXT, created_at TEXT, checked_at TEXT);
+CREATE TABLE IF NOT EXISTS passages(
+    id INTEGER PRIMARY KEY, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
+    body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
+CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS question_stats(
     qid INTEGER PRIMARY KEY, n INTEGER DEFAULT 0, ok INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS plans(
@@ -140,6 +146,11 @@ def seed(c: sqlite3.Connection) -> None:
             "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty) VALUES(?,?,?,?,?,?,?)",
             [(s, tp, lv, p, json.dumps(o, ensure_ascii=False), a, d) for s, tp, lv, p, o, a, d in QUESTIONS],
         )
+    if not c.execute("SELECT 1 FROM meta WHERE key='seed_passages'").fetchone():
+        for p in english.PASSAGES:
+            add_passage(c, "Ingliz tili", p["section"], p["title"], p["body"], "", p["level"], "namuna",
+                        [english_question(q) for q in p["questions"]])
+        c.execute("INSERT INTO meta(key,value) VALUES('seed_passages','1')")
     if not c.execute("SELECT 1 FROM plans LIMIT 1").fetchone():
         c.executemany(
             "INSERT INTO plans(name,price,period,features,highlight,sort) VALUES(?,?,?,?,?,?)",
@@ -163,6 +174,28 @@ def seed(c: sqlite3.Connection) -> None:
                 for title, kind, pair, subj, s, e, r, price in mocks
             ],
         )
+
+
+def english_question(q: tuple) -> dict:
+    kind, prompt, options, answer = q
+    if kind in ("tfng", "ynng"):
+        opts = english.TFNG if kind == "tfng" else english.YNNG
+        return {"qtype": "mcq", "prompt": prompt, "options": opts, "answer": chr(65 + opts.index(answer))}
+    return {"qtype": kind, "prompt": prompt, "options": options or [], "answer": answer}
+
+
+def add_passage(c, subject: str, section: str, title: str, body: str, audio: str, level: str, source: str,
+                questions: list[dict]) -> int:
+    pid = c.execute(
+        "INSERT INTO passages(subject,section,title,body,audio,level,source,created_at) VALUES(?,?,?,?,?,?,?,?)",
+        (subject, section, title.strip(), body.strip(), audio, level, source, ts(now()))).lastrowid
+    for q in questions:
+        c.execute(
+            "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,qtype,passage_id) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (subject, section.capitalize(), level, q["prompt"].strip(), json.dumps(q["options"], ensure_ascii=False),
+             q["answer"].strip(), 0.0, source, q["qtype"], pid))
+    return pid
 
 
 DEMO_PASSWORDS = (("student", "student123"), ("teacher", "teacher123"))
@@ -214,6 +247,15 @@ MIGRATIONS = [
     ("attempts", "rasch_grade", "TEXT"),
     ("attempts", "rasch_method", "TEXT"),
     ("attempts", "diff_ball", "REAL"),              # savol qiyinligiga qarab (vaznli) ball, 75 ballik
+    ("questions", "qtype", "TEXT DEFAULT 'mcq'"),   # mcq — test, text — bo‘sh joyni yozib to‘ldirish
+    ("questions", "passage_id", "INTEGER"),          # Reading / Listening matniga bog‘langan savol
+    ("attempts", "writing_tasks", "TEXT"),           # [{key,title,prompt,min_words}]
+    ("writings", "task", "TEXT DEFAULT ''"),
+    ("writings", "files", "TEXT DEFAULT '[]'"),      # o‘quvchi yuklagan rasmlar (media nomlari)
+    ("writings", "auto", "TEXT"),                    # avtomatik taxmin (autograde.analyze natijasi)
+    ("writings", "auto_score", "REAL"),
+    ("writings", "band", "REAL"),                    # IELTS band (o‘qituvchi qo‘ygan)
+    ("writings", "min_words", "INTEGER"),
 ]
 
 
@@ -434,7 +476,7 @@ def finalize_expired(c: sqlite3.Connection) -> None:
         _finish(c, a, json.loads(a["answers"] or "{}"), submitted_at=a["deadline"])
 
 
-def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Optional[str] = None) -> None:
+def _finish(c, a, answers: dict, writings: Optional[dict] = None, submitted_at: Optional[str] = None) -> None:
     perm = json.loads(a["variant"] or "{}").get("perm", {})
     res = exams.grade(c, a["kind"], json.loads(a["blocks"]), answers, perm)
     r_theta, r_ball, r_grade = bank_rasch(c, res["detail"])
@@ -443,13 +485,22 @@ def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Op
         c.execute("INSERT INTO question_stats(qid,n,ok) VALUES(?,1,?) ON CONFLICT(qid) DO UPDATE SET "
                   "n=n+1, ok=ok+excluded.ok", (int(qid), 1 if d["is_correct"] else 0))
     writing_id = a["writing_id"]
-    if a["kind"] == "cefr" and writing and writing.strip() and not writing_id:
-        cur = c.execute(
-            "INSERT INTO writings(user_id,kind,attempt_id,subject,title,body,created_at) VALUES(?,?,?,?,?,?,?)",
-            (a["user_id"], "cefr", a["id"], "Ingliz tili (CEFR Writing)", a["writing_prompt"] or "CEFR Writing",
-             writing.strip()[:20000], ts(now())),
-        )
-        writing_id = cur.lastrowid
+    tasks = writing_tasks(a)
+    if tasks and writings and not writing_id:
+        label = "IELTS Writing" if a["kind"] == "ielts" else "CEFR Writing"
+        for i, t in enumerate(tasks):
+            text = (writings.get(t["key"]) or (writings.get("w1") if i == 0 else "") or "").strip()[:20000]
+            if not text:
+                continue
+            auto = autograde.analyze(text, t.get("min_words", 150), t["prompt"], "en")
+            cur = c.execute(
+                """INSERT INTO writings(user_id,kind,attempt_id,subject,title,body,created_at,task,auto,auto_score,
+                   min_words) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+                (a["user_id"], a["kind"], a["id"], f"Ingliz tili ({label})",
+                 f"{t['title']}: {t['prompt'][:120]}", text, ts(now()), t["key"],
+                 json.dumps(auto, ensure_ascii=False) if auto else None, auto["score"] if auto else None,
+                 t.get("min_words", 150)))
+            writing_id = writing_id or cur.lastrowid
     c.execute(
         """UPDATE attempts SET status='submitted', answers=?, submitted_at=?, score=?, max_score=?,
            percent=?, mcq_percent=?, level=?, correct=?, total=?, breakdown=?, detail=?, writing_id=?,
@@ -460,6 +511,57 @@ def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Op
          json.dumps(res["breakdown"], ensure_ascii=False), json.dumps(res["detail"]), writing_id,
          r_theta, r_ball, r_grade, "bank" if r_ball is not None else None, diff_ball, a["id"]),
     )
+    if a["kind"] == "ielts":
+        c.execute("UPDATE attempts SET mcq_percent=? WHERE id=?", (res.get("mcq_percent"), a["id"]))
+    if tasks:
+        recompute_with_writing(c, a["id"])
+
+
+def recompute_with_writing(c, attempt_id: int) -> None:
+    """Writing bahosini umumiy natijaga qo‘shadi: o‘qituvchi bahosi bo‘lsa — u, aks holda avtomatik taxmin.
+    CEFR: test 75 % + Writing 25 %. IELTS: Listening, Reading, Writing bandlari o‘rtachasi
+    (Writing = (Task 1 + 2 × Task 2) / 3)."""
+    a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
+    if not a or a["status"] != "submitted":
+        return
+    tasks = writing_tasks(a)
+    if not tasks:
+        return
+    ws = {w["task"] or "w1": w for w in attempt_writings(c, a)}
+    breakdown = [b for b in json.loads(a["breakdown"] or "[]") if b.get("section") != "writing"]
+
+    def band_of(w):
+        if not w:
+            return 0.0
+        if w["status"] == "checked":
+            return w["band"] if w["band"] is not None else exams.ielts_round((w["score"] or 0) / 100 * 9)
+        return (w["auto"] or {}).get("band", 0.0)
+
+    def score_of(w):
+        if not w:
+            return 0.0
+        return (w["score"] or 0) if w["status"] == "checked" else (w["auto_score"] or 0)
+
+    checked = all(ws.get(t["key"]) and ws[t["key"]]["status"] == "checked" for t in tasks)
+    if a["kind"] == "ielts":
+        b1 = band_of(ws.get(tasks[0]["key"]))
+        b2 = band_of(ws.get(tasks[1]["key"])) if len(tasks) > 1 else b1
+        wband = exams.ielts_round((b1 + 2 * b2) / 3)
+        breakdown.append({"name": "Writing", "subject": exams.CEFR_SUBJECT, "section": "writing", "band": wband,
+                          "auto": not checked, "weight": 0, "correct": None, "total": None, "score": None, "max": None})
+        overall = exams.ielts_overall([b.get("band") for b in breakdown])
+        c.execute("UPDATE attempts SET score=?, max_score=9, percent=?, level=?, breakdown=? WHERE id=?",
+                  (overall, round(overall / 9 * 100, 1), str(overall), json.dumps(breakdown, ensure_ascii=False),
+                   attempt_id))
+    else:
+        wscore = sum(score_of(ws.get(t["key"])) for t in tasks) / len(tasks)
+        share = exams.CEFR_WRITING_SHARE
+        overall = round((a["mcq_percent"] or 0) * (1 - share) + wscore * share, 1)
+        breakdown.append({"name": "Writing", "subject": exams.CEFR_SUBJECT, "section": "writing",
+                          "auto": not checked, "weight": 0, "correct": None, "total": None,
+                          "score": round(wscore, 1), "max": 100})
+        c.execute("UPDATE attempts SET percent=?, level=?, breakdown=? WHERE id=?",
+                  (overall, exams.cefr_level(overall), json.dumps(breakdown, ensure_ascii=False), attempt_id))
 
 
 # ───────────────────────────── Rasch ─────────────────────────────
@@ -604,12 +706,54 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
                 opts = [opts[i] for i in order]
             else:
                 order = None
-            q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": r["level"]}
+            q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": r["level"],
+                 "qtype": r["qtype"] or "mcq", "passage_id": r["passage_id"]}
             if with_answers:
-                q["answer"] = exams.to_display(r["answer"], order)
+                q["answer"] = (r["answer"].replace("|", " / ") if q["qtype"] == "text"
+                               else exams.to_display(r["answer"], order))
             qs.append(q)
-        out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs})
+        out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs,
+                    "section": b.get("section")})
     return out
+
+
+def load_passages(c, blocks: list[dict], full: bool) -> dict:
+    """Imtihondagi matnlar. Listening matni (skript) imtihon paytida faqat audio bo‘lmasa beriladi —
+    brauzer uni ovoz chiqarib o‘qiydi."""
+    pids = {q["passage_id"] for b in blocks for q in b["questions"] if q.get("passage_id")}
+    out = {}
+    for pid in pids:
+        p = c.execute("SELECT * FROM passages WHERE id=?", (pid,)).fetchone()
+        if not p:
+            continue
+        d = {"id": p["id"], "section": p["section"], "title": p["title"], "audio": p["audio"] or "",
+             "level": p["level"]}
+        if p["section"] == "reading" or full or not p["audio"]:
+            d["body"] = p["body"]
+        out[str(pid)] = d
+    return out
+
+
+def writing_tasks(a) -> list[dict]:
+    if a["writing_tasks"]:
+        return json.loads(a["writing_tasks"])
+    if a["kind"] == "cefr" and a["writing_prompt"]:
+        return [{"key": "w1", "title": "Writing", "prompt": a["writing_prompt"], "min_words": 150}]
+    return []
+
+
+def attempt_writings(c, a) -> list[dict]:
+    rows = c.execute("SELECT * FROM writings WHERE attempt_id=? ORDER BY id", (a["id"],)).fetchall()
+    if not rows and a["writing_id"]:
+        rows = c.execute("SELECT * FROM writings WHERE id=?", (a["writing_id"],)).fetchall()
+    return [writing_out(r) for r in rows]
+
+
+def writing_out(w) -> dict:
+    d = dict(w)
+    d["files"] = json.loads(d.get("files") or "[]")
+    d["auto"] = json.loads(d["auto"]) if d.get("auto") else None
+    return d
 
 
 def attempt_payload(c, a, viewer: dict) -> dict:
@@ -621,8 +765,10 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     base["variant_code"] = variant.get("code")
     if a["status"] == "in_progress":
         base["blocks"] = load_questions(c, json.loads(a["blocks"]), perm=perm)
+        base["passages"] = load_passages(c, base["blocks"], full=False)
         base["answers"] = json.loads(a["answers"] or "{}")
         base["writing_prompt"] = a["writing_prompt"]
+        base["writing_tasks"] = writing_tasks(a)
         return base
     visible, results_at = results_visible(c, a, viewer)
     if not visible:
@@ -639,16 +785,14 @@ def attempt_payload(c, a, viewer: dict) -> dict:
             q["chosen"] = d.get("chosen")
             q["is_correct"] = d.get("is_correct", False)
             q["diff_w"], q["solved"], q["solved_real"] = d.get("w"), d.get("p"), d.get("p_real")
-    writing = None
-    if a["writing_id"]:
-        w = c.execute("SELECT id,title,body,status,score,feedback,checked_at FROM writings WHERE id=?",
-                      (a["writing_id"],)).fetchone()
-        writing = dict(w) if w else None
+    writings = attempt_writings(c, a)
+    writing = writings[0] if writings else None
     student = c.execute("SELECT name, username, group_name FROM users WHERE id=?", (a["user_id"],)).fetchone()
     base.update({
         "hidden": False, "score": a["score"], "max_score": a["max_score"], "percent": a["percent"],
         "mcq_percent": a["mcq_percent"], "level": a["level"], "correct": a["correct"], "total": a["total"],
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
+        "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
         "rasch": rasch_info(a),
     })
@@ -678,7 +822,7 @@ def rasch_info(a) -> Optional[dict]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
@@ -717,7 +861,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             open_a = c.execute(
                 """SELECT * FROM attempts WHERE user_id=? AND status='in_progress' AND mock_id IS NULL
                    AND kind=? AND IFNULL(pair,'')=IFNULL(?,'') AND IFNULL(subject,'')=IFNULL(?,'')""",
-                (u["id"], kind, pair if kind == "dtm" else None, subject if kind == "subject" else None),
+                (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None),
             ).fetchone()
             if open_a:
                 return attempt_payload(c, open_a, u)
@@ -725,18 +869,32 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             blocks = exams.build_blocks(c, kind, pair, subject, source)
         except ValueError as e:
             raise HTTPException(400, str(e))
+        if kind == "ielts":
+            subject = subject if subject in exams.IELTS_MODULES else "academic"
+        tasks = new_writing_tasks(kind, subject)
         start = now()
-        deadline = start + timedelta(minutes=exams.duration_for(kind))
+        deadline = start + timedelta(minutes=exams.duration_for(kind, blocks))
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
-               variant) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-            (u["id"], kind, pair if kind == "dtm" else None, subject if kind == "subject" else None, mock_id,
+               variant,writing_tasks) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, mock_id,
              title or exams.title_for(kind, pair, subject), json.dumps(blocks), ts(start), ts(deadline),
-             random.choice(CEFR_WRITING_TASKS) if kind == "cefr" else None,
-             json.dumps(exams.make_variant(c, blocks))),
+             tasks[0]["prompt"] if tasks else None,
+             json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None),
         )
         a = c.execute("SELECT * FROM attempts WHERE id=?", (cur.lastrowid,)).fetchone()
         return attempt_payload(c, a, u)
+
+
+def new_writing_tasks(kind: str, module: Optional[str]) -> list[dict]:
+    if kind == "ielts":
+        return [{"key": "t1", "title": "Writing Task 1", "minutes": 20, "min_words": 150,
+                 "prompt": random.choice(english.IELTS_TASK1.get(module or "academic", english.IELTS_TASK1["academic"]))},
+                {"key": "t2", "title": "Writing Task 2", "minutes": 40, "min_words": 250,
+                 "prompt": random.choice(english.IELTS_TASK2)}]
+    if kind == "cefr":
+        return [{"key": "w1", "title": "Writing", "min_words": 150, "prompt": random.choice(CEFR_WRITING_TASKS)}]
+    return []
 
 
 def own_attempt(c, attempt_id: int, u: dict):
@@ -759,6 +917,7 @@ class AnswersIn(BaseModel):
 
 class SubmitIn(AnswersIn):
     writing: Optional[str] = Field(default=None, max_length=20000)
+    writings: Optional[dict[str, str]] = None        # {topshiriq kaliti: matn}
 
 
 @app.put("/api/attempts/{attempt_id}/answers")
@@ -781,8 +940,8 @@ def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)
             late = now() > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS)
             # vaqtdan keyin kelgan javoblar qabul qilinmaydi — oxirgi saqlangan javoblar baholanadi
             answers = json.loads(a["answers"] or "{}") if late else x.answers
-            _finish(c, a, answers, writing=None if late else x.writing,
-                    submitted_at=a["deadline"] if late else None)
+            texts = None if late else (x.writings or ({"w1": x.writing} if x.writing else None))
+            _finish(c, a, answers, writings=texts, submitted_at=a["deadline"] if late else None)
         a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
         return attempt_payload(c, a, u)
 
@@ -895,7 +1054,7 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
 
 class MockIn(BaseModel):
     title: str = Field(min_length=3, max_length=120)
-    kind: Literal["dtm", "cefr", "subject"]
+    kind: Literal["dtm", "cefr", "subject", "ielts"]
     pair: Optional[str] = None
     subject: Optional[str] = None
     starts_at: str
@@ -907,8 +1066,9 @@ class MockIn(BaseModel):
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str]) -> bool:
-    """Bosh admin — hamma mocklar; fan o‘qituvchisi — faqat o‘z fanidan «Fan mock»."""
-    return u["is_admin"] or (kind == "subject" and subject == u["subject"])
+    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — CEFR/IELTS."""
+    return (u["is_admin"] or (kind == "subject" and subject == u["subject"])
+            or (kind in ("cefr", "ielts") and u["subject"] == exams.CEFR_SUBJECT))
 
 
 def _norm_ts(s: str) -> str:
@@ -931,12 +1091,16 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
     with db() as c:
         if x.kind == "dtm" and (not x.pair or "|" not in x.pair or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
+        if x.kind == "ielts" and not exams.ielts_available(c):
+            raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
         if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
             raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
         cur = c.execute(
             """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at)
                VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None, x.subject if x.kind == "subject" else None,
+            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None,
+             x.subject if x.kind == "subject" else ((x.subject if x.subject in exams.IELTS_MODULES else "academic")
+                                                    if x.kind == "ielts" else None),
              s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now())),
         )
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
@@ -1179,12 +1343,25 @@ def teacher_stats(u: dict = Depends(teacher_only)):
 
 @app.get("/api/teacher/students")
 def teacher_students(u: dict = Depends(teacher_only)):
+    """Bosh admin — barcha o‘quvchilar. Fan o‘qituvchisi — faqat o‘z fanidan imtihon topshirgan yoki
+    yozma ish yuborgan o‘quvchilar, natijalari ham faqat o‘z fani bo‘yicha."""
     with db() as c:
+        if u["is_admin"]:
+            rows = c.execute(
+                """SELECT u.id, u.name, u.username, u.phone, u.group_name, u.created_at,
+                          COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last
+                   FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
+                   WHERE u.role='student' GROUP BY u.id ORDER BY u.name""").fetchall()
+            return [dict(r) for r in rows]
+        like = subject_like(u["subject"])
         rows = c.execute(
             """SELECT u.id, u.name, u.username, u.phone, u.group_name, u.created_at,
                       COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last
-               FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
-               WHERE u.role='student' GROUP BY u.id ORDER BY u.name""").fetchall()
+               FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted' AND a.blocks LIKE ?
+               WHERE u.role='student' AND (
+                   EXISTS(SELECT 1 FROM attempts x WHERE x.user_id=u.id AND x.blocks LIKE ?)
+                   OR EXISTS(SELECT 1 FROM writings w WHERE w.user_id=u.id AND w.subject LIKE ?))
+               GROUP BY u.id ORDER BY u.name""", (like, like, u["subject"] + "%")).fetchall()
         return [dict(r) for r in rows]
 
 
@@ -1216,13 +1393,13 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
     if not u["is_admin"]:
         subject = u["subject"]
     with db() as c:
-        sql, args = "SELECT * FROM questions WHERE 1=1", []
+        sql, args = "SELECT * FROM questions WHERE passage_id IS NULL", []
         if subject:
             sql, args = sql + " AND subject=?", args + [subject]
         if source:
             sql, args = sql + " AND source=?", args + [source]
         rows = c.execute(sql + " ORDER BY subject, id", args).fetchall()
-        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>''"
+        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL"
         src_args: list = []
         if not u["is_admin"]:
             src_sql, src_args = src_sql + " AND subject=?", [u["subject"]]
@@ -1266,7 +1443,9 @@ def delete_question(qid: int, u: dict = Depends(teacher_only)):
     return {"ok": True}
 
 
-MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp)$")
+MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp|mp3|m4a|ogg|wav)$")
+AUDIO_EXT = ("mp3", "m4a", "ogg", "wav")
+MAX_AUDIO = 20 * 1024 * 1024
 
 
 def media_dir() -> str:
@@ -1277,7 +1456,7 @@ def media_dir() -> str:
 
 def save_media(blob: bytes, ext: str) -> Optional[str]:
     """Savol rasmini saqlaydi (nomi — mazmun xeshi, takrorlar bir marta saqlanadi)."""
-    if ext not in ("png", "jpg", "gif", "webp") or not blob:
+    if ext not in ("png", "jpg", "gif", "webp") + AUDIO_EXT or not blob:
         return None
     name = hashlib.sha1(blob).hexdigest()[:20] + "." + ext
     path = os.path.join(media_dir(), name)
@@ -1316,6 +1495,98 @@ def upload_media(x: ImageIn, u: dict = Depends(teacher_only)):
         raise HTTPException(422, "Faqat PNG, JPG, GIF yoki WEBP rasm (3 MB gacha)")
     name = save_media(*conv)
     return {"name": name, "marker": f"[[img:{name}]]"}
+
+
+class MediaIn(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    data: str = Field(min_length=4, max_length=28_000_000)
+
+
+@app.post("/api/teacher/audio")
+def upload_audio(x: MediaIn, u: dict = Depends(teacher_only)):
+    """Listening uchun audio (MP3, M4A, OGG, WAV — 20 MB gacha)."""
+    ext = os.path.splitext(x.filename.lower())[1].lstrip(".")
+    if ext not in AUDIO_EXT:
+        raise HTTPException(422, "Faqat MP3, M4A, OGG yoki WAV audio fayl")
+    try:
+        raw = base64.b64decode(x.data.split(",", 1)[-1])
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Audio fayl buzilgan")
+    if not raw or len(raw) > MAX_AUDIO:
+        raise HTTPException(422, "Audio fayl 20 MB dan katta bo‘lmasin")
+    return {"name": save_media(raw, ext)}
+
+
+# ───────────────────────────── Reading / Listening matnlari ─────────────────────────────
+class PassageQ(BaseModel):
+    qtype: Literal["mcq", "text"] = "mcq"
+    prompt: str = Field(min_length=1, max_length=1000)
+    options: list[str] = Field(default=[], max_length=6)
+    answer: str = Field(min_length=1, max_length=300)
+
+
+class PassageIn(BaseModel):
+    section: Literal["reading", "listening"]
+    title: str = Field(min_length=2, max_length=200)
+    body: str = Field(default="", max_length=30000)
+    audio: str = Field(default="", max_length=40)
+    level: str = Field(default="", max_length=4)
+    questions: list[PassageQ] = Field(min_length=1, max_length=40)
+
+
+def english_teacher(u: dict) -> None:
+    if not u["is_admin"] and u["subject"] != exams.CEFR_SUBJECT:
+        raise HTTPException(403, "Reading / Listening matnlarini ingliz tili o‘qituvchisi yoki bosh admin qo‘shadi")
+
+
+@app.get("/api/teacher/passages")
+def list_passages(u: dict = Depends(teacher_only)):
+    english_teacher(u)
+    with db() as c:
+        out = []
+        for p in c.execute("SELECT * FROM passages ORDER BY section, id"):
+            qs = c.execute("SELECT id, qtype, prompt, options, answer FROM questions WHERE passage_id=? ORDER BY id",
+                           (p["id"],)).fetchall()
+            out.append({**dict(p), "questions": [{**dict(q), "options": json.loads(q["options"])} for q in qs]})
+        return out
+
+
+@app.post("/api/teacher/passages")
+def create_passage(x: PassageIn, u: dict = Depends(teacher_only)):
+    english_teacher(u)
+    if x.audio and not MEDIA_RE.match(x.audio):
+        raise HTTPException(422, "Audio fayl topilmadi")
+    if x.section == "reading" and len(x.body.strip()) < 50:
+        raise HTTPException(422, "Reading uchun matnni kiriting")
+    if x.section == "listening" and not x.audio and len(x.body.strip()) < 30:
+        raise HTTPException(422, "Listening uchun audio yuklang yoki skript (matn) kiriting — brauzer uni o‘qib beradi")
+    qs = []
+    for i, q in enumerate(x.questions, 1):
+        if q.qtype == "mcq":
+            opts = [o.strip() for o in q.options if o.strip()]
+            if len(opts) < 2:
+                raise HTTPException(422, f"{i}-savol: kamida 2 ta variant kerak")
+            if not re.fullmatch(r"[A-F]", q.answer) or ord(q.answer) - 65 >= len(opts):
+                raise HTTPException(422, f"{i}-savol: to‘g‘ri javob harfini tanlang")
+            qs.append({"qtype": "mcq", "prompt": q.prompt, "options": opts, "answer": q.answer})
+        else:
+            ans = "|".join(a.strip() for a in q.answer.split("|") if a.strip())
+            if not ans:
+                raise HTTPException(422, f"{i}-savol: to‘g‘ri javobni yozing")
+            qs.append({"qtype": "text", "prompt": q.prompt, "options": [], "answer": ans})
+    with db() as c:
+        pid = add_passage(c, exams.CEFR_SUBJECT, x.section, x.title, x.body, x.audio, x.level.strip().upper(),
+                          "", qs)
+    return {"id": pid, "message": f"Matn va {len(qs)} ta savol qo‘shildi"}
+
+
+@app.delete("/api/teacher/passages/{pid}")
+def delete_passage(pid: int, u: dict = Depends(teacher_only)):
+    english_teacher(u)
+    with db() as c:
+        c.execute("DELETE FROM questions WHERE passage_id=?", (pid,))
+        c.execute("DELETE FROM passages WHERE id=?", (pid,))
+    return {"ok": True}
 
 
 class ImportIn(BaseModel):
@@ -1404,14 +1675,48 @@ def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(admin_only)):
 
 
 # ───────────────────────────── Writings ─────────────────────────────
+class FileIn(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    data: str = Field(min_length=4, max_length=11_000_000)   # base64
+
+
 class WritingIn(BaseModel):
     subject: str = Field(min_length=1, max_length=100)
     title: str = Field(min_length=1, max_length=200)
-    body: str = Field(min_length=10, max_length=20000)
+    body: str = Field(default="", max_length=20000)
+    files: list[FileIn] = Field(default=[], max_length=5)
+
+
+WRITING_IMAGE_EXT = ("png", "jpg", "jpeg", "gif", "webp")
+
+
+def read_writing_files(files: list[FileIn]) -> tuple[str, list[str]]:
+    """Yozma ish fayllari: rasm (qo‘lda yozilgan ish surati) — saqlanadi; Word/PDF/TXT — matni olinadi."""
+    texts, images = [], []
+    for f in files:
+        try:
+            raw = base64.b64decode(f.data.split(",", 1)[-1])
+        except (ValueError, TypeError):
+            raise HTTPException(422, f"«{f.filename}» fayli buzilgan")
+        ext = os.path.splitext(f.filename.lower())[1].lstrip(".")
+        if ext in WRITING_IMAGE_EXT:
+            conv = importer.to_web_image(raw, "jpg" if ext == "jpeg" else ext)
+            if not conv or len(conv[0]) > 6 * 1024 * 1024:
+                raise HTTPException(422, f"«{f.filename}» rasmini o‘qib bo‘lmadi (6 MB gacha PNG/JPG)")
+            images.append(save_media(*conv))
+        else:
+            try:
+                t = importer.extract_text(f.filename, raw)
+            except ValueError as e:
+                raise HTTPException(422, f"«{f.filename}»: {e}")
+            t = t.replace(importer.HL_OPEN, "").replace(importer.HL_CLOSE, "")
+            texts.append(importer.IMG_RE.sub("", t).strip())
+    return "\n\n".join(x for x in texts if x), images
 
 
 class GradeIn(BaseModel):
-    score: float = Field(ge=0, le=100)
+    score: Optional[float] = Field(default=None, ge=0, le=100)
+    band: Optional[float] = Field(default=None, ge=0, le=9)       # IELTS Writing uchun
     feedback: str = Field(default="", max_length=2000)
 
 
@@ -1423,11 +1728,24 @@ def writing_scope(u: dict, alias: str = "w") -> tuple[str, list]:
 
 @app.post("/api/writings")
 def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
+    file_text, images = read_writing_files(x.files)
+    body = "\n\n".join(t for t in (x.body.strip(), file_text) if t)[:20000]
+    if len(body) < 10 and not images:
+        raise HTTPException(422, "Javobni yozing yoki fayl / rasm yuklang")
+    min_words = 150 if x.subject.startswith(exams.CEFR_SUBJECT) else 120
+    auto = autograde.analyze(body, min_words, x.title) if body else None
     with db() as c:
         cur = c.execute(
-            "INSERT INTO writings(user_id,kind,subject,title,body,created_at) VALUES(?,?,?,?,?,?)",
-            (u["id"], "free", x.subject, x.title, x.body, ts(now())))
-    return {"id": cur.lastrowid, "status": "pending", "message": "Yozma ish o‘qituvchiga yuborildi"}
+            "INSERT INTO writings(user_id,kind,subject,title,body,created_at,files,auto,auto_score,min_words) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (u["id"], "free", x.subject, x.title, body, ts(now()), json.dumps(images),
+             json.dumps(auto, ensure_ascii=False) if auto else None, auto["score"] if auto else None, min_words))
+    msg = "Yozma ish o‘qituvchiga yuborildi"
+    if auto:
+        msg += f". Taxminiy ball: {auto['score']}/100 (avtomatik, o‘qituvchi tasdiqlaydi)"
+    elif images:
+        msg += ". Rasmdagi ishni o‘qituvchi tekshiradi"
+    return {"id": cur.lastrowid, "status": "pending", "message": msg, "auto": auto}
 
 
 @app.get("/api/writings")
@@ -1440,7 +1758,7 @@ def list_writings(u: dict = Depends(current_user)):
                    WHERE 1=1""" + wsql + " ORDER BY (w.status='pending') DESC, w.created_at DESC", wargs).fetchall()
         else:
             rows = c.execute("SELECT * FROM writings WHERE user_id=? ORDER BY created_at DESC", (u["id"],)).fetchall()
-        return [dict(r) for r in rows]
+        return [writing_out(r) for r in rows]
 
 
 @app.post("/api/writings/{writing_id}/grade")
@@ -1449,20 +1767,21 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
         wsql, wargs = writing_scope(u)
         if not c.execute("SELECT 1 FROM writings w WHERE id=?" + wsql, [writing_id] + wargs).fetchone():
             raise HTTPException(404, "Yozma ish topilmadi")
+        if x.score is None and x.band is None:
+            raise HTTPException(422, "Ball yoki bandni kiriting")
+        band = x.band if x.band is not None else None
+        score = x.score if x.score is not None else round(band / 9 * 100, 1)
+        if band is not None:
+            band = exams.ielts_round(band)
         cur = c.execute(
-            "UPDATE writings SET status='checked', score=?, feedback=?, checked_at=? WHERE id=?",
-            (x.score, x.feedback, ts(now()), writing_id))
+            "UPDATE writings SET status='checked', score=?, band=?, feedback=?, checked_at=? WHERE id=?",
+            (score, band, x.feedback, ts(now()), writing_id))
         if cur.rowcount == 0:
             raise HTTPException(404, "Yozma ish topilmadi")
         w = c.execute("SELECT * FROM writings WHERE id=?", (writing_id,)).fetchone()
-        if w["kind"] == "cefr" and w["attempt_id"]:
-            a = c.execute("SELECT * FROM attempts WHERE id=?", (w["attempt_id"],)).fetchone()
-            if a and a["status"] == "submitted":
-                share = exams.CEFR_WRITING_SHARE
-                overall = round((a["mcq_percent"] or 0) * (1 - share) + x.score * share, 1)
-                c.execute("UPDATE attempts SET percent=?, level=? WHERE id=?",
-                          (overall, exams.cefr_level(overall), a["id"]))
-        return {"id": w["id"], "status": w["status"], "score": w["score"], "feedback": w["feedback"]}
+        if w["attempt_id"]:
+            recompute_with_writing(c, w["attempt_id"])
+        return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"]}
 
 
 # ───────────────────────────── Rasch ─────────────────────────────

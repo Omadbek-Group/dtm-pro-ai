@@ -13,6 +13,7 @@ Fan mock (Kimyo yoki Biologiya, Milliy sertifikat uslubida): 35 ta savol, 90 daq
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / CEFR / Milliy sertifikat natijasi emas.
 """
 import json
+import math
 import random
 import sqlite3
 
@@ -47,7 +48,49 @@ SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
 SUBJECT_LABEL = {"Tarix": "O‘zbekiston tarixi"}
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "CEFR mock", "subject": "Fan mock"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "CEFR mock", "subject": "Fan mock", "ielts": "IELTS mock"}
+
+# IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
+# Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
+IELTS_FULL = 40
+IELTS_MODULES = {"academic": "Academic", "general": "General Training"}
+LISTENING_BANDS = [(39, 9), (37, 8.5), (35, 8), (32, 7.5), (30, 7), (26, 6.5), (23, 6), (18, 5.5), (16, 5),
+                   (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
+READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23, 6), (19, 5.5), (15, 5),
+                 (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
+CEFR_SECTION_COUNT = 20     # matnlar bo‘lsa: Listening ~20, Reading ~20, Grammar/Vocabulary 20
+FIXED_ORDER = ({"TRUE", "FALSE", "NOT GIVEN"}, {"YES", "NO", "NOT GIVEN"})
+
+
+def ielts_round(x: float) -> float:
+    """IELTS umumiy ball qoidasi: .25 → .5, .75 → keyingi butun."""
+    f = math.floor(x)
+    d = x - f
+    return float(f + (0 if d < 0.25 else 0.5 if d < 0.75 else 1))
+
+
+def ielts_band(section: str, correct: int, total: int):
+    if not total:
+        return None
+    raw = round(correct / total * IELTS_FULL)
+    for lim, band in (LISTENING_BANDS if section == "listening" else READING_BANDS):
+        if raw >= lim:
+            return band
+    return 0.0
+
+
+def ielts_overall(bands: list) -> float:
+    bands = [b for b in bands if b is not None]
+    return ielts_round(sum(bands) / len(bands)) if bands else 0.0
+
+
+def norm_text(x: str | None) -> str:
+    return " ".join((x or "").lower().replace("’", "'").replace("‘", "'").strip(" .,!?;:").split())
+
+
+def text_ok(chosen: str | None, answer: str) -> bool:
+    c = norm_text(chosen)
+    return bool(c) and c in {norm_text(a) for a in answer.split("|")}
 
 
 def label(subject: str) -> str:
@@ -55,7 +98,15 @@ def label(subject: str) -> str:
 
 
 def subject_counts(c: sqlite3.Connection) -> dict:
-    return {r[0]: r[1] for r in c.execute("SELECT subject, COUNT(*) FROM questions GROUP BY subject")}
+    return {r[0]: r[1] for r in c.execute(
+        "SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL GROUP BY subject")}
+
+
+def passage_counts(c: sqlite3.Connection, subject: str = CEFR_SUBJECT) -> dict:
+    """{'reading': savollar soni, 'listening': ...} — matnga bog‘langan savollar."""
+    return {r[0]: r[1] for r in c.execute(
+        "SELECT p.section, COUNT(q.id) FROM passages p JOIN questions q ON q.passage_id=p.id "
+        "WHERE p.subject=? GROUP BY p.section", (subject,))}
 
 
 def valid_pair(c: sqlite3.Connection, s1: str, s2: str) -> bool:
@@ -90,8 +141,14 @@ def subject_mock_subjects(c: sqlite3.Connection) -> list[str]:
     return SUBJECT_MOCK_SUBJECTS + extra
 
 
+def ielts_available(c: sqlite3.Connection) -> bool:
+    pc = passage_counts(c)
+    return bool(pc.get("listening") and pc.get("reading"))
+
+
 def formats(c: sqlite3.Connection) -> dict:
     counts = subject_counts(c)
+    pc = passage_counts(c)
     return {
         "dtm": {
             "title": "DTM mock imtihoni",
@@ -109,11 +166,25 @@ def formats(c: sqlite3.Connection) -> dict:
         },
         "cefr": {
             "title": "CEFR mock (Ingliz tili)",
-            "duration": CEFR_DURATION,
+            "duration": duration_for("cefr", [
+                {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT + 5, pc.get("listening", 0))},
+                {"section": "reading", "question_ids": [0] * min(CEFR_SECTION_COUNT + 5, pc.get("reading", 0))},
+                {"section": "grammar", "question_ids": [0] * CEFR_SECTION_COUNT}]) if pc else CEFR_DURATION,
             "questions": CEFR_COUNT,
             "writing": True,
+            "sections": [x for x in ("Listening", "Reading") if pc.get(x.lower())] + ["Grammar · Vocabulary", "Writing"],
             "levels": ["A1", "A2", "B1", "B2", "C1"],
             "available": counts.get(CEFR_SUBJECT, 0) >= 5,
+        },
+        "ielts": {
+            "title": "IELTS mock",
+            "sections": ["Listening", "Reading", "Writing"],
+            "listening": pc.get("listening", 0), "reading": pc.get("reading", 0),
+            "modules": [{"value": k, "label": v} for k, v in IELTS_MODULES.items()],
+            "duration": duration_for("ielts", [
+                {"section": "listening", "question_ids": [0] * min(IELTS_FULL, pc.get("listening", 0))},
+                {"section": "reading", "question_ids": [0] * min(IELTS_FULL, pc.get("reading", 0))}]),
+            "available": bool(pc.get("listening") and pc.get("reading")),
         },
         "subject": {
             "title": "Fan mock (Milliy sertifikat uslubida)",
@@ -130,7 +201,8 @@ def formats(c: sqlite3.Connection) -> dict:
 
 def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: str | None = None) -> list[int]:
     """Fan bo‘yicha tasodifiy savollar. source berilsa — avval shu yuklangan to‘plamdan, yetmasa bazadan to‘ldiradi."""
-    rows = c.execute("SELECT id, IFNULL(source,'') FROM questions WHERE subject=? ORDER BY id", (subject,)).fetchall()
+    rows = c.execute("SELECT id, IFNULL(source,'') FROM questions WHERE subject=? AND passage_id IS NULL ORDER BY id",
+                     (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
     rest = [r[0] for r in rows if r[0] not in exclude and r[0] not in set(pool)]
     picked = random.sample(pool, min(n, len(pool)))
@@ -141,15 +213,40 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
     return picked
 
 
+def _sample_passages(c: sqlite3.Connection, subject: str, section: str, target: int,
+                     source: str | None = None) -> list[int]:
+    """Butun matnlarni (savollari bilan) tanlaydi, savollar soni target ga yetguncha. Tartib — osondan qiyinga."""
+    ps = [dict(r) for r in c.execute(
+        "SELECT id, level, IFNULL(source,'') AS source FROM passages WHERE subject=? AND section=?", (subject, section))]
+    random.shuffle(ps)
+    ps.sort(key=lambda p: 0 if source and p["source"] == source else 1)
+    picked, n = [], 0
+    for p in ps:
+        qids = [r[0] for r in c.execute("SELECT id FROM questions WHERE passage_id=? ORDER BY id", (p["id"],))]
+        if not qids:
+            continue
+        picked.append((p["level"] or "", p["id"], qids))
+        n += len(qids)
+        if n >= target:
+            break
+    picked.sort()
+    return [q for _, _, qids in picked for q in qids]
+
+
 def make_variant(c: sqlite3.Connection, blocks: list[dict]) -> dict:
     """Har bir o‘quvchiga alohida variant: savollar tartibi + har savol variantlari aralashtiriladi."""
     ids = [q for b in blocks for q in b["question_ids"]]
     n_opts = {}
     if ids:
-        n_opts = {r[0]: len(json.loads(r[1])) for r in c.execute(
-            f"SELECT id, options FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)}
+        n_opts = {}
+        for r in c.execute(f"SELECT id, options FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids):
+            opts = json.loads(r[1])
+            # TRUE/FALSE/NOT GIVEN va YES/NO/NOT GIVEN — har doim bir xil tartibda (haqiqiy imtihondagidek)
+            n_opts[r[0]] = 0 if {o.upper() for o in opts} in FIXED_ORDER else len(opts)
     perm = {}
     for qid in ids:
+        if n_opts.get(qid, 4) < 2:      # bo‘sh joy to‘ldirish / TFNG savoli — aralashtirilmaydi
+            continue
         order = list(range(n_opts.get(qid, 4)))
         random.shuffle(order)
         perm[str(qid)] = order
@@ -188,6 +285,25 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         for (n, w), subj, title in zip(SPEC_BLOCKS, (s1, s2), ("1-mutaxassislik", "2-mutaxassislik")):
             blocks.append({"name": f"{label(subj)} ({title})", "subject": subj, "weight": w,
                            "question_ids": _sample(c, subj, n, used, source)})
+    elif kind == "ielts":
+        L = _sample_passages(c, CEFR_SUBJECT, "listening", IELTS_FULL, source)
+        R = _sample_passages(c, CEFR_SUBJECT, "reading", IELTS_FULL, source)
+        if not L or not R:
+            raise ValueError("IELTS uchun bazada Listening va Reading matnlari kerak")
+        blocks = [{"name": "Listening", "subject": CEFR_SUBJECT, "section": "listening", "weight": 1.0, "question_ids": L},
+                  {"name": "Reading", "subject": CEFR_SUBJECT, "section": "reading", "weight": 1.0, "question_ids": R}]
+    elif kind == "cefr" and (passage_counts(c).get("listening") or passage_counts(c).get("reading")):
+        L = _sample_passages(c, CEFR_SUBJECT, "listening", CEFR_SECTION_COUNT, source)
+        R = _sample_passages(c, CEFR_SUBJECT, "reading", CEFR_SECTION_COUNT, source)
+        G = _sample(c, CEFR_SUBJECT, CEFR_SECTION_COUNT, used, source)
+        order = {r[0]: (r[1] or "", r[2]) for r in c.execute(
+            f"SELECT id, level, difficulty FROM questions WHERE id IN ({','.join('?' * len(G))})", G)} if G else {}
+        G.sort(key=lambda i: order.get(i, ("", 0)))
+        blocks = [b for b in (
+            {"name": "Listening", "subject": CEFR_SUBJECT, "section": "listening", "weight": 1.0, "question_ids": L},
+            {"name": "Reading", "subject": CEFR_SUBJECT, "section": "reading", "weight": 1.0, "question_ids": R},
+            {"name": "Grammar · Vocabulary", "subject": CEFR_SUBJECT, "section": "grammar", "weight": 1.0,
+             "question_ids": G}) if b["question_ids"]]
     elif kind == "cefr":
         ids = _sample(c, CEFR_SUBJECT, CEFR_COUNT, used, source)
         # CEFR savollari osondan qiyinga qarab beriladi
@@ -208,8 +324,17 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     return blocks
 
 
-def duration_for(kind: str) -> int:
-    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "subject": SUBJECT_MOCK_DURATION}[kind]
+def duration_for(kind: str, blocks: list[dict] | None = None) -> int:
+    """Daqiqalarda. IELTS/CEFR — bo‘limlar savollari soniga qarab (to‘liq IELTS = 30 + 60 + 60)."""
+    if kind == "ielts":
+        n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
+        return (max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
+                + max(20, round(60 * n.get("reading", IELTS_FULL) / IELTS_FULL)) + 60)
+    if kind == "cefr" and blocks and any(b.get("section") for b in blocks):
+        n = {b.get("section"): len(b["question_ids"]) for b in blocks}
+        return (max(10, round(n.get("listening", 0) * 1.25)) + max(15, round(n.get("reading", 0) * 2))
+                + n.get("grammar", 0) + 45)
+    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "subject": SUBJECT_MOCK_DURATION, "ielts": 150}[kind]
 
 
 def title_for(kind: str, pair: str | None, subject: str | None) -> str:
@@ -218,6 +343,8 @@ def title_for(kind: str, pair: str | None, subject: str | None) -> str:
         return f"DTM mock · {label(a)} + {label(b)}"
     if kind == "cefr":
         return "CEFR mock · Ingliz tili"
+    if kind == "ielts":
+        return f"IELTS mock · {IELTS_MODULES.get(subject or 'academic', 'Academic')}"
     if kind == "subject" and subject:
         return f"Fan mock · {label(subject)}"
     return KIND_LABEL.get(kind, kind)
@@ -265,8 +392,8 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
     all_ids = [q for b in blocks for q in b["question_ids"]]
     key = {}
     if all_ids:
-        key = {r[0]: r[1] for r in c.execute(
-            f"SELECT id, answer FROM questions WHERE id IN ({','.join('?' * len(all_ids))})", all_ids)}
+        key = {r[0]: (r[1], r[2]) for r in c.execute(
+            f"SELECT id, answer, IFNULL(qtype,'mcq') FROM questions WHERE id IN ({','.join('?' * len(all_ids))})", all_ids)}
     breakdown, detail = [], {}
     score = max_score = 0.0
     correct_total = 0
@@ -275,20 +402,35 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
         for qid in b["question_ids"]:
             order = perm.get(str(qid))
             chosen = answers.get(str(qid))
-            right = key.get(qid)
-            is_ok = right is not None and chosen is not None and from_display(chosen, order) == right
+            right, qtype = key.get(qid, (None, "mcq"))
+            if qtype == "text":
+                is_ok = right is not None and text_ok(chosen, right)
+                shown = right.replace("|", " / ") if right else None
+            else:
+                is_ok = right is not None and chosen is not None and from_display(chosen, order) == right
+                shown = to_display(right, order)
             ok += is_ok
-            detail[str(qid)] = {"chosen": chosen, "correct": to_display(right, order), "is_correct": is_ok}
+            detail[str(qid)] = {"chosen": chosen, "correct": shown, "is_correct": is_ok}
         total = len(b["question_ids"])
         bs = round(ok * b["weight"], 2)
         bm = round(total * b["weight"], 2)
-        breakdown.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"],
-                          "correct": ok, "total": total, "score": bs, "max": bm})
+        entry = {"name": b["name"], "subject": b["subject"], "weight": b["weight"],
+                 "correct": ok, "total": total, "score": bs, "max": bm}
+        if b.get("section"):
+            entry["section"] = b["section"]
+        if kind == "ielts":
+            entry["band"] = ielts_band(b.get("section", "reading"), ok, total)
+        breakdown.append(entry)
         score += bs
         max_score += bm
         correct_total += ok
     score, max_score = round(score, 2), round(max_score, 2)
     percent = round(score / max_score * 100, 1) if max_score else 0.0
+    if kind == "ielts":
+        overall = ielts_overall([e.get("band") for e in breakdown])
+        return {"score": overall, "max_score": 9.0, "percent": round(overall / 9 * 100, 1), "level": str(overall),
+                "correct": correct_total, "total": len(all_ids), "breakdown": breakdown, "detail": detail,
+                "mcq_percent": percent}
     if kind == "cefr":
         level = cefr_level(percent)
     elif kind == "subject":

@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check,
+  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
 } from 'lucide-react';
+import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
 
@@ -99,6 +100,7 @@ export function StudentHome({ user, nav }) {
 export function ExamsPage({ startExam }) {
   const [f] = useLoad(() => call('/formats'));
   const [pair, setPair] = useState('Kimyo|Biologiya');
+  const [module, setModule] = useState('academic');
   const [busy, setBusy] = useState('');
   const go = async (body, key) => { setBusy(key); await startExam(body); setBusy(''); };
 
@@ -123,11 +125,28 @@ export function ExamsPage({ startExam }) {
           <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {busy === 'dtm' ? 'Tayyorlanmoqda…' : 'Boshlash'}</button>
         </div>
 
+        {f.ielts && (
+          <div className="examcard">
+            <div className="featureicon purple"><Globe2 /></div>
+            <div className="ecbody">
+              <h3>IELTS mock</h3>
+              <p>{f.ielts.listening} Listening + {f.ielts.reading} Reading savol + Writing Task 1, 2 · {f.ielts.duration} daqiqa</p>
+              <label className="inline">Modul:
+                <select value={module} onChange={(e) => setModule(e.target.value)}>
+                  {f.ielts.modules.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+                </select>
+              </label>
+              <div className="levels">{f.ielts.sections.map((l) => <span key={l}>{l}</span>)}<span>Band 0–9</span></div>
+            </div>
+            <button className="primary" disabled={!!busy || !f.ielts.available} onClick={() => go({ kind: 'ielts', subject: module }, 'ielts')}><Play size={15} /> {busy === 'ielts' ? '…' : 'Boshlash'}</button>
+          </div>
+        )}
+
         <div className="examcard">
           <div className="featureicon teal"><Languages /></div>
           <div className="ecbody">
             <h3>CEFR mock · Ingliz tili</h3>
-            <p>{f.cefr.questions} savol + Writing · {f.cefr.duration} daqiqa</p>
+            <p>{(f.cefr.sections || ['Grammar', 'Writing']).join(' · ')} · {f.cefr.duration} daqiqa</p>
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
           </div>
           <button className="primary" disabled={!!busy || !f.cefr.available} onClick={() => go({ kind: 'cefr' }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
@@ -258,7 +277,7 @@ export function MyResults({ openAttempt, resume }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
+                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>
@@ -275,28 +294,55 @@ export function MyResults({ openAttempt, resume }) {
   );
 }
 
-const SUBJECTS = ['Ona tili', 'Adabiyot', 'O‘zbekiston tarixi', 'Kimyo', 'Biologiya', 'Ingliz tili'];
+const SUBJECTS = [['Ona tili', 'Ona tili'], ['Adabiyot', 'Adabiyot'], ['Ingliz tili', 'Ingliz tili'], ['Tarix', 'O‘zbekiston tarixi'],
+  ['Matematika', 'Matematika'], ['Fizika', 'Fizika'], ['Kimyo', 'Kimyo'], ['Biologiya', 'Biologiya']];
 
 export function StudentWritings({ notify }) {
   const [list, reload] = useLoad(() => call('/writings'));
-  const [f, setF] = useState({ subject: SUBJECTS[0], title: '', body: '' });
+  const [f, setF] = useState({ subject: SUBJECTS[0][0], title: '', body: '' });
+  const [files, setFiles] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [last, setLast] = useState(null);
+  const words = f.body.trim() ? f.body.trim().split(/\s+/).length : 0;
+  const addFiles = (list) => {
+    const ok = [...list].filter((x) => x.size <= 8 * 1024 * 1024);
+    if (ok.length < list.length) notify('8 MB dan katta fayl qo‘shilmadi', true);
+    setFiles((cur) => [...cur, ...ok].slice(0, 5));
+  };
   const send = async (e) => {
     e.preventDefault();
-    try { await post('/writings', f); setF({ ...f, title: '', body: '' }); notify('Yozma ish o‘qituvchiga yuborildi.'); reload(); } catch (er) { notify(er.message, true); }
+    if (f.body.trim().length < 10 && !files.length) { notify('Javobni yozing yoki fayl / rasm yuklang', true); return; }
+    setBusy(true);
+    try {
+      const payload = await Promise.all(files.map(async (x) => ({ filename: x.name, data: await readFile(x) })));
+      const r = await post('/writings', { ...f, files: payload });
+      setF({ ...f, title: '', body: '' }); setFiles([]); setLast(r.auto); notify(r.message); reload();
+    } catch (er) { notify(er.message, true); }
+    setBusy(false);
   };
   return (
     <>
       <div className="panel">
         <h3>Yozma ish topshirish</h3>
-        <p className="muted">Insho, esse yoki masala yechimini yozing. O‘qituvchi 100 ballik tizimda baholab, izoh qoldiradi.</p>
+        <p className="muted">Insho, esse yoki masala yechimini shu yerga yozing <b>yoki</b> fayl yuklang: Word (.docx), PDF, .txt yoki qo‘lda yozilgan ishning surati (JPG/PNG). Yozilgan matn darhol avtomatik baholanadi (taxminiy), so‘ng o‘qituvchi tekshirib yakuniy ball qo‘yadi.</p>
         <form onSubmit={send} className="form narrow">
           <div className="row2">
-            <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</select></label>
-            <label>Mavzu<input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Ona tilining jamiyatdagi o‘rni" /></label>
+            <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{SUBJECTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+            <label>Mavzu / topshiriq<input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Ona tilining jamiyatdagi o‘rni" /></label>
           </div>
-          <label>Javob<textarea required minLength={10} rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} placeholder="Javobingizni shu yerga yozing…" /></label>
-          <div className="formfoot"><small>{f.body.length} belgi</small><button className="primary">O‘qituvchiga yuborish</button></div>
+          <label>Javob (ixtiyoriy, agar fayl yuklasangiz)<textarea rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} placeholder="Javobingizni shu yerga yozing…" /></label>
+          <div className="dropzone small" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
+            <Paperclip size={16} />
+            <span>Faylni shu yerga tashlang yoki</span>
+            <label className="ghost sm">tanlang<input type="file" multiple hidden accept=".docx,.pdf,.txt,image/png,image/jpeg,image/webp" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} /></label>
+            <small className="muted">Word, PDF, TXT yoki rasm · 5 tagacha · har biri 8 MB gacha</small>
+          </div>
+          {files.length > 0 && (
+            <div className="filechips">{files.map((x, i) => <span key={i}>{x.name}<button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))}><X size={12} /></button></span>)}</div>
+          )}
+          <div className="formfoot"><small>{words} so‘z</small><button className="primary" disabled={busy}>{busy ? 'Yuborilmoqda…' : 'Yuborish va taxminiy baho olish'}</button></div>
         </form>
+        {last && <AutoEstimate auto={last} />}
       </div>
       <div className="panel">
         <h3>Mening yozma ishlarim</h3>
@@ -304,10 +350,15 @@ export function StudentWritings({ notify }) {
           <div className="writingrow" key={w.id}>
             <div>
               <b>{w.title}</b>
-              <p>{w.subject} · {fmtDate(w.created_at)}</p>
-              <p>{w.status === 'checked' ? 'Izoh: ' + (w.feedback || 'izoh berilmagan') : 'O‘qituvchi tekshiruvi kutilmoqda'}</p>
+              <p>{w.subject} · {fmtDate(w.created_at)}{w.files?.length ? ` · ${w.files.length} ta rasm` : ''}</p>
+              <p>{w.status === 'checked' ? 'Izoh: ' + (w.feedback || 'izoh berilmagan')
+                : w.auto ? `Taxminiy (avtomatik): ${w.kind === 'ielts' ? 'Band ' + String(w.auto.band).replace('.', ',') : w.auto.score + '/100'} · o‘qituvchi tekshiruvi kutilmoqda`
+                  : 'O‘qituvchi tekshiruvi kutilmoqda'}</p>
+              <WritingFiles files={w.files} />
             </div>
-            <div className="grade">{w.status === 'checked' ? `${w.score}/100` : <Badge color="amber">Kutilmoqda</Badge>}</div>
+            <div className="grade">{w.status === 'checked'
+              ? (w.band != null ? `Band ${String(w.band).replace('.', ',')}` : `${w.score}/100`)
+              : <Badge color="amber">{w.auto ? `~${w.auto.score}` : 'Kutilmoqda'}</Badge>}</div>
           </div>
         )) : <Empty>Hozircha yuborilgan ish yo‘q.</Empty>}
       </div>
