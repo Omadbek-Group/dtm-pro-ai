@@ -7,7 +7,7 @@ import {
 import './style.css';
 import { call, post, getToken, setToken } from './api';
 import Landing from './pages/Landing';
-import ExamRunner from './pages/ExamRunner';
+import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
@@ -123,7 +123,9 @@ function App() {
     window.scrollTo(0, 0);
   };
 
-  const startExam = async (body) => {
+  const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
+  const startExam = (body) => new Promise((resolve) => setRules({ body, resolve }));
+  const reallyStart = async (body) => {
     try {
       const a = await post('/attempts/start', body);
       if (a.status === 'in_progress') setAttempt(a);
@@ -145,6 +147,14 @@ function App() {
 
   if (booting) return <div className="boot"><GraduationCap size={36} /></div>;
   if (!user) return <Landing onAuth={onAuth} />;
+
+  const rulesModal = rules && (
+    <ExamRules
+      body={rules.body}
+      onCancel={() => { rules.resolve(); setRules(null); }}
+      onStart={() => { enterFullscreen(); const r = rules; setRules(null); reallyStart(r.body).then(r.resolve); }}
+    />
+  );
 
   if (attempt) {
     return (
@@ -201,6 +211,7 @@ function App() {
           <div className="headeruser"><span className="live" /> Tizim faol<div className="avatar small">{user.name[0]}</div></div>
         </header>
 
+        {rulesModal}
         {notice && (
           <div className={'notice ' + (notice.error ? 'err' : '')}>
             {notice.text}

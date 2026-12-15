@@ -147,3 +147,22 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 - Fan o‘qituvchisi «O‘quvchilar» ro‘yxatida faqat o‘z fanidan imtihon topshirgan yoki yozma ish yuborgan o‘quvchilarni,
   natijalarni esa faqat o‘z fani bo‘yicha ko‘radi. Bosh admin hammasini ko‘radi.
+
+## Kirish: email / telefon va Google
+
+- Login sifatida lotin harfli nom, email yoki telefon raqam (`+998 90 123-45-67` → `998901234567`) qabul qilinadi.
+- Xatolar o‘zbekcha: «Parol kamida 6 ta belgidan iborat bo‘lsin» va h.k.
+- **Google orqali kirish**: Railway’da `GOOGLE_CLIENT_ID` o‘zgaruvchisi qo‘yilsa, kirish oynasida «Google bilan davom etish» tugmasi chiqadi.
+  Token Google’ning `tokeninfo` manzilida tekshiriladi (auditoriya, emitent, tasdiqlangan email). Yangi foydalanuvchi o‘quvchi sifatida ochiladi.
+
+## Haqiqiy imtihon muhiti
+
+- Boshlashdan oldin qoidalar oynasi va rozilik belgisi, so‘ng to‘liq ekran.
+- Boshqa oyna/tab/ilovaga o‘tish qayd etiladi (`attempts.leaves`) — o‘qituvchi jonli kuzatuv va natijalarda ko‘radi.
+- Nusxalash, kontekst menyu va Writing’ga tashqaridan matn qo‘yish o‘chirilgan; 10, 5 va 1 daqiqa qolganda ogohlantirish.
+- IELTS Listening — 1 marta, CEFR — 2 marta tinglash.
+
+## Writing mashqi
+
+- «Yozma ishlar» → «Writing mashqi»: IELTS Task 1 (Academic/General), Task 2 yoki CEFR topshirig‘i, taymer va so‘z hisoblagich.
+- Topshirilgach darhol taxminiy band/ball va maslahatlar; o‘qituvchi band (0–9) yoki ball qo‘yadi.

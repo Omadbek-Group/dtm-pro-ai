@@ -14,8 +14,12 @@ import random
 import re
 import secrets
 import sqlite3
+import urllib.parse
+import urllib.request
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -256,6 +260,9 @@ MIGRATIONS = [
     ("writings", "auto_score", "REAL"),
     ("writings", "band", "REAL"),                    # IELTS band (o‘qituvchi qo‘ygan)
     ("writings", "min_words", "INTEGER"),
+    ("users", "email", "TEXT DEFAULT ''"),
+    ("users", "google_sub", "TEXT DEFAULT ''"),       # Google akkaunt identifikatori
+    ("attempts", "leaves", "INTEGER DEFAULT 0"),     # imtihon oynasidan chiqishlar soni
 ]
 
 
@@ -358,9 +365,40 @@ class Login(BaseModel):
     password: str
 
 
+FIELD_UZ = {"name": "Ism-familiya", "username": "Login", "password": "Parol", "phone": "Telefon",
+            "group_name": "Sinf / guruh", "title": "Mavzu", "body": "Matn", "subject": "Fan", "prompt": "Savol"}
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_uz(_: Request, exc: RequestValidationError):
+    """Pydantic xatolarini o‘zbekcha, tushunarli qilib qaytaradi."""
+    msgs = []
+    for e in exc.errors():
+        field = FIELD_UZ.get(str(e.get("loc", [""])[-1]), str(e.get("loc", [""])[-1]))
+        ctx = e.get("ctx") or {}
+        t = e.get("type", "")
+        if t == "string_too_short":
+            msgs.append(f"{field} kamida {ctx.get('min_length')} ta belgidan iborat bo‘lsin")
+        elif t == "string_too_long":
+            msgs.append(f"{field} {ctx.get('max_length')} ta belgidan oshmasin")
+        elif t == "missing":
+            msgs.append(f"{field} kiritilmagan")
+        else:
+            msgs.append(f"{field}: qiymat noto‘g‘ri")
+    return JSONResponse(status_code=422, content={"detail": "; ".join(dict.fromkeys(msgs)) or "Ma’lumot noto‘g‘ri"})
+
+
+def norm_login(raw: str) -> str:
+    """Login: lotin harflari/raqam yoki email yoki telefon (+998 90 123-45-67 → 998901234567)."""
+    s = (raw or "").strip().lower()
+    if re.fullmatch(r"\+?[\d\s()\-]{7,}", s):
+        return re.sub(r"\D", "", s)
+    return s
+
+
 class Register(BaseModel):
     name: str = Field(min_length=2, max_length=80)
-    username: str = Field(min_length=3, max_length=32)
+    username: str = Field(min_length=3, max_length=64)
     password: str = Field(min_length=6, max_length=128)
     phone: str = Field(default="", max_length=30)
     group_name: str = Field(default="", max_length=40)
@@ -374,7 +412,7 @@ def health():
 @app.post("/api/auth/login")
 def login(x: Login):
     with db() as c:
-        row = c.execute("SELECT * FROM users WHERE username=?", (x.username.strip().lower(),)).fetchone()
+        row = c.execute("SELECT * FROM users WHERE username=?", (norm_login(x.username),)).fetchone()
         if not row or not check_pw(x.password, row["password_hash"]):
             raise HTTPException(401, "Login yoki parol noto‘g‘ri")
         tok = issue_token(c, row["id"])
@@ -384,9 +422,11 @@ def login(x: Login):
 
 @app.post("/api/auth/register")
 def register(x: Register):
-    username = x.username.strip().lower()
-    if not re.fullmatch(r"[a-z0-9_.]+", username):
-        raise HTTPException(422, "Login faqat lotin harflari, raqam, '_' va '.' dan iborat bo‘lsin")
+    username = norm_login(x.username)
+    if " " in username:
+        raise HTTPException(422, "Loginda bo‘sh joy bo‘lmasin (masalan: ali_valiyev)")
+    if not re.fullmatch(r"[a-z0-9_.@+\-]{3,64}", username):
+        raise HTTPException(422, "Login lotin harflari va raqamlardan iborat bo‘lsin (email yoki telefon raqam ham bo‘ladi)")
     with db() as c:
         if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
             raise HTTPException(409, "Bu login band, boshqasini tanlang")
@@ -396,6 +436,60 @@ def register(x: Register):
         )
         tok = issue_token(c, cur.lastrowid)
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (cur.lastrowid,)).fetchone()
+    return {"token": tok, "user": user_out(user)}
+
+
+# ───────────────────────────── Google orqali kirish ─────────────────────────────
+def google_client_id() -> str:
+    return os.environ.get("GOOGLE_CLIENT_ID", "").strip()
+
+
+@app.get("/api/auth/config")
+def auth_config():
+    return {"google_client_id": google_client_id()}
+
+
+def verify_google_token(credential: str) -> dict:
+    """Google ID tokenini Google’ning o‘zida tekshiradi (imzo, muddat, auditoriya)."""
+    url = "https://oauth2.googleapis.com/tokeninfo?" + urllib.parse.urlencode({"id_token": credential})
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            info = json.loads(r.read())
+    except Exception:
+        raise HTTPException(401, "Google tokeni tasdiqlanmadi, qayta urinib ko‘ring")
+    if info.get("aud") != google_client_id() or info.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(401, "Google tokeni bu sayt uchun emas")
+    if str(info.get("email_verified")).lower() != "true" or not info.get("sub"):
+        raise HTTPException(401, "Google akkaunt emaili tasdiqlanmagan")
+    return info
+
+
+class GoogleIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=5000)
+
+
+@app.post("/api/auth/google")
+def google_login(x: GoogleIn):
+    if not google_client_id():
+        raise HTTPException(503, "Google orqali kirish hali sozlanmagan")
+    info = verify_google_token(x.credential)
+    sub, email = info["sub"], info.get("email", "").lower()
+    with db() as c:
+        row = c.execute("SELECT * FROM users WHERE google_sub=?", (sub,)).fetchone()
+        if not row:
+            # yangi o‘quvchi: login — emaildan (band bo‘lsa raqam qo‘shiladi)
+            base = re.sub(r"[^a-z0-9_.]", "", email.split("@")[0]) or "user"
+            username, i = base, 1
+            while c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
+                i += 1
+                username = f"{base}{i}"
+            uid = c.execute(
+                "INSERT INTO users(username,password_hash,name,role,email,google_sub,created_at) VALUES(?,?,?,?,?,?,?)",
+                (username, hash_pw(secrets.token_hex(24)), (info.get("name") or username)[:80], "student", email, sub,
+                 ts(now()))).lastrowid
+            row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+        tok = issue_token(c, row["id"])
+        user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
     return {"token": tok, "user": user_out(user)}
 
 
@@ -763,6 +857,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     variant = json.loads(a["variant"] or "{}")
     perm = variant.get("perm", {})
     base["variant_code"] = variant.get("code")
+    base["leaves"] = a["leaves"] or 0
     if a["status"] == "in_progress":
         base["blocks"] = load_questions(c, json.loads(a["blocks"]), perm=perm)
         base["passages"] = load_passages(c, base["blocks"], full=False)
@@ -913,6 +1008,7 @@ def get_attempt(attempt_id: int, u: dict = Depends(current_user)):
 
 class AnswersIn(BaseModel):
     answers: dict[str, str] = {}
+    leaves: Optional[int] = Field(default=None, ge=0, le=10000)   # imtihon oynasidan chiqishlar
 
 
 class SubmitIn(AnswersIn):
@@ -928,7 +1024,8 @@ def save_answers(attempt_id: int, x: AnswersIn, u: dict = Depends(student_only))
             raise HTTPException(409, "Imtihon allaqachon yakunlangan")
         if now() > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS):
             raise HTTPException(409, "Vaqt tugagan")
-        c.execute("UPDATE attempts SET answers=? WHERE id=?", (json.dumps(x.answers), attempt_id))
+        c.execute("UPDATE attempts SET answers=?, leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?",
+                  (json.dumps({k: v[:200] for k, v in x.answers.items()}), x.leaves or 0, attempt_id))
     return {"ok": True, "saved_at": ts(now())}
 
 
@@ -941,6 +1038,8 @@ def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)
             # vaqtdan keyin kelgan javoblar qabul qilinmaydi — oxirgi saqlangan javoblar baholanadi
             answers = json.loads(a["answers"] or "{}") if late else x.answers
             texts = None if late else (x.writings or ({"w1": x.writing} if x.writing else None))
+            if x.leaves:
+                c.execute("UPDATE attempts SET leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?", (x.leaves, attempt_id))
             _finish(c, a, answers, writings=texts, submitted_at=a["deadline"] if late else None)
         a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
         return attempt_payload(c, a, u)
@@ -1187,13 +1286,13 @@ def live_monitor(u: dict = Depends(teacher_only)):
                 "kind": a["kind"], "mock_id": a["mock_id"], "started_at": a["started_at"], "deadline": a["deadline"],
                 "seconds_left": max(0, int((parse_ts(a["deadline"]) - n).total_seconds())),
                 "answered": answered, "total": total, "blocks": blocks,
-                "variant_code": json.loads(a["variant"] or "{}").get("code"),
+                "variant_code": json.loads(a["variant"] or "{}").get("code"), "leaves": a["leaves"] or 0,
             })
         since = ts(n - timedelta(hours=3))
         recent = [{
             "id": a["id"], "student_name": a["student_name"], "title": a["title"], "submitted_at": a["submitted_at"],
             "score": a["score"], "max_score": a["max_score"], "percent": a["percent"],
-            "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
+            "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"], "leaves": a["leaves"] or 0,
         } for a in c.execute(
             """SELECT a.*, u.name AS student_name FROM attempts a JOIN users u ON u.id=a.user_id
                WHERE a.status='submitted' AND a.submitted_at >= ?""" + sc + " ORDER BY a.submitted_at DESC LIMIT 30",
@@ -1272,6 +1371,7 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                 "correct": a["correct"], "total": a["total"], "submitted_at": a["submitted_at"],
                 "minutes": _minutes(a), "breakdown": json.loads(a["breakdown"] or "[]"),
                 "writing_id": a["writing_id"], "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
+                "leaves": a["leaves"] or 0,
                 "rasch_method": a["rasch_method"], "diff_ball": a["diff_ball"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
                 "my_block": mine,
             })
@@ -1682,9 +1782,12 @@ class FileIn(BaseModel):
 
 class WritingIn(BaseModel):
     subject: str = Field(min_length=1, max_length=100)
-    title: str = Field(min_length=1, max_length=200)
+    title: str = Field(min_length=1, max_length=1200)   # mashqda — topshiriq matni
     body: str = Field(default="", max_length=20000)
     files: list[FileIn] = Field(default=[], max_length=5)
+    exam: Literal["free", "ielts", "cefr"] = "free"     # mashq: IELTS (band) yoki CEFR topshirig‘i
+    task: str = Field(default="", max_length=10)        # t1 / t2 / w1
+    min_words: Optional[int] = Field(default=None, ge=20, le=600)
 
 
 WRITING_IMAGE_EXT = ("png", "jpg", "jpeg", "gif", "webp")
@@ -1732,20 +1835,40 @@ def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
     body = "\n\n".join(t for t in (x.body.strip(), file_text) if t)[:20000]
     if len(body) < 10 and not images:
         raise HTTPException(422, "Javobni yozing yoki fayl / rasm yuklang")
-    min_words = 150 if x.subject.startswith(exams.CEFR_SUBJECT) else 120
-    auto = autograde.analyze(body, min_words, x.title) if body else None
+    min_words = x.min_words or (150 if x.subject.startswith(exams.CEFR_SUBJECT) else 120)
+    lang = "en" if x.exam != "free" else "auto"
+    auto = autograde.analyze(body, min_words, x.title, lang) if body else None
+    subject = f"{exams.CEFR_SUBJECT} ({x.exam.upper()} Writing mashqi)" if x.exam != "free" else x.subject
     with db() as c:
         cur = c.execute(
-            "INSERT INTO writings(user_id,kind,subject,title,body,created_at,files,auto,auto_score,min_words) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (u["id"], "free", x.subject, x.title, body, ts(now()), json.dumps(images),
-             json.dumps(auto, ensure_ascii=False) if auto else None, auto["score"] if auto else None, min_words))
+            "INSERT INTO writings(user_id,kind,subject,title,body,created_at,files,auto,auto_score,min_words,task) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (u["id"], x.exam, subject, x.title, body, ts(now()), json.dumps(images),
+             json.dumps(auto, ensure_ascii=False) if auto else None, auto["score"] if auto else None, min_words,
+             x.task))
     msg = "Yozma ish o‘qituvchiga yuborildi"
     if auto:
         msg += f". Taxminiy ball: {auto['score']}/100 (avtomatik, o‘qituvchi tasdiqlaydi)"
     elif images:
         msg += ". Rasmdagi ishni o‘qituvchi tekshiradi"
     return {"id": cur.lastrowid, "status": "pending", "message": msg, "auto": auto}
+
+
+@app.get("/api/writing/prompts")
+def writing_prompts():
+    """Writing mashqi uchun topshiriqlar: IELTS Task 1 (Academic / General), Task 2, CEFR."""
+    out = []
+    for mod, label in (("academic", "Academic"), ("general", "General Training")):
+        for i, p in enumerate(english.IELTS_TASK1[mod]):
+            out.append({"id": f"ielts1-{mod}-{i}", "exam": "ielts", "task": "t1", "group": f"IELTS Task 1 · {label}",
+                        "minutes": 20, "min_words": 150, "prompt": p})
+    for i, p in enumerate(english.IELTS_TASK2):
+        out.append({"id": f"ielts2-{i}", "exam": "ielts", "task": "t2", "group": "IELTS Task 2 (essay)",
+                    "minutes": 40, "min_words": 250, "prompt": p})
+    for i, p in enumerate(CEFR_WRITING_TASKS):
+        out.append({"id": f"cefr-{i}", "exam": "cefr", "task": "w1", "group": "CEFR Writing",
+                    "minutes": 30, "min_words": 120, "prompt": p})
+    return out
 
 
 @app.get("/api/writings")

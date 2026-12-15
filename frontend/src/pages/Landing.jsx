@@ -1,25 +1,85 @@
 import React, { useEffect, useState } from 'react';
 import {
   GraduationCap, ClipboardList, Languages, FlaskConical, Dna, UserPlus, CalendarClock,
-  Timer, Trophy, Check, X, ShieldCheck, BarChart3,
+  Timer, Trophy, Check, X, ShieldCheck, BarChart3, Globe2, Headphones, PenLine, Shuffle, Brain, Scale,
+  FileUp, Activity, Maximize, Users, Smartphone, Compass,
 } from 'lucide-react';
 import { call, post, setToken } from '../api';
 import { Badge, fmtDate, fmtMoney, STATE } from '../ui';
 
 const STEPS = [
-  [UserPlus, 'Ro‘yxatdan o‘ting', 'Ism, login va parol bilan 1 daqiqada akkaunt oching.'],
-  [CalendarClock, 'Mockni tanlang', 'Jadvaldan DTM, CEFR yoki fan mockini tanlab yoziling. Pullik mocklarda to‘lov administrator tomonidan tasdiqlanadi.'],
+  [UserPlus, 'Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
+  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, CEFR yoki istalgan fan mocki. Pullik mocklarda to‘lov administrator tomonidan tasdiqlanadi.'],
   [Timer, 'Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   [Trophy, 'Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
+];
+
+const FEATURES = [
+  [Compass, 'Yo‘nalish bo‘yicha DTM', 'Tibbiyot, IT, iqtisodiyot, huquq va boshqa yo‘nalishlar — imtihon shu yo‘nalishning ikki mutaxassislik fanidan tuziladi. Istalgan fan juftligini ham tanlash mumkin.'],
+  [Globe2, 'IELTS mock', 'Listening, Reading, Writing Task 1 va 2 — Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha hisoblanadi.'],
+  [Headphones, 'Listening audio bilan', 'Audio yozuvni faqat belgilangan marta tinglash mumkin — xuddi haqiqiy imtihondagidek. Bo‘sh joyni yozib to‘ldirish savollari ham bor.'],
+  [PenLine, 'Writing — darhol taxminiy baho', 'Insho yozing yoki Word / PDF / rasm yuklang: tizim hajm, izchillik, so‘z boyligi va grammatika bo‘yicha darhol taxmin beradi, so‘ng o‘qituvchi tekshiradi.'],
+  [Shuffle, 'Har kimga alohida variant', 'Savollar va javob variantlari har bir o‘quvchiga boshqacha aralashtiriladi — ko‘chirish imkonsiz.'],
+  [Brain, 'Rasch modeli', 'Milliy sertifikat uslubidagi 75 ballik ball: natija e’lon qilinguncha taxminiy ball ko‘rinib turadi, mock yakunida barcha ishtirokchilar bilan qayta hisoblanadi.'],
+  [Scale, 'Qiyin savol — ko‘proq ball', 'Kam o‘quvchi topgan savol taxminan ikki barobar, hamma topgan savol bir barobar hisoblanadi.'],
+  [Maximize, 'Haqiqiy imtihon muhiti', 'To‘liq ekran, server taymeri, imtihon oynasidan chiqishlar qayd etiladi, matn ko‘chirib qo‘yilmaydi, vaqt tugasa ish o‘zi topshiriladi.'],
+  [FileUp, 'PDF / Word testlar', 'O‘qituvchi tayyor testini yuklaydi — savollar, rasmlar va formulalar avtomatik ajratiladi.'],
+  [Activity, 'Jonli kuzatuv', 'O‘qituvchi imtihon paytida kim nechta savol yechganini, qolgan vaqtni va oynadan chiqishlarni ko‘rib turadi.'],
+  [Users, 'Fan o‘qituvchilari', 'Kimyo o‘qituvchisi — kimyo, biologiya o‘qituvchisi — biologiya natijalari va o‘quvchilarini ko‘radi. Bosh admin hammasini boshqaradi.'],
+  [Smartphone, 'Telefon va kompyuterda', 'Brauzerda ishlaydi, o‘rnatish shart emas. Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.'],
 ];
 
 const FAQ = [
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
-  ['CEFR darajasi qanday aniqlanadi?', 'Grammar, Vocabulary va Reading bo‘yicha 30 ta savol + Writing. Writing’ni o‘qituvchi 0–100 ballda tekshiradi va u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
+  ['CEFR darajasi qanday aniqlanadi?', 'Listening, Reading, Grammar/Vocabulary savollari + Writing. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
+  ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
+  ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
+  ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
+  ['Qaysi fanlar bor?', 'Ona tili, Matematika, O‘zbekiston tarixi, Kimyo, Biologiya, Fizika, Ingliz tili va o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Kimyo va biologiya fan mocki nima?', 'Milliy sertifikat uslubidagi 35 savollik, 90 daqiqalik test. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, CEFR yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
 ];
+
+/* Google bilan kirish: server GOOGLE_CLIENT_ID sozlangan bo‘lsa ko‘rinadi. */
+function GoogleButton({ onAuth, onError }) {
+  const box = React.useRef(null);
+  const [cid, setCid] = useState('');
+  useEffect(() => { call('/auth/config').then((c) => setCid(c.google_client_id || '')).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!cid) return undefined;
+    let alive = true;
+    const init = () => {
+      if (!alive || !window.google?.accounts?.id || !box.current) return;
+      window.google.accounts.id.initialize({
+        client_id: cid,
+        callback: async (resp) => {
+          try {
+            const r = await post('/auth/google', { credential: resp.credential });
+            setToken(r.token);
+            onAuth(r.user);
+          } catch (e) { onError(e.message); }
+        },
+      });
+      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 320 });
+    };
+    if (window.google?.accounts?.id) init();
+    else {
+      let sc = document.getElementById('gsi-script');
+      if (!sc) {
+        sc = document.createElement('script');
+        sc.id = 'gsi-script';
+        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.async = true;
+        document.head.appendChild(sc);
+      }
+      sc.addEventListener('load', init);
+    }
+    return () => { alive = false; };
+  }, [cid]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!cid) return null;
+  return <><div className="gbtn" ref={box} /><div className="ordiv">yoki</div></>;
+}
 
 export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false }) {
   const [mode, setMode] = useState(initial);
@@ -55,12 +115,14 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
           <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirish</button>
           <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Ro‘yxatdan o‘tish</button>
         </div>
+        <GoogleButton onAuth={onAuth} onError={setErr} />
         <form onSubmit={submit} className="form">
           {mode === 'register' && (
             <label>Ism-familiya<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Aziza Karimova" /></label>
           )}
-          <label>Login<input required value={f.username} onChange={set('username')} autoComplete="username" placeholder="lotin harflarida" /></label>
-          <label>Parol<input required type="password" minLength={mode === 'register' ? 6 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+          <label>Login {mode === 'register' && <span className="hint2">— lotin harflari, email yoki telefon raqam (bo‘sh joysiz)</span>}
+            <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev yoki ali@gmail.com' : 'login, email yoki telefon'} /></label>
+          <label>Parol {mode === 'register' && <span className="hint2">— kamida 6 belgi</span>}<input required type="password" minLength={mode === 'register' ? 6 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
           {mode === 'register' && (
             <div className="row2">
               <label>Telefon<input value={f.phone} onChange={set('phone')} placeholder="+998 90 123 45 67" /></label>
@@ -101,6 +163,7 @@ export default function Landing({ onAuth }) {
         </div>
         <div className="links">
           <button onClick={() => go('formats')}>Imtihonlar</button>
+          <button onClick={() => go('features')}>Imkoniyatlar</button>
           <button onClick={() => go('how')}>Qanday ishlaydi</button>
           <button onClick={() => go('schedule')}>Mock jadvali</button>
           <button onClick={() => go('pricing')}>Narxlar</button>
@@ -117,8 +180,8 @@ export default function Landing({ onAuth }) {
           <span className="pill">2026 / 2027 · ABITURIYENTLAR UCHUN</span>
           <h1>Haqiqiy imtihonni <em>oldindan</em> sinab ko‘ring.</h1>
           <p>
-            DTM formatidagi 90 savollik mock, CEFR (ingliz tili) va Kimyo / Biologiya fan mocklari — taymer, blok bo‘yicha ball,
-            o‘qituvchi tekshiruvi va natija e’lon qilinadigan kun bilan.
+            Yo‘nalish bo‘yicha DTM mock, IELTS va CEFR (Listening, Reading, Writing), barcha fanlar bo‘yicha mocklar —
+            haqiqiy imtihon muhiti, Rasch modeli bo‘yicha ball, Writing’ga darhol taxminiy baho va o‘qituvchi tekshiruvi.
           </p>
           <div className="herobtns">
             <button className="lightbtn" onClick={() => setAuth('register')}>Bepul boshlash →</button>
@@ -128,7 +191,8 @@ export default function Landing({ onAuth }) {
             <div className="herostats">
               <div><b>{data.stats.questions}+</b><span>savollar bazasi</span></div>
               <div><b>189</b><span>DTM maksimal ball</span></div>
-              <div><b>A1–C1</b><span>CEFR darajalari</span></div>
+              <div><b>Band 9</b><span>IELTS mock</span></div>
+              <div><b>{(formats?.dtm.pairs || []).filter((p) => p.group === 'direction').length || 10}+</b><span>DTM yo‘nalishlari</span></div>
             </div>
           )}
         </div>
@@ -160,7 +224,7 @@ export default function Landing({ onAuth }) {
           <div className="fcard">
             <div className="featureicon purple"><ClipboardList /></div>
             <h3>DTM mock</h3>
-            <p>90 savol · 3 soat · 189 ball. Majburiy fanlar + ikki mutaxassislik fani.</p>
+            <p>90 savol · 3 soat · 189 ball. Majburiy fanlar + yo‘nalishingizning ikki mutaxassislik fani.</p>
             <table className="mini">
               <tbody>
                 {(formats?.dtm.blocks || []).map((b) => (
@@ -170,24 +234,48 @@ export default function Landing({ onAuth }) {
             </table>
           </div>
           <div className="fcard">
+            <div className="featureicon indigo"><Globe2 /></div>
+            <h3>IELTS mock</h3>
+            <p>Listening (audio) · Reading (matn) · Writing Task 1 va 2. Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha.</p>
+            <div className="levels">{['Listening', 'Reading', 'Writing', 'Band 0–9'].map((l) => <span key={l}>{l}</span>)}</div>
+          </div>
+          <div className="fcard">
             <div className="featureicon teal"><Languages /></div>
             <h3>CEFR mock (Ingliz tili)</h3>
-            <p>Grammar, Vocabulary, Reading — 30 savol, 60 daqiqa. Writing’ni o‘qituvchi tekshiradi.</p>
+            <p>{(formats?.cefr.sections || ['Listening', 'Reading', 'Grammar · Vocabulary', 'Writing']).join(', ')}. Writing’ga darhol taxminiy baho, so‘ng o‘qituvchi tekshiradi.</p>
             <div className="levels">{['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
           <div className="fcard">
             <div className="featureicon orange"><FlaskConical /></div>
-            <h3>Kimyo fan mocki</h3>
-            <p>35 savol · 90 daqiqa. Anorganik, organik kimyo, mol hisoblari. Milliy sertifikat uslubidagi daraja.</p>
-            <div className="levels">{['A+', 'A', 'B+', 'B', 'C+', 'C'].map((l) => <span key={l}>{l}</span>)}</div>
-          </div>
-          <div className="fcard">
-            <div className="featureicon green"><Dna /></div>
-            <h3>Biologiya fan mocki</h3>
-            <p>35 savol · 90 daqiqa. Sitologiya, genetika, odam anatomiyasi, botanika, ekologiya.</p>
+            <h3>Fan mocklari</h3>
+            <p>35 savol · 90 daqiqa · Milliy sertifikat uslubi va Rasch modeli: {(formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya'}.</p>
             <div className="levels">{['A+', 'A', 'B+', 'B', 'C+', 'C'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
         </div>
+      </section>
+
+      <section id="features" className="lsection">
+        <h2>Platforma imkoniyatlari</h2>
+        <p className="sub">O‘quvchi, o‘qituvchi va o‘quv markazi uchun — tayyorgarlikdan natijagacha.</p>
+        <div className="featuregrid">
+          {FEATURES.map(([Icon, t, d]) => (
+            <div className="feat" key={t}>
+              <span className="featic"><Icon size={20} /></span>
+              <h3>{t}</h3>
+              <p>{d}</p>
+            </div>
+          ))}
+        </div>
+        {(formats?.dtm.pairs || []).some((p) => p.group === 'direction') && (
+          <div className="dirbox">
+            <h3><Compass size={18} /> DTM yo‘nalishlari</h3>
+            <div className="dirlist">
+              {formats.dtm.pairs.filter((p) => p.group === 'direction').flatMap((p) => p.directions.map((d) => (
+                <span key={d} className={p.available ? '' : 'off'}><b>{d}</b><small>{p.label}</small></span>
+              )))}
+            </div>
+          </div>
+        )}
       </section>
 
       <section id="how" className="lsection">
@@ -206,7 +294,9 @@ export default function Landing({ onAuth }) {
         <div className="rules">
           <h3>Imtihon qoidalari</h3>
           <ul>
-            <li><Check size={15} /> Har bir savolning 4 ta varianti bor, faqat bittasi to‘g‘ri. Noto‘g‘ri javob uchun ball ayirilmaydi.</li>
+            <li><Check size={15} /> Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.</li>
+            <li><Check size={15} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna yoki dasturga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi; Writing’ga tashqaridan matn qo‘yib bo‘lmaydi.</li>
+            <li><Check size={15} /> IELTS Listening audiosini faqat bir marta tinglash mumkin.</li>
             <li><Check size={15} /> Savollar orasida erkin o‘tish mumkin, javobni o‘zgartirish mumkin, savolni “belgilab” keyin qaytish mumkin.</li>
             <li><Check size={15} /> Vaqt server bo‘yicha hisoblanadi. Sahifa yopilsa ham javoblar saqlanib qoladi, qaytib kirib davom ettirasiz.</li>
             <li><Check size={15} /> Vaqt tugaganda ish avtomatik topshiriladi — shu paytgacha saqlangan javoblar baholanadi.</li>

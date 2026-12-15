@@ -1,6 +1,6 @@
 import { RichText } from '../ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check } from 'lucide-react';
 import { post, put } from '../api';
 import { ListenPlayer, ReadingText } from './English';
 
@@ -8,6 +8,48 @@ const pad = (n) => String(n).padStart(2, '0');
 function fmtLeft(ms) {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+}
+
+export function enterFullscreen() {
+  try {
+    const el = document.documentElement;
+    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } catch { /* qo‘llab-quvvatlanmaydi */ }
+}
+function exitFullscreen() {
+  try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch { /* */ }
+}
+
+const KIND_RULES = {
+  dtm: ['90 ta test: majburiy fanlar 10 tadan (1,1 ball), 1-mutaxassislik 30 ta (3,1 ball), 2-mutaxassislik 30 ta (2,1 ball).', 'Vaqt — 3 soat.'],
+  ielts: ['Listening → Reading → Writing Task 1 va Task 2. Listening audiosini faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim, katta-kichik harf farq qilmaydi.', 'Writing: Task 1 — kamida 150 so‘z (~20 daqiqa), Task 2 — kamida 250 so‘z (~40 daqiqa).'],
+  cefr: ['Listening (2 marta tinglash mumkin), Reading, Grammar · Vocabulary va Writing.', 'Writing — kamida 150 so‘z; natijaning 25 % i.'],
+  subject: ['35 ta test, 90 daqiqa. Natija Milliy sertifikat uslubida (Rasch modeli) hisoblanadi.'],
+};
+
+export function ExamRules({ body, onStart, onCancel }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <div className="modalbg">
+      <div className="modal rulesmodal">
+        <ShieldAlert size={30} className="rulesicon" />
+        <h2>Imtihon qoidalari</h2>
+        <ul className="ruleslist">
+          {(KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
+          {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
+          <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
+          <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna, ilova yoki tabga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi.</li>
+          <li><Check size={14} /> Matnni nusxalash va Writing’ga tashqaridan matn qo‘yish o‘chirilgan.</li>
+          <li><Check size={14} /> Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.</li>
+        </ul>
+        <label className="agree"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Qoidalar bilan tanishdim, imtihonni mustaqil topshiraman</label>
+        <div className="modalbtns">
+          <button className="ghost" onClick={onCancel}>Bekor qilish</button>
+          <button className="primary" disabled={!ok} onClick={onStart}><Maximize size={15} /> Boshlash</button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function ExamRunner({ attempt, onFinish, onExit }) {
@@ -27,6 +69,9 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
   }, [local]);
 
   const [answers, setAnswers] = useState({ ...(attempt.answers || {}), ...(stored.answers || {}) });
+  const [leaves, setLeaves] = useState(Math.max(attempt.leaves || 0, stored.leaves || 0));
+  const [alert, setAlert] = useState('');
+  const [fullscreen, setFullscreen] = useState(!!document.fullscreenElement);
   const [flags, setFlags] = useState(stored.flags || {});
   const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : {}));
   const [idx, setIdx] = useState(0);
@@ -42,8 +87,40 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
 
   // localStorage zaxira
   useEffect(() => {
-    localStorage.setItem(local, JSON.stringify({ answers, flags, writings }));
-  }, [answers, flags, writings, local]);
+    localStorage.setItem(local, JSON.stringify({ answers, flags, writings, leaves }));
+  }, [answers, flags, writings, leaves, local]);
+
+  // haqiqiy imtihon muhiti: oynadan chiqishlarni qayd etish, to‘liq ekran, nusxalash taqiqi
+  useEffect(() => {
+    let lastLeave = 0;
+    const leave = () => {
+      if (submitted.current || Date.now() - lastLeave < 1500) return;
+      lastLeave = Date.now();
+      setLeaves((n) => {
+        setAlert(`Diqqat: imtihon oynasidan chiqdingiz (${n + 1}-marta). Bu o‘qituvchiga ko‘rinadi.`);
+        return n + 1;
+      });
+    };
+    const onVis = () => { if (document.visibilityState === 'hidden') leave(); };
+    const onBlur = () => { if (document.visibilityState === 'visible') leave(); };
+    const onFs = () => setFullscreen(!!document.fullscreenElement);
+    const block = (e) => e.preventDefault();
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('blur', onBlur);
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('contextmenu', block);
+    document.addEventListener('copy', block);
+    document.addEventListener('cut', block);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('blur', onBlur);
+      document.removeEventListener('fullscreenchange', onFs);
+      document.removeEventListener('contextmenu', block);
+      document.removeEventListener('copy', block);
+      document.removeEventListener('cut', block);
+    };
+  }, []);
+  useEffect(() => { if (alert) { const t = setTimeout(() => setAlert(''), 7000); return () => clearTimeout(t); } return undefined; }, [alert]);
 
   // serverga avtomatik saqlash
   const first = useRef(true);
@@ -51,20 +128,21 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     if (first.current) { first.current = false; return; }
     setSaveState('saving');
     const t = setTimeout(() => {
-      put(`/attempts/${attempt.id}/answers`, { answers })
+      put(`/attempts/${attempt.id}/answers`, { answers, leaves })
         .then(() => setSaveState('saved'))
         .catch(() => setSaveState('error'));
     }, 1200);
     return () => clearTimeout(t);
-  }, [answers, attempt.id]);
+  }, [answers, leaves, attempt.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = useCallback(async () => {
     if (submitted.current) return;
     submitted.current = true;
     setBusy(true);
     try {
-      const r = await post(`/attempts/${attempt.id}/submit`, hasWriting ? { answers, writings, writing: writings[tasks[0].key] || null } : { answers });
+      const r = await post(`/attempts/${attempt.id}/submit`, hasWriting ? { answers, leaves, writings, writing: writings[tasks[0].key] || null } : { answers, leaves });
       localStorage.removeItem(local);
+      exitFullscreen();
       onFinish(r);
     } catch (e) {
       submitted.current = false;
@@ -78,6 +156,8 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     const t = setInterval(() => {
       const l = deadline - (Date.now() + offset.current);
       setLeft(l);
+      const m = Math.round(l / 60000);
+      if ((m === 10 || m === 5 || m === 1) && Math.abs(l - m * 60000) < 1000) setAlert(`${m} daqiqa qoldi`);
       if (l <= 0) submit();
     }, 1000);
     return () => clearInterval(t);
@@ -118,7 +198,14 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
   const danger = left < 5 * 60 * 1000;
 
   return (
-    <div className="runner">
+    <div className="runner noselect">
+      {alert && <div className="examalert"><ShieldAlert size={16} /> {alert}</div>}
+      {!fullscreen && document.fullscreenEnabled && !submitted.current && (
+        <div className="fsbar">
+          <span>Imtihon to‘liq ekranda o‘tishi kerak.{leaves > 0 && ` Oynadan chiqishlar: ${leaves}.`}</span>
+          <button className="primary sm" onClick={enterFullscreen}><Maximize size={14} /> To‘liq ekran</button>
+        </div>
+      )}
       <div className="runtop">
         <div>
           <span className="eyebrow">{attempt.mock_id ? 'REJALASHTIRILGAN MOCK' : 'AMALIY REJIM'}</span>
@@ -161,7 +248,8 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
                 <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}kamida {task.min_words} so‘z · avtomatik taxmin + o‘qituvchi bahosi</span>
               </div>
               <RichText as="div" className="taskprompt" text={task.prompt} />
-              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder="Write your answer here…" spellCheck={false} />
+              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder="Write your answer here…"
+                spellCheck={false} autoCorrect="off" autoCapitalize="off" onPaste={(e) => { e.preventDefault(); setAlert('Writing’ga tashqaridan matn qo‘yib bo‘lmaydi — o‘zingiz yozing.'); }} onDrop={(e) => e.preventDefault()} />
               <div className="formfoot">
                 <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])} / {task.min_words} so‘z</small>
                 {tasks.indexOf(task) < tasks.length - 1
@@ -172,7 +260,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
           ) : q ? (
             <div className={'question big' + (passage?.section === 'reading' ? ' withpassage' : '')}>
               {passage?.section === 'reading' && <ReadingText passage={passage} />}
-              {passage?.section === 'listening' && <ListenPlayer passage={passage} storeKey={attempt.id} />}
+              {passage?.section === 'listening' && <ListenPlayer passage={passage} storeKey={attempt.id} maxPlays={attempt.kind === 'ielts' ? 1 : 2} />}
               <div className="qside">
               <div className="qmeta">
                 <span>SAVOL {idx + 1} / {flat.length}</span>
@@ -232,7 +320,8 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
             </div>
           ))}
           <div className="legend"><span><i className="done" /> javob</span><span><i className="flag" /> belgilangan</span><span><i /> bo‘sh</span></div>
-          <button className="ghost wide" onClick={onExit}>Keyinroq davom ettirish</button>
+          {leaves > 0 && <p className="leavesnote"><ShieldAlert size={13} /> Oynadan chiqishlar: {leaves}</p>}
+          <button className="ghost wide" onClick={() => { exitFullscreen(); onExit(); }}>Keyinroq davom ettirish</button>
         </aside>
       </div>
 

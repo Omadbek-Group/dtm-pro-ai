@@ -297,6 +297,62 @@ export function MyResults({ openAttempt, resume }) {
 const SUBJECTS = [['Ona tili', 'Ona tili'], ['Adabiyot', 'Adabiyot'], ['Ingliz tili', 'Ingliz tili'], ['Tarix', 'O‘zbekiston tarixi'],
   ['Matematika', 'Matematika'], ['Fizika', 'Fizika'], ['Kimyo', 'Kimyo'], ['Biologiya', 'Biologiya']];
 
+function WritingPractice({ notify, onSent }) {
+  const [prompts] = useLoad(() => call('/writing/prompts'));
+  const [pid, setPid] = useState('');
+  const [text, setText] = useState('');
+  const [started, setStarted] = useState(null);
+  const [now, setNow] = useState(Date.now());
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState(null);
+  useEffect(() => { if (!started) return undefined; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [started]);
+  const p = (prompts || []).find((x) => x.id === pid);
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const el = started ? Math.floor((now - started) / 1000) : 0;
+  const over = p && el > p.minutes * 60;
+  const groups = Array.from(new Set((prompts || []).map((x) => x.group)));
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await post('/writings', { subject: 'Ingliz tili', title: p.prompt, body: text, exam: p.exam, task: p.task, min_words: p.min_words });
+      setRes(r.auto); setText(''); setStarted(null); notify(r.message); onSent();
+    } catch (e) { notify(e.message, true); }
+    setBusy(false);
+  };
+  return (
+    <div className="panel">
+      <h3>Writing mashqi (IELTS / CEFR)</h3>
+      <p className="muted">Topshiriqni tanlang — taymer ishga tushadi. Yozib bo‘lgach darhol taxminiy band / ball va maslahatlar chiqadi, so‘ng o‘qituvchi tekshiradi.</p>
+      <div className="form narrow">
+        <label>Topshiriq<select value={pid} onChange={(e) => { setPid(e.target.value); setStarted(e.target.value ? Date.now() : null); setRes(null); }}>
+          <option value="">— tanlang —</option>
+          {groups.map((g) => (
+            <optgroup key={g} label={g}>
+              {prompts.filter((x) => x.group === g).map((x) => <option key={x.id} value={x.id}>{x.prompt.split('\n')[0].slice(0, 90)}…</option>)}
+            </optgroup>
+          ))}
+        </select></label>
+        {p && (
+          <>
+            <RichTextBox text={p.prompt} />
+            <textarea rows={14} value={text} onChange={(e) => setText(e.target.value)} placeholder="Write your answer here…" spellCheck={false}
+              onPaste={(e) => { e.preventDefault(); notify('Mashqda matnni o‘zingiz yozing — tashqaridan qo‘yib bo‘lmaydi.', true); }} />
+            <div className="formfoot">
+              <small className={words < p.min_words ? 'warn' : ''}>{words} / {p.min_words} so‘z · <span className={over ? 'warn' : ''}>{String(Math.floor(el / 60)).padStart(2, '0')}:{String(el % 60).padStart(2, '0')} / {p.minutes}:00</span></small>
+              <button className="primary" disabled={busy || words < 20} onClick={send}>{busy ? 'Baholanmoqda…' : 'Topshirish va baho olish'}</button>
+            </div>
+          </>
+        )}
+      </div>
+      {res && <AutoEstimate auto={res} kind={p?.exam || 'ielts'} />}
+    </div>
+  );
+}
+
+function RichTextBox({ text }) {
+  return <div className="taskprompt">{text}</div>;
+}
+
 export function StudentWritings({ notify }) {
   const [list, reload] = useLoad(() => call('/writings'));
   const [f, setF] = useState({ subject: SUBJECTS[0][0], title: '', body: '' });
@@ -322,8 +378,9 @@ export function StudentWritings({ notify }) {
   };
   return (
     <>
+      <WritingPractice notify={notify} onSent={reload} />
       <div className="panel">
-        <h3>Yozma ish topshirish</h3>
+        <h3>Yozma ish topshirish (istalgan fan)</h3>
         <p className="muted">Insho, esse yoki masala yechimini shu yerga yozing <b>yoki</b> fayl yuklang: Word (.docx), PDF, .txt yoki qo‘lda yozilgan ishning surati (JPG/PNG). Yozilgan matn darhol avtomatik baholanadi (taxminiy), so‘ng o‘qituvchi tekshirib yakuniy ball qo‘yadi.</p>
         <form onSubmit={send} className="form narrow">
           <div className="row2">

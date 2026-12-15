@@ -106,7 +106,7 @@ export function TeacherResults({ openAttempt, notify }) {
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
                       <td>{r.rasch_ball != null ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
                         <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>
-                      <td>{r.minutes ? r.minutes + ' daq.' : '—'}</td>
+                      <td>{r.minutes ? r.minutes + ' daq.' : '—'}{r.leaves > 0 && <><br /><small className="leavechip" title="Imtihon oynasidan chiqishlar">⚠ {r.leaves} chiqish</small></>}</td>
                       <td>{fmtDate(r.submitted_at)}</td>
                       <td className="nowrap">
                         <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)}>Bloklar</button>{' · '}

@@ -41,7 +41,7 @@ export function TeacherLive({ openAttempt }) {
                     <tr key={a.id}>
                       <td><b>{a.student_name}</b><br /><small className="muted">{a.group_name || '—'} · boshladi {fmtDate(a.started_at)}</small></td>
                       <td>{a.title}{a.mock_id ? <Badge color="indigo">mock</Badge> : null}</td>
-                      <td><Badge color="gray">{a.variant_code || '—'}</Badge></td>
+                      <td><Badge color="gray">{a.variant_code || '—'}</Badge>{a.leaves > 0 && <><br /><small className="leavechip" title="Imtihon oynasidan chiqishlar">⚠ {a.leaves} marta chiqdi</small></>}</td>
                       <td><div className="cellbar">{a.answered}/{a.total}<Bar value={a.total ? (a.answered / a.total) * 100 : 0} /></div></td>
                       <td><div className="blockchips">{a.blocks.map((b) => <span key={b.name}>{b.name}: <b>{b.answered}/{b.total}</b></span>)}</div></td>
                       <td><b className={left < 600 ? 'danger' : ''}>{mmss(left)}</b></td>
