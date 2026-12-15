@@ -1,0 +1,322 @@
+import React, { useEffect, useState } from 'react';
+import {
+  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check,
+} from 'lucide-react';
+import { call, post } from '../api';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
+
+export function useLoad(fn, deps = []) {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState('');
+  const reload = () => fn().then(setData).catch((e) => setErr(e.message));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { reload(); }, deps);
+  return [data, reload, err];
+}
+
+export function StudentHome({ user, nav }) {
+  const [sum] = useLoad(() => call('/me/summary'));
+  const [mocks] = useLoad(() => call('/mocks'));
+  const [rasch] = useLoad(() => call('/rasch/me'));
+  const open = (mocks || []).filter((m) => m.state === 'open' || m.state === 'upcoming').slice(0, 3);
+
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <span className="pill">SALOM, {user.name.split(' ')[0].toUpperCase()}!</span>
+          <h1>Bugun bir qadam<br /><em>oldinga.</em></h1>
+          <p>DTM mock, CEFR yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.</p>
+          <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash →</button>
+        </div>
+        <div className="heroart">
+          <div className="orbit">✦</div>
+          <div className="book"><Trophy size={72} /></div>
+          <div className="float f1">✓ 189 ballik tizim</div>
+          <div className="float f2">A1 → C1</div>
+        </div>
+      </section>
+
+      <div className="stats">
+        <Stat icon={ClipboardList} label="Topshirilgan imtihonlar" value={sum?.attempts ?? '…'} />
+        <Stat icon={Target} tone="green" label="O‘rtacha natija" value={sum?.average != null ? sum.average + '%' : '—'} />
+        <Stat icon={Hourglass} tone="amber" label="Natija kutilmoqda" value={sum?.awaiting_results ?? '…'} hint="rejalashtirilgan mocklar" />
+        <Stat icon={PenLine} tone="orange" label="Tekshiruvdagi yozma ishlar" value={sum?.pending_writings ?? '…'} />
+      </div>
+
+      <div className="twocol">
+        <div className="panel">
+          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('mocks')}>Barchasi →</button></div>
+          {open.length ? open.map((m) => (
+            <div className="minirow" key={m.id}>
+              <div>
+                <b>{m.title}</b>
+                <p>{fmtDate(m.starts_at)} · Natija: {fmtDate(m.results_at)}</p>
+              </div>
+              <Badge color={STATE[m.state][1]}>{m.registered ? (m.paid ? 'Yozilgansiz' : 'To‘lov kutilmoqda') : STATE[m.state][0]}</Badge>
+            </div>
+          )) : <Empty>Ochiq mock yo‘q.</Empty>}
+        </div>
+        <div className="panel">
+          <h3>So‘nggi natijalar dinamikasi</h3>
+          {sum?.trend?.length ? (
+            <div className="trend">
+              {sum.trend.map((t) => (
+                <div key={t.id} className="trendbar" title={`${t.title}: ${t.percent}%`}>
+                  <i style={{ height: Math.max(4, t.percent) + '%' }} />
+                  <small>{Math.round(t.percent)}</small>
+                </div>
+              ))}
+            </div>
+          ) : <Empty>Birinchi imtihonni topshiring — natijalar shu yerda grafikda ko‘rinadi.</Empty>}
+        </div>
+      </div>
+
+      <div className="info">
+        <div>
+          <h3>Rasch tahlili (tajriba)</h3>
+          <p>{rasch?.available ? `Oxirgi imtihon (${rasch.attempt_title}) bo‘yicha qobiliyat ko‘rsatkichi: θ = ${rasch.theta} logit. ${rasch.note}` : rasch?.message || 'Ma’lumot yig‘ilmoqda…'}</p>
+        </div>
+        <Brain size={34} />
+      </div>
+    </>
+  );
+}
+
+export function ExamsPage({ startExam }) {
+  const [f] = useLoad(() => call('/formats'));
+  const [pair, setPair] = useState('Kimyo|Biologiya');
+  const [busy, setBusy] = useState('');
+  const go = async (body, key) => { setBusy(key); await startExam(body); setBusy(''); };
+
+  if (!f) return <p className="muted">Yuklanmoqda…</p>;
+  return (
+    <>
+      <p className="muted">Amaliy rejim — bepul, cheklanmagan, natija va xatolar tahlili darhol ko‘rinadi. Rejalashtirilgan (reytingli) mocklar “Mock imtihonlar” bo‘limida.</p>
+      <div className="examgrid">
+        <div className="examcard wide2">
+          <div className="featureicon purple"><ClipboardList /></div>
+          <div className="ecbody">
+            <h3>DTM mock imtihoni</h3>
+            <p>{f.dtm.questions} savol · {f.dtm.duration / 60} soat · maksimal {f.dtm.max_score} ball</p>
+            <div className="blockchips">
+              {f.dtm.blocks.map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
+            </div>
+            <label className="inline">Fan juftligi (1-fan + 2-fan):
+              <select value={pair} onChange={(e) => setPair(e.target.value)}>
+                {f.dtm.pairs.map((p) => <option key={p.value} value={p.value} disabled={!p.available}>{p.label}{p.available ? '' : ' (savollar yetarli emas)'}</option>)}
+              </select>
+            </label>
+          </div>
+          <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {busy === 'dtm' ? 'Tayyorlanmoqda…' : 'Boshlash'}</button>
+        </div>
+
+        <div className="examcard">
+          <div className="featureicon teal"><Languages /></div>
+          <div className="ecbody">
+            <h3>CEFR mock · Ingliz tili</h3>
+            <p>{f.cefr.questions} savol + Writing · {f.cefr.duration} daqiqa</p>
+            <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
+          </div>
+          <button className="primary" disabled={!!busy || !f.cefr.available} onClick={() => go({ kind: 'cefr' }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
+        </div>
+
+        {f.subject.subjects.map((s) => (
+          <div className="examcard" key={s.value}>
+            <div className={'featureicon ' + (s.value === 'Kimyo' ? 'orange' : 'green')}>{s.value === 'Kimyo' ? <FlaskConical /> : <Dna />}</div>
+            <div className="ecbody">
+              <h3>{s.label} fan mocki</h3>
+              <p>{f.subject.questions} savol · {f.subject.duration} daqiqa · Milliy sertifikat uslubi</p>
+              <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
+            </div>
+            <button className="primary" disabled={!!busy || !s.available} onClick={() => go({ kind: 'subject', subject: s.value }, s.value)}><Play size={15} /> {busy === s.value ? '…' : 'Boshlash'}</button>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function RankingModal({ mockId, onClose, openAttempt }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  useEffect(() => { call(`/mocks/${mockId}/ranking`).then(setD).catch((e) => setErr(e.message)); }, [mockId]);
+  return (
+    <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal widemodal">
+        <h2>Reyting{d && ': ' + d.mock.title}</h2>
+        {err && <p className="error">{err}</p>}
+        {d && (d.rows.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>#</th><th>O‘quvchi</th><th>Guruh</th><th>Ball</th><th>Foiz</th><th>Daraja</th>{openAttempt && <th></th>}</tr></thead>
+              <tbody>
+                {d.rows.map((r) => (
+                  <tr key={r.id} className={r.me ? 'me' : ''}>
+                    <td><b>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</b></td>
+                    <td>{r.name}{r.me && ' (siz)'}</td>
+                    <td>{r.group_name || '—'}</td>
+                    <td><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</td>
+                    <td>{r.percent}%</td>
+                    <td><Badge color={levelTone(d.mock.kind, r.level)}>{r.level}</Badge></td>
+                    {openAttempt && <td><button className="link" onClick={() => { onClose(); openAttempt(r.id); }}>Ko‘rish</button></td>}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Hali hech kim topshirmagan.</Empty>)}
+        <div className="modalbtns"><button className="ghost" onClick={onClose}>Yopish</button></div>
+      </div>
+    </div>
+  );
+}
+
+export function StudentMocks({ startExam, openAttempt, notify }) {
+  const [mocks, reload] = useLoad(() => call('/mocks'));
+  const [rank, setRank] = useState(null);
+  const register = async (m) => {
+    try { notify((await post(`/mocks/${m.id}/register`)).message); reload(); } catch (e) { notify(e.message, true); }
+  };
+  if (!mocks) return <p className="muted">Yuklanmoqda…</p>;
+  return (
+    <>
+      <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
+      <div className="mocklist">
+        {mocks.map((m) => {
+          const done = m.attempt?.status === 'submitted';
+          const inprog = m.attempt?.status === 'in_progress';
+          return (
+            <div className="mockitem" key={m.id}>
+              <div className="mihead">
+                <Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge>
+                <Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge>
+              </div>
+              <h3>{m.title}</h3>
+              <dl>
+                <dt>Boshlanadi</dt><dd>{fmtDate(m.starts_at)}</dd>
+                <dt>Tugaydi</dt><dd>{fmtDate(m.ends_at)}</dd>
+                <dt>Natija e’lon qilinadi</dt><dd><b>{fmtDate(m.results_at)}</b></dd>
+                <dt>Davomiyligi</dt><dd>{m.duration} daqiqa</dd>
+                <dt>Narxi</dt><dd>{fmtMoney(m.price)}</dd>
+              </dl>
+              <div className="miactions">
+                {done ? (
+                  <>
+                    <span className="okline"><Check size={15} /> Topshirdingiz</span>
+                    <button className="ghost sm" onClick={() => openAttempt(m.attempt.id)}>Natija</button>
+                    {m.state === 'results' && <button className="ghost sm" onClick={() => setRank(m.id)}>Reyting</button>}
+                  </>
+                ) : !m.registered ? (
+                  m.state === 'waiting_results' || m.state === 'results'
+                    ? <span className="muted">Muddati tugagan</span>
+                    : <button className="primary sm" onClick={() => register(m)}>Ro‘yxatdan o‘tish</button>
+                ) : !m.paid ? (
+                  <span className="pendingline">To‘lov tasdiqlanishi kutilmoqda ({fmtMoney(m.price)})</span>
+                ) : m.state === 'upcoming' ? (
+                  <span className="okline"><Check size={15} /> Yozilgansiz — {fmtDate(m.starts_at)} da ochiladi</span>
+                ) : m.state === 'open' ? (
+                  <button className="primary sm" onClick={() => startExam({ mock_id: m.id })}><Play size={14} /> {inprog ? 'Davom ettirish' : 'Boshlash'}</button>
+                ) : <span className="muted">Muddati tugagan</span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {rank && <RankingModal mockId={rank} onClose={() => setRank(null)} />}
+    </>
+  );
+}
+
+export function MyResults({ openAttempt, resume }) {
+  const [rows] = useLoad(() => call('/me/attempts'));
+  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  if (!rows.length) return <Empty>Hali imtihon topshirmagansiz.</Empty>;
+  return (
+    <div className="panel">
+      <div className="tablewrap">
+        <table className="table">
+          <thead><tr><th>Imtihon</th><th>Sana</th><th>Natija</th><th>Daraja</th><th></th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <td><b>{r.title}</b><br /><small className="muted">{r.mock_id ? 'Rejalashtirilgan mock' : 'Amaliy'}</small></td>
+                <td>{fmtDate(r.submitted_at || r.started_at)}</td>
+                <td>
+                  {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
+                    : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}</span>
+                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
+                </td>
+                <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
+                <td>
+                  {r.status === 'in_progress'
+                    ? <button className="primary sm" onClick={() => resume(r.id)}>Davom ettirish</button>
+                    : <button className="ghost sm" onClick={() => openAttempt(r.id)}>{r.hidden ? 'Holat' : 'Tahlil'}</button>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+const SUBJECTS = ['Ona tili', 'Adabiyot', 'O‘zbekiston tarixi', 'Kimyo', 'Biologiya', 'Ingliz tili'];
+
+export function StudentWritings({ notify }) {
+  const [list, reload] = useLoad(() => call('/writings'));
+  const [f, setF] = useState({ subject: SUBJECTS[0], title: '', body: '' });
+  const send = async (e) => {
+    e.preventDefault();
+    try { await post('/writings', f); setF({ ...f, title: '', body: '' }); notify('Yozma ish o‘qituvchiga yuborildi.'); reload(); } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <>
+      <div className="panel">
+        <h3>Yozma ish topshirish</h3>
+        <p className="muted">Insho, esse yoki masala yechimini yozing. O‘qituvchi 100 ballik tizimda baholab, izoh qoldiradi.</p>
+        <form onSubmit={send} className="form narrow">
+          <div className="row2">
+            <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{SUBJECTS.map((s) => <option key={s}>{s}</option>)}</select></label>
+            <label>Mavzu<input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Ona tilining jamiyatdagi o‘rni" /></label>
+          </div>
+          <label>Javob<textarea required minLength={10} rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} placeholder="Javobingizni shu yerga yozing…" /></label>
+          <div className="formfoot"><small>{f.body.length} belgi</small><button className="primary">O‘qituvchiga yuborish</button></div>
+        </form>
+      </div>
+      <div className="panel">
+        <h3>Mening yozma ishlarim</h3>
+        {list?.length ? list.map((w) => (
+          <div className="writingrow" key={w.id}>
+            <div>
+              <b>{w.title}</b>
+              <p>{w.subject} · {fmtDate(w.created_at)}</p>
+              <p>{w.status === 'checked' ? 'Izoh: ' + (w.feedback || 'izoh berilmagan') : 'O‘qituvchi tekshiruvi kutilmoqda'}</p>
+            </div>
+            <div className="grade">{w.status === 'checked' ? `${w.score}/100` : <Badge color="amber">Kutilmoqda</Badge>}</div>
+          </div>
+        )) : <Empty>Hozircha yuborilgan ish yo‘q.</Empty>}
+      </div>
+    </>
+  );
+}
+
+export function PricingPage() {
+  const [d] = useLoad(() => call('/public/overview'));
+  return (
+    <>
+      <div className="plans">
+        {(d?.plans || []).map((p) => (
+          <div className={'plan ' + (p.highlight ? 'hot' : '')} key={p.id}>
+            {p.highlight ? <span className="hotlabel">Eng ommabop</span> : null}
+            <h3>{p.name}</h3>
+            <div className="price">{Number(p.price).toLocaleString('ru-RU')}<small> so‘m {p.period && '/ ' + p.period}</small></div>
+            <ul>{p.features.map((x) => <li key={x}><Check size={14} /> {x}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+      <div className="info"><div><h3>To‘lov qanday amalga oshiriladi?</h3><p>Mockka ro‘yxatdan o‘ting, so‘ng to‘lovni o‘quv markaz administratoriga naqd yoki karta orqali qiling. Administrator to‘lovni tasdiqlagach, mock “Boshlash” tugmasi ochiladi.</p></div></div>
+    </>
+  );
+}

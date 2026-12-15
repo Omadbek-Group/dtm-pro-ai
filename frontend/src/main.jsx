@@ -1,0 +1,191 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
+  Users, Database, LayoutDashboard, Menu,
+} from 'lucide-react';
+import './style.css';
+import { call, post, getToken, setToken } from './api';
+import Landing from './pages/Landing';
+import ExamRunner from './pages/ExamRunner';
+import ResultView from './pages/ResultView';
+import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage } from './pages/Student';
+import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
+
+const STUDENT_NAV = [
+  ['home', 'Bosh sahifa', BarChart3],
+  ['exams', 'Imtihon topshirish', ClipboardList],
+  ['mocks', 'Mock imtihonlar', CalendarClock],
+  ['results', 'Natijalarim', Trophy],
+  ['writing', 'Yozma ishlar', PenLine],
+  ['pricing', 'Narxlar', Wallet],
+];
+const TEACHER_NAV = [
+  ['t_home', 'Boshqaruv paneli', LayoutDashboard],
+  ['t_results', 'Natijalar', Trophy],
+  ['t_mocks', 'Mock va to‘lovlar', CalendarClock],
+  ['t_writings', 'Yozma ishlar', PenLine],
+  ['t_students', 'O‘quvchilar', Users],
+  ['t_questions', 'Savollar bazasi', Database],
+  ['t_plans', 'Narxlar', Wallet],
+];
+const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
+TITLES.home = 'Umumiy ko‘rinish';
+
+function App() {
+  const [user, setUser] = useState(null);
+  const [booting, setBooting] = useState(!!getToken());
+  const [page, setPage] = useState('home');
+  const [attempt, setAttempt] = useState(null); // davom etayotgan imtihon
+  const [result, setResult] = useState(null); // ko‘rilayotgan natija
+  const [notice, setNotice] = useState(null);
+  const [menu, setMenu] = useState(false);
+
+  const notify = useCallback((text, error = false) => setNotice({ text, error }), []);
+
+  useEffect(() => {
+    if (!getToken()) return;
+    call('/auth/me')
+      .then((u) => { setUser(u); setPage(u.role === 'teacher' ? 't_home' : 'home'); })
+      .catch(() => setToken(null))
+      .finally(() => setBooting(false));
+  }, []);
+
+  useEffect(() => {
+    if (!notice || notice.error) return;
+    const t = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  const onAuth = (u) => {
+    setUser(u);
+    setPage(u.role === 'teacher' ? 't_home' : 'home');
+    window.scrollTo(0, 0);
+  };
+
+  const logout = async () => {
+    try { await post('/auth/logout'); } catch { /* token allaqachon yaroqsiz */ }
+    setToken(null);
+    setUser(null);
+    setAttempt(null);
+    setResult(null);
+    setPage('home');
+  };
+
+  const nav = (id) => {
+    setPage(id);
+    setResult(null);
+    setNotice(null);
+    setMenu(false);
+    window.scrollTo(0, 0);
+  };
+
+  const startExam = async (body) => {
+    try {
+      const a = await post('/attempts/start', body);
+      if (a.status === 'in_progress') setAttempt(a);
+      else setResult(a);
+    } catch (e) {
+      notify(e.message, true);
+    }
+  };
+
+  const openAttempt = async (id) => {
+    try {
+      const a = await call('/attempts/' + id);
+      if (a.status === 'in_progress' && user.role === 'student') setAttempt(a);
+      else { setResult(a); window.scrollTo(0, 0); }
+    } catch (e) {
+      notify(e.message, true);
+    }
+  };
+
+  if (booting) return <div className="boot"><GraduationCap size={36} /></div>;
+  if (!user) return <Landing onAuth={onAuth} />;
+
+  if (attempt) {
+    return (
+      <ExamRunner
+        key={attempt.id}
+        attempt={attempt}
+        onExit={() => {
+          setAttempt(null);
+          nav('results');
+          notify('Javoblaringiz saqlandi. “Natijalarim” bo‘limidan davom ettirasiz — taymer to‘xtamaydi.');
+        }}
+        onFinish={(r) => { setAttempt(null); setResult(r); window.scrollTo(0, 0); }}
+      />
+    );
+  }
+
+  const NAV = user.role === 'teacher' ? TEACHER_NAV : STUDENT_NAV;
+
+  return (
+    <div className="app">
+      <aside className={'sidebar ' + (menu ? 'open' : '')}>
+        <div className="brand">
+          <div className="brandicon"><GraduationCap /></div>
+          <div><b>DTM PRO <span>AI</span></b><small>DTM · CEFR · MOCK</small></div>
+        </div>
+        <div className="profile">
+          <div className="avatar">{user.name[0]}</div>
+          <div><b>{user.name}</b><small>{user.role === 'teacher' ? 'O‘qituvchi / administrator' : `O‘quvchi${user.group_name ? ' · ' + user.group_name : ''}`}</small></div>
+        </div>
+        <div className="navlabel">ASOSIY MENYU</div>
+        {NAV.map(([id, label, Icon]) => (
+          <button key={id} onClick={() => nav(id)} className={'navitem ' + (page === id && !result ? 'active' : '')}>
+            <Icon size={18} />{label}
+          </button>
+        ))}
+        <div className="sidebottom">
+          <div className="help"><Brain /><b>Bilim sari yo‘l</b><small>Har kuni oz-ozdan — natija albatta keladi.</small></div>
+          <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
+        </div>
+      </aside>
+      {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+
+      <main className="main">
+        <header>
+          <div className="hleft">
+            <button className="iconbtn burger" onClick={() => setMenu(!menu)} aria-label="Menyu"><Menu size={20} /></button>
+            <div>
+              <span className="eyebrow">{user.role === 'teacher' ? 'O‘QITUVCHI PANELI' : 'DTM TAYYORGARLIK PLATFORMASI'}</span>
+              <h2>{result ? 'Natija tahlili' : TITLES[page]}</h2>
+            </div>
+          </div>
+          <div className="headeruser"><span className="live" /> Tizim faol<div className="avatar small">{user.name[0]}</div></div>
+        </header>
+
+        {notice && (
+          <div className={'notice ' + (notice.error ? 'err' : '')}>
+            {notice.text}
+            <button onClick={() => setNotice(null)}>×</button>
+          </div>
+        )}
+
+        {result ? (
+          <ResultView result={result} onBack={() => { setResult(null); if (user.role === 'student') setPage('results'); }} />
+        ) : (
+          <>
+            {page === 'home' && <StudentHome user={user} nav={nav} />}
+            {page === 'exams' && <ExamsPage startExam={startExam} />}
+            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} />}
+            {page === 'results' && <MyResults openAttempt={openAttempt} resume={openAttempt} />}
+            {page === 'writing' && <StudentWritings notify={notify} />}
+            {page === 'pricing' && <PricingPage />}
+
+            {page === 't_home' && <TeacherHome nav={nav} />}
+            {page === 't_results' && <TeacherResults openAttempt={openAttempt} notify={notify} />}
+            {page === 't_mocks' && <TeacherMocks notify={notify} openAttempt={openAttempt} />}
+            {page === 't_writings' && <TeacherWritings notify={notify} />}
+            {page === 't_students' && <StudentsList />}
+            {page === 't_questions' && <QuestionBank notify={notify} />}
+            {page === 't_plans' && <PlansEditor notify={notify} />}
+          </>
+        )}
+      </main>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App />);

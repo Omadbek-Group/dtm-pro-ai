@@ -1,0 +1,69 @@
+import React from 'react';
+
+const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+
+export function fmtDate(s, withTime = true) {
+  if (!s) return '—';
+  const d = new Date(s);
+  if (Number.isNaN(d.getTime())) return s;
+  const date = `${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  if (!withTime) return date;
+  return `${date} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+export const fmtMoney = (n) => (n ? `${Number(n).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m` : 'Bepul');
+
+export const KIND = {
+  dtm: { label: 'DTM mock', color: 'indigo' },
+  cefr: { label: 'CEFR', color: 'teal' },
+  subject: { label: 'Fan mock', color: 'orange' },
+};
+
+export const STATE = {
+  upcoming: ['Tez kunda', 'gray'],
+  open: ['Topshirish ochiq', 'green'],
+  waiting_results: ['Natija kutilmoqda', 'amber'],
+  results: ['Natijalar e’lon qilindi', 'indigo'],
+};
+
+export function Badge({ color = 'gray', children }) {
+  return <span className={'badge ' + color}>{children}</span>;
+}
+
+export function Empty({ children }) {
+  return <div className="empty">{children}</div>;
+}
+
+export function Stat({ label, value, hint, icon: Icon, tone = 'indigo' }) {
+  return (
+    <div className="stat">
+      {Icon && (
+        <div className={'staticon ' + tone}>
+          <Icon size={19} />
+        </div>
+      )}
+      <div>
+        <small>{label}</small>
+        <b>{value ?? '—'}</b>
+        {hint && <span>{hint}</span>}
+      </div>
+    </div>
+  );
+}
+
+export function Bar({ value, max = 100, tone }) {
+  const p = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
+  const t = tone || (p >= 70 ? 'good' : p >= 45 ? 'mid' : 'low');
+  return (
+    <div className="bar">
+      <i className={t} style={{ width: p + '%' }} />
+    </div>
+  );
+}
+
+export function levelTone(kind, level) {
+  if (!level) return 'gray';
+  if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', A2: 'amber', A1: 'red' }[level] || 'gray';
+  if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
+  return { 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
+}

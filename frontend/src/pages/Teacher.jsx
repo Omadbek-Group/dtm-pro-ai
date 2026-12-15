@@ -1,0 +1,429 @@
+import React, { useState } from 'react';
+import {
+  Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity,
+} from 'lucide-react';
+import { call, post, put, del, download } from '../api';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
+import { useLoad, RankingModal } from './Student';
+
+const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
+
+export function TeacherHome({ nav }) {
+  const [s] = useLoad(() => call('/teacher/stats'));
+  if (!s) return <p className="muted">Yuklanmoqda…</p>;
+  return (
+    <>
+      <div className="stats">
+        <Stat icon={Users} label="O‘quvchilar" value={s.students} />
+        <Stat icon={ClipboardCheck} tone="green" label="Topshirilgan imtihonlar" value={s.attempts} hint={`${s.in_progress} ta hozir yechilmoqda`} />
+        <Stat icon={PenLine} tone="orange" label="Tekshirilmagan yozma ishlar" value={s.pending_writings} />
+        <Stat icon={Wallet} tone="amber" label="To‘lovi tasdiqlanmagan" value={s.unpaid} />
+      </div>
+      <div className="twocol">
+        <div className="panel">
+          <h3>Imtihon turlari bo‘yicha o‘rtacha</h3>
+          {Object.keys(s.by_kind).length ? Object.entries(s.by_kind).map(([k, v]) => (
+            <div className="kindrow" key={k}>
+              <span>{KIND[k]?.label || k} <small className="muted">({v.count} ta)</small></span>
+              <Bar value={v.avg} /><b>{v.avg}%</b>
+            </div>
+          )) : <Empty>Hali natija yo‘q.</Empty>}
+          <h3 className="mt">Fanlar kesimida (zaif fanlar yuqorida)</h3>
+          {s.subjects.length ? s.subjects.map((x) => (
+            <div className="kindrow" key={x.subject}>
+              <span>{x.subject}</span><Bar value={x.percent} /><b>{x.percent}%</b>
+            </div>
+          )) : <Empty>Ma’lumot yo‘q.</Empty>}
+        </div>
+        <div className="panel">
+          <div className="panelhead"><h3>Eng yaxshi o‘quvchilar</h3><button className="link" onClick={() => nav('t_results')}>Barcha natijalar →</button></div>
+          {s.top.length ? (
+            <table className="table compact">
+              <tbody>
+                {s.top.map((t, i) => (
+                  <tr key={t.name + i}><td><b>{i + 1}</b></td><td>{t.name}<br /><small className="muted">{t.group_name || '—'}</small></td><td>{t.n} ta</td><td><b>{t.avg}%</b></td></tr>
+                ))}
+              </tbody>
+            </table>
+          ) : <Empty>Hali natija yo‘q.</Empty>}
+          <div className="quick">
+            <button className="ghost" onClick={() => nav('t_mocks')}><Plus size={15} /> Yangi mock</button>
+            <button className="ghost" onClick={() => nav('t_writings')}><PenLine size={15} /> Yozma ishlarni tekshirish</button>
+            <button className="ghost" onClick={() => nav('t_questions')}><Database size={15} /> Savollar bazasi ({s.questions})</button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+export function TeacherResults({ openAttempt, notify }) {
+  const [kind, setKind] = useState('');
+  const [mockId, setMockId] = useState('');
+  const [q, setQ] = useState('');
+  const qs = () => new URLSearchParams(Object.entries({ kind, mock_id: mockId, q }).filter(([, v]) => v)).toString();
+  const [rows, reload] = useLoad(() => call('/teacher/results?' + qs()), [kind, mockId]);
+  const [mocks] = useLoad(() => call('/mocks'));
+  const [open, setOpen] = useState(null);
+
+  return (
+    <>
+      <div className="filters">
+        <select value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="cefr">CEFR</option><option value="subject">Fan mock</option>
+        </select>
+        <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
+          <option value="">Barcha (amaliy + mock)</option>
+          {(mocks || []).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
+        </select>
+        <form className="searchbox" onSubmit={(e) => { e.preventDefault(); reload(); }}>
+          <Search size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, login yoki guruh…" />
+        </form>
+        <button className="ghost" onClick={() => download('/teacher/results.csv?' + qs(), 'natijalar.csv').catch((e) => notify(e.message, true))}>
+          <Download size={15} /> Excel (CSV)
+        </button>
+      </div>
+      <div className="panel">
+        {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <React.Fragment key={r.id}>
+                    <tr>
+                      <td><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
+                      <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}</td>
+                      <td><b>{num(r.score)}</b> / {num(r.max_score)}</td>
+                      <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
+                      <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
+                      <td>{r.minutes ? r.minutes + ' daq.' : '—'}</td>
+                      <td>{fmtDate(r.submitted_at)}</td>
+                      <td className="nowrap">
+                        <button className="link" onClick={() => setOpen(open === r.id ? null : r.id)}>Bloklar</button>{' · '}
+                        <button className="link" onClick={() => openAttempt(r.id)}>Tahlil</button>
+                      </td>
+                    </tr>
+                    {open === r.id && (
+                      <tr className="subrow"><td colSpan={8}>
+                        <div className="blockchips">
+                          {r.breakdown.map((b) => <span key={b.name}>{b.name}: <b>{b.correct}/{b.total}</b> → {num(b.score)} ball</span>)}
+                        </div>
+                      </td></tr>
+                    )}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Natija topilmadi.</Empty>}
+      </div>
+    </>
+  );
+}
+
+const toLocal = (d) => {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+function MockForm({ onSaved, notify, pairs }) {
+  const base = new Date(); base.setDate(base.getDate() + 7); base.setHours(9, 0, 0, 0);
+  const end = new Date(base); end.setHours(12);
+  const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
+  const [f, setF] = useState({ title: '', kind: 'dtm', pair: 'Kimyo|Biologiya', subject: 'Kimyo', starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: 50000, location: 'Onlayn' });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const save = async (e) => {
+    e.preventDefault();
+    try { await post('/teacher/mocks', { ...f, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <form className="form panel" onSubmit={save}>
+      <h3>Yangi mock sessiyasi</h3>
+      <div className="row3">
+        <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
+        <label>Turi<select value={f.kind} onChange={set('kind')}><option value="dtm">DTM mock (90 savol)</option><option value="cefr">CEFR (Ingliz tili)</option><option value="subject">Fan mock (Kimyo/Biologiya)</option></select></label>
+        {f.kind === 'dtm' && <label>Fan juftligi<select value={f.pair} onChange={set('pair')}>{pairs.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
+        {f.kind === 'subject' && <label>Fan<select value={f.subject} onChange={set('subject')}><option>Kimyo</option><option>Biologiya</option></select></label>}
+        {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}
+      </div>
+      <div className="row3">
+        <label>Boshlanish<input type="datetime-local" required value={f.starts_at} onChange={set('starts_at')} /></label>
+        <label>Tugash (topshirish oxiri)<input type="datetime-local" required value={f.ends_at} onChange={set('ends_at')} /></label>
+        <label>Natija e’lon qilinadi<input type="datetime-local" required value={f.results_at} onChange={set('results_at')} /></label>
+      </div>
+      <div className="row3">
+        <label>Narxi (so‘m, 0 = bepul)<input type="number" min={0} step={1000} value={f.price} onChange={set('price')} /></label>
+        <label>Joy<input value={f.location} onChange={set('location')} placeholder="Onlayn yoki manzil" /></label>
+        <div className="formend"><button className="primary">Saqlash</button></div>
+      </div>
+    </form>
+  );
+}
+
+function Registrations({ mock, onClose, notify }) {
+  const [rows, reload] = useLoad(() => call(`/teacher/mocks/${mock.id}/registrations`));
+  const toggle = async (r) => {
+    try { await post(`/teacher/registrations/${r.id}/paid`, { paid: !r.paid }); reload(); } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal widemodal">
+        <h2>Ro‘yxatdan o‘tganlar: {mock.title}</h2>
+        <p className="muted">Narx: {fmtMoney(mock.price)}. To‘lovni qabul qilgach “Tasdiqlash”ni bosing — o‘quvchida “Boshlash” tugmasi ochiladi.</p>
+        {rows?.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh</th><th>Yozilgan</th><th>Holat</th><th>To‘lov</th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td><b>{r.name}</b><br /><small className="muted">{r.username}</small></td>
+                    <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{fmtDate(r.created_at)}</td>
+                    <td>{r.attempt_status === 'submitted' ? <Badge color="green">Topshirgan</Badge> : r.attempt_status ? <Badge color="amber">Yechmoqda</Badge> : '—'}</td>
+                    <td>{mock.price ? (
+                      <button className={r.paid ? 'ghost sm paid' : 'primary sm'} onClick={() => toggle(r)}>{r.paid ? '✓ To‘langan' : 'Tasdiqlash'}</button>
+                    ) : <Badge color="gray">Bepul</Badge>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Hali hech kim yozilmagan.</Empty>}
+        <div className="modalbtns"><button className="ghost" onClick={onClose}>Yopish</button></div>
+      </div>
+    </div>
+  );
+}
+
+export function TeacherMocks({ notify, openAttempt }) {
+  const [mocks, reload] = useLoad(() => call('/mocks'));
+  const [fmt] = useLoad(() => call('/formats'));
+  const [showForm, setShowForm] = useState(false);
+  const [regs, setRegs] = useState(null);
+  const [rank, setRank] = useState(null);
+  const remove = async (m) => {
+    if (!window.confirm(`“${m.title}” o‘chirilsinmi?`)) return;
+    try { await del(`/teacher/mocks/${m.id}`); notify('Mock o‘chirildi.'); reload(); } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <>
+      <div className="panelhead">
+        <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana.</p>
+        <button className="primary" onClick={() => setShowForm(!showForm)}><Plus size={15} /> {showForm ? 'Yopish' : 'Yangi mock'}</button>
+      </div>
+      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
+      <div className="panel">
+        {mocks?.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>Mock</th><th>Topshirish vaqti</th><th>Natija e’loni</th><th>Narx</th><th>Ishtirokchilar</th><th>Holat</th><th></th></tr></thead>
+              <tbody>
+                {mocks.map((m) => (
+                  <tr key={m.id}>
+                    <td><b>{m.title}</b><br /><Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge> <small className="muted">{m.duration} daq. · {m.location}</small></td>
+                    <td>{fmtDate(m.starts_at)}<br /><small className="muted">→ {fmtDate(m.ends_at)}</small></td>
+                    <td><b>{fmtDate(m.results_at)}</b></td>
+                    <td>{fmtMoney(m.price)}</td>
+                    <td>{m.registrations} yozilgan · {m.submitted} topshirgan{m.unpaid ? <><br /><Badge color="amber">{m.unpaid} ta to‘lov kutilmoqda</Badge></> : null}</td>
+                    <td><Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge></td>
+                    <td className="nowrap">
+                      <button className="link" onClick={() => setRegs(m)}>Ro‘yxat</button>{' · '}
+                      <button className="link" onClick={() => setRank(m.id)}>Reyting</button>{' · '}
+                      <button className="iconbtn" title="O‘chirish" onClick={() => remove(m)}><Trash2 size={15} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Mock yo‘q. “Yangi mock” tugmasi bilan yarating.</Empty>}
+      </div>
+      {regs && <Registrations mock={regs} notify={notify} onClose={() => { setRegs(null); reload(); }} />}
+      {rank && <RankingModal mockId={rank} onClose={() => setRank(null)} openAttempt={openAttempt} />}
+    </>
+  );
+}
+
+export function TeacherWritings({ notify }) {
+  const [list, reload] = useLoad(() => call('/writings'));
+  const [draft, setDraft] = useState({});
+  const [tab, setTab] = useState('pending');
+  const save = async (id) => {
+    const d = draft[id] || {};
+    try {
+      await post(`/writings/${id}/grade`, { score: Number(d.score), feedback: d.feedback || '' });
+      notify('Baho saqlandi.');
+      reload();
+    } catch (e) { notify(e.message, true); }
+  };
+  const shown = (list || []).filter((w) => (tab === 'pending' ? w.status === 'pending' : w.status === 'checked'));
+  return (
+    <div className="panel">
+      <div className="panelhead">
+        <h3>Yozma ishlar</h3>
+        <div className="seg">
+          <button className={tab === 'pending' ? 'on' : ''} onClick={() => setTab('pending')}>Tekshirilmagan ({(list || []).filter((w) => w.status === 'pending').length})</button>
+          <button className={tab === 'checked' ? 'on' : ''} onClick={() => setTab('checked')}>Tekshirilgan</button>
+        </div>
+      </div>
+      {shown.length ? shown.map((w) => {
+        const d = draft[w.id] || {};
+        return (
+          <div className="teacherwork" key={w.id}>
+            <div className="workhead">
+              <div>
+                <b>{w.title}</b>
+                <p>{w.student_name}{w.group_name && ' · ' + w.group_name} · {w.subject} · {fmtDate(w.created_at)}</p>
+              </div>
+              <div>{w.kind === 'cefr' && <Badge color="teal">CEFR Writing</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
+            </div>
+            <div className="workbody">{w.body}</div>
+            {w.status !== 'checked' ? (
+              <div className="grading">
+                <label>Ball (0–100)<input type="number" min={0} max={100} value={d.score ?? ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, score: e.target.value } })} /></label>
+                <label>Izoh<textarea rows={2} value={d.feedback || ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, feedback: e.target.value } })} placeholder="Kuchli tomonlari va tuzatish kerak bo‘lgan jihatlar…" /></label>
+                <button className="primary" disabled={d.score === undefined || d.score === ''} onClick={() => save(w.id)}>Saqlash</button>
+              </div>
+            ) : <div className="graded">Bahosi: <b>{w.score}/100</b>{w.feedback && ' · ' + w.feedback}</div>}
+          </div>
+        );
+      }) : <Empty>{tab === 'pending' ? 'Tekshiriladigan ish yo‘q.' : 'Tekshirilgan ish yo‘q.'}</Empty>}
+    </div>
+  );
+}
+
+export function QuestionBank({ notify }) {
+  const [subject, setSubject] = useState('Kimyo');
+  const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject)), [subject]);
+  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0 };
+  const [f, setF] = useState(null);
+  const subjects = Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...Object.keys(d?.subjects || {})]));
+
+  const save = async (e) => {
+    e.preventDefault();
+    try { await post('/teacher/questions', { ...f, difficulty: Number(f.difficulty) }); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic }); reload(); } catch (er) { notify(er.message, true); }
+  };
+  const remove = async (id) => {
+    if (!window.confirm('Savol o‘chirilsinmi?')) return;
+    await del('/teacher/questions/' + id); reload();
+  };
+
+  return (
+    <>
+      <div className="filters">
+        <div className="seg wrap">
+          {subjects.map((s) => <button key={s} className={s === subject ? 'on' : ''} onClick={() => setSubject(s)}>{s === 'Tarix' ? 'O‘zb. tarixi' : s} <small>{d?.subjects?.[s] || 0}</small></button>)}
+        </div>
+        <button className="primary" onClick={() => setF(f ? null : { ...empty })}><Plus size={15} /> {f ? 'Yopish' : 'Savol qo‘shish'}</button>
+      </div>
+      <p className="muted small">DTM mock uchun har bir mutaxassislik fanida kamida 10 ta (to‘liq format uchun 30 ta), majburiy fanlarda 10 tadan savol bo‘lishi kerak. Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi.</p>
+      {f && (
+        <form className="form panel" onSubmit={save}>
+          <div className="row3">
+            <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
+            <label>Mavzu<input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Masalan: Organik kimyo" /></label>
+            <label>Qiyinlik (−3 oson … +3 qiyin)<input type="number" step="0.1" min={-4} max={4} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })} /></label>
+          </div>
+          <label>Savol matni<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
+          <div className="optedit">
+            {f.options.map((o, i) => {
+              const L = String.fromCharCode(65 + i);
+              return (
+                <label key={L} className={f.answer === L ? 'right' : ''}>
+                  <span><input type="radio" name="ans" checked={f.answer === L} onChange={() => setF({ ...f, answer: L })} /> {L} variant {f.answer === L && '(to‘g‘ri)'}</span>
+                  <input required value={o} onChange={(e) => { const opts = [...f.options]; opts[i] = e.target.value; setF({ ...f, options: opts }); }} />
+                </label>
+              );
+            })}
+          </div>
+          <div className="formfoot"><small>To‘g‘ri javobni radio tugma bilan belgilang.</small><button className="primary">Saqlash</button></div>
+        </form>
+      )}
+      <div className="panel">
+        {d?.questions?.length ? d.questions.map((q, i) => (
+          <div className="qrow" key={q.id}>
+            <span className="qn">{i + 1}</span>
+            <div>
+              <p>{q.prompt}</p>
+              <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> {o}</span>; })}</div>
+              <small className="muted">{q.topic}{q.level && ' · ' + q.level} · qiyinlik {q.difficulty}</small>
+            </div>
+            <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
+          </div>
+        )) : <Empty>Bu fanda savol yo‘q.</Empty>}
+      </div>
+    </>
+  );
+}
+
+export function PlansEditor({ notify }) {
+  const [plans, reload] = useLoad(() => call('/public/overview').then((d) => d.plans));
+  const [edit, setEdit] = useState({});
+  const save = async (p) => {
+    const e = edit[p.id];
+    try {
+      await put('/teacher/plans/' + p.id, { name: e.name, price: Number(e.price), period: e.period, features: e.features.split('\n'), highlight: e.highlight });
+      notify('Tarif saqlandi.');
+      setEdit({ ...edit, [p.id]: undefined });
+      reload();
+    } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <>
+      <p className="muted">Bu narxlar bosh sahifadagi “Narxlar” bo‘limida ko‘rinadi. Har bir mock narxi “Mock imtihonlar” bo‘limida alohida belgilanadi.</p>
+      <div className="plans">
+        {(plans || []).map((p) => {
+          const e = edit[p.id];
+          return (
+            <div className={'plan ' + (p.highlight ? 'hot' : '')} key={p.id}>
+              {e ? (
+                <div className="form">
+                  <label>Nomi<input value={e.name} onChange={(x) => setEdit({ ...edit, [p.id]: { ...e, name: x.target.value } })} /></label>
+                  <label>Narx (so‘m)<input type="number" min={0} step={1000} value={e.price} onChange={(x) => setEdit({ ...edit, [p.id]: { ...e, price: x.target.value } })} /></label>
+                  <label>Davr<input value={e.period} onChange={(x) => setEdit({ ...edit, [p.id]: { ...e, period: x.target.value } })} /></label>
+                  <label>Imkoniyatlar (har qatorda bittadan)<textarea rows={5} value={e.features} onChange={(x) => setEdit({ ...edit, [p.id]: { ...e, features: x.target.value } })} /></label>
+                  <label className="check"><input type="checkbox" checked={e.highlight} onChange={(x) => setEdit({ ...edit, [p.id]: { ...e, highlight: x.target.checked } })} /> “Eng ommabop” belgisi</label>
+                  <button className="primary" onClick={() => save(p)}>Saqlash</button>
+                </div>
+              ) : (
+                <>
+                  <h3>{p.name}</h3>
+                  <div className="price">{Number(p.price).toLocaleString('ru-RU')}<small> so‘m {p.period && '/ ' + p.period}</small></div>
+                  <ul>{p.features.map((x) => <li key={x}>{x}</li>)}</ul>
+                  <button className={p.highlight ? 'lightbtn wide' : 'ghost wide'} onClick={() => setEdit({ ...edit, [p.id]: { ...p, features: p.features.join('\n'), highlight: !!p.highlight } })}>Tahrirlash</button>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+export function StudentsList() {
+  const [rows] = useLoad(() => call('/teacher/students'));
+  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  return (
+    <div className="panel">
+      {rows.length ? (
+        <div className="tablewrap">
+          <table className="table">
+            <thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td><b>{r.name}</b><br /><small className="muted">{r.username}</small></td>
+                  <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{r.attempts}</td>
+                  <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
+                  <td>{r.last ? fmtDate(r.last) : <span className="muted"><Activity size={13} /> hali yo‘q</span>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <Empty>O‘quvchi yo‘q.</Empty>}
+    </div>
+  );
+}
