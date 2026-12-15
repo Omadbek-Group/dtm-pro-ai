@@ -160,6 +160,7 @@ def seed(c: sqlite3.Connection) -> None:
 
 
 def init_db() -> None:
+    os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
     with db() as c:
         c.executescript(SCHEMA)
         seed(c)
