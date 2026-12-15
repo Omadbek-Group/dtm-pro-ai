@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio } from 'lucide-react';
 import { call, post, del } from '../api';
-import { Badge, Bar, Empty, fmtDate } from '../ui';
+import { Badge, Bar, Empty, fmtDate, RichText } from '../ui';
 import { useLoad } from './Student';
 
 const L = (i) => String.fromCharCode(65 + i);
@@ -193,7 +193,7 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
         Savollar <b>«1. Savol matni»</b>, variantlar <b>«A) …  B) …»</b> ko‘rinishida bo‘lsin. To‘g‘ri javob: savol ostida <b>«Javob: B»</b>,
         variant oldida <b>«*B)»</b>, Word’da variantni rang bilan bo‘yash yoki fayl oxirida <b>«Javoblar: 1-A 2-C …»</b>.
         Yuklangan savollar bazaga «to‘plam» bo‘lib tushadi va har o‘quvchiga aralashtirilgan alohida variant bo‘lib beriladi.
-        Rasm va formulalar ko‘chmaydi — ularni qo‘lda tekshiring.
+        Rasmlar va Word formulalari ham olinadi (ko‘rinishi pastda chiqadi). MathType (WMF) formulalari ko‘rinmaydi — ularni rasm qilib qo‘ying.
       </p>
       <div className="row3">
         <label>Fayl (.pdf, .docx, .txt)<input type="file" accept=".pdf,.docx,.txt" onChange={(e) => { setFile(e.target.files[0] || null); setPrev(null); }} /></label>
@@ -214,6 +214,11 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
               <input type="checkbox" checked={q.keep} onChange={(e) => upd(i, { keep: e.target.checked })} title="Saqlansinmi" />
               <div>
                 <textarea rows={2} value={q.prompt} onChange={(e) => upd(i, { prompt: e.target.value })} />
+                {/\[\[img:|\^\{|_\{/.test(q.prompt + q.options.join(' ')) && (
+                  <div className="preview"><RichText text={q.prompt} />
+                    <div className="rqopts">{q.options.map((o, j) => <span key={j} className={q.answer === L(j) ? 'right' : ''}><b>{L(j)}</b> <RichText text={o} /></span>)}</div>
+                  </div>
+                )}
                 <div className="optedit">
                   {q.options.map((o, j) => (
                     <label key={j} className={q.answer === L(j) ? 'right' : ''}>

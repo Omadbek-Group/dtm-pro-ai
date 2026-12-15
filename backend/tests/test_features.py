@@ -298,3 +298,85 @@ def test_hidden_result_shows_estimate_and_rasch_reset(client, main, T, monkeypat
     assert after == before and meth == {"bank"}
     # qayta yoqish
     assert client.post(f"/api/teacher/mocks/{m['id']}/rasch", headers=T).json()["participants"] == 6
+
+
+# ─── rasm, formula va qiyinlik bo‘yicha ball ───
+def _png(w=40, h=30):
+    import pymupdf
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, w, h), False)
+    pix.clear_with(200)
+    return pix.tobytes("png")
+
+
+def test_docx_images_and_formulas(client, T):
+    import docx
+    from docx.oxml import parse_xml
+    M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+    doc = docx.Document()
+    p = doc.add_paragraph("1. Hisoblang: ")
+    p._p.append(parse_xml(
+        f'<m:oMath xmlns:m="{M}"><m:f><m:num><m:r><m:t>a+b</m:t></m:r></m:num><m:den><m:r><m:t>2</m:t></m:r></m:den></m:f>'
+        f'<m:r><m:t>+</m:t></m:r><m:sSup><m:e><m:r><m:t>x</m:t></m:r></m:e><m:sup><m:r><m:t>2</m:t></m:r></m:sup></m:sSup>'
+        f'<m:r><m:t>+</m:t></m:r><m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e><m:r><m:t>9</m:t></m:r></m:e></m:rad>'
+        f'</m:oMath>'))
+    doc.add_paragraph().add_run().add_picture(io.BytesIO(_png()))
+    for t in ("A) 1", "B) 2", "C) 3"):
+        doc.add_paragraph(t)
+    q = doc.add_paragraph("D) ")
+    q.add_run().add_picture(io.BytesIO(_png(30, 30)))
+    doc.add_paragraph("Javob: D")
+    buf = io.BytesIO()
+    doc.save(buf)
+    d = client.post("/api/teacher/questions/import/preview",
+                    json={"filename": "formula.docx", "data": b64(buf.getvalue())}, headers=T).json()
+    q = d["questions"][0]
+    assert "(a+b)/2+x²+√9" in q["prompt"] and "[[img:" in q["prompt"]
+    assert q["options"][3].startswith("[[img:") and q["answer"] == "D" and not q["warnings"]
+    name = q["options"][3][6:-2]
+    r = client.get(f"/api/media/{name}")
+    assert r.status_code == 200 and r.content[:4] == b"\x89PNG"
+    assert client.get("/api/media/..%2Fmain.py").status_code == 404
+
+
+def test_pdf_images_via_pymupdf(client, T):
+    import pymupdf
+    doc = pymupdf.open()
+    page = doc.new_page()
+    y = 60
+    for t in ("1. Rasmda qaysi shakl?",):
+        page.insert_text((50, y), t); y += 20
+    page.insert_image(pymupdf.Rect(50, y, 120, y + 50), stream=_png()); y += 70
+    for t in ("A) Kvadrat B) Doira C) Uchburchak D) Romb", "Javob: A", "2. Ikkinchi savol matni?",
+              "A) bir B) ikki C) uch D) tort", "Javob: C"):
+        page.insert_text((50, y), t); y += 20
+    d = client.post("/api/teacher/questions/import/preview",
+                    json={"filename": "rasmli.pdf", "data": b64(doc.tobytes())}, headers=T).json()
+    assert d["total"] == 2 and "[[img:" in d["questions"][0]["prompt"]
+    assert d["questions"][0]["options"][0] == "Kvadrat" and d["questions"][1]["answer"] == "C"
+
+
+def test_tidy_math():
+    assert importer.tidy_math("H_{2}O + x^{2} + a^{n+1} + y^{k}") == "H₂O + x² + aⁿ⁺¹ + y^{k}"
+
+
+def test_hard_questions_weigh_more(client, main):
+    heads = []
+    for k in range(6):
+        u = f"vazn_{k}"
+        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret1"})
+        heads.append(login(client, u, "secret1"))
+    with main.db() as c:  # bitta savolni "qiyin" (1/6 topgan), boshqasini "oson" (6/6 topgan) qilamiz
+        qs = [r[0] for r in c.execute("SELECT id FROM questions WHERE subject='Kimyo' ORDER BY id LIMIT 2")]
+        c.execute("INSERT INTO question_stats(qid,n,ok) VALUES(?,6,1),(?,6,6)", (qs[0], qs[1]))
+    a = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=heads[0]).json()
+    key = answer_key(main, a)
+    r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": key}, headers=heads[0]).json()
+    qmap = {q["id"]: q for b in r["blocks"] for q in b["questions"]}
+    if qs[0] in qmap and qs[1] in qmap:
+        hard, easy = qmap[qs[0]], qmap[qs[1]]
+        assert hard["diff_w"] > easy["diff_w"] and hard["solved"] == 17 and easy["solved"] == 100
+    assert r["rasch"]["diff_ball"] == 75.0   # hammasi to‘g‘ri → maksimal
+    # yarmi to‘g‘ri bo‘lsa ham vaznli ball qaysi savollar topilganiga bog‘liq
+    a2 = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=heads[1]).json()
+    r2 = client.post(f"/api/attempts/{a2['id']}/submit", json={"answers": {}}, headers=heads[1]).json()
+    assert r2["rasch"]["diff_ball"] == 0.0

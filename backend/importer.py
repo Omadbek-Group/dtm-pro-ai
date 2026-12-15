@@ -9,7 +9,8 @@ Qo‘llab-quvvatlanadigan yozilish usullari:
         - variant oldida yulduzcha:  "*B) ..."   yoki variant oxirida  "... *"
         - Word’da variantni rang bilan bo‘yash (highlight)
         - fayl oxirida kalit:  "Javoblar: 1-A 2-C 3-B ..."  (yoki "Kalit", "Answers")
-Rasm va formulalar matnga ko‘chmaydi — ular bo‘lgan savollarni ko‘rib chiqish kerak.
+Rasmlar ([[img:fayl]] belgisi bilan) va Word formulalari (x², √(…), a/b, ^{…}, _{…}) ham olinadi.
+MathType (WMF/EMF) formulalari brauzerda ko‘rinmaydi — ular haqida ogohlantirish beriladi.
 """
 from __future__ import annotations
 
@@ -30,39 +31,162 @@ Q_START = re.compile(r"^\s*(\d{1,3})\s*[.)]\s*(.*)$")
 KEY_PAIR = re.compile(r"(\d{1,3})\s*[-–—.)=:]?\s*\(?([A-Fa-f])\b")
 
 
+# ───────────────────────────── Rasm va formulalar ─────────────────────────────
+IMG_RE = re.compile(r"\[\[img:([A-Za-z0-9_.-]+)\]\]")
+UNSUPPORTED = "[[nofmt]]"            # ko‘rsatib bo‘lmaydigan obyekt (WMF/EMF, MathType OLE)
+WEB_EXT = {"png", "jpg", "jpeg", "gif", "webp"}
+MAX_IMAGE = 3 * 1024 * 1024
+_SUP = str.maketrans("0123456789+-−=()niox", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿⁱᵒˣ")
+_SUB = str.maketrans("0123456789+-−=()", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎")
+_SUP_OK, _SUB_OK = set("0123456789+-−=()niox"), set("0123456789+-−=()")
+
+
+def tidy_math(text: str) -> str:
+    """^{2} → ², _{2} → ₂ (iloji bo‘lsa). Qolganlari ^{…}/_{…} ko‘rinishida qoladi — sayt ularni yuqori/quyi indeks qiladi."""
+    text = re.sub(r"\^\{([^{}]*)\}", lambda m: m.group(1).translate(_SUP) if m.group(1) and set(m.group(1)) <= _SUP_OK
+                  else m.group(0), text)
+    return re.sub(r"_\{([^{}]*)\}", lambda m: m.group(1).translate(_SUB) if m.group(1) and set(m.group(1)) <= _SUB_OK
+                  else m.group(0), text)
+
+
+def to_web_image(blob: bytes, ext: str):
+    """Rasmni brauzer ko‘rsata oladigan formatga keltiradi. Bo‘lmasa None."""
+    ext = (ext or "").lower().lstrip(".")
+    if ext in WEB_EXT:
+        return blob, "jpg" if ext == "jpeg" else ext
+    if ext in ("wmf", "emf", "x-wmf", "x-emf"):
+        return None  # vektor formulalar (MathType) — serverda aylantirib bo‘lmaydi
+    try:
+        import pymupdf
+        pix = pymupdf.Pixmap(blob)
+        if pix.alpha or pix.n > 3:
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        return pix.tobytes("png"), "png"
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _image_marker(blob: bytes, ext: str, save) -> str:
+    if save is None:
+        return ""
+    conv = to_web_image(blob, ext)
+    if not conv or len(conv[0]) > MAX_IMAGE:
+        return UNSUPPORTED
+    name = save(*conv)
+    return f"[[img:{name}]]" if name else ""
+
+
+# ── Word formulalari (OMML) → matn ──
+_W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_M = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+_A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_V = "urn:schemas-microsoft-com:vml"
+_MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+
+
+def _wrap(x: str) -> str:
+    return x if re.fullmatch(r"[\w.,²³⁰¹⁴-⁹]+", x or "") else f"({x})"
+
+
+def omml_text(el) -> str:
+    tag = el.tag.rsplit("}", 1)[-1]
+    find = lambda n: el.find(f"{{{_M}}}{n}")
+    sub = lambda n: omml_text(find(n)) if find(n) is not None else ""
+
+    def prop(n, default):
+        pr = el.find(f"{{{_M}}}{tag}Pr")
+        node = pr.find(f"{{{_M}}}{n}") if pr is not None else None
+        return default if node is None else node.get(f"{{{_M}}}val", "")
+
+    if el.tag == f"{{{_M}}}t":
+        return el.text or ""
+    if tag.endswith("Pr"):
+        return ""
+    if tag == "f":
+        return f"{_wrap(sub('num'))}/{_wrap(sub('den'))}"
+    if tag == "sSup":
+        return sub("e") + "^{" + sub("sup") + "}"
+    if tag == "sSub":
+        return sub("e") + "_{" + sub("sub") + "}"
+    if tag == "sSubSup":
+        return sub("e") + "_{" + sub("sub") + "}^{" + sub("sup") + "}"
+    if tag == "sPre":
+        return "_{" + sub("sub") + "}^{" + sub("sup") + "}" + sub("e")
+    if tag == "rad":
+        deg = sub("deg").strip()
+        return ("^{" + deg + "}" if deg else "") + "√" + _wrap(sub("e"))
+    if tag == "d":
+        parts = [omml_text(x) for x in el.findall(f"{{{_M}}}e")]
+        return prop("begChr", "(") + prop("sepChr", ",").join(parts) + prop("endChr", ")")
+    if tag == "nary":
+        lo, hi = sub("sub").strip(), sub("sup").strip()
+        return (prop("chr", "∫") + ("_{" + lo + "}" if lo else "") + ("^{" + hi + "}" if hi else "") + " "
+                + sub("e"))
+    if tag == "acc":
+        return sub("e") + prop("chr", "\u0302")
+    if tag == "func":
+        return sub("fName") + _wrap(sub("e"))
+    return "".join(omml_text(ch) for ch in el)
+
+
 # ───────────────────────────── Matnni olish ─────────────────────────────
-def _docx_text(data: bytes) -> str:
+def _docx_text(data: bytes, save=None) -> str:
     import docx  # python-docx
-    from docx.table import Table
-    from docx.text.paragraph import Paragraph
 
     d = docx.Document(io.BytesIO(data))
+    rels = d.part.related_parts
+    ext_of = {"image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/bmp": "bmp",
+              "image/tiff": "tiff", "image/webp": "webp", "image/x-wmf": "wmf", "image/x-emf": "emf"}
 
-    def para(p: Paragraph) -> str:
-        out = []
-        for r in p.runs:
-            t = r.text
-            if not t:
-                continue
-            if r.font.highlight_color is not None:
-                t = HL_OPEN + t + HL_CLOSE
-            out.append(t)
-        return "".join(out)
+    def image(rid) -> str:
+        part = rels.get(rid)
+        if part is None:
+            return ""
+        return _image_marker(part.blob, ext_of.get(getattr(part, "content_type", ""), "bin"), save)
+
+    def highlighted(r) -> bool:
+        rpr = r.find(f"{{{_W}}}rPr")
+        if rpr is None:
+            return False
+        if rpr.find(f"{{{_W}}}highlight") is not None:
+            return True
+        shd = rpr.find(f"{{{_W}}}shd")
+        return shd is not None and (shd.get(f"{{{_W}}}fill") or "auto").lower() not in ("auto", "ffffff", "")
+
+    def txt(el) -> str:
+        tag = el.tag
+        if tag == f"{{{_MC}}}Fallback" or tag in (f"{{{_W}}}rPr", f"{{{_W}}}pPr", f"{{{_W}}}instrText",
+                                                   f"{{{_W}}}delText"):
+            return ""
+        if tag == f"{{{_W}}}t":
+            return el.text or ""
+        if tag == f"{{{_W}}}tab":
+            return " "
+        if tag in (f"{{{_W}}}br", f"{{{_W}}}cr"):
+            return "\n"
+        if tag == f"{{{_A}}}blip":
+            return image(el.get(f"{{{_R}}}embed"))
+        if tag == f"{{{_V}}}imagedata":
+            return image(el.get(f"{{{_R}}}id"))
+        if tag in (f"{{{_M}}}oMath", f"{{{_M}}}oMathPara"):
+            return tidy_math(omml_text(el))
+        s = "".join(txt(ch) for ch in el)
+        if tag == f"{{{_W}}}r" and s.strip() and highlighted(el):
+            s = HL_OPEN + s + HL_CLOSE
+        return s
 
     lines: list[str] = []
     for el in d.element.body.iterchildren():
-        tag = el.tag.rsplit("}", 1)[-1]
-        if tag == "p":
-            lines.append(para(Paragraph(el, d)))
-        elif tag == "tbl":
-            for row in Table(el, d).rows:
-                for cell in row.cells:
-                    for p in cell.paragraphs:
-                        lines.append(para(p))
+        if el.tag == f"{{{_W}}}p":
+            lines.append(txt(el))
+        elif el.tag == f"{{{_W}}}tbl":
+            for p in el.iter(f"{{{_W}}}p"):
+                lines.append(txt(p))
     return "\n".join(lines)
 
 
-def _pdf_text(data: bytes) -> str:
+def _pdf_text_pypdf(data: bytes) -> str:
     from pypdf import PdfReader
 
     r = PdfReader(io.BytesIO(data))
@@ -74,18 +198,52 @@ def _pdf_text(data: bytes) -> str:
     return "\n".join((p.extract_text() or "") for p in r.pages)
 
 
-def extract_text(filename: str, data: bytes) -> str:
+def _pdf_text(data: bytes, save=None) -> str:
+    """PDF: matn qatorlari va rasmlar sahifadagi joylashuv tartibida; yuqori indekslar ^{…} bo‘ladi."""
+    try:
+        import pymupdf
+    except ImportError:
+        return _pdf_text_pypdf(data)
+    try:
+        doc = pymupdf.open(stream=data, filetype="pdf")
+    except Exception as e:  # noqa: BLE001
+        raise ValueError("PDF buzilgan yoki o‘qib bo‘lmaydi") from e
+    if doc.needs_pass and not doc.authenticate(""):
+        raise ValueError("PDF parol bilan himoyalangan")
+    lines: list[str] = []
+    for page in doc:
+        for b in page.get_text("dict", sort=True)["blocks"]:
+            if b["type"] == 1:
+                x0, y0, x1, y1 = b["bbox"]
+                if x1 - x0 >= 12 and y1 - y0 >= 8:
+                    m = _image_marker(b["image"], b.get("ext", "png"), save)
+                    if m and m != UNSUPPORTED:
+                        lines.append(m)
+                continue
+            for ln in b.get("lines", []):
+                parts = []
+                for sp in ln["spans"]:
+                    t = sp["text"]
+                    if sp["flags"] & 1 and t.strip():      # yuqori indeks (daraja)
+                        t = "^{" + t.strip() + "}"
+                    parts.append(t)
+                lines.append(tidy_math("".join(parts)))
+    return "\n".join(lines)
+
+
+def extract_text(filename: str, data: bytes, save=None) -> str:
+    """save(blob, ext) -> fayl nomi: rasmlarni saqlash uchun (berilmasa rasmlar tashlab yuboriladi)."""
     if len(data) > MAX_BYTES:
         raise ValueError("Fayl juda katta (maksimum 8 MB)")
     name = (filename or "").lower()
     if name.endswith(".pdf"):
-        text = _pdf_text(data)
-        if len(text.strip()) < 20:
+        text = _pdf_text(data, save)
+        if len(IMG_RE.sub("", text).strip()) < 20:
             raise ValueError("PDF ichidan matn topilmadi. Bu skanerlangan (rasm) PDF bo‘lishi mumkin — "
                              "Word (.docx) yoki matnli PDF yuklang")
         return text
     if name.endswith(".docx"):
-        return _docx_text(data)
+        return _docx_text(data, save)
     if name.endswith(".doc"):
         raise ValueError("Eski .doc formati o‘qilmaydi. Word’da «Saqlash → .docx» qilib qayta yuklang")
     if name.endswith(".txt"):
@@ -118,7 +276,7 @@ def _split_key(lines: list[str]) -> tuple[list[str], dict[int, str]]:
 
 
 def _marker(letter: str) -> re.Pattern:
-    return re.compile(rf"(?:^|(?<=[\s{HL_OPEN}*]))\(?{letter}\s*[).]\s*", re.M)
+    return re.compile(rf"(?:^|(?<=[\s{HL_OPEN}*\]]))\(?{letter}\s*[).]\s*", re.M)
 
 
 def _parse_options(body: str) -> tuple[str, list[str], int | None]:
@@ -206,6 +364,10 @@ def parse_questions(text: str) -> dict:
             answer = None
         if not answer:
             warn.append("to‘g‘ri javob belgilanmagan")
+        if UNSUPPORTED in prompt or any(UNSUPPORTED in o for o in opts):
+            warn.append("ko‘rsatib bo‘lmaydigan formula/rasm bor (MathType/WMF) — uni rasm (PNG) qilib qo‘ying")
+            prompt = prompt.replace(UNSUPPORTED, "[formula]")
+            opts = [o.replace(UNSUPPORTED, "[formula]") for o in opts]
         q = {"num": num, "prompt": prompt, "options": opts[:6], "answer": answer, "warnings": warn}
         questions.append(q)
         if warn:

@@ -1,3 +1,4 @@
+import { RichText } from '../ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine } from 'lucide-react';
 import { post, put } from '../api';
@@ -158,13 +159,13 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
                 <span>SAVOL {idx + 1} / {flat.length}</span>
                 <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
-              <h3>{q.prompt}</h3>
+              <RichText as="h3" text={q.prompt} />
               <div className="options">
                 {q.options.map((opt, j) => {
                   const letter = String.fromCharCode(65 + j);
                   return (
                     <button key={letter} className={'option ' + (answers[q.id] === letter ? 'chosen' : '')} onClick={() => choose(letter)}>
-                      <b>{letter}</b>{opt}
+                      <b>{letter}</b><RichText text={opt} />
                     </button>
                   );
                 })}

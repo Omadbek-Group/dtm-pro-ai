@@ -18,12 +18,23 @@ import sqlite3
 
 MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
-DTM_PAIRS = [
-    ("Kimyo", "Biologiya"),
-    ("Biologiya", "Kimyo"),
-    ("Matematika", "Fizika"),
-    ("Fizika", "Matematika"),
+# Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani)
+DIRECTIONS = [
+    ("Tibbiyot, stomatologiya, farmatsevtika", "Biologiya", "Kimyo"),
+    ("Biologiya, ekologiya, qishloq xo‘jaligi", "Biologiya", "Kimyo"),
+    ("Kimyo, kimyoviy texnologiya, oziq-ovqat", "Kimyo", "Biologiya"),
+    ("Muhandislik, IT, arxitektura, qurilish", "Matematika", "Fizika"),
+    ("Fizika, energetika, elektronika", "Fizika", "Matematika"),
+    ("Iqtisodiyot, moliya, bank ishi", "Matematika", "Ingliz tili"),
+    ("Matematika, amaliy matematika", "Matematika", "Ingliz tili"),
+    ("Xorijiy til va adabiyoti, tarjimonlik", "Ingliz tili", "Ona tili"),
+    ("O‘zbek filologiyasi, jurnalistika", "Ona tili", "Ingliz tili"),
+    ("Huquqshunoslik, xalqaro munosabatlar", "Tarix", "Ingliz tili"),
+    ("Tarix, ijtimoiy fanlar", "Tarix", "Ona tili"),
+    ("Boshlang‘ich ta’lim, pedagogika", "Ona tili", "Matematika"),
 ]
+DTM_PAIRS = list(dict.fromkeys((a, b) for _, a, b in DIRECTIONS))  # eski kod bilan moslik uchun
+MIN_SPEC_QUESTIONS = 10
 DTM_DURATION = 180
 
 CEFR_SUBJECT = "Ingliz tili"
@@ -47,15 +58,28 @@ def subject_counts(c: sqlite3.Connection) -> dict:
     return {r[0]: r[1] for r in c.execute("SELECT subject, COUNT(*) FROM questions GROUP BY subject")}
 
 
-def available_pairs(c: sqlite3.Connection) -> list[dict]:
+def valid_pair(c: sqlite3.Connection, s1: str, s2: str) -> bool:
+    """Har qanday ikki xil fan juftligi — ikkalasida ham yetarli savol bo‘lsa."""
     counts = subject_counts(c)
-    out = []
-    for a, b in DTM_PAIRS:
-        out.append({
-            "value": f"{a}|{b}",
-            "label": f"{label(a)} + {label(b)}",
-            "available": counts.get(a, 0) >= 10 and counts.get(b, 0) >= 10,
-        })
+    return bool(s1 and s2 and s1 != s2 and counts.get(s1, 0) >= MIN_SPEC_QUESTIONS
+                and counts.get(s2, 0) >= MIN_SPEC_QUESTIONS)
+
+
+def available_pairs(c: sqlite3.Connection) -> list[dict]:
+    """Avval yo‘nalishlar (nomi bilan), keyin bazadagi fanlardan tuziladigan boshqa juftliklar."""
+    counts = subject_counts(c)
+    ok = lambda a, b: counts.get(a, 0) >= MIN_SPEC_QUESTIONS and counts.get(b, 0) >= MIN_SPEC_QUESTIONS
+    names: dict = {}
+    for name, a, b in DIRECTIONS:
+        names.setdefault((a, b), []).append(name)
+    out = [{"value": f"{a}|{b}", "label": f"{label(a)} + {label(b)}", "directions": n, "group": "direction",
+            "available": ok(a, b)} for (a, b), n in names.items()]
+    subjects = sorted(s for s, n in counts.items() if n >= MIN_SPEC_QUESTIONS)
+    for a in subjects:
+        for b in subjects:
+            if a != b and (a, b) not in names:
+                out.append({"value": f"{a}|{b}", "label": f"{label(a)} + {label(b)}", "directions": [],
+                            "group": "other", "available": True})
     return out
 
 
@@ -155,8 +179,8 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         if not pair or "|" not in pair:
             raise ValueError("Fan juftligini tanlang")
         s1, s2 = pair.split("|", 1)
-        if (s1, s2) not in DTM_PAIRS:
-            raise ValueError("Bunday fan juftligi mavjud emas")
+        if not valid_pair(c, s1, s2):
+            raise ValueError("Bu fan juftligi uchun savollar yetarli emas (har fanda kamida 10 ta kerak)")
         blocks = []
         for subj, n, w in MANDATORY:
             blocks.append({"name": label(subj), "subject": subj, "weight": w,

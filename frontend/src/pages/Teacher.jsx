@@ -3,8 +3,8 @@ import {
   Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
-import { useLoad, RankingModal } from './Student';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText } from '../ui';
+import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
@@ -154,7 +154,7 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
         <label>Turi<select value={f.kind} onChange={set('kind')} disabled={!user.is_admin}><option value="dtm">DTM mock (90 savol)</option><option value="cefr">CEFR (Ingliz tili)</option><option value="subject">Fan mock (35 savol, Rasch)</option></select></label>
-        {f.kind === 'dtm' && <label>Fan juftligi<select value={f.pair} onChange={set('pair')}>{pairs.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
+        {f.kind === 'dtm' && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
@@ -364,7 +364,16 @@ export function QuestionBank({ notify, user }) {
             <label>Mavzu<input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Masalan: Organik kimyo" /></label>
             <label>Qiyinlik (−3 oson … +3 qiyin)<input type="number" step="0.1" min={-4} max={4} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })} /></label>
           </div>
-          <label>Savol matni<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
+          <label>Savol matni (formula: x^{2}, H_{2}O, √(9), a/b)<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
+          <div className="formfoot">
+            <label className="ghost sm">Rasm qo‘shish<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={async (e) => {
+              const file = e.target.files[0]; if (!file) return;
+              const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
+              try { const r = await post('/teacher/media', { filename: file.name, data }); setF((x) => ({ ...x, prompt: x.prompt + '\n' + r.marker })); } catch (er) { notify(er.message, true); }
+              e.target.value = '';
+            }} /></label>
+            {f.prompt && <div className="preview"><small className="muted">Ko‘rinishi:</small> <RichText text={f.prompt} /></div>}
+          </div>
           <div className="optedit">
             {f.options.map((o, i) => {
               const L = String.fromCharCode(65 + i);
@@ -384,8 +393,8 @@ export function QuestionBank({ notify, user }) {
           <div className="qrow" key={q.id}>
             <span className="qn">{i + 1}</span>
             <div>
-              <p>{q.prompt}</p>
-              <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> {o}</span>; })}</div>
+              <RichText as="p" text={q.prompt} />
+              <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
               <small className="muted">{q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
             </div>
             <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>

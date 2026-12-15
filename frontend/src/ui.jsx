@@ -1,4 +1,5 @@
 import React from 'react';
+import { API } from './api';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 
@@ -66,4 +67,21 @@ export function levelTone(kind, level) {
   if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', A2: 'amber', A1: 'red' }[level] || 'gray';
   if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
   return { 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
+}
+
+/* Savol matni: [[img:fayl]] — rasm, ^{…} — yuqori indeks, _{…} — quyi indeks, yangi qator. */
+const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
+export function RichText({ text, as: Tag = 'span', className }) {
+  const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
+  return (
+    <Tag className={className}>
+      {parts.map((p, i) => {
+        if (p.startsWith('[[img:')) return <img key={i} className="qimg" alt="rasm" loading="lazy" src={`${API}/media/${p.slice(6, -2)}`} />;
+        if (p.startsWith('^{')) return <sup key={i}>{p.slice(2, -1)}</sup>;
+        if (p.startsWith('_{')) return <sub key={i}>{p.slice(2, -1)}</sub>;
+        if (p === '\n') return <br key={i} />;
+        return <React.Fragment key={i}>{p}</React.Fragment>;
+      })}
+    </Tag>
+  );
 }

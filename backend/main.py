@@ -110,6 +110,8 @@ CREATE TABLE IF NOT EXISTS writings(
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind TEXT DEFAULT 'free', attempt_id INTEGER, subject TEXT, title TEXT, body TEXT,
     status TEXT DEFAULT 'pending', score REAL, feedback TEXT, created_at TEXT, checked_at TEXT);
+CREATE TABLE IF NOT EXISTS question_stats(
+    qid INTEGER PRIMARY KEY, n INTEGER DEFAULT 0, ok INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS plans(
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, period TEXT,
     features TEXT, highlight INTEGER DEFAULT 0, sort INTEGER DEFAULT 0);
@@ -211,6 +213,7 @@ MIGRATIONS = [
     ("attempts", "rasch_ball", "REAL"),
     ("attempts", "rasch_grade", "TEXT"),
     ("attempts", "rasch_method", "TEXT"),
+    ("attempts", "diff_ball", "REAL"),              # savol qiyinligiga qarab (vaznli) ball, 75 ballik
 ]
 
 
@@ -435,6 +438,10 @@ def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Op
     perm = json.loads(a["variant"] or "{}").get("perm", {})
     res = exams.grade(c, a["kind"], json.loads(a["blocks"]), answers, perm)
     r_theta, r_ball, r_grade = bank_rasch(c, res["detail"])
+    diff_ball = apply_weights(c, res["detail"])          # vaznlar — shu paytgacha yig‘ilgan statistika bo‘yicha
+    for qid, d in res["detail"].items():                 # so‘ng statistikaga shu ish ham qo‘shiladi
+        c.execute("INSERT INTO question_stats(qid,n,ok) VALUES(?,1,?) ON CONFLICT(qid) DO UPDATE SET "
+                  "n=n+1, ok=ok+excluded.ok", (int(qid), 1 if d["is_correct"] else 0))
     writing_id = a["writing_id"]
     if a["kind"] == "cefr" and writing and writing.strip() and not writing_id:
         cur = c.execute(
@@ -446,16 +453,47 @@ def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Op
     c.execute(
         """UPDATE attempts SET status='submitted', answers=?, submitted_at=?, score=?, max_score=?,
            percent=?, mcq_percent=?, level=?, correct=?, total=?, breakdown=?, detail=?, writing_id=?,
-           rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=?
+           rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=?, diff_ball=?
            WHERE id=?""",
         (json.dumps(answers), submitted_at or ts(now()), res["score"], res["max_score"], res["percent"],
          res["percent"], res["level"], res["correct"], res["total"],
          json.dumps(res["breakdown"], ensure_ascii=False), json.dumps(res["detail"]), writing_id,
-         r_theta, r_ball, r_grade, "bank" if r_ball is not None else None, a["id"]),
+         r_theta, r_ball, r_grade, "bank" if r_ball is not None else None, diff_ball, a["id"]),
     )
 
 
 # ───────────────────────────── Rasch ─────────────────────────────
+MIN_STAT = 5   # savol statistikasi ishonchli bo‘lishi uchun kamida shuncha javob
+
+
+def apply_weights(c, detail: dict, pmap: Optional[dict] = None) -> Optional[float]:
+    """
+    Har savolga qiyinlik vazni: w = 1 + (1 − p), p — savolni topganlar ulushi.
+    Kam topilgan (qiyin) savol ~2 barobar, hamma topgan (oson) savol ~1 barobar ball beradi.
+    p: pmap (mock ishtirokchilari) → umumiy statistika → savol qiyinligi (b) bo‘yicha taxmin.
+    detail ichiga "w" va "p" yoziladi; qaytaradi: 75 ballik vaznli ball.
+    """
+    ids = [int(k) for k in detail]
+    if not ids:
+        return None
+    marks = ",".join("?" * len(ids))
+    stats = {r[0]: (r[1], r[2]) for r in c.execute(f"SELECT qid, n, ok FROM question_stats WHERE qid IN ({marks})", ids)}
+    diffs = {r[0]: r[1] or 0.0 for r in c.execute(f"SELECT id, difficulty FROM questions WHERE id IN ({marks})", ids)}
+    total = got = 0.0
+    for qid in ids:
+        n, ok = (pmap or {}).get(qid) or stats.get(qid) or (0, 0)
+        if n >= (3 if pmap and qid in pmap else MIN_STAT):
+            p, real = ok / n, True
+        else:
+            p, real = 1 / (1 + math.exp(max(-30, min(30, diffs.get(qid, 0.0))))), False
+        w = round(1 + (1 - p), 2)
+        d = detail[str(qid)]
+        d["w"], d["p"], d["p_real"] = w, round(p * 100), real
+        total += w
+        got += w if d.get("is_correct") else 0
+    return round(75 * got / total, 1) if total else None
+
+
 def bank_rasch(c, detail: dict):
     """Bitta urinish uchun θ — savollar bazasidagi (kalibrlangan) qiyinliklar bo‘yicha."""
     ids = [int(k) for k in detail]
@@ -486,6 +524,16 @@ def compute_mock_rasch(c, mock_id: int) -> dict:
             ball = rasch.ball75(t)
             c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=? WHERE id=?",
                       (round(thetas[aid], 3), ball, rasch.grade(ball), f"mock-{method}", aid))
+        pmap: dict = {}
+        for d in responses.values():
+            for i, y in d.items():
+                n, ok = pmap.get(i, (0, 0))
+                pmap[i] = (n + 1, ok + y)
+        for r in rows:
+            det = json.loads(r["detail"] or "{}")
+            if det:
+                db_ = apply_weights(c, det, pmap)
+                c.execute("UPDATE attempts SET detail=?, diff_ball=? WHERE id=?", (json.dumps(det), db_, r["id"]))
         seen = Counter(i for d in responses.values() for i in d)
         for qid, b in diffs.items():
             if seen[qid] >= 5:  # kamida 5 ta javob bo‘lsa — bazadagi qiyinlik yangilanadi (asli saqlanadi)
@@ -506,9 +554,12 @@ def reset_mock_rasch(c, mock_id: int) -> int:
         c.execute("UPDATE questions SET difficulty=base_difficulty, base_difficulty=NULL "
                   "WHERE id=? AND base_difficulty IS NOT NULL", (qid,))
     for r in rows:
-        th, ball, grade_ = bank_rasch(c, json.loads(r["detail"] or "{}"))
-        c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=? WHERE id=?",
-                  (th, ball, grade_, "bank" if ball is not None else None, r["id"]))
+        det = json.loads(r["detail"] or "{}")
+        th, ball, grade_ = bank_rasch(c, det)
+        db_ = apply_weights(c, det)
+        c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=?, detail=?, "
+                  "diff_ball=? WHERE id=?",
+                  (th, ball, grade_, "bank" if ball is not None else None, json.dumps(det), db_, r["id"]))
     c.execute("UPDATE mocks SET rasch_at=NULL, rasch_n=0, rasch_off=1 WHERE id=?", (mock_id,))
     return len(rows)
 
@@ -587,6 +638,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
             d = detail.get(str(q["id"]), {})
             q["chosen"] = d.get("chosen")
             q["is_correct"] = d.get("is_correct", False)
+            q["diff_w"], q["solved"], q["solved_real"] = d.get("w"), d.get("p"), d.get("p_real")
     writing = None
     if a["writing_id"]:
         w = c.execute("SELECT id,title,body,status,score,feedback,checked_at FROM writings WHERE id=?",
@@ -607,7 +659,7 @@ def estimate_info(a) -> Optional[dict]:
     """Natija e’lon qilinguncha o‘quvchiga ko‘rsatiladigan taxminiy Rasch ball (yakuniy emas)."""
     if a["rasch_ball"] is None:
         return None
-    return {"ball": a["rasch_ball"], "grade": a["rasch_grade"],
+    return {"ball": a["rasch_ball"], "grade": a["rasch_grade"], "diff_ball": a["diff_ball"],
             "note": "Taxminiy ball: savollar qiyinligi bo‘yicha hisoblangan. Yakuniy Rasch ball barcha "
                     "ishtirokchilar javoblari bilan e’lon kuni chiqadi va farq qilishi mumkin."}
 
@@ -622,7 +674,7 @@ def rasch_info(a) -> Optional[dict]:
         "mock-logit": "Mock javoblari bo‘yicha kalibrlangan; ishtirokchilar kam bo‘lgani uchun T = 50 + 10·θ.",
     }.get(method, "")
     return {"theta": a["rasch_theta"], "ball": a["rasch_ball"], "grade": a["rasch_grade"],
-            "method": method, "note": note}
+            "method": method, "note": note, "diff_ball": a["diff_ball"]}
 
 
 class StartIn(BaseModel):
@@ -828,7 +880,7 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
                  else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
             f"""SELECT a.id, a.user_id, u.name, u.group_name, a.score, a.max_score, a.percent, a.level, a.breakdown,
-                       a.submitted_at, a.rasch_ball, a.rasch_grade
+                       a.submitted_at, a.rasch_ball, a.rasch_grade, a.diff_ball
                FROM attempts a JOIN users u ON u.id=a.user_id
                WHERE a.mock_id=? AND a.status='submitted' ORDER BY {order}, a.submitted_at""", (mock_id,)).fetchall()
         out = []
@@ -876,9 +928,9 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         raise HTTPException(422, "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak")
     if r < s:
         raise HTTPException(422, "Natija e’lon qilish vaqti boshlanishdan oldin bo‘lishi mumkin emas")
-    if x.kind == "dtm" and (not x.pair or tuple(x.pair.split("|", 1)) not in exams.DTM_PAIRS):
-        raise HTTPException(422, "DTM uchun fan juftligini tanlang")
     with db() as c:
+        if x.kind == "dtm" and (not x.pair or "|" not in x.pair or not exams.valid_pair(c, *x.pair.split("|", 1))):
+            raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
         if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
             raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
         cur = c.execute(
@@ -1056,7 +1108,7 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                 "correct": a["correct"], "total": a["total"], "submitted_at": a["submitted_at"],
                 "minutes": _minutes(a), "breakdown": json.loads(a["breakdown"] or "[]"),
                 "writing_id": a["writing_id"], "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
-                "rasch_method": a["rasch_method"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
+                "rasch_method": a["rasch_method"], "diff_ball": a["diff_ball"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
                 "my_block": mine,
             })
         return out
@@ -1214,6 +1266,58 @@ def delete_question(qid: int, u: dict = Depends(teacher_only)):
     return {"ok": True}
 
 
+MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp)$")
+
+
+def media_dir() -> str:
+    d = os.environ.get("MEDIA_DIR") or os.path.join(os.path.dirname(os.path.abspath(DB)), "media")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def save_media(blob: bytes, ext: str) -> Optional[str]:
+    """Savol rasmini saqlaydi (nomi — mazmun xeshi, takrorlar bir marta saqlanadi)."""
+    if ext not in ("png", "jpg", "gif", "webp") or not blob:
+        return None
+    name = hashlib.sha1(blob).hexdigest()[:20] + "." + ext
+    path = os.path.join(media_dir(), name)
+    if not os.path.exists(path):
+        with open(path, "wb") as f:
+            f.write(blob)
+    return name
+
+
+@app.get("/api/media/{name}")
+def get_media(name: str):
+    if not MEDIA_RE.match(name):
+        raise HTTPException(404, "Topilmadi")
+    path = os.path.join(media_dir(), name)
+    if not os.path.isfile(path):
+        raise HTTPException(404, "Topilmadi")
+    return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable",
+                                       "X-Content-Type-Options": "nosniff"})
+
+
+class ImageIn(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    data: str = Field(min_length=4, max_length=5_000_000)
+
+
+@app.post("/api/teacher/media")
+def upload_media(x: ImageIn, u: dict = Depends(teacher_only)):
+    """Savolga qo‘lda rasm qo‘shish (PNG/JPG/GIF/WEBP, 3 MB gacha)."""
+    try:
+        raw = base64.b64decode(x.data.split(",", 1)[-1])
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Rasm buzilgan")
+    ext = os.path.splitext(x.filename.lower())[1].lstrip(".")
+    conv = importer.to_web_image(raw, ext)
+    if not conv or len(conv[0]) > importer.MAX_IMAGE:
+        raise HTTPException(422, "Faqat PNG, JPG, GIF yoki WEBP rasm (3 MB gacha)")
+    name = save_media(*conv)
+    return {"name": name, "marker": f"[[img:{name}]]"}
+
+
 class ImportIn(BaseModel):
     filename: str = Field(min_length=1, max_length=200)
     data: str = Field(min_length=4, max_length=12_000_000)   # base64
@@ -1227,7 +1331,7 @@ def import_preview(x: ImportIn, u: dict = Depends(teacher_only)):
     except (ValueError, TypeError):
         raise HTTPException(422, "Fayl buzilgan")
     try:
-        text = importer.extract_text(x.filename, raw)
+        text = importer.extract_text(x.filename, raw, save_media)
     except ValueError as e:
         raise HTTPException(422, str(e))
     except Exception:  # noqa: BLE001 — buzuq fayl

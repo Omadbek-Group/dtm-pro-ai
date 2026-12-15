@@ -452,3 +452,8 @@ header h2 { font-size: 25px; margin: 5px 0; }
 .qrow.warnrow { background: #fff7ed; border-radius: 10px; }
 .danger { color: #dc2626; }
 .quick { display: flex; gap: 8px; flex-wrap: wrap; }
+.qimg { display: block; max-width: min(100%, 420px); max-height: 260px; margin: 8px 0; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; }
+.option .qimg, .rqopts .qimg { display: inline-block; max-height: 120px; margin: 2px 0; vertical-align: middle; }
+.diffchip { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #f0fdfa; color: #0f766e; font-weight: 600; }
+.preview { padding: 8px 10px; border: 1px dashed #cbd5e1; border-radius: 10px; margin-top: 6px; }
+sup, sub { font-size: 0.72em; }

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
-import { Badge, Bar, fmtDate, levelTone } from '../ui';
+import { Badge, Bar, fmtDate, levelTone, RichText } from '../ui';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
@@ -27,6 +27,7 @@ export default function ResultView({ result, onBack }) {
             <span>Taxminiy Rasch ball</span>
             <b>{String(result.estimate.ball).replace('.', ',')} <small>/ 75</small></b>
             <Badge color="teal">{result.estimate.grade}</Badge>
+            {result.estimate.diff_ball != null && <span className="muted small">Qiyinlik bo‘yicha: {String(result.estimate.diff_ball).replace('.', ',')} / 75</span>}
             <p className="muted small">{result.estimate.note}</p>
           </div>
         )}
@@ -75,6 +76,12 @@ export default function ResultView({ result, onBack }) {
             <Badge color={result.rasch.grade === 'Sertifikatsiz' ? 'gray' : 'teal'}>{result.rasch.grade}</Badge>
             <small className="muted">θ = {result.rasch.theta}</small>
           </div>
+          {result.rasch.diff_ball != null && (
+            <div className="raschball">
+              <b>{String(result.rasch.diff_ball).replace('.', ',')}</b><span>/ 75</span>
+              <small className="muted">Qiyinlik bo‘yicha ball: kam topilgan savol ~2 barobar, hamma topgan savol 1 barobar hisoblanadi</small>
+            </div>
+          )}
         </div>
       )}
 
@@ -128,13 +135,18 @@ export default function ResultView({ result, onBack }) {
               <div className="rqhead">
                 {q.is_correct ? <CheckCircle2 size={17} /> : q.chosen ? <XCircle size={17} /> : <MinusCircle size={17} />}
                 <small>{q.blockName}{q.topic ? ' · ' + q.topic : ''}</small>
+                {q.diff_w != null && (
+                  <small className="diffchip" title="Kam topilgan savol ko‘proq ball beradi">
+                    {q.solved}% {q.solved_real ? 'topgan' : 'taxm.'} · ×{String(q.diff_w).replace('.', ',')}
+                  </small>
+                )}
               </div>
-              <p>{q.prompt}</p>
+              <RichText as="p" text={q.prompt} />
               <div className="rqopts">
                 {q.options.map((o, j) => {
                   const L = String.fromCharCode(65 + j);
                   const cls = L === q.answer ? 'right' : L === q.chosen ? 'wrong' : '';
-                  return <span key={L} className={cls}><b>{L}</b> {o}</span>;
+                  return <span key={L} className={cls}><b>{L}</b> <RichText text={o} /></span>;
                 })}
               </div>
               {!q.chosen && <small className="muted">Javob berilmagan</small>}

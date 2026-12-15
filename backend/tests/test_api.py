@@ -122,7 +122,14 @@ def test_dtm_resume_and_autosave(client, S):
 
 
 def test_bad_pair(client, S):
-    assert client.post("/api/attempts/start", json={"kind": "dtm", "pair": "Kimyo|Tarix"}, headers=S).status_code == 400
+    for bad in ("Kimyo|Kimyo", "Kimyo|Fizika", "Kimyo"):
+        assert client.post("/api/attempts/start", json={"kind": "dtm", "pair": bad}, headers=S).status_code == 400
+    # yo‘nalishlar ro‘yxatida bo‘lmagan, lekin savollari yetarli juftlik ham ishlaydi
+    assert client.post("/api/attempts/start", json={"kind": "dtm", "pair": "Kimyo|Tarix"}, headers=S).status_code == 200
+    pairs = client.get("/api/formats").json()["dtm"]["pairs"]
+    med = next(p for p in pairs if p["value"] == "Biologiya|Kimyo")
+    assert med["group"] == "direction" and any("Tibbiyot" in d for d in med["directions"]) and med["available"]
+    assert any(p["value"] == "Kimyo|Tarix" and p["group"] == "other" for p in pairs)
 
 
 def test_expired_attempt_is_auto_finalized(client, main, S, monkeypatch):

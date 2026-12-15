@@ -5,6 +5,19 @@ import {
 import { call, post } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
 
+export function PairSelect({ pairs, value, onChange }) {
+  const dirs = pairs.filter((p) => p.group === 'direction');
+  const other = pairs.filter((p) => p.group !== 'direction');
+  return (
+    <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <optgroup label="Oliy ta’lim yo‘nalishlari">
+        {dirs.map((p) => <option key={p.value} value={p.value} disabled={!p.available}>{p.directions.join(' / ')} — {p.label}{p.available ? '' : ' (savollar yetarli emas)'}</option>)}
+      </optgroup>
+      {other.length > 0 && <optgroup label="Boshqa fan juftliklari">{other.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</optgroup>}
+    </select>
+  );
+}
+
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -102,11 +115,10 @@ export function ExamsPage({ startExam }) {
             <div className="blockchips">
               {f.dtm.blocks.map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
             </div>
-            <label className="inline">Fan juftligi (1-fan + 2-fan):
-              <select value={pair} onChange={(e) => setPair(e.target.value)}>
-                {f.dtm.pairs.map((p) => <option key={p.value} value={p.value} disabled={!p.available}>{p.label}{p.available ? '' : ' (savollar yetarli emas)'}</option>)}
-              </select>
+            <label className="inline">Yo‘nalish (1-fan + 2-fan):
+              <PairSelect pairs={f.dtm.pairs} value={pair} onChange={setPair} />
             </label>
+            <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
           </div>
           <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {busy === 'dtm' ? 'Tayyorlanmoqda…' : 'Boshlash'}</button>
         </div>
@@ -123,7 +135,7 @@ export function ExamsPage({ startExam }) {
 
         {f.subject.subjects.map((s) => (
           <div className="examcard" key={s.value}>
-            <div className={'featureicon ' + (s.value === 'Kimyo' ? 'orange' : 'green')}>{s.value === 'Kimyo' ? <FlaskConical /> : <Dna />}</div>
+            <div className={'featureicon ' + (s.value === 'Kimyo' ? 'orange' : s.value === 'Biologiya' ? 'green' : 'purple')}>{s.value === 'Kimyo' ? <FlaskConical /> : s.value === 'Biologiya' ? <Dna /> : <ClipboardList />}</div>
             <div className="ecbody">
               <h3>{s.label} fan mocki</h3>
               <p>{f.subject.questions} savol · {f.subject.duration} daqiqa · Milliy sertifikat uslubi</p>
@@ -245,7 +257,7 @@ export function MyResults({ openAttempt, resume }) {
                 <td>{fmtDate(r.submitted_at || r.started_at)}</td>
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
-                    : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
+                    : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
                       : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
