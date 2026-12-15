@@ -1,17 +1,49 @@
-# DTM PRO AI — imtihon va yozma ish platformasi (MVP)
+# DTM PRO AI — DTM mock, CEFR va fan mocklari platformasi
 
-Ushbu loyiha o‘quvchi test va yozma ishlarni bajarishi, o‘qituvchi esa yozma ishlarni tekshirishi uchun ishlaydigan boshlang‘ich full-stack platformadir.
+Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **CEFR (ingliz tili)**, **Kimyo** va **Biologiya** fan mocklari, o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
+
+> Ball va darajalar **taxminiy**. Platforma rasmiy DTM, CEFR yoki Milliy sertifikat natijasini bermaydi.
+
+## Imkoniyatlar
+
+### O‘quvchi
+- **Ro‘yxatdan o‘tish / kirish** (parollar PBKDF2 bilan xeshlanadi, token orqali sessiya).
+- **DTM mock** — 90 savol, 3 soat, 189 ball:
+
+  | Blok | Savollar | Ball |
+  |---|---|---|
+  | Ona tili | 10 | × 1,1 |
+  | Matematika | 10 | × 1,1 |
+  | O‘zbekiston tarixi | 10 | × 1,1 |
+  | 1-mutaxassislik fani (masalan, Kimyo) | 30 | × 3,1 |
+  | 2-mutaxassislik fani (masalan, Biologiya) | 30 | × 2,1 |
+
+- **CEFR mock** — Grammar / Vocabulary / Reading (30 savol, 60 daqiqa) + **Writing**. Writing’ni o‘qituvchi tekshiradi, u yakuniy natijaning 25 % ini tashkil qiladi. Daraja: A1–C1 (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65).
+- **Kimyo / Biologiya fan mocki** — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
+- **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
+- **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
+- **Rejalashtirilgan mocklar**: ro‘yxatdan o‘tish → to‘lov tasdiqlanadi → belgilangan oraliqda bir marta topshirish → natija va reyting **e’lon qilingan sanada** ochiladi.
+- Natijalar tarixi, dinamika grafigi, Rasch (1PL) tajriba bahosi, yozma ishlar.
+
+### O‘qituvchi / administrator
+- Boshqaruv paneli: o‘quvchilar, topshirilgan imtihonlar, zaif fanlar, eng yaxshi o‘quvchilar.
+- **Natijalar**: filtr (tur, mock, ism/guruh), blok bo‘yicha batafsil, har bir ishning tahlili, **Excel (CSV) eksport**.
+- **Mock va to‘lovlar**: mock yaratish (tur, fan juftligi, boshlanish/tugash, **natija e’lon qilinadigan sana**, narx, joy), ro‘yxatdan o‘tganlar, to‘lovni tasdiqlash, reyting.
+- **Yozma ishlar** va CEFR Writing’ni 100 ballik tizimda baholash.
+- **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi).
+- **Narxlar (tariflar)**ni tahrirlash — bosh sahifada ko‘rinadi.
+
+### Ochiq (landing) sahifa
+Imtihon turlari, “Test qanday ishlaydi?”, imtihon qoidalari, mock jadvali (natija e’lon qilinadigan sana bilan), narxlar, FAQ.
 
 ## Texnologiyalar
-- Frontend: React + Vite
-- Backend: Python + FastAPI
-- Ma’lumotlar bazasi: SQLite (ishga tushganda avtomatik yaratiladi)
-- Rasch: 1PL Rasch qobiliyat bahosi (faqat kalibrlangan savollar bo‘lsa mazmunli)
+- Frontend: React 19 + Vite
+- Backend: Python 3.11+ / FastAPI
+- Ma’lumotlar bazasi: SQLite (birinchi ishga tushishda yaratiladi va boshlang‘ich savollar, tariflar, namunaviy mocklar bilan to‘ldiriladi)
 
 ## Ishga tushirish
 
 ### 1. Backend
-Windows PowerShell:
 ```powershell
 cd backend
 py -m venv .venv
@@ -19,10 +51,9 @@ py -m venv .venv
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
-API: http://127.0.0.1:8000  
-API hujjati: http://127.0.0.1:8000/docs
+API: http://127.0.0.1:8000 · hujjat: http://127.0.0.1:8000/docs
 
-### 2. Frontend (alohida terminal)
+### 2. Frontend (ishlab chiqish rejimi, alohida terminal)
 ```powershell
 cd frontend
 npm install
@@ -30,37 +61,31 @@ npm run dev
 ```
 Sayt: http://localhost:5173
 
-## Demo foydalanish
+### Bitta server bilan (production)
+```powershell
+cd frontend; npm run build; cd ..\backend; uvicorn main:app --host 0.0.0.0 --port 8000
+```
+`frontend/dist` mavjud bo‘lsa backend saytni o‘zi ham beradi: http://127.0.0.1:8000
+
+Muhit o‘zgaruvchilari: `DTM_DB` — SQLite fayl yo‘li, `CORS_ORIGINS` — ruxsat etilgan frontend manzillari (vergul bilan), `VITE_API_URL` — frontend uchun API manzili.
+
+## Demo akkauntlar
 - O‘quvchi: `student` / `student123`
 - O‘qituvchi: `teacher` / `teacher123`
 
-Demo kirish tizimi MVP uchun soddalashtirilgan. Haqiqiy ishga tushirishdan oldin parollarni xeshlash, JWT/session, HTTPS, rollar nazorati va zaxira nusxa qo‘shilishi shart.
+Haqiqiy foydalanishdan oldin demo parollarni o‘zgartiring.
 
-## Imkoniyatlar
-- Majburiy va mutaxassislik fanlari
-- Test topshirish va avtomatik natija
-- Yozma topshiriq yuborish
-- O‘qituvchi tomonidan yozma ishni ball va izoh bilan tekshirish
-- O‘quvchi tekshirilgan ish natijasini ko‘rishi
-- Natijalar tarixi
-- Rasch 1PL qobiliyat bahosi uchun API
+## Testlar
+```powershell
+cd backend
+pip install pytest httpx
+python -m pytest -q
+```
+20 ta test: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, CSV eksport, savollar bazasi, tariflar.
 
-## Rasch haqida muhim eslatma
-Rasch modeli oddiy foiz yoki test balli emas. Savol qiyinlik parametrlari avval yetarli va sifatli javoblar ma’lumotlari asosida kalibrlanishi kerak. Ushbu MVP kalibrlangan `difficulty` qiymatlari kiritilgan savollar bo‘yicha 1PL Rasch qobiliyatini taxmin qiladi. Kalibrlashsiz natijani rasmiy DTM balli yoki sertifikat deb ko‘rsatmaydi.
-
-## Keyingi ishlab chiqarish bosqichi
-1. PostgreSQL + migratsiyalar
-2. Xavfsiz autentifikatsiya (Argon2/bcrypt + JWT)
-3. Admin panel va sinf/guruh boshqaruvi
-4. CSV/Excel import va eksport
-5. Rasch kalibrlash, model diagnostikasi va test ekvivalentligi
-6. AI izohchi/RAG — faqat tasdiqlangan o‘quv materiallari bilan
-7. Deploy, HTTPS, monitoring va audit log
-
-## Oxirgi o‘zgarishlar (v1.0.1)
-- Backend: `lifespan` ishlatiladi (eskirgan `on_event` olib tashlandi); har bir DB ulanishi yopiladi.
-- Yozma ishlarni baholash va barcha yozma ishlar ro‘yxati faqat o‘qituvchi uchun (`teacher_id` yuboriladi).
-- Test topshirishda foydalanuvchi mavjudligi tekshiriladi; yozma ish uchun uzunlik chegaralari qo‘yildi.
-- Frontend: fan tanlash standart qiymati to‘g‘rilandi; ro‘yxat elementlariga `key` qo‘shildi; baho kiritilmasa saqlash o‘chirilgan.
-- Frontend bog‘liqliklari aniq versiyalarga mahkamlandi (`latest` o‘rniga), `vite.config.js` qo‘shildi. Node.js 20.19+ talab etiladi.
-- Testlar: `backend/tests` (pytest) — 9 ta test o‘tdi.
+## Keyingi qadamlar
+1. Savollar bazasini kengaytirish (har bir fanda 300+ savol) va CSV/Excel’dan import.
+2. Onlayn to‘lov integratsiyasi (hozir to‘lovni administrator qo‘lda tasdiqlaydi).
+3. PostgreSQL + migratsiyalar, HTTPS bilan deploy.
+4. Rasch kalibrlash (yetarli javoblar yig‘ilgach), savollar sifati tahlili.
+5. Guruhlar/sinflar bo‘yicha o‘qituvchilarni ajratish.
