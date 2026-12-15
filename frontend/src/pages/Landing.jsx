@@ -21,7 +21,7 @@ const FAQ = [
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, CEFR yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
 ];
 
-export function AuthModal({ mode: initial = 'login', onClose, onAuth }) {
+export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false }) {
   const [mode, setMode] = useState(initial);
   const [f, setF] = useState({ username: '', password: '', name: '', phone: '', group_name: '' });
   const [err, setErr] = useState('');
@@ -70,7 +70,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth }) {
           {err && <p className="error">{err}</p>}
           <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : mode === 'login' ? 'Kirish' : 'Akkaunt ochish'}</button>
         </form>
-        {mode === 'login' && (
+        {mode === 'login' && demo && (
           <div className="demo">
             Demo o‘quvchi: <b>student</b> / <b>student123</b><br />Demo o‘qituvchi: <b>teacher</b> / <b>teacher123</b>
           </div>
@@ -275,7 +275,7 @@ export default function Landing({ onAuth }) {
         <span>Imtihonga tayyorgarlik platformasi · Natijalar taxminiy, rasmiy sertifikat emas.</span>
       </footer>
 
-      {auth && <AuthModal mode={auth} onClose={() => setAuth(null)} onAuth={onAuth} />}
+      {auth && <AuthModal mode={auth} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}
     </div>
   );
 }

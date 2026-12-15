@@ -69,11 +69,21 @@ cd frontend; npm run build; cd ..\backend; uvicorn main:app --host 0.0.0.0 --por
 
 Muhit o‘zgaruvchilari: `DTM_DB` — SQLite fayl yo‘li, `CORS_ORIGINS` — ruxsat etilgan frontend manzillari (vergul bilan), `VITE_API_URL` — frontend uchun API manzili.
 
-## Demo akkauntlar
+## Demo akkauntlar (faqat kompyuterda sinash uchun)
 - O‘quvchi: `student` / `student123`
 - O‘qituvchi: `teacher` / `teacher123`
 
-Haqiqiy foydalanishdan oldin demo parollarni o‘zgartiring.
+## Jonli serverda xavfsizlik (Railway va h.k.)
+Server muhit o‘zgaruvchilari:
+
+| O‘zgaruvchi | Ma’nosi |
+|---|---|
+| `DEMO_ACCOUNTS=0` | Demo parollar ishlamaydi: demo parolda turgan akkauntlar tasodifiy parol bilan yopiladi, kirish oynasidagi demo yozuvi yashiriladi. |
+| `ADMIN_PASSWORD` | O‘qituvchi/administrator paroli. Server har ishga tushganda shu parolni qo‘llaydi. |
+| `ADMIN_USERNAME` | Administrator logini (standart: `teacher`). |
+
+Har bir foydalanuvchi parolini saytda **“Parolni o‘zgartirish”** (chap menyu) orqali almashtira oladi. Shunda boshqa qurilmalardagi sessiyalar yopiladi.
+`ADMIN_PASSWORD` o‘rnatilgan bo‘lsa, administrator paroli saytda o‘zgartirilsa ham keyingi qayta ishga tushishda shu qiymatga qaytadi — uni Railway’da almashtiring.
 
 ## Testlar
 ```powershell

@@ -241,6 +241,39 @@ def test_rasch(client, main, S):
     assert r["available"] is True and r["calibrated"] is False and isinstance(r["theta"], float)
 
 
+def test_change_password(client, S):
+    bad = client.post("/api/auth/password", json={"old_password": "x", "new_password": "YangiParol2026"}, headers=S)
+    assert bad.status_code == 400
+    short = client.post("/api/auth/password", json={"old_password": "student123", "new_password": "qisqa"}, headers=S)
+    assert short.status_code == 422
+    ok = client.post("/api/auth/password", json={"old_password": "student123", "new_password": "YangiParol2026"}, headers=S)
+    assert ok.status_code == 200
+    assert client.get("/api/auth/me", headers=S).status_code == 200  # joriy sessiya saqlanadi
+    assert client.post("/api/auth/login", json={"username": "student", "password": "student123"}).status_code == 401
+    login(client, "student", "YangiParol2026")
+
+
+def test_demo_accounts_locked_and_admin_password(main, monkeypatch):
+    monkeypatch.setenv("DEMO_ACCOUNTS", "0")
+    monkeypatch.setenv("ADMIN_PASSWORD", "Maxfiy-Admin-77")
+    with TestClient(main.app) as c:
+        assert c.get("/api/public/overview").json()["demo"] is False
+        assert c.post("/api/auth/login", json={"username": "student", "password": "student123"}).status_code == 401
+        assert c.post("/api/auth/login", json={"username": "teacher", "password": "teacher123"}).status_code == 401
+        h = login(c, "teacher", "Maxfiy-Admin-77")
+        assert c.get("/api/teacher/stats", headers=h).status_code == 200
+    # qayta ishga tushganda sessiya saqlanadi (parol o‘zgarmagan)
+    with TestClient(main.app) as c:
+        assert c.get("/api/auth/me", headers=h).status_code == 200
+
+
+def test_demo_lock_without_admin_password(main, monkeypatch):
+    monkeypatch.setenv("DEMO_ACCOUNTS", "0")
+    monkeypatch.delenv("ADMIN_PASSWORD", raising=False)
+    with TestClient(main.app) as c:
+        assert c.post("/api/auth/login", json={"username": "teacher", "password": "teacher123"}).status_code == 401
+
+
 def test_cors(client):
     ok = client.get("/api/health", headers={"Origin": "http://localhost:5173"})
     assert ok.headers.get("access-control-allow-origin") == "http://localhost:5173"

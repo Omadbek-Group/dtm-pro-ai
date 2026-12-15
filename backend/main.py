@@ -159,11 +159,46 @@ def seed(c: sqlite3.Connection) -> None:
         )
 
 
+DEMO_PASSWORDS = (("student", "student123"), ("teacher", "teacher123"))
+
+
+def demo_enabled() -> bool:
+    """DEMO_ACCOUNTS=0 bo‘lsa, README’dagi ochiq demo parollar ishlamaydi."""
+    return os.environ.get("DEMO_ACCOUNTS", "1").strip() not in ("0", "false", "no")
+
+
+def apply_account_policy(c: sqlite3.Connection) -> None:
+    """
+    Ishga tushishda akkaunt xavfsizligini qo‘llaydi:
+      * ADMIN_PASSWORD berilgan bo‘lsa — ADMIN_USERNAME (standart: teacher) o‘qituvchi akkaunti
+        shu parol bilan yaratiladi yoki paroli yangilanadi (eski sessiyalar o‘chiriladi);
+      * DEMO_ACCOUNTS=0 bo‘lsa — hali demo parolda turgan akkauntlar tasodifiy parol bilan yopiladi.
+    """
+    admin_user = os.environ.get("ADMIN_USERNAME", "teacher").strip().lower() or "teacher"
+    admin_pw = os.environ.get("ADMIN_PASSWORD", "")
+    if admin_pw:
+        row = c.execute("SELECT * FROM users WHERE username=?", (admin_user,)).fetchone()
+        if not row:
+            c.execute(
+                "INSERT INTO users(username,password_hash,name,role,created_at) VALUES(?,?,?,?,?)",
+                (admin_user, hash_pw(admin_pw), "Administrator", "teacher", ts(now())))
+        elif row["role"] != "teacher" or not check_pw(admin_pw, row["password_hash"]):
+            c.execute("UPDATE users SET password_hash=?, role='teacher' WHERE id=?", (hash_pw(admin_pw), row["id"]))
+            c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
+    if not demo_enabled():
+        for uname, pw in DEMO_PASSWORDS:
+            row = c.execute("SELECT * FROM users WHERE username=?", (uname,)).fetchone()
+            if row and check_pw(pw, row["password_hash"]):
+                c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(secrets.token_hex(24)), row["id"]))
+                c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
+
+
 def init_db() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
     with db() as c:
         c.executescript(SCHEMA)
         seed(c)
+        apply_account_policy(c)
 
 
 @asynccontextmanager
@@ -275,6 +310,26 @@ def logout(authorization: Optional[str] = Header(default=None), u: dict = Depend
     return {"ok": True}
 
 
+class PasswordIn(BaseModel):
+    old_password: str
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+@app.post("/api/auth/password")
+def change_password(x: PasswordIn, authorization: Optional[str] = Header(default=None),
+                    u: dict = Depends(current_user)):
+    if any(x.new_password == pw for _, pw in DEMO_PASSWORDS):
+        raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
+    with db() as c:
+        row = c.execute("SELECT password_hash FROM users WHERE id=?", (u["id"],)).fetchone()
+        if not check_pw(x.old_password, row["password_hash"]):
+            raise HTTPException(400, "Joriy parol noto‘g‘ri")
+        c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(x.new_password), u["id"]))
+        # boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
+        c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?", (u["id"], authorization[7:].strip()))
+    return {"ok": True, "message": "Parol o‘zgartirildi"}
+
+
 # ───────────────────────────── Public ─────────────────────────────
 def plan_rows(c):
     return [{**dict(r), "features": json.loads(r["features"] or "[]")}
@@ -302,6 +357,7 @@ def overview():
             "attempts": c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted'").fetchone()[0],
         }
         return {"plans": plan_rows(c), "mocks": mocks, "formats": exams.formats(c), "stats": stats,
+                "demo": demo_enabled(),
                 "now": ts(now())}
 
 

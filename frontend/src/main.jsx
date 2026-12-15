@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
-  Users, Database, LayoutDashboard, Menu,
+  Users, Database, LayoutDashboard, Menu, KeyRound,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -32,7 +32,43 @@ const TEACHER_NAV = [
 const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
 TITLES.home = 'Umumiy ko‘rinish';
 
+function PasswordModal({ onClose, notify }) {
+  const [f, setF] = useState({ old_password: '', new_password: '', repeat: '' });
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const save = async (e) => {
+    e.preventDefault();
+    if (f.new_password !== f.repeat) { setErr('Yangi parollar bir xil emas'); return; }
+    setBusy(true);
+    try {
+      const r = await post('/auth/password', { old_password: f.old_password, new_password: f.new_password });
+      notify(r.message + '. Boshqa qurilmalardagi sessiyalar yopildi.');
+      onClose();
+    } catch (e2) {
+      setErr(e2.message);
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="modal form" onSubmit={save}>
+        <h2>Parolni o‘zgartirish</h2>
+        <label>Joriy parol<input type="password" required autoComplete="current-password" value={f.old_password} onChange={set('old_password')} /></label>
+        <label>Yangi parol (kamida 8 belgi)<input type="password" required minLength={8} autoComplete="new-password" value={f.new_password} onChange={set('new_password')} /></label>
+        <label>Yangi parolni takrorlang<input type="password" required minLength={8} autoComplete="new-password" value={f.repeat} onChange={set('repeat')} /></label>
+        {err && <p className="error">{err}</p>}
+        <div className="modalbtns">
+          <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>
+          <button className="primary" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 function App() {
+  const [pwOpen, setPwOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(!!getToken());
   const [page, setPage] = useState('home');
@@ -138,11 +174,13 @@ function App() {
           </button>
         ))}
         <div className="sidebottom">
+          <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
           <div className="help"><Brain /><b>Bilim sari yo‘l</b><small>Har kuni oz-ozdan — natija albatta keladi.</small></div>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
         </div>
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
+      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} />}
 
       <main className="main">
         <header>
