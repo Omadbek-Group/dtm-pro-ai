@@ -437,3 +437,18 @@ header h2 { font-size: 25px; margin: 5px 0; }
   .bigscore { text-align: left; justify-items: start; }
   .lsection { padding: 48px 5%; }
 }
+
+/* ── Rasch, taxminiy natija, yuklash, jonli kuzatuv ── */
+.estimate { margin: 14px auto; padding: 14px 18px; border-radius: 14px; background: #f0fdfa; border: 1px solid #99f6e4; max-width: 420px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; justify-content: center; }
+.estimate b { font-size: 26px; color: #0f766e; }
+.estimate b small { font-size: 14px; color: #64748b; }
+.estimate p { flex-basis: 100%; margin: 4px 0 0; text-align: center; }
+.raschcard { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border-left: 4px solid #14b8a6; }
+.raschcard h3 { margin: 0 0 6px; }
+.raschball { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.raschball b { font-size: 34px; color: #0f766e; }
+.importer textarea { width: 100%; }
+.importer .qrow { align-items: flex-start; }
+.qrow.warnrow { background: #fff7ed; border-radius: 10px; }
+.danger { color: #dc2626; }
+.quick { display: flex; gap: 8px; flex-wrap: wrap; }

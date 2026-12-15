@@ -38,9 +38,19 @@ def T(client):
     return login(client, "teacher", "teacher123")
 
 
-def answer_key(main):
+def answer_key(main, att=None):
+    """To‘g‘ri javoblar. att berilsa — o‘quvchi ko‘rgan (aralashtirilgan) variant harflarida."""
+    import json as _json
     with sqlite3.connect(main.DB) as c:
-        return {str(k): v for k, v in c.execute("SELECT id, answer FROM questions")}
+        rows = {str(k): (_json.loads(o), a) for k, o, a in c.execute("SELECT id, options, answer FROM questions")}
+    if att is None:
+        return {k: a for k, (_, a) in rows.items()}
+    out = {}
+    for b in att["blocks"]:
+        for q in b["questions"]:
+            opts, a = rows[str(q["id"])]
+            out[str(q["id"])] = chr(65 + q["options"].index(opts[ord(a) - 65]))
+    return out
 
 
 def all_qids(att):
@@ -97,7 +107,7 @@ def test_dtm_practice_full_score(client, main, S):
     ids = all_qids(att)
     assert len(ids) == len(set(ids)) == 90
     assert all("answer" not in q for b in att["blocks"] for q in b["questions"])
-    key = answer_key(main)
+    key = answer_key(main, att)
     r = client.post(f"/api/attempts/{att['id']}/submit", json={"answers": {str(i): key[str(i)] for i in ids}}, headers=S).json()
     assert r["score"] == 189.0 and r["max_score"] == 189.0 and r["percent"] == 100.0
     assert [b["score"] for b in r["breakdown"]] == [11.0, 11.0, 11.0, 93.0, 63.0]
@@ -118,7 +128,7 @@ def test_bad_pair(client, S):
 def test_expired_attempt_is_auto_finalized(client, main, S, monkeypatch):
     att = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=S).json()
     qid = str(all_qids(att)[0])
-    key = answer_key(main)
+    key = answer_key(main, att)
     client.put(f"/api/attempts/{att['id']}/answers", json={"answers": {qid: key[qid]}}, headers=S)
     real_now = main.now
     monkeypatch.setattr(main, "now", lambda: real_now() + timedelta(hours=3))
@@ -134,7 +144,7 @@ def test_cefr_with_writing_graded_by_teacher(client, main, S, T):
     assert att["writing_prompt"]
     ids = all_qids(att)
     assert len(ids) == 30
-    key = answer_key(main)
+    key = answer_key(main, att)
     r = client.post(f"/api/attempts/{att['id']}/submit",
                     json={"answers": {str(i): key[str(i)] for i in ids[:15]}, "writing": "My essay text is here."},
                     headers=S).json()
@@ -235,10 +245,11 @@ def test_rasch(client, main, S):
     assert client.get("/api/rasch/me", headers=S).json()["available"] is False
     att = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Biologiya"}, headers=S).json()
     ids = all_qids(att)
-    key = answer_key(main)
+    key = answer_key(main, att)
     client.post(f"/api/attempts/{att['id']}/submit", json={"answers": {str(i): key[str(i)] for i in ids[:20]}}, headers=S)
     r = client.get("/api/rasch/me", headers=S).json()
-    assert r["available"] is True and r["calibrated"] is False and isinstance(r["theta"], float)
+    assert r["available"] is True and r["method"] == "bank" and isinstance(r["theta"], float)
+    assert 0 <= r["ball"] <= 75 and r["grade"]
 
 
 def test_change_password(client, S):

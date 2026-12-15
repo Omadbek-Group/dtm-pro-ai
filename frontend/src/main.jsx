@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
-  Users, Database, LayoutDashboard, Menu, KeyRound,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -11,6 +11,7 @@ import ExamRunner from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
+import { TeacherLive, TeachersAdmin } from './pages/TeacherExtra';
 
 const STUDENT_NAV = [
   ['home', 'Bosh sahifa', BarChart3],
@@ -22,13 +23,20 @@ const STUDENT_NAV = [
 ];
 const TEACHER_NAV = [
   ['t_home', 'Boshqaruv paneli', LayoutDashboard],
+  ['t_live', 'Jonli kuzatuv', Activity],
   ['t_results', 'Natijalar', Trophy],
   ['t_mocks', 'Mock va to‘lovlar', CalendarClock],
   ['t_writings', 'Yozma ishlar', PenLine],
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
+  ['t_teachers', 'O‘qituvchilar', UserCog],
   ['t_plans', 'Narxlar', Wallet],
 ];
+const ADMIN_ONLY = new Set(['t_teachers', 't_plans']);
+const teacherNav = (u) => TEACHER_NAV
+  .filter(([id]) => u.is_admin || !ADMIN_ONLY.has(id))
+  .filter(([id]) => id !== 't_writings' || u.is_admin || /ingliz|ona tili|adabiyot/i.test(u.subject))
+  .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I] : [id, t, I]));
 const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
 TITLES.home = 'Umumiy ko‘rinish';
 
@@ -154,7 +162,7 @@ function App() {
     );
   }
 
-  const NAV = user.role === 'teacher' ? TEACHER_NAV : STUDENT_NAV;
+  const NAV = user.role === 'teacher' ? teacherNav(user) : STUDENT_NAV;
 
   return (
     <div className="app">
@@ -165,7 +173,7 @@ function App() {
         </div>
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
-          <div><b>{user.name}</b><small>{user.role === 'teacher' ? 'O‘qituvchi / administrator' : `O‘quvchi${user.group_name ? ' · ' + user.group_name : ''}`}</small></div>
+          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_admin ? 'Bosh administrator' : `${user.subject} o‘qituvchisi`) : `O‘quvchi${user.group_name ? ' · ' + user.group_name : ''}`}</small></div>
         </div>
         <div className="navlabel">ASOSIY MENYU</div>
         {NAV.map(([id, label, Icon]) => (
@@ -212,13 +220,15 @@ function App() {
             {page === 'writing' && <StudentWritings notify={notify} />}
             {page === 'pricing' && <PricingPage />}
 
-            {page === 't_home' && <TeacherHome nav={nav} />}
+            {page === 't_home' && <TeacherHome nav={nav} user={user} />}
+            {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
             {page === 't_results' && <TeacherResults openAttempt={openAttempt} notify={notify} />}
-            {page === 't_mocks' && <TeacherMocks notify={notify} openAttempt={openAttempt} />}
+            {page === 't_mocks' && <TeacherMocks notify={notify} openAttempt={openAttempt} user={user} />}
+            {page === 't_teachers' && user.is_admin && <TeachersAdmin notify={notify} />}
             {page === 't_writings' && <TeacherWritings notify={notify} />}
             {page === 't_students' && <StudentsList />}
-            {page === 't_questions' && <QuestionBank notify={notify} />}
-            {page === 't_plans' && <PlansEditor notify={notify} />}
+            {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
+            {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
           </>
         )}
       </main>

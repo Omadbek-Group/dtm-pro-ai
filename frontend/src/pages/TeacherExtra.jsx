@@ -1,0 +1,251 @@
+import React, { useEffect, useState } from 'react';
+import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio } from 'lucide-react';
+import { call, post, del } from '../api';
+import { Badge, Bar, Empty, fmtDate } from '../ui';
+import { useLoad } from './Student';
+
+const L = (i) => String.fromCharCode(65 + i);
+const mmss = (s) => {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  return (h ? h + ':' : '') + String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+
+/* ───────────── Imtihon jarayonini jonli kuzatish ───────────── */
+export function TeacherLive({ openAttempt }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    const load = () => call('/teacher/live').then((x) => alive && (setD(x), setErr(''))).catch((e) => alive && setErr(e.message));
+    load();
+    const t = setInterval(load, 10000);
+    const s = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => { alive = false; clearInterval(t); clearInterval(s); };
+  }, []);
+  if (!d) return <p className="muted">{err || 'Yuklanmoqda…'}</p>;
+  return (
+    <>
+      <p className="muted"><Radio size={14} /> Har 10 soniyada avtomatik yangilanadi. O‘quvchi javob belgilagani (avtosaqlash) shu yerda ko‘rinadi.</p>
+      <div className="panel">
+        <h3>Hozir yechayotganlar ({d.active.length})</h3>
+        {d.active.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Variant</th><th>Belgilangan</th><th>Bloklar</th><th>Qolgan vaqt</th></tr></thead>
+              <tbody>
+                {d.active.map((a) => {
+                  const left = Math.max(0, a.seconds_left - tick % 10);
+                  return (
+                    <tr key={a.id}>
+                      <td><b>{a.student_name}</b><br /><small className="muted">{a.group_name || '—'} · boshladi {fmtDate(a.started_at)}</small></td>
+                      <td>{a.title}{a.mock_id ? <Badge color="indigo">mock</Badge> : null}</td>
+                      <td><Badge color="gray">{a.variant_code || '—'}</Badge></td>
+                      <td><div className="cellbar">{a.answered}/{a.total}<Bar value={a.total ? (a.answered / a.total) * 100 : 0} /></div></td>
+                      <td><div className="blockchips">{a.blocks.map((b) => <span key={b.name}>{b.name}: <b>{b.answered}/{b.total}</b></span>)}</div></td>
+                      <td><b className={left < 600 ? 'danger' : ''}>{mmss(left)}</b></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Hozir hech kim imtihon yechmayapti.</Empty>}
+      </div>
+      <div className="panel">
+        <h3>So‘nggi 3 soatda topshirganlar</h3>
+        {d.recent.length ? (
+          <div className="tablewrap">
+            <table className="table compact">
+              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Rasch</th><th>Vaqt</th><th></th></tr></thead>
+              <tbody>
+                {d.recent.map((r) => (
+                  <tr key={r.id}>
+                    <td><b>{r.student_name}</b></td><td>{r.title}</td>
+                    <td>{String(r.score).replace('.', ',')} / {String(r.max_score).replace('.', ',')} <small className="muted">({r.percent}%)</small></td>
+                    <td>{r.rasch_ball != null ? <><b>{r.rasch_ball}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
+                    <td>{fmtDate(r.submitted_at)}</td>
+                    <td><button className="link" onClick={() => openAttempt(r.id)}>Tahlil</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Hali topshirilgan ish yo‘q.</Empty>}
+      </div>
+    </>
+  );
+}
+
+/* ───────────── Bosh admin: fan o‘qituvchilari ───────────── */
+export function TeachersAdmin({ notify }) {
+  const [d, reload] = useLoad(() => call('/admin/teachers'));
+  const blank = { name: '', username: '', password: '', subject: 'Kimyo', phone: '' };
+  const [f, setF] = useState(blank);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const create = async (e) => {
+    e.preventDefault();
+    try { const r = await post('/admin/teachers', f); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
+  };
+  const reset = async (t) => {
+    const pw = window.prompt(`${t.name} uchun yangi parol (kamida 8 belgi):`);
+    if (!pw) return;
+    try { const r = await post(`/admin/teachers/${t.id}/password`, { password: pw }); notify(r.message); } catch (er) { notify(er.message, true); }
+  };
+  const remove = async (t) => {
+    if (!window.confirm(`${t.name} (${t.subject}) o‘chirilsinmi? Uning savollari bazada qoladi.`)) return;
+    try { await del(`/admin/teachers/${t.id}`); notify('O‘qituvchi o‘chirildi.'); reload(); } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <>
+      <p className="muted">Har bir fan o‘qituvchisi faqat o‘z fani: savollari, natijalari (o‘sha fan bloki bor imtihonlar), yozma ishlari va «Fan mock»larini ko‘radi. Bosh administrator hammasini ko‘radi, to‘lov va narxlarni boshqaradi.</p>
+      <form className="form panel" onSubmit={create}>
+        <h3><UserPlus size={17} /> Yangi fan o‘qituvchisi</h3>
+        <div className="row3">
+          <label>F.I.Sh<input required minLength={2} value={f.name} onChange={set('name')} /></label>
+          <label>Login<input required minLength={3} value={f.username} onChange={set('username')} placeholder="kimyo_ustoz" /></label>
+          <label>Parol (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></label>
+        </div>
+        <div className="row3">
+          <label>Fan<select value={f.subject} onChange={set('subject')}>{(d?.subjects || ['Kimyo', 'Biologiya']).map((s) => <option key={s}>{s}</option>)}</select></label>
+          <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
+          <div className="formend"><button className="primary">Qo‘shish</button></div>
+        </div>
+      </form>
+      <div className="panel">
+        {d?.teachers?.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>O‘qituvchi</th><th>Fan / rol</th><th>Savollar</th><th>Natijalar</th><th>Qo‘shilgan</th><th></th></tr></thead>
+              <tbody>
+                {d.teachers.map((t) => (
+                  <tr key={t.id}>
+                    <td><b>{t.name}</b><br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
+                    <td>{t.is_admin ? <Badge color="indigo">Bosh administrator</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
+                    <td>{t.is_admin ? 'hammasi' : t.questions}</td>
+                    <td>{t.is_admin ? 'hammasi' : t.results}</td>
+                    <td>{fmtDate(t.created_at)}</td>
+                    <td className="nowrap">{!t.is_admin && <>
+                      <button className="iconbtn" title="Parolni tiklash" onClick={() => reset(t)}><KeyRound size={15} /></button>
+                      <button className="iconbtn" title="O‘chirish" onClick={() => remove(t)}><Trash2 size={15} /></button>
+                    </>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>O‘qituvchilar yo‘q.</Empty>}
+      </div>
+    </>
+  );
+}
+
+/* ───────────── PDF / Word’dan test yuklash ───────────── */
+export function ImportPanel({ user, subjects, onDone, notify }) {
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [prev, setPrev] = useState(null);
+  const [meta, setMeta] = useState({ subject: user.subject || 'Kimyo', topic: '', source: '' });
+
+  const read = (f) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(new Error('Faylni o‘qib bo‘lmadi'));
+    r.readAsDataURL(f);
+  });
+  const preview = async () => {
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { notify('Fayl juda katta (maksimum 8 MB)', true); return; }
+    setBusy(true);
+    try {
+      const data = await read(file);
+      const r = await post('/teacher/questions/import/preview', { filename: file.name, data });
+      setPrev(r.questions.map((q) => ({ ...q, keep: true })));
+      setMeta((m) => ({ ...m, source: r.source }));
+      notify(`${r.total} ta savol topildi, ${r.ready} tasi tayyor.${r.total - r.ready ? ' Belgilangan savollarni tekshiring.' : ''}`);
+    } catch (e) { notify(e.message, true); }
+    setBusy(false);
+  };
+  const upd = (i, patch) => setPrev(prev.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+  const valid = (q) => q.prompt.trim() && q.options.length >= 2 && q.options.every((o) => o.trim()) && q.answer;
+  const chosen = (prev || []).filter((q) => q.keep);
+  const save = async () => {
+    const bad = chosen.filter((q) => !valid(q));
+    if (bad.length) { notify(`${bad.map((q) => q.num).join(', ')}-savollarda javob yoki variant yetishmaydi — tuzating yoki belgini olib tashlang`, true); return; }
+    setBusy(true);
+    try {
+      const r = await post('/teacher/questions/bulk', {
+        subject: meta.subject, topic: meta.topic, source: meta.source || file.name,
+        questions: chosen.map((q) => ({ prompt: q.prompt, options: q.options, answer: q.answer })),
+      });
+      notify(r.message);
+      setPrev(null); setFile(null);
+      onDone(r.subject);
+    } catch (e) { notify(e.message, true); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="panel importer">
+      <h3><Upload size={17} /> Testni fayldan yuklash (PDF yoki Word)</h3>
+      <p className="muted small">
+        Savollar <b>«1. Savol matni»</b>, variantlar <b>«A) …  B) …»</b> ko‘rinishida bo‘lsin. To‘g‘ri javob: savol ostida <b>«Javob: B»</b>,
+        variant oldida <b>«*B)»</b>, Word’da variantni rang bilan bo‘yash yoki fayl oxirida <b>«Javoblar: 1-A 2-C …»</b>.
+        Yuklangan savollar bazaga «to‘plam» bo‘lib tushadi va har o‘quvchiga aralashtirilgan alohida variant bo‘lib beriladi.
+        Rasm va formulalar ko‘chmaydi — ularni qo‘lda tekshiring.
+      </p>
+      <div className="row3">
+        <label>Fayl (.pdf, .docx, .txt)<input type="file" accept=".pdf,.docx,.txt" onChange={(e) => { setFile(e.target.files[0] || null); setPrev(null); }} /></label>
+        <label>Fan{user.is_admin
+          ? <select value={meta.subject} onChange={(e) => setMeta({ ...meta, subject: e.target.value })}>{subjects.map((s) => <option key={s}>{s}</option>)}</select>
+          : <input disabled value={user.subject} />}</label>
+        <div className="formend"><button className="primary" disabled={!file || busy} onClick={preview}><FileText size={15} /> {busy && !prev ? 'O‘qilmoqda…' : 'Faylni o‘qish'}</button></div>
+      </div>
+      {prev && (
+        <>
+          <div className="row3">
+            <label>To‘plam nomi (mockda tanlash uchun)<input value={meta.source} onChange={(e) => setMeta({ ...meta, source: e.target.value })} /></label>
+            <label>Mavzu (ixtiyoriy)<input value={meta.topic} onChange={(e) => setMeta({ ...meta, topic: e.target.value })} /></label>
+            <div className="formend"><button className="primary" disabled={busy || !chosen.length} onClick={save}>Bazaga saqlash ({chosen.length} ta)</button></div>
+          </div>
+          {prev.map((q, i) => (
+            <div className={'qrow ' + (q.warnings.length && !valid(q) ? 'warnrow' : '')} key={i}>
+              <input type="checkbox" checked={q.keep} onChange={(e) => upd(i, { keep: e.target.checked })} title="Saqlansinmi" />
+              <div>
+                <textarea rows={2} value={q.prompt} onChange={(e) => upd(i, { prompt: e.target.value })} />
+                <div className="optedit">
+                  {q.options.map((o, j) => (
+                    <label key={j} className={q.answer === L(j) ? 'right' : ''}>
+                      <span><input type="radio" name={'imp' + i} checked={q.answer === L(j)} onChange={() => upd(i, { answer: L(j) })} /> {L(j)}</span>
+                      <input value={o} onChange={(e) => { const opts = [...q.options]; opts[j] = e.target.value; upd(i, { options: opts }); }} />
+                    </label>
+                  ))}
+                </div>
+                {q.warnings.length > 0 && <small className="error">{q.num}-savol: {q.warnings.join(', ')}</small>}
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+/* ───────────── Mock Rasch boshqaruvi ───────────── */
+export function RaschButtons({ mock, notify, reload }) {
+  const run = async (reset) => {
+    if (reset && !window.confirm('Rasch bekor qilinsinmi? Ballar dastlabki (taxminiy) holatiga, savol qiyinliklari asl holiga qaytadi.')) return;
+    try {
+      const r = await post(`/teacher/mocks/${mock.id}/rasch${reset ? '/reset' : ''}`, {});
+      notify(r.message);
+      reload();
+    } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <>
+      <button className="link" onClick={() => run(false)} title="Rasch’ni hozir hisoblash"><RefreshCw size={13} /> Rasch</button>
+      {mock.rasch_at && <>{' · '}<button className="link" onClick={() => run(true)}>Asl holiga</button></>}
+    </>
+  );
+}

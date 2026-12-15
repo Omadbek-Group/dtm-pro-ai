@@ -22,7 +22,16 @@ export default function ResultView({ result, onBack }) {
         <h2>Ishingiz qabul qilindi!</h2>
         <p>{result.title}</p>
         <div className="announce">Natija e’lon qilinadi: <b>{fmtDate(result.results_at)}</b></div>
-        <p className="muted">Shu kungacha barcha ishtirokchilar topshirib bo‘lishi kerak. Natija, xatolar tahlili va reyting shu vaqtda ochiladi.</p>
+        {result.estimate && (
+          <div className="estimate">
+            <span>Taxminiy Rasch ball</span>
+            <b>{String(result.estimate.ball).replace('.', ',')} <small>/ 75</small></b>
+            <Badge color="teal">{result.estimate.grade}</Badge>
+            <p className="muted small">{result.estimate.note}</p>
+          </div>
+        )}
+        <p className="muted">Shu kungacha barcha ishtirokchilar topshirib bo‘lishi kerak. Yakuniy natija, xatolar tahlili va reyting shu vaqtda ochiladi.</p>
+        {result.variant_code && <p className="muted small">Sizning variantingiz: {result.variant_code}</p>}
         <button className="primary" onClick={onBack}>Natijalarim sahifasiga</button>
       </div>
     );
@@ -54,7 +63,20 @@ export default function ResultView({ result, onBack }) {
           {result.level && <Badge color={levelTone(result.kind, result.level)}>{result.kind === 'cefr' ? 'CEFR ' : ''}{result.level}</Badge>}
         </div>
       </div>
-      <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.</p>
+      <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
+      {result.rasch && (
+        <div className="panel raschcard">
+          <div>
+            <h3>Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
+            <p className="muted small">{result.rasch.note} Shkala: T = 50 + 10·Z, 75 ballik; A+ ≥ 70, A ≥ 65, B+ ≥ 60, B ≥ 55, C+ ≥ 50, C ≥ 46.</p>
+          </div>
+          <div className="raschball">
+            <b>{String(result.rasch.ball).replace('.', ',')}</b><span>/ 75</span>
+            <Badge color={result.rasch.grade === 'Sertifikatsiz' ? 'gray' : 'teal'}>{result.rasch.grade}</Badge>
+            <small className="muted">θ = {result.rasch.theta}</small>
+          </div>
+        </div>
+      )}
 
       <div className="panel">
         <h3>Bloklar bo‘yicha natija</h3>

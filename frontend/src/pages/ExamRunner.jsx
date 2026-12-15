@@ -114,6 +114,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
         <div>
           <span className="eyebrow">{attempt.mock_id ? 'REJALASHTIRILGAN MOCK' : 'AMALIY REJIM'}</span>
           <h2>{attempt.title}</h2>
+          {attempt.variant_code && <small className="muted">Variant: {attempt.variant_code}</small>}
         </div>
         <div className="runmeta">
           <span className={'save ' + saveState}>

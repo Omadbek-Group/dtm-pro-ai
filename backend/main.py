@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Iterator, Literal, Optional
+import base64
 import csv
 import hashlib
 import hmac
@@ -21,6 +22,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import exams
+import importer
+import rasch
+from collections import Counter
 from bank import CEFR_WRITING_TASKS, QUESTIONS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -182,8 +186,9 @@ def apply_account_policy(c: sqlite3.Connection) -> None:
             c.execute(
                 "INSERT INTO users(username,password_hash,name,role,created_at) VALUES(?,?,?,?,?)",
                 (admin_user, hash_pw(admin_pw), "Administrator", "teacher", ts(now())))
-        elif row["role"] != "teacher" or not check_pw(admin_pw, row["password_hash"]):
-            c.execute("UPDATE users SET password_hash=?, role='teacher' WHERE id=?", (hash_pw(admin_pw), row["id"]))
+        elif row["role"] != "teacher" or (row["subject"] or "") or not check_pw(admin_pw, row["password_hash"]):
+            c.execute("UPDATE users SET password_hash=?, role='teacher', subject='' WHERE id=?",
+                      (hash_pw(admin_pw), row["id"]))
             c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
     if not demo_enabled():
         for uname, pw in DEMO_PASSWORDS:
@@ -193,10 +198,33 @@ def apply_account_policy(c: sqlite3.Connection) -> None:
                 c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
 
 
+MIGRATIONS = [
+    ("users", "subject", "TEXT DEFAULT ''"),        # '' = bosh admin, aks holda fan o‘qituvchisi
+    ("questions", "source", "TEXT DEFAULT ''"),     # yuklangan test to‘plami nomi
+    ("mocks", "source", "TEXT DEFAULT ''"),
+    ("mocks", "rasch_at", "TEXT"),
+    ("mocks", "rasch_n", "INTEGER DEFAULT 0"),
+    ("mocks", "rasch_off", "INTEGER DEFAULT 0"),    # 1 = Rasch bekor qilingan (asl holi)
+    ("questions", "base_difficulty", "REAL"),       # kalibrlashdan oldingi asl qiyinlik
+    ("attempts", "variant", "TEXT"),
+    ("attempts", "rasch_theta", "REAL"),
+    ("attempts", "rasch_ball", "REAL"),
+    ("attempts", "rasch_grade", "TEXT"),
+    ("attempts", "rasch_method", "TEXT"),
+]
+
+
+def migrate(c: sqlite3.Connection) -> None:
+    for table, col, decl in MIGRATIONS:
+        if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
+            c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+
+
 def init_db() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
     with db() as c:
         c.executescript(SCHEMA)
+        migrate(c)
         seed(c)
         apply_account_policy(c)
 
@@ -218,7 +246,7 @@ app.add_middleware(
 
 
 # ───────────────────────────── Auth ─────────────────────────────
-USER_COLS = "u.id,u.username,u.name,u.role,u.phone,u.group_name"
+USER_COLS = "u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject"
 
 
 def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
@@ -231,13 +259,41 @@ def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
         ).fetchone()
     if not u:
         raise HTTPException(401, "Sessiya tugagan, qayta kiring")
-    return dict(u)
+    return user_out(u)
+
+
+def user_out(row) -> dict:
+    d = dict(row)
+    d["subject"] = d.get("subject") or ""
+    d["is_admin"] = d["role"] == "teacher" and not d["subject"]
+    return d
 
 
 def teacher_only(u: dict = Depends(current_user)) -> dict:
     if u["role"] != "teacher":
         raise HTTPException(403, "Faqat o‘qituvchi uchun")
     return u
+
+
+def admin_only(u: dict = Depends(teacher_only)) -> dict:
+    if not u["is_admin"]:
+        raise HTTPException(403, "Faqat bosh administrator uchun")
+    return u
+
+
+def subject_like(subject: str) -> str:
+    """attempts.blocks JSON ichida shu fan bloki borligini topish uchun LIKE namunasi."""
+    return '%"subject": ' + json.dumps(subject) + '%'
+
+
+def attempt_subjects(a) -> set:
+    return {b["subject"] for b in json.loads(a["blocks"] or "[]")}
+
+
+def can_see_attempt(u: dict, a) -> bool:
+    if u["role"] != "teacher":
+        return a["user_id"] == u["id"]
+    return u["is_admin"] or u["subject"] in attempt_subjects(a)
 
 
 def student_only(u: dict = Depends(current_user)) -> dict:
@@ -278,7 +334,7 @@ def login(x: Login):
             raise HTTPException(401, "Login yoki parol noto‘g‘ri")
         tok = issue_token(c, row["id"])
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
-    return {"token": tok, "user": dict(user)}
+    return {"token": tok, "user": user_out(user)}
 
 
 @app.post("/api/auth/register")
@@ -295,7 +351,7 @@ def register(x: Register):
         )
         tok = issue_token(c, cur.lastrowid)
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (cur.lastrowid,)).fetchone()
-    return {"token": tok, "user": dict(user)}
+    return {"token": tok, "user": user_out(user)}
 
 
 @app.get("/api/auth/me")
@@ -376,7 +432,9 @@ def finalize_expired(c: sqlite3.Connection) -> None:
 
 
 def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Optional[str] = None) -> None:
-    res = exams.grade(c, a["kind"], json.loads(a["blocks"]), answers)
+    perm = json.loads(a["variant"] or "{}").get("perm", {})
+    res = exams.grade(c, a["kind"], json.loads(a["blocks"]), answers, perm)
+    r_theta, r_ball, r_grade = bank_rasch(c, res["detail"])
     writing_id = a["writing_id"]
     if a["kind"] == "cefr" and writing and writing.strip() and not writing_id:
         cur = c.execute(
@@ -387,12 +445,83 @@ def _finish(c, a, answers: dict, writing: Optional[str] = None, submitted_at: Op
         writing_id = cur.lastrowid
     c.execute(
         """UPDATE attempts SET status='submitted', answers=?, submitted_at=?, score=?, max_score=?,
-           percent=?, mcq_percent=?, level=?, correct=?, total=?, breakdown=?, detail=?, writing_id=?
+           percent=?, mcq_percent=?, level=?, correct=?, total=?, breakdown=?, detail=?, writing_id=?,
+           rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=?
            WHERE id=?""",
         (json.dumps(answers), submitted_at or ts(now()), res["score"], res["max_score"], res["percent"],
          res["percent"], res["level"], res["correct"], res["total"],
-         json.dumps(res["breakdown"], ensure_ascii=False), json.dumps(res["detail"]), writing_id, a["id"]),
+         json.dumps(res["breakdown"], ensure_ascii=False), json.dumps(res["detail"]), writing_id,
+         r_theta, r_ball, r_grade, "bank" if r_ball is not None else None, a["id"]),
     )
+
+
+# ───────────────────────────── Rasch ─────────────────────────────
+def bank_rasch(c, detail: dict):
+    """Bitta urinish uchun θ — savollar bazasidagi (kalibrlangan) qiyinliklar bo‘yicha."""
+    ids = [int(k) for k in detail]
+    if not ids:
+        return None, None, None
+    diffs = {r[0]: r[1] or 0.0 for r in c.execute(
+        f"SELECT id, difficulty FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)}
+    items = [(diffs[i], 1 if detail[str(i)]["is_correct"] else 0) for i in ids if i in diffs]
+    theta = rasch.estimate_theta(items)
+    if theta is None:
+        return None, None, None
+    ball = rasch.ball75(50 + 10 * theta)
+    return round(theta, 3), ball, rasch.grade(ball)
+
+
+def compute_mock_rasch(c, mock_id: int) -> dict:
+    """Mock ishtirokchilari javoblari bo‘yicha savollarni kalibrlab, har o‘quvchiga Rasch ball beradi."""
+    rows = c.execute("SELECT id, detail FROM attempts WHERE mock_id=? AND status='submitted'", (mock_id,)).fetchall()
+    responses = {}
+    for r in rows:
+        d = {int(k): 1 if v.get("is_correct") else 0 for k, v in json.loads(r["detail"] or "{}").items()}
+        if d:
+            responses[r["id"]] = d
+    if responses:
+        thetas, diffs = rasch.calibrate(responses)
+        tscores, method = rasch.t_scores(thetas)
+        for aid, t in tscores.items():
+            ball = rasch.ball75(t)
+            c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=? WHERE id=?",
+                      (round(thetas[aid], 3), ball, rasch.grade(ball), f"mock-{method}", aid))
+        seen = Counter(i for d in responses.values() for i in d)
+        for qid, b in diffs.items():
+            if seen[qid] >= 5:  # kamida 5 ta javob bo‘lsa — bazadagi qiyinlik yangilanadi (asli saqlanadi)
+                c.execute("UPDATE questions SET base_difficulty=IFNULL(base_difficulty, difficulty), difficulty=? "
+                          "WHERE id=?", (round(b, 3), qid))
+        method_out = method
+    else:
+        method_out = None
+    c.execute("UPDATE mocks SET rasch_at=?, rasch_n=?, rasch_off=0 WHERE id=?", (ts(now()), len(rows), mock_id))
+    return {"participants": len(responses), "method": method_out}
+
+
+def reset_mock_rasch(c, mock_id: int) -> int:
+    """Rasch’ni bekor qiladi: savol qiyinliklari asl holiga, har ish — o‘zining dastlabki taxminiga qaytadi."""
+    rows = c.execute("SELECT id, detail FROM attempts WHERE mock_id=? AND status='submitted'", (mock_id,)).fetchall()
+    qids = {int(k) for r in rows for k in json.loads(r["detail"] or "{}")}
+    for qid in qids:
+        c.execute("UPDATE questions SET difficulty=base_difficulty, base_difficulty=NULL "
+                  "WHERE id=? AND base_difficulty IS NOT NULL", (qid,))
+    for r in rows:
+        th, ball, grade_ = bank_rasch(c, json.loads(r["detail"] or "{}"))
+        c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=? WHERE id=?",
+                  (th, ball, grade_, "bank" if ball is not None else None, r["id"]))
+    c.execute("UPDATE mocks SET rasch_at=NULL, rasch_n=0, rasch_off=1 WHERE id=?", (mock_id,))
+    return len(rows)
+
+
+def refresh_rasch(c) -> None:
+    """Muddati tugagan mocklarda yangi topshiriqlar bo‘lsa, Rasch qayta hisoblanadi."""
+    limit = ts(now() - timedelta(seconds=GRACE_SECONDS))
+    for m in c.execute(
+            """SELECT m.id, IFNULL(m.rasch_n,0) AS rn,
+                      (SELECT COUNT(*) FROM attempts a WHERE a.mock_id=m.id AND a.status='submitted') AS n
+               FROM mocks m WHERE m.ends_at < ? AND IFNULL(m.rasch_off,0)=0""", (limit,)).fetchall():
+        if m["n"] and m["n"] != m["rn"]:
+            compute_mock_rasch(c, m["id"])
 
 
 def results_visible(c, a, viewer: dict) -> tuple[bool, Optional[str]]:
@@ -404,7 +533,8 @@ def results_visible(c, a, viewer: dict) -> tuple[bool, Optional[str]]:
     return parse_ts(m["results_at"]) <= now(), m["results_at"]
 
 
-def load_questions(c, blocks: list[dict], with_answers=False) -> list[dict]:
+def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dict] = None) -> list[dict]:
+    perm = perm or {}
     ids = [q for b in blocks for q in b["question_ids"]]
     rows = {}
     if ids:
@@ -417,10 +547,15 @@ def load_questions(c, blocks: list[dict], with_answers=False) -> list[dict]:
             r = rows.get(qid)
             if not r:
                 continue
-            q = {"id": r["id"], "prompt": r["prompt"], "options": json.loads(r["options"]),
-                 "topic": r["topic"], "level": r["level"]}
+            opts = json.loads(r["options"])
+            order = perm.get(str(qid))
+            if order and sorted(order) == list(range(len(opts))):
+                opts = [opts[i] for i in order]
+            else:
+                order = None
+            q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": r["level"]}
             if with_answers:
-                q["answer"] = r["answer"]
+                q["answer"] = exams.to_display(r["answer"], order)
             qs.append(q)
         out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs})
     return out
@@ -430,17 +565,23 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     base = {k: a[k] for k in ("id", "kind", "title", "status", "started_at", "deadline", "submitted_at",
                               "mock_id", "pair", "subject", "user_id")}
     base["server_now"] = ts(now())
+    variant = json.loads(a["variant"] or "{}")
+    perm = variant.get("perm", {})
+    base["variant_code"] = variant.get("code")
     if a["status"] == "in_progress":
-        base["blocks"] = load_questions(c, json.loads(a["blocks"]))
+        base["blocks"] = load_questions(c, json.loads(a["blocks"]), perm=perm)
         base["answers"] = json.loads(a["answers"] or "{}")
         base["writing_prompt"] = a["writing_prompt"]
         return base
     visible, results_at = results_visible(c, a, viewer)
     if not visible:
-        base.update({"hidden": True, "results_at": results_at})
+        base.update({"hidden": True, "results_at": results_at, "estimate": estimate_info(a)})
         return base
+    if a["mock_id"]:
+        refresh_rasch(c)
+        a = c.execute("SELECT * FROM attempts WHERE id=?", (a["id"],)).fetchone()
     detail = json.loads(a["detail"] or "{}")
-    blocks = load_questions(c, json.loads(a["blocks"]), with_answers=True)
+    blocks = load_questions(c, json.loads(a["blocks"]), with_answers=True, perm=perm)
     for b in blocks:
         for q in b["questions"]:
             d = detail.get(str(q["id"]), {})
@@ -457,8 +598,31 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "mcq_percent": a["mcq_percent"], "level": a["level"], "correct": a["correct"], "total": a["total"],
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
+        "rasch": rasch_info(a),
     })
     return base
+
+
+def estimate_info(a) -> Optional[dict]:
+    """Natija e’lon qilinguncha o‘quvchiga ko‘rsatiladigan taxminiy Rasch ball (yakuniy emas)."""
+    if a["rasch_ball"] is None:
+        return None
+    return {"ball": a["rasch_ball"], "grade": a["rasch_grade"],
+            "note": "Taxminiy ball: savollar qiyinligi bo‘yicha hisoblangan. Yakuniy Rasch ball barcha "
+                    "ishtirokchilar javoblari bilan e’lon kuni chiqadi va farq qilishi mumkin."}
+
+
+def rasch_info(a) -> Optional[dict]:
+    if a["rasch_ball"] is None:
+        return None
+    method = a["rasch_method"] or ""
+    note = {
+        "bank": "Taxminiy: savollar bazasidagi qiyinliklar bo‘yicha. Mock yakunlangach barcha ishtirokchilar bilan qayta hisoblanadi.",
+        "mock-cohort": "Mock ishtirokchilari javoblari bo‘yicha kalibrlangan (T = 50 + 10·Z).",
+        "mock-logit": "Mock javoblari bo‘yicha kalibrlangan; ishtirokchilar kam bo‘lgani uchun T = 50 + 10·θ.",
+    }.get(method, "")
+    return {"theta": a["rasch_theta"], "ball": a["rasch_ball"], "grade": a["rasch_grade"],
+            "method": method, "note": note}
 
 
 class StartIn(BaseModel):
@@ -472,7 +636,7 @@ class StartIn(BaseModel):
 def start_attempt(x: StartIn, u: dict = Depends(student_only)):
     with db() as c:
         finalize_expired(c)
-        kind, pair, subject, mock_id, title = x.kind, x.pair, x.subject, None, None
+        kind, pair, subject, mock_id, title, source = x.kind, x.pair, x.subject, None, None, None
         if x.mock_id:
             m = c.execute("SELECT * FROM mocks WHERE id=?", (x.mock_id,)).fetchone()
             if not m:
@@ -493,6 +657,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             if done:
                 return attempt_payload(c, c.execute("SELECT * FROM attempts WHERE id=?", (done["id"],)).fetchone(), u)
             kind, pair, subject, mock_id, title = m["kind"], m["pair"], m["subject"], m["id"], m["title"]
+            source = m["source"] or None
         if not kind:
             raise HTTPException(422, "Imtihon turini tanlang")
         if not mock_id:
@@ -505,17 +670,18 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             if open_a:
                 return attempt_payload(c, open_a, u)
         try:
-            blocks = exams.build_blocks(c, kind, pair, subject)
+            blocks = exams.build_blocks(c, kind, pair, subject, source)
         except ValueError as e:
             raise HTTPException(400, str(e))
         start = now()
         deadline = start + timedelta(minutes=exams.duration_for(kind))
         cur = c.execute(
-            """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt)
-               VALUES(?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
+               variant) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (u["id"], kind, pair if kind == "dtm" else None, subject if kind == "subject" else None, mock_id,
              title or exams.title_for(kind, pair, subject), json.dumps(blocks), ts(start), ts(deadline),
-             random.choice(CEFR_WRITING_TASKS) if kind == "cefr" else None),
+             random.choice(CEFR_WRITING_TASKS) if kind == "cefr" else None,
+             json.dumps(exams.make_variant(c, blocks))),
         )
         a = c.execute("SELECT * FROM attempts WHERE id=?", (cur.lastrowid,)).fetchone()
         return attempt_payload(c, a, u)
@@ -523,7 +689,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
 
 def own_attempt(c, attempt_id: int, u: dict):
     a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
-    if not a or (u["role"] != "teacher" and a["user_id"] != u["id"]):
+    if not a or not can_see_attempt(u, a):
         raise HTTPException(404, "Urinish topilmadi")
     return a
 
@@ -574,8 +740,11 @@ def attempt_row(c, a, viewer) -> dict:
     d = {k: a[k] for k in ("id", "kind", "title", "status", "started_at", "submitted_at", "mock_id")}
     d["hidden"] = not visible
     d["results_at"] = results_at
+    if not visible and a["status"] == "submitted":
+        d["estimate"] = estimate_info(a)
     if visible and a["status"] == "submitted":
-        d.update({k: a[k] for k in ("score", "max_score", "percent", "level", "correct", "total")})
+        d.update({k: a[k] for k in ("score", "max_score", "percent", "level", "correct", "total",
+                                     "rasch_ball", "rasch_grade")})
     return d
 
 
@@ -583,6 +752,7 @@ def attempt_row(c, a, viewer) -> dict:
 def my_attempts(u: dict = Depends(student_only)):
     with db() as c:
         finalize_expired(c)
+        refresh_rasch(c)
         rows = c.execute("SELECT * FROM attempts WHERE user_id=? ORDER BY id DESC", (u["id"],)).fetchall()
         return [attempt_row(c, a, u) for a in rows]
 
@@ -624,6 +794,8 @@ def list_mocks(u: dict = Depends(current_user)):
                 d["registrations"] = c.execute("SELECT COUNT(*) FROM registrations WHERE mock_id=?", (m["id"],)).fetchone()[0]
                 d["unpaid"] = c.execute("SELECT COUNT(*) FROM registrations WHERE mock_id=? AND paid=0", (m["id"],)).fetchone()[0] if m["price"] else 0
                 d["submitted"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='submitted'", (m["id"],)).fetchone()[0]
+                d["in_progress"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='in_progress'", (m["id"],)).fetchone()[0]
+                d["can_manage"] = can_manage_mock(u, m["kind"], m["subject"])
             out.append(d)
         return out
 
@@ -650,10 +822,15 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
             raise HTTPException(404, "Mock topilmadi")
         if u["role"] != "teacher" and parse_ts(m["results_at"]) > now():
             raise HTTPException(403, f"Reyting {m['results_at'].replace('T', ' ')} da e’lon qilinadi")
+        refresh_rasch(c)
+        # Fan va CEFR mocklarda o‘rin Rasch ball bo‘yicha (sertifikat uslubi), DTM’da — ball bo‘yicha
+        order = ("IFNULL(a.rasch_ball,-1) DESC, a.score DESC" if m["kind"] in ("subject", "cefr")
+                 else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
-            """SELECT a.id, a.user_id, u.name, u.group_name, a.score, a.max_score, a.percent, a.level, a.breakdown, a.submitted_at
+            f"""SELECT a.id, a.user_id, u.name, u.group_name, a.score, a.max_score, a.percent, a.level, a.breakdown,
+                       a.submitted_at, a.rasch_ball, a.rasch_grade
                FROM attempts a JOIN users u ON u.id=a.user_id
-               WHERE a.mock_id=? AND a.status='submitted' ORDER BY a.score DESC, a.submitted_at""", (mock_id,)).fetchall()
+               WHERE a.mock_id=? AND a.status='submitted' ORDER BY {order}, a.submitted_at""", (mock_id,)).fetchall()
         out = []
         for i, r in enumerate(rows, 1):
             d = dict(r)
@@ -674,6 +851,12 @@ class MockIn(BaseModel):
     results_at: str
     price: int = Field(default=0, ge=0, le=100_000_000)
     location: str = Field(default="Onlayn", max_length=120)
+    source: str = Field(default="", max_length=120)
+
+
+def can_manage_mock(u: dict, kind: str, subject: Optional[str]) -> bool:
+    """Bosh admin — hamma mocklar; fan o‘qituvchisi — faqat o‘z fanidan «Fan mock»."""
+    return u["is_admin"] or (kind == "subject" and subject == u["subject"])
 
 
 def _norm_ts(s: str) -> str:
@@ -686,6 +869,8 @@ def _norm_ts(s: str) -> str:
 
 @app.post("/api/teacher/mocks")
 def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
+    if not can_manage_mock(u, x.kind, x.subject):
+        raise HTTPException(403, "Siz faqat o‘z faningiz bo‘yicha «Fan mock» yarata olasiz")
     s, e, r = _norm_ts(x.starts_at), _norm_ts(x.ends_at), _norm_ts(x.results_at)
     if not s < e:
         raise HTTPException(422, "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak")
@@ -693,13 +878,14 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         raise HTTPException(422, "Natija e’lon qilish vaqti boshlanishdan oldin bo‘lishi mumkin emas")
     if x.kind == "dtm" and (not x.pair or tuple(x.pair.split("|", 1)) not in exams.DTM_PAIRS):
         raise HTTPException(422, "DTM uchun fan juftligini tanlang")
-    if x.kind == "subject" and x.subject not in exams.SUBJECT_MOCK_SUBJECTS:
-        raise HTTPException(422, "Fan mock uchun fanni tanlang")
     with db() as c:
+        if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
+            raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
         cur = c.execute(
-            "INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
             (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None, x.subject if x.kind == "subject" else None,
-             s, e, r, x.price, x.location.strip() or "Onlayn", ts(now())),
+             s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now())),
         )
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
 
@@ -710,9 +896,14 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
     if not s < e or r < s:
         raise HTTPException(422, "Sanalar tartibi noto‘g‘ri")
     with db() as c:
+        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if m and not can_manage_mock(u, m["kind"], m["subject"]):
+            raise HTTPException(403, "Bu mockni faqat bosh administrator o‘zgartira oladi")
+        if m and not u["is_admin"] and x.price != m["price"]:
+            raise HTTPException(403, "Narxni faqat bosh administrator o‘zgartiradi")
         cur = c.execute(
-            "UPDATE mocks SET title=?, starts_at=?, ends_at=?, results_at=?, price=?, location=? WHERE id=?",
-            (x.title.strip(), s, e, r, x.price, x.location.strip() or "Onlayn", mock_id))
+            "UPDATE mocks SET title=?, starts_at=?, ends_at=?, results_at=?, price=?, location=?, source=? WHERE id=?",
+            (x.title.strip(), s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), mock_id))
         if not cur.rowcount:
             raise HTTPException(404, "Mock topilmadi")
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone())
@@ -721,14 +912,81 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
 @app.delete("/api/teacher/mocks/{mock_id}")
 def delete_mock(mock_id: int, u: dict = Depends(teacher_only)):
     with db() as c:
+        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if m and not can_manage_mock(u, m["kind"], m["subject"]):
+            raise HTTPException(403, "Bu mockni faqat bosh administrator o‘chira oladi")
         if c.execute("SELECT 1 FROM attempts WHERE mock_id=?", (mock_id,)).fetchone():
             raise HTTPException(409, "Bu mockda topshirilgan ishlar bor — o‘chirib bo‘lmaydi")
         c.execute("DELETE FROM mocks WHERE id=?", (mock_id,))
     return {"ok": True}
 
 
+@app.post("/api/teacher/mocks/{mock_id}/rasch")
+def mock_rasch(mock_id: int, u: dict = Depends(teacher_only)):
+    """Rasch’ni hoziroq (mock tugashini kutmasdan) hisoblash — oraliq natija."""
+    with db() as c:
+        finalize_expired(c)
+        if not c.execute("SELECT 1 FROM mocks WHERE id=?", (mock_id,)).fetchone():
+            raise HTTPException(404, "Mock topilmadi")
+        res = compute_mock_rasch(c, mock_id)
+    if not res["participants"]:
+        return {**res, "message": "Hali topshirilgan ish yo‘q"}
+    how = "Z-ball (ishtirokchilar yetarli)" if res["method"] == "cohort" else "θ-logit (ishtirokchilar 10 tadan kam)"
+    return {**res, "message": f"Rasch hisoblandi: {res['participants']} ta ishtirokchi, usul — {how}"}
+
+
+@app.post("/api/teacher/mocks/{mock_id}/rasch/reset")
+def mock_rasch_reset(mock_id: int, u: dict = Depends(teacher_only)):
+    with db() as c:
+        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if not m:
+            raise HTTPException(404, "Mock topilmadi")
+        if not can_manage_mock(u, m["kind"], m["subject"]):
+            raise HTTPException(403, "Bu mockni faqat bosh administrator boshqaradi")
+        n = reset_mock_rasch(c, mock_id)
+    return {"reset": n, "message": f"Rasch bekor qilindi: {n} ta ish asl (dastlabki) holiga qaytdi. "
+                                   "Qayta yoqish uchun «Rasch hisoblash» tugmasini bosing"}
+
+
+@app.get("/api/teacher/live")
+def live_monitor(u: dict = Depends(teacher_only)):
+    """Imtihon jarayonini jonli kuzatish: hozir yechayotganlar va so‘nggi topshirganlar."""
+    with db() as c:
+        finalize_expired(c)
+        sc, sa = scope_sql(u)
+        n = now()
+        active = []
+        for a in c.execute(
+                """SELECT a.*, u.name AS student_name, u.group_name FROM attempts a JOIN users u ON u.id=a.user_id
+                   WHERE a.status='in_progress'""" + sc + " ORDER BY a.started_at", sa).fetchall():
+            answers = json.loads(a["answers"] or "{}")
+            blocks = []
+            for b in json.loads(a["blocks"] or "[]"):
+                done = sum(1 for q in b["question_ids"] if answers.get(str(q)))
+                blocks.append({"name": b["name"], "subject": b["subject"], "answered": done, "total": len(b["question_ids"])})
+            total = sum(b["total"] for b in blocks)
+            answered = sum(b["answered"] for b in blocks)
+            active.append({
+                "id": a["id"], "student_name": a["student_name"], "group_name": a["group_name"], "title": a["title"],
+                "kind": a["kind"], "mock_id": a["mock_id"], "started_at": a["started_at"], "deadline": a["deadline"],
+                "seconds_left": max(0, int((parse_ts(a["deadline"]) - n).total_seconds())),
+                "answered": answered, "total": total, "blocks": blocks,
+                "variant_code": json.loads(a["variant"] or "{}").get("code"),
+            })
+        since = ts(n - timedelta(hours=3))
+        recent = [{
+            "id": a["id"], "student_name": a["student_name"], "title": a["title"], "submitted_at": a["submitted_at"],
+            "score": a["score"], "max_score": a["max_score"], "percent": a["percent"],
+            "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
+        } for a in c.execute(
+            """SELECT a.*, u.name AS student_name FROM attempts a JOIN users u ON u.id=a.user_id
+               WHERE a.status='submitted' AND a.submitted_at >= ?""" + sc + " ORDER BY a.submitted_at DESC LIMIT 30",
+            [since] + sa).fetchall()]
+        return {"now": ts(n), "active": active, "recent": recent}
+
+
 @app.get("/api/teacher/mocks/{mock_id}/registrations")
-def mock_registrations(mock_id: int, u: dict = Depends(teacher_only)):
+def mock_registrations(mock_id: int, u: dict = Depends(admin_only)):
     with db() as c:
         rows = c.execute(
             """SELECT r.id, r.paid, r.created_at, u.name, u.username, u.phone, u.group_name,
@@ -743,7 +1001,7 @@ class PaidIn(BaseModel):
 
 
 @app.post("/api/teacher/registrations/{reg_id}/paid")
-def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(teacher_only)):
+def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(admin_only)):
     with db() as c:
         cur = c.execute("UPDATE registrations SET paid=? WHERE id=?", (int(x.paid), reg_id))
         if not cur.rowcount:
@@ -752,10 +1010,17 @@ def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(teacher_only)):
 
 
 # ───────────────────────────── Teacher: results & stats ─────────────────────────────
-def _results_query(c, kind: Optional[str], mock_id: Optional[int], q: Optional[str]):
+def scope_sql(u: dict, alias: str = "a") -> tuple[str, list]:
+    """Fan o‘qituvchisi faqat o‘z fani qatnashgan urinishlarni ko‘radi."""
+    if u["is_admin"]:
+        return "", []
+    return f" AND {alias}.blocks LIKE ?", [subject_like(u["subject"])]
+
+
+def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str]):
+    sc, args = scope_sql(u)
     sql = """SELECT a.*, u.name AS student_name, u.username, u.group_name FROM attempts a
-             JOIN users u ON u.id=a.user_id WHERE a.status='submitted'"""
-    args: list = []
+             JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc
     if kind:
         sql += " AND a.kind=?"
         args.append(kind)
@@ -780,15 +1045,19 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                     u: dict = Depends(teacher_only)):
     with db() as c:
         finalize_expired(c)
+        refresh_rasch(c)
         out = []
-        for a in _results_query(c, kind, mock_id, q):
+        for a in _results_query(c, u, kind, mock_id, q):
+            mine = next((b for b in json.loads(a["breakdown"] or "[]") if b["subject"] == u["subject"]), None)
             out.append({
                 "id": a["id"], "student_name": a["student_name"], "username": a["username"],
                 "group_name": a["group_name"], "kind": a["kind"], "title": a["title"], "mock_id": a["mock_id"],
                 "score": a["score"], "max_score": a["max_score"], "percent": a["percent"], "level": a["level"],
                 "correct": a["correct"], "total": a["total"], "submitted_at": a["submitted_at"],
                 "minutes": _minutes(a), "breakdown": json.loads(a["breakdown"] or "[]"),
-                "writing_id": a["writing_id"],
+                "writing_id": a["writing_id"], "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
+                "rasch_method": a["rasch_method"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
+                "my_block": mine,
             })
         return out
 
@@ -797,16 +1066,19 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
 def teacher_results_csv(kind: Optional[str] = None, mock_id: Optional[int] = None, q: Optional[str] = None,
                         u: dict = Depends(teacher_only)):
     with db() as c:
-        rows = _results_query(c, kind, mock_id, q)
+        refresh_rasch(c)
+        rows = _results_query(c, u, kind, mock_id, q)
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";")
         w.writerow(["ID", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Maksimal", "Foiz", "Daraja",
-                    "To‘g‘ri", "Savollar", "Bloklar", "Vaqt (daq.)", "Topshirilgan"])
+                    "To‘g‘ri", "Savollar", "Bloklar", "Rasch ball (75)", "Rasch daraja", "Variant",
+                    "Vaqt (daq.)", "Topshirilgan"])
         for a in rows:
             blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']} ({b['score']} b)"
                                for b in json.loads(a["breakdown"] or "[]"))
             w.writerow([a["id"], a["student_name"], a["username"], a["group_name"], a["title"], a["score"],
                         a["max_score"], a["percent"], a["level"], a["correct"], a["total"], blocks,
+                        a["rasch_ball"], a["rasch_grade"], json.loads(a["variant"] or "{}").get("code"),
                         _minutes(a), (a["submitted_at"] or "").replace("T", " ")])
     data = "﻿" + buf.getvalue()  # Excel o‘zbek harflarini to‘g‘ri o‘qishi uchun BOM
     return Response(data, media_type="text/csv; charset=utf-8",
@@ -817,31 +1089,38 @@ def teacher_results_csv(kind: Optional[str] = None, mock_id: Optional[int] = Non
 def teacher_stats(u: dict = Depends(teacher_only)):
     with db() as c:
         finalize_expired(c)
+        sc, sa = scope_sql(u)
         one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
         by_kind = {r["kind"]: {"count": r["n"], "avg": round(r["avg"] or 0, 1)} for r in c.execute(
-            "SELECT kind, COUNT(*) n, AVG(percent) avg FROM attempts WHERE status='submitted' GROUP BY kind")}
+            "SELECT kind, COUNT(*) n, AVG(percent) avg FROM attempts a WHERE status='submitted'" + sc + " GROUP BY kind", sa)}
         top = [dict(r) for r in c.execute(
             """SELECT u.name, u.group_name, ROUND(AVG(a.percent),1) AS avg, COUNT(*) AS n FROM attempts a
-               JOIN users u ON u.id=a.user_id WHERE a.status='submitted' GROUP BY a.user_id
-               ORDER BY avg DESC LIMIT 5""")]
+               JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc + """ GROUP BY a.user_id
+               ORDER BY avg DESC LIMIT 5""", sa)]
         weak = []
         sums: dict = {}
-        for r in c.execute("SELECT breakdown FROM attempts WHERE status='submitted'"):
+        for r in c.execute("SELECT breakdown FROM attempts a WHERE status='submitted'" + sc, sa):
             for b in json.loads(r["breakdown"] or "[]"):
-                s = sums.setdefault(b["subject"], [0, 0])
-                s[0] += b["correct"]
-                s[1] += b["total"]
+                if not u["is_admin"] and b["subject"] != u["subject"]:
+                    continue
+                s_ = sums.setdefault(b["subject"], [0, 0])
+                s_[0] += b["correct"]
+                s_[1] += b["total"]
         for subj, (ok, tot) in sums.items():
             if tot:
                 weak.append({"subject": exams.label(subj), "percent": round(ok / tot * 100, 1), "answers": tot})
         weak.sort(key=lambda x: x["percent"])
+        wsql, wargs = writing_scope(u)
+        q_sql, q_args = ("", []) if u["is_admin"] else (" WHERE subject=?", [u["subject"]])
         return {
+            "role": "admin" if u["is_admin"] else "subject", "subject": u["subject"],
             "students": one("SELECT COUNT(*) FROM users WHERE role='student'"),
-            "attempts": one("SELECT COUNT(*) FROM attempts WHERE status='submitted'"),
-            "in_progress": one("SELECT COUNT(*) FROM attempts WHERE status='in_progress'"),
-            "pending_writings": one("SELECT COUNT(*) FROM writings WHERE status='pending'"),
-            "unpaid": one("SELECT COUNT(*) FROM registrations r JOIN mocks m ON m.id=r.mock_id WHERE r.paid=0 AND m.price>0"),
-            "questions": one("SELECT COUNT(*) FROM questions"),
+            "attempts": one("SELECT COUNT(*) FROM attempts a WHERE status='submitted'" + sc, *sa),
+            "in_progress": one("SELECT COUNT(*) FROM attempts a WHERE status='in_progress'" + sc, *sa),
+            "pending_writings": one("SELECT COUNT(*) FROM writings w WHERE status='pending'" + wsql, *wargs),
+            "unpaid": one("SELECT COUNT(*) FROM registrations r JOIN mocks m ON m.id=r.mock_id WHERE r.paid=0 AND m.price>0")
+            if u["is_admin"] else 0,
+            "questions": one("SELECT COUNT(*) FROM questions" + q_sql, *q_args),
             "by_kind": by_kind, "top": top, "subjects": weak,
         }
 
@@ -868,37 +1147,136 @@ class QuestionIn(BaseModel):
     difficulty: float = Field(default=0, ge=-4, le=4)
 
 
+def own_subject(u: dict, subject: str) -> str:
+    """Fan o‘qituvchisi faqat o‘z fani bilan ishlaydi."""
+    subject = (subject or "").strip()
+    if u["is_admin"]:
+        if not subject:
+            raise HTTPException(422, "Fanni tanlang")
+        return subject
+    if subject and subject != u["subject"]:
+        raise HTTPException(403, f"Siz faqat «{u['subject']}» fani savollari bilan ishlay olasiz")
+    return u["subject"]
+
+
 @app.get("/api/teacher/questions")
-def list_questions(subject: Optional[str] = None, u: dict = Depends(teacher_only)):
+def list_questions(subject: Optional[str] = None, source: Optional[str] = None, u: dict = Depends(teacher_only)):
+    if not u["is_admin"]:
+        subject = u["subject"]
     with db() as c:
-        sql, args = "SELECT * FROM questions", []
+        sql, args = "SELECT * FROM questions WHERE 1=1", []
         if subject:
-            sql, args = sql + " WHERE subject=?", [subject]
+            sql, args = sql + " AND subject=?", args + [subject]
+        if source:
+            sql, args = sql + " AND source=?", args + [source]
         rows = c.execute(sql + " ORDER BY subject, id", args).fetchall()
-        return {"subjects": exams.subject_counts(c),
+        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>''"
+        src_args: list = []
+        if not u["is_admin"]:
+            src_sql, src_args = src_sql + " AND subject=?", [u["subject"]]
+        sources = [{"source": r["source"], "subject": r["subject"], "count": r["n"]}
+                   for r in c.execute(src_sql + " GROUP BY source, subject ORDER BY source", src_args)]
+        counts = exams.subject_counts(c)
+        if not u["is_admin"]:
+            counts = {k: v for k, v in counts.items() if k == u["subject"]}
+        return {"subjects": counts, "sources": sources,
                 "questions": [{**dict(r), "options": json.loads(r["options"])} for r in rows]}
+
+
+def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
+                     difficulty: float = 0.0, source: str = "") -> int:
+    opts = [o.strip() for o in options]
+    if len(opts) < 2 or any(not o for o in opts):
+        raise HTTPException(422, "Barcha variantlarni to‘ldiring (kamida 2 ta)")
+    if not answer or ord(answer) - 65 >= len(opts) or ord(answer) < 65:
+        raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
+    cur = c.execute(
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source) VALUES(?,?,?,?,?,?,?,?)",
+        (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
+         difficulty, source.strip()))
+    return cur.lastrowid
 
 
 @app.post("/api/teacher/questions")
 def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
-    opts = [o.strip() for o in x.options]
-    if any(not o for o in opts):
-        raise HTTPException(422, "Barcha variantlarni to‘ldiring")
-    if ord(x.answer) - 65 >= len(opts):
-        raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
+    subject = own_subject(u, x.subject)
     with db() as c:
-        cur = c.execute(
-            "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty) VALUES(?,?,?,?,?,?,?)",
-            (x.subject.strip(), x.topic.strip(), x.level.strip(), x.prompt.strip(),
-             json.dumps(opts, ensure_ascii=False), x.answer, x.difficulty))
-        return {"id": cur.lastrowid}
+        return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty)}
 
 
 @app.delete("/api/teacher/questions/{qid}")
 def delete_question(qid: int, u: dict = Depends(teacher_only)):
     with db() as c:
+        q = c.execute("SELECT subject FROM questions WHERE id=?", (qid,)).fetchone()
+        if q and not u["is_admin"] and q["subject"] != u["subject"]:
+            raise HTTPException(403, "Bu savol boshqa fanga tegishli")
         c.execute("DELETE FROM questions WHERE id=?", (qid,))
     return {"ok": True}
+
+
+class ImportIn(BaseModel):
+    filename: str = Field(min_length=1, max_length=200)
+    data: str = Field(min_length=4, max_length=12_000_000)   # base64
+
+
+@app.post("/api/teacher/questions/import/preview")
+def import_preview(x: ImportIn, u: dict = Depends(teacher_only)):
+    """PDF / Word faylni o‘qib, savollarni ko‘rib chiqish uchun qaytaradi (bazaga hali yozilmaydi)."""
+    try:
+        raw = base64.b64decode(x.data.split(",", 1)[-1], validate=False)
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Fayl buzilgan")
+    try:
+        text = importer.extract_text(x.filename, raw)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception:  # noqa: BLE001 — buzuq fayl
+        raise HTTPException(422, "Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
+    res = importer.parse_questions(text)
+    if not res["questions"]:
+        raise HTTPException(422, "Faylda savol topilmadi. Savollar «1. Savol matni» va variantlar «A) ...» "
+                                 "ko‘rinishida yozilganini tekshiring")
+    base = os.path.splitext(os.path.basename(x.filename))[0][:100]
+    return {**res, "source": base, "total": len(res["questions"]),
+            "ready": sum(1 for q in res["questions"] if not q["warnings"])}
+
+
+class BulkQuestion(BaseModel):
+    prompt: str = Field(min_length=1, max_length=4000)
+    options: list[str] = Field(min_length=2, max_length=6)
+    answer: str = Field(pattern=r"^[A-F]$")
+
+
+class BulkIn(BaseModel):
+    subject: str = Field(default="", max_length=60)
+    topic: str = Field(default="", max_length=80)
+    level: str = Field(default="", max_length=4)
+    source: str = Field(min_length=1, max_length=120)
+    questions: list[BulkQuestion] = Field(min_length=1, max_length=1000)
+
+
+@app.post("/api/teacher/questions/bulk")
+def import_save(x: BulkIn, u: dict = Depends(teacher_only)):
+    subject = own_subject(u, x.subject)
+    with db() as c:
+        ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source)
+               for q in x.questions]
+    return {"saved": len(ids), "subject": subject, "source": x.source.strip(),
+            "message": f"{len(ids)} ta savol «{subject}» bazasiga qo‘shildi"}
+
+
+class SourceDel(BaseModel):
+    source: str = Field(min_length=1, max_length=120)
+
+
+@app.post("/api/teacher/questions/delete_source")
+def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
+    with db() as c:
+        sql, args = "DELETE FROM questions WHERE source=?", [x.source]
+        if not u["is_admin"]:
+            sql, args = sql + " AND subject=?", args + [u["subject"]]
+        n = c.execute(sql, args).rowcount
+    return {"deleted": n}
 
 
 # ───────────────────────────── Plans ─────────────────────────────
@@ -911,7 +1289,7 @@ class PlanIn(BaseModel):
 
 
 @app.put("/api/teacher/plans/{plan_id}")
-def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(teacher_only)):
+def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(admin_only)):
     with db() as c:
         cur = c.execute("UPDATE plans SET name=?, price=?, period=?, features=?, highlight=? WHERE id=?",
                         (x.name, x.price, x.period, json.dumps([f for f in x.features if f.strip()], ensure_ascii=False),
@@ -933,6 +1311,12 @@ class GradeIn(BaseModel):
     feedback: str = Field(default="", max_length=2000)
 
 
+def writing_scope(u: dict, alias: str = "w") -> tuple[str, list]:
+    if u["is_admin"]:
+        return "", []
+    return f" AND {alias}.subject LIKE ?", [u["subject"] + "%"]
+
+
 @app.post("/api/writings")
 def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
     with db() as c:
@@ -946,9 +1330,10 @@ def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
 def list_writings(u: dict = Depends(current_user)):
     with db() as c:
         if u["role"] == "teacher":
+            wsql, wargs = writing_scope(u)
             rows = c.execute(
                 """SELECT w.*, u.name AS student_name, u.group_name FROM writings w JOIN users u ON u.id=w.user_id
-                   ORDER BY (w.status='pending') DESC, w.created_at DESC""").fetchall()
+                   WHERE 1=1""" + wsql + " ORDER BY (w.status='pending') DESC, w.created_at DESC", wargs).fetchall()
         else:
             rows = c.execute("SELECT * FROM writings WHERE user_id=? ORDER BY created_at DESC", (u["id"],)).fetchall()
         return [dict(r) for r in rows]
@@ -957,6 +1342,9 @@ def list_writings(u: dict = Depends(current_user)):
 @app.post("/api/writings/{writing_id}/grade")
 def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
     with db() as c:
+        wsql, wargs = writing_scope(u)
+        if not c.execute("SELECT 1 FROM writings w WHERE id=?" + wsql, [writing_id] + wargs).fetchone():
+            raise HTTPException(404, "Yozma ish topilmadi")
         cur = c.execute(
             "UPDATE writings SET status='checked', score=?, feedback=?, checked_at=? WHERE id=?",
             (x.score, x.feedback, ts(now()), writing_id))
@@ -975,41 +1363,91 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
 
 # ───────────────────────────── Rasch ─────────────────────────────
 @app.get("/api/rasch/me")
-def rasch(u: dict = Depends(student_only)):
-    """
-    1PL (Rasch) qobiliyat bahosi — oxirgi ko‘rinadigan urinish bo‘yicha (Newton-Raphson MLE).
-    Savol qiyinliklari kalibrlanmagan, shuning uchun bu sinov bahosi.
-    """
+def rasch_me(u: dict = Depends(student_only)):
+    """Oxirgi natijasi ko‘rinadigan urinish bo‘yicha Rasch (sertifikat uslubidagi) ball."""
     with db() as c:
-        rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id DESC", (u["id"],)).fetchall()
-        at = next((a for a in rows if results_visible(c, a, u)[0]), None)
+        refresh_rasch(c)
+        rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id DESC",
+                         (u["id"],)).fetchall()
+        at = next((a for a in rows if results_visible(c, a, u)[0] and a["rasch_ball"] is not None), None)
         if not at:
             return {"available": False, "message": "Rasch bahosi uchun kamida bitta yakunlangan test kerak."}
-        detail = json.loads(at["detail"] or "{}")
-        ids = [int(k) for k in detail]
-        diffs = {r[0]: r[1] for r in c.execute(
-            f"SELECT id, difficulty FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)} if ids else {}
-    items = [(diffs[i], 1 if detail[str(i)]["is_correct"] else 0) for i in ids if i in diffs]
-    if len(items) < 3:
-        return {"available": False, "message": "Yetarli javob ma’lumoti yo‘q."}
-    n_ok = sum(y for _, y in items)
-    if n_ok in (0, len(items)):
-        return {"available": False,
-                "message": "Barcha javoblar bir xil natija berdi — qobiliyatni baholash uchun turli qiyinlikdagi savollar kerak."}
-    theta = 0.0
-    for _ in range(60):
-        grad = hess = 0.0
-        for b, y in items:
-            p = 1 / (1 + math.exp(max(-30, min(30, -(theta - b)))))
-            grad += y - p
-            hess += p * (1 - p)
-        step = grad / max(hess, 1e-8)
-        theta = max(-4, min(4, theta + step))
-        if abs(step) < 1e-5:
-            break
-    return {"available": True, "theta": round(theta, 3), "scale": "logit", "calibrated": False,
-            "attempt_title": at["title"],
-            "note": "Sinov bahosi: savol qiyinliklari hali kalibrlanmagan, rasmiy Rasch o‘lchovi emas."}
+        info = rasch_info(at)
+        return {"available": True, "attempt_title": at["title"], **info}
+
+
+# ───────────────────────────── Bosh admin: o‘qituvchilar ─────────────────────────────
+class TeacherIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    username: str = Field(min_length=3, max_length=32)
+    password: str = Field(min_length=8, max_length=128)
+    subject: str = Field(min_length=2, max_length=60)
+    phone: str = Field(default="", max_length=30)
+
+
+class ResetIn(BaseModel):
+    password: str = Field(min_length=8, max_length=128)
+
+
+@app.get("/api/admin/teachers")
+def list_teachers(u: dict = Depends(admin_only)):
+    with db() as c:
+        rows = c.execute(
+            """SELECT id, username, name, phone, IFNULL(subject,'') AS subject, created_at FROM users
+               WHERE role='teacher' ORDER BY (IFNULL(subject,'')=''), subject, name""").fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["is_admin"] = not d["subject"]
+            if d["subject"]:
+                d["questions"] = c.execute("SELECT COUNT(*) FROM questions WHERE subject=?", (d["subject"],)).fetchone()[0]
+                d["results"] = c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted' AND blocks LIKE ?",
+                                         (subject_like(d["subject"]),)).fetchone()[0]
+            out.append(d)
+        return {"teachers": out, "subjects": sorted(set(exams.subject_counts(c)) | {s for s, _, _ in exams.MANDATORY}
+                                                     | set(exams.SUBJECT_MOCK_SUBJECTS) | {"Fizika", exams.CEFR_SUBJECT})}
+
+
+@app.post("/api/admin/teachers")
+def create_teacher(x: TeacherIn, u: dict = Depends(admin_only)):
+    username = x.username.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_.]+", username):
+        raise HTTPException(422, "Login faqat lotin harflari, raqam, '_' va '.' dan iborat bo‘lsin")
+    if any(x.password == pw for _, pw in DEMO_PASSWORDS):
+        raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
+    with db() as c:
+        if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
+            raise HTTPException(409, "Bu login band")
+        cur = c.execute(
+            "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at) VALUES(?,?,?,?,?,?,?)",
+            (username, hash_pw(x.password), x.name.strip(), "teacher", x.phone.strip(), x.subject.strip(), ts(now())))
+    return {"id": cur.lastrowid, "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi"}
+
+
+def _subject_teacher(c, tid: int):
+    t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (tid,)).fetchone()
+    if not t:
+        raise HTTPException(404, "O‘qituvchi topilmadi")
+    if not (t["subject"] or ""):
+        raise HTTPException(403, "Bosh administrator akkauntini bu yerdan o‘zgartirib bo‘lmaydi")
+    return t
+
+
+@app.post("/api/admin/teachers/{tid}/password")
+def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
+    with db() as c:
+        _subject_teacher(c, tid)
+        c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(x.password), tid))
+        c.execute("DELETE FROM tokens WHERE user_id=?", (tid,))
+    return {"ok": True, "message": "Parol yangilandi"}
+
+
+@app.delete("/api/admin/teachers/{tid}")
+def delete_teacher(tid: int, u: dict = Depends(admin_only)):
+    with db() as c:
+        _subject_teacher(c, tid)
+        c.execute("DELETE FROM users WHERE id=?", (tid,))
+    return {"ok": True}
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────

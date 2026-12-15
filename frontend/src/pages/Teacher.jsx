@@ -5,10 +5,11 @@ import {
 import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
 import { useLoad, RankingModal } from './Student';
+import { ImportPanel, RaschButtons } from './TeacherExtra';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 
-export function TeacherHome({ nav }) {
+export function TeacherHome({ nav, user }) {
   const [s] = useLoad(() => call('/teacher/stats'));
   if (!s) return <p className="muted">Yuklanmoqda…</p>;
   return (
@@ -17,7 +18,9 @@ export function TeacherHome({ nav }) {
         <Stat icon={Users} label="O‘quvchilar" value={s.students} />
         <Stat icon={ClipboardCheck} tone="green" label="Topshirilgan imtihonlar" value={s.attempts} hint={`${s.in_progress} ta hozir yechilmoqda`} />
         <Stat icon={PenLine} tone="orange" label="Tekshirilmagan yozma ishlar" value={s.pending_writings} />
-        <Stat icon={Wallet} tone="amber" label="To‘lovi tasdiqlanmagan" value={s.unpaid} />
+        {user.is_admin
+          ? <Stat icon={Wallet} tone="amber" label="To‘lovi tasdiqlanmagan" value={s.unpaid} />
+          : <Stat icon={Database} tone="amber" label={`${user.subject} savollari`} value={s.questions} />}
       </div>
       <div className="twocol">
         <div className="panel">
@@ -47,8 +50,9 @@ export function TeacherHome({ nav }) {
             </table>
           ) : <Empty>Hali natija yo‘q.</Empty>}
           <div className="quick">
+            <button className="ghost" onClick={() => nav('t_live')}><Activity size={15} /> Jonli kuzatuv ({s.in_progress})</button>
             <button className="ghost" onClick={() => nav('t_mocks')}><Plus size={15} /> Yangi mock</button>
-            <button className="ghost" onClick={() => nav('t_writings')}><PenLine size={15} /> Yozma ishlarni tekshirish</button>
+            {(user.is_admin || /ingliz|ona tili|adabiyot/i.test(user.subject)) && <button className="ghost" onClick={() => nav('t_writings')}><PenLine size={15} /> Yozma ishlarni tekshirish</button>}
             <button className="ghost" onClick={() => nav('t_questions')}><Database size={15} /> Savollar bazasi ({s.questions})</button>
           </div>
         </div>
@@ -87,16 +91,20 @@ export function TeacherResults({ openAttempt, notify }) {
         {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
           <div className="tablewrap">
             <table className="table">
-              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
+              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <React.Fragment key={r.id}>
                     <tr>
                       <td><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
-                      <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}</td>
+                      <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
+                        {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
+                        {r.my_block && <><br /><small>{r.my_block.name}: <b>{r.my_block.correct}/{r.my_block.total}</b> · {num(r.my_block.score)} ball</small></>}</td>
                       <td><b>{num(r.score)}</b> / {num(r.max_score)}</td>
                       <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
+                      <td>{r.rasch_ball != null ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
+                        <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>
                       <td>{r.minutes ? r.minutes + ' daq.' : '—'}</td>
                       <td>{fmtDate(r.submitted_at)}</td>
                       <td className="nowrap">
@@ -105,7 +113,7 @@ export function TeacherResults({ openAttempt, notify }) {
                       </td>
                     </tr>
                     {open === r.id && (
-                      <tr className="subrow"><td colSpan={8}>
+                      <tr className="subrow"><td colSpan={9}>
                         <div className="blockchips">
                           {r.breakdown.map((b) => <span key={b.name}>{b.name}: <b>{b.correct}/{b.total}</b> → {num(b.score)} ball</span>)}
                         </div>
@@ -127,11 +135,14 @@ const toLocal = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-function MockForm({ onSaved, notify, pairs }) {
+function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
   const base = new Date(); base.setDate(base.getDate() + 7); base.setHours(9, 0, 0, 0);
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
-  const [f, setF] = useState({ title: '', kind: 'dtm', pair: 'Kimyo|Biologiya', subject: 'Kimyo', starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: 50000, location: 'Onlayn' });
+  const [f, setF] = useState({
+    title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo',
+    starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? 50000 : 0, location: 'Onlayn', source: '',
+  });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const save = async (e) => {
     e.preventDefault();
@@ -142,9 +153,11 @@ function MockForm({ onSaved, notify, pairs }) {
       <h3>Yangi mock sessiyasi</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        <label>Turi<select value={f.kind} onChange={set('kind')}><option value="dtm">DTM mock (90 savol)</option><option value="cefr">CEFR (Ingliz tili)</option><option value="subject">Fan mock (Kimyo/Biologiya)</option></select></label>
+        <label>Turi<select value={f.kind} onChange={set('kind')} disabled={!user.is_admin}><option value="dtm">DTM mock (90 savol)</option><option value="cefr">CEFR (Ingliz tili)</option><option value="subject">Fan mock (35 savol, Rasch)</option></select></label>
         {f.kind === 'dtm' && <label>Fan juftligi<select value={f.pair} onChange={set('pair')}>{pairs.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</select></label>}
-        {f.kind === 'subject' && <label>Fan<select value={f.subject} onChange={set('subject')}><option>Kimyo</option><option>Biologiya</option></select></label>}
+        {f.kind === 'subject' && <label>Fan{user.is_admin
+          ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
+          : <input disabled value={user.subject} />}</label>}
         {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}
       </div>
       <div className="row3">
@@ -153,10 +166,14 @@ function MockForm({ onSaved, notify, pairs }) {
         <label>Natija e’lon qilinadi<input type="datetime-local" required value={f.results_at} onChange={set('results_at')} /></label>
       </div>
       <div className="row3">
-        <label>Narxi (so‘m, 0 = bepul)<input type="number" min={0} step={1000} value={f.price} onChange={set('price')} /></label>
+        <label>Narxi (so‘m, 0 = bepul){!user.is_admin && ' — faqat admin'}<input type="number" min={0} step={1000} value={f.price} onChange={set('price')} disabled={!user.is_admin} /></label>
         <label>Joy<input value={f.location} onChange={set('location')} placeholder="Onlayn yoki manzil" /></label>
-        <div className="formend"><button className="primary">Saqlash</button></div>
+        <label>Savollar to‘plami (yuklangan fayl)<select value={f.source} onChange={set('source')}>
+          <option value="">Butun baza (tasodifiy)</option>
+          {sources.map((x) => <option key={x.source + x.subject} value={x.source}>{x.source} — {x.subject} ({x.count} ta)</option>)}
+        </select></label>
       </div>
+      <div className="formfoot"><small>Har bir o‘quvchiga savollar va variantlar tartibi alohida aralashtiriladi. To‘plam yetmasa, savollar umumiy bazadan to‘ldiriladi.</small><button className="primary">Saqlash</button></div>
     </form>
   );
 }
@@ -196,9 +213,10 @@ function Registrations({ mock, onClose, notify }) {
   );
 }
 
-export function TeacherMocks({ notify, openAttempt }) {
+export function TeacherMocks({ notify, openAttempt, user }) {
   const [mocks, reload] = useLoad(() => call('/mocks'));
   const [fmt] = useLoad(() => call('/formats'));
+  const [qb] = useLoad(() => call('/teacher/questions?subject=__none__'));
   const [showForm, setShowForm] = useState(false);
   const [regs, setRegs] = useState(null);
   const [rank, setRank] = useState(null);
@@ -209,10 +227,10 @@ export function TeacherMocks({ notify, openAttempt }) {
   return (
     <>
       <div className="panelhead">
-        <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana.</p>
+        <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana. Mock tugagach Rasch avtomatik hisoblanadi; «Rasch» tugmasi bilan hoziroq oraliq natijani ko‘rasiz, «Asl holiga» — bekor qiladi.{!user.is_admin && ` Siz faqat «${user.subject}» fan mocklarini boshqarasiz.`}</p>
         <button className="primary" onClick={() => setShowForm(!showForm)}><Plus size={15} /> {showForm ? 'Yopish' : 'Yangi mock'}</button>
       </div>
-      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
+      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
       <div className="panel">
         {mocks?.length ? (
           <div className="tablewrap">
@@ -225,12 +243,15 @@ export function TeacherMocks({ notify, openAttempt }) {
                     <td>{fmtDate(m.starts_at)}<br /><small className="muted">→ {fmtDate(m.ends_at)}</small></td>
                     <td><b>{fmtDate(m.results_at)}</b></td>
                     <td>{fmtMoney(m.price)}</td>
-                    <td>{m.registrations} yozilgan · {m.submitted} topshirgan{m.unpaid ? <><br /><Badge color="amber">{m.unpaid} ta to‘lov kutilmoqda</Badge></> : null}</td>
+                    <td>{m.registrations} yozilgan · {m.submitted} topshirgan{m.in_progress ? <> · <b>{m.in_progress} yechmoqda</b></> : null}
+                      {m.source && <><br /><small className="muted">To‘plam: {m.source}</small></>}
+                      {m.rasch_at && <><br /><Badge color="teal">Rasch: {fmtDate(m.rasch_at)}</Badge></>}{m.unpaid ? <><br /><Badge color="amber">{m.unpaid} ta to‘lov kutilmoqda</Badge></> : null}</td>
                     <td><Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge></td>
                     <td className="nowrap">
-                      <button className="link" onClick={() => setRegs(m)}>Ro‘yxat</button>{' · '}
+                      {user.is_admin && <><button className="link" onClick={() => setRegs(m)}>Ro‘yxat</button>{' · '}</>}
                       <button className="link" onClick={() => setRank(m.id)}>Reyting</button>{' · '}
-                      <button className="iconbtn" title="O‘chirish" onClick={() => remove(m)}><Trash2 size={15} /></button>
+                      {m.can_manage && <><RaschButtons mock={m} notify={notify} reload={reload} />{' '}
+                        <button className="iconbtn" title="O‘chirish" onClick={() => remove(m)}><Trash2 size={15} /></button></>}
                     </td>
                   </tr>
                 ))}
@@ -293,12 +314,19 @@ export function TeacherWritings({ notify }) {
   );
 }
 
-export function QuestionBank({ notify }) {
-  const [subject, setSubject] = useState('Kimyo');
+export function QuestionBank({ notify, user }) {
+  const [subject, setSubject] = useState(user.subject || 'Kimyo');
+  const [imp, setImp] = useState(false);
   const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject)), [subject]);
   const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0 };
   const [f, setF] = useState(null);
-  const subjects = Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...Object.keys(d?.subjects || {})]));
+  const subjects = user.is_admin
+    ? Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...Object.keys(d?.subjects || {})]))
+    : [user.subject];
+  const removeSource = async (src) => {
+    if (!window.confirm(`«${src}» to‘plamidagi barcha savollar o‘chirilsinmi?`)) return;
+    try { const r = await post('/teacher/questions/delete_source', { source: src }); notify(`${r.deleted} ta savol o‘chirildi.`); reload(); } catch (e) { notify(e.message, true); }
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -315,8 +343,19 @@ export function QuestionBank({ notify }) {
         <div className="seg wrap">
           {subjects.map((s) => <button key={s} className={s === subject ? 'on' : ''} onClick={() => setSubject(s)}>{s === 'Tarix' ? 'O‘zb. tarixi' : s} <small>{d?.subjects?.[s] || 0}</small></button>)}
         </div>
-        <button className="primary" onClick={() => setF(f ? null : { ...empty })}><Plus size={15} /> {f ? 'Yopish' : 'Savol qo‘shish'}</button>
+        <div className="quick">
+          <button className="primary" onClick={() => { setImp(!imp); setF(null); }}>{imp ? 'Yopish' : 'PDF / Word yuklash'}</button>
+          <button className="ghost" onClick={() => { setF(f ? null : { ...empty }); setImp(false); }}><Plus size={15} /> {f ? 'Yopish' : 'Savol qo‘shish'}</button>
+        </div>
       </div>
+      {imp && <ImportPanel user={user} subjects={subjects} notify={notify} onDone={(subj) => { setImp(false); setSubject(subj); reload(); }} />}
+      {d?.sources?.length > 0 && (
+        <div className="blockchips">
+          {d.sources.filter((x) => x.subject === subject).map((x) => (
+            <span key={x.source}>To‘plam «{x.source}»: <b>{x.count}</b> ta <button className="iconbtn" title="To‘plamni o‘chirish" onClick={() => removeSource(x.source)}><Trash2 size={13} /></button></span>
+          ))}
+        </div>
+      )}
       <p className="muted small">DTM mock uchun har bir mutaxassislik fanida kamida 10 ta (to‘liq format uchun 30 ta), majburiy fanlarda 10 tadan savol bo‘lishi kerak. Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi.</p>
       {f && (
         <form className="form panel" onSubmit={save}>
@@ -347,7 +386,7 @@ export function QuestionBank({ notify }) {
             <div>
               <p>{q.prompt}</p>
               <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> {o}</span>; })}</div>
-              <small className="muted">{q.topic}{q.level && ' · ' + q.level} · qiyinlik {q.difficulty}</small>
+              <small className="muted">{q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
             </div>
             <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
           </div>

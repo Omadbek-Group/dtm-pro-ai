@@ -99,3 +99,24 @@ python -m pytest -q
 3. PostgreSQL + migratsiyalar, HTTPS bilan deploy.
 4. Rasch kalibrlash (yetarli javoblar yig‘ilgach), savollar sifati tahlili.
 5. Guruhlar/sinflar bo‘yicha o‘qituvchilarni ajratish.
+
+## Rollar
+- **Bosh administrator** (`ADMIN_PASSWORD` bilan kiradigan `teacher`): hamma natijalar, to‘lovlar, narxlar, barcha mocklar va **O‘qituvchilar** bo‘limi (fan o‘qituvchisini qo‘shish, parolini tiklash, o‘chirish).
+- **Fan o‘qituvchisi** (masalan, Kimyo): faqat o‘z fani savollari, o‘z fani bloki bor imtihon natijalari, o‘z fanidan «Fan mock»lari va jonli kuzatuv.
+
+## Testni PDF / Word’dan yuklash
+«Savollar bazasi → PDF / Word yuklash». Savollar `1. Savol`, variantlar `A) … B) …` ko‘rinishida bo‘lsin.
+To‘g‘ri javob: `Javob: B` qatori, `*B)` belgisi, Word’da variantni rang bilan bo‘yash yoki fayl oxirida `Javoblar: 1-A 2-C …`.
+Saqlashdan oldin har savolni ko‘rib, tuzatish mumkin. Yuklangan fayl «to‘plam» bo‘ladi va mock yaratishda tanlanadi.
+Skanerlangan (rasm) PDF va eski `.doc` o‘qilmaydi.
+
+## Har o‘quvchiga alohida variant
+Har urinishda savollar bazadan (yoki to‘plamdan) tasodifiy olinadi, savollar va A–D variantlar tartibi aralashtiriladi; variant kodi (`V-1234`) natijada ko‘rinadi.
+
+## Rasch modeli (Milliy sertifikat uslubida, imitatsiya)
+- Topshirgan zahoti — **taxminiy** ball (savollar qiyinligi bo‘yicha). Natija e’lonigacha o‘quvchi faqat shu taxminni va e’lon sanasini ko‘radi.
+- Mock tugagach — barcha ishtirokchilar javoblari bilan JMLE kalibrlash, `T = 50 + 10·Z`, 75 ballik shkala; A+ ≥ 70 … C ≥ 46.
+- «Rasch» tugmasi — hoziroq hisoblash; «Asl holiga» — bekor qilish (ballar va savol qiyinliklari dastlabki holatga qaytadi).
+
+## Jonli kuzatuv
+O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqtni ko‘radi (10 soniyada yangilanadi).

@@ -74,8 +74,8 @@ export function StudentHome({ user, nav }) {
 
       <div className="info">
         <div>
-          <h3>Rasch tahlili (tajriba)</h3>
-          <p>{rasch?.available ? `Oxirgi imtihon (${rasch.attempt_title}) bo‘yicha qobiliyat ko‘rsatkichi: θ = ${rasch.theta} logit. ${rasch.note}` : rasch?.message || 'Ma’lumot yig‘ilmoqda…'}</p>
+          <h3>Rasch modeli bo‘yicha ball</h3>
+          <p>{rasch?.available ? `Oxirgi imtihon (${rasch.attempt_title}): ${String(rasch.ball).replace('.', ',')} / 75 ball — ${rasch.grade} (θ = ${rasch.theta}). ${rasch.note}` : rasch?.message || 'Ma’lumot yig‘ilmoqda…'}</p>
         </div>
         <Brain size={34} />
       </div>
@@ -149,7 +149,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
         {d && (d.rows.length ? (
           <div className="tablewrap">
             <table className="table">
-              <thead><tr><th>#</th><th>O‘quvchi</th><th>Guruh</th><th>Ball</th><th>Foiz</th><th>Daraja</th>{openAttempt && <th></th>}</tr></thead>
+              <thead><tr><th>#</th><th>O‘quvchi</th><th>Guruh</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th>{openAttempt && <th></th>}</tr></thead>
               <tbody>
                 {d.rows.map((r) => (
                   <tr key={r.id} className={r.me ? 'me' : ''}>
@@ -159,6 +159,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
                     <td><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</td>
                     <td>{r.percent}%</td>
                     <td><Badge color={levelTone(d.mock.kind, r.level)}>{r.level}</Badge></td>
+                    <td>{r.rasch_ball != null ? <><b>{String(r.rasch_ball).replace('.', ',')}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
                     {openAttempt && <td><button className="link" onClick={() => { onClose(); openAttempt(r.id); }}>Ko‘rish</button></td>}
                   </tr>
                 ))}
@@ -244,7 +245,7 @@ export function MyResults({ openAttempt, resume }) {
                 <td>{fmtDate(r.submitted_at || r.started_at)}</td>
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
-                    : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}</span>
+                    : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
                       : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>

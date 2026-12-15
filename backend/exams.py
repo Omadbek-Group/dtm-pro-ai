@@ -12,6 +12,7 @@ Fan mock (Kimyo yoki Biologiya, Milliy sertifikat uslubida): 35 ta savol, 90 daq
 
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / CEFR / Milliy sertifikat natijasi emas.
 """
+import json
 import random
 import sqlite3
 
@@ -58,6 +59,13 @@ def available_pairs(c: sqlite3.Connection) -> list[dict]:
     return out
 
 
+def subject_mock_subjects(c: sqlite3.Connection) -> list[str]:
+    """Kimyo va Biologiya doim; o‘qituvchi yuklagan boshqa fanlar — kamida 10 ta savol bo‘lsa."""
+    counts = subject_counts(c)
+    extra = sorted(s for s, n in counts.items() if n >= 10 and s not in SUBJECT_MOCK_SUBJECTS and s != CEFR_SUBJECT)
+    return SUBJECT_MOCK_SUBJECTS + extra
+
+
 def formats(c: sqlite3.Connection) -> dict:
     counts = subject_counts(c)
     return {
@@ -89,22 +97,59 @@ def formats(c: sqlite3.Connection) -> dict:
             "questions": SUBJECT_MOCK_COUNT,
             "subjects": [
                 {"value": s, "label": label(s), "available": counts.get(s, 0) >= 5}
-                for s in SUBJECT_MOCK_SUBJECTS
+                for s in subject_mock_subjects(c)
             ],
             "grades": ["A+", "A", "B+", "B", "C+", "C"],
         },
     }
 
 
-def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set) -> list[int]:
-    ids = [r[0] for r in c.execute("SELECT id FROM questions WHERE subject=? ORDER BY id", (subject,))]
-    ids = [i for i in ids if i not in exclude]
-    picked = random.sample(ids, min(n, len(ids)))
+def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: str | None = None) -> list[int]:
+    """Fan bo‘yicha tasodifiy savollar. source berilsa — avval shu yuklangan to‘plamdan, yetmasa bazadan to‘ldiradi."""
+    rows = c.execute("SELECT id, IFNULL(source,'') FROM questions WHERE subject=? ORDER BY id", (subject,)).fetchall()
+    pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
+    rest = [r[0] for r in rows if r[0] not in exclude and r[0] not in set(pool)]
+    picked = random.sample(pool, min(n, len(pool)))
+    if len(picked) < n:
+        picked += random.sample(rest, min(n - len(picked), len(rest)))
+    random.shuffle(picked)
     exclude.update(picked)
     return picked
 
 
-def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: str | None) -> list[dict]:
+def make_variant(c: sqlite3.Connection, blocks: list[dict]) -> dict:
+    """Har bir o‘quvchiga alohida variant: savollar tartibi + har savol variantlari aralashtiriladi."""
+    ids = [q for b in blocks for q in b["question_ids"]]
+    n_opts = {}
+    if ids:
+        n_opts = {r[0]: len(json.loads(r[1])) for r in c.execute(
+            f"SELECT id, options FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)}
+    perm = {}
+    for qid in ids:
+        order = list(range(n_opts.get(qid, 4)))
+        random.shuffle(order)
+        perm[str(qid)] = order
+    return {"code": f"V-{random.randint(1000, 9999)}", "perm": perm}
+
+
+def to_display(letter: str | None, order: list[int] | None) -> str | None:
+    """Asl harfni (bazadagi) o‘quvchi ko‘rgan harfga o‘tkazadi."""
+    if not letter or not order:
+        return letter
+    i = ord(letter) - 65
+    return chr(65 + order.index(i)) if i in order else letter
+
+
+def from_display(letter: str | None, order: list[int] | None) -> str | None:
+    """O‘quvchi tanlagan harfni asl (bazadagi) harfga o‘tkazadi."""
+    if not letter or not order:
+        return letter
+    i = ord(letter) - 65
+    return chr(65 + order[i]) if 0 <= i < len(order) else None
+
+
+def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: str | None,
+                 source: str | None = None) -> list[dict]:
     used: set = set()
     if kind == "dtm":
         if not pair or "|" not in pair:
@@ -115,12 +160,12 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         blocks = []
         for subj, n, w in MANDATORY:
             blocks.append({"name": label(subj), "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used)})
+                           "question_ids": _sample(c, subj, n, used, source)})
         for (n, w), subj, title in zip(SPEC_BLOCKS, (s1, s2), ("1-mutaxassislik", "2-mutaxassislik")):
             blocks.append({"name": f"{label(subj)} ({title})", "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used)})
+                           "question_ids": _sample(c, subj, n, used, source)})
     elif kind == "cefr":
-        ids = _sample(c, CEFR_SUBJECT, CEFR_COUNT, used)
+        ids = _sample(c, CEFR_SUBJECT, CEFR_COUNT, used, source)
         # CEFR savollari osondan qiyinga qarab beriladi
         order = {r[0]: (r[1] or "", r[2]) for r in c.execute(
             f"SELECT id, level, difficulty FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)} if ids else {}
@@ -128,10 +173,10 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         blocks = [{"name": "Grammar · Vocabulary · Reading", "subject": CEFR_SUBJECT, "weight": 1.0,
                    "question_ids": ids}]
     elif kind == "subject":
-        if subject not in SUBJECT_MOCK_SUBJECTS:
-            raise ValueError("Fan tanlang: Kimyo yoki Biologiya")
+        if subject not in subject_mock_subjects(c):
+            raise ValueError("Bu fan bo‘yicha mock uchun savollar yetarli emas")
         blocks = [{"name": label(subject), "subject": subject, "weight": 1.0,
-                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used)}]
+                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source)}]
     else:
         raise ValueError("Noma’lum imtihon turi")
     if not any(b["question_ids"] for b in blocks):
@@ -190,8 +235,9 @@ def dtm_band(score: float, max_score: float) -> str:
     return "Past"
 
 
-def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict) -> dict:
-    """Javoblarni tekshiradi va natijani qaytaradi."""
+def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, perm: dict | None = None) -> dict:
+    """Javoblarni tekshiradi. answers — o‘quvchi ko‘rgan harflar; perm — variant aralashtirish jadvali."""
+    perm = perm or {}
     all_ids = [q for b in blocks for q in b["question_ids"]]
     key = {}
     if all_ids:
@@ -203,11 +249,12 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict) -
     for b in blocks:
         ok = 0
         for qid in b["question_ids"]:
+            order = perm.get(str(qid))
             chosen = answers.get(str(qid))
             right = key.get(qid)
-            is_ok = right is not None and chosen == right
+            is_ok = right is not None and chosen is not None and from_display(chosen, order) == right
             ok += is_ok
-            detail[str(qid)] = {"chosen": chosen, "correct": right, "is_correct": is_ok}
+            detail[str(qid)] = {"chosen": chosen, "correct": to_display(right, order), "is_correct": is_ok}
         total = len(b["question_ids"])
         bs = round(ok * b["weight"], 2)
         bm = round(total * b["weight"], 2)
