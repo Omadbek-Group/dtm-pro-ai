@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity,
+  Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText } from '../ui';
@@ -276,12 +276,14 @@ export function TeacherWritings({ notify }) {
   const [list, reload] = useLoad(() => call('/writings'));
   const [draft, setDraft] = useState({});
   const [tab, setTab] = useState('pending');
-  const save = async (id) => {
+  const save = async (id, fromAuto = false) => {
     const d = draft[id] || {};
     try {
       const w = list.find((x) => x.id === id);
-      await post(`/writings/${id}/grade`, w.kind === 'ielts' ? { band: Number(d.score), feedback: d.feedback || '' } : { score: Number(d.score), feedback: d.feedback || '' });
-      notify('Baho saqlandi.');
+      const body = fromAuto ? { from_auto: true, feedback: d.feedback || '' }
+        : w.kind === 'ielts' ? { band: Number(d.score), feedback: d.feedback || '' } : { score: Number(d.score), feedback: d.feedback || '' };
+      const r = await post(`/writings/${id}/grade`, body);
+      notify(fromAuto ? `Taxmin tasdiqlandi: ${r.band != null ? 'Band ' + r.band : r.score + '/100'}` : 'Bahoingiz saqlandi.');
       reload();
     } catch (e) { notify(e.message, true); }
   };
@@ -302,7 +304,7 @@ export function TeacherWritings({ notify }) {
             <div className="workhead">
               <div>
                 <b>{w.title}</b>
-                <p>{w.student_name}{w.group_name && ' · ' + w.group_name} · {w.subject} · {fmtDate(w.created_at)}</p>
+                <p>{w.student_name}{w.mine && <> <Badge color="green">sizning o‘quvchingiz</Badge></>}{w.group_name && ' · ' + w.group_name} · {w.subject} · {fmtDate(w.created_at)}</p>
               </div>
               <div>{w.kind === 'cefr' && <Badge color="teal">CEFR Writing</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
             </div>
@@ -310,15 +312,28 @@ export function TeacherWritings({ notify }) {
             <WritingFiles files={w.files} />
             <AutoEstimate auto={w.auto} kind={w.kind} />
             {w.status !== 'checked' ? (
+              <>
+              <div className="gradechoice">
+                <b>Bahoni qanday qo‘yasiz?</b>
+                {w.auto ? (
+                  <button className="primary sm" onClick={() => save(w.id, true)}>
+                    <Check size={14} /> Taxminni tasdiqlash — {w.kind === 'ielts' ? 'Band ' + String(w.auto.band).replace('.', ',') : w.auto.score + '/100'}
+                  </button>
+                ) : <span className="muted">Avtomatik taxmin yo‘q (faqat rasm yuborilgan) — bahoni o‘zingiz qo‘ying.</span>}
+                <span className="muted">yoki pastda o‘z bahoingizni yozing</span>
+              </div>
               <div className="grading">
                 <label>{w.kind === 'ielts' ? 'Band (0–9)' : 'Ball (0–100)'}
                   <input type="number" min={0} max={w.kind === 'ielts' ? 9 : 100} step={w.kind === 'ielts' ? 0.5 : 1} value={d.score ?? ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, score: e.target.value } })} />
-                  {w.auto && <button type="button" className="ghost sm" onClick={() => setDraft({ ...draft, [w.id]: { ...d, score: w.kind === 'ielts' ? w.auto.band : w.auto.score, feedback: d.feedback || w.auto.tips.join(' ') } })}>Taxminni qo‘yish</button>}
+                  {w.auto && <button type="button" className="ghost sm" onClick={() => setDraft({ ...draft, [w.id]: { ...d, score: w.kind === 'ielts' ? w.auto.band : w.auto.score, feedback: d.feedback || w.auto.tips.join(' ') } })}>Taxmindan boshlab o‘zgartirish</button>}
                 </label>
                 <label>Izoh<textarea rows={2} value={d.feedback || ''} onChange={(e) => setDraft({ ...draft, [w.id]: { ...d, feedback: e.target.value } })} placeholder="Kuchli tomonlari va tuzatish kerak bo‘lgan jihatlar…" /></label>
-                <button className="primary" disabled={d.score === undefined || d.score === ''} onClick={() => save(w.id)}>Saqlash</button>
+                <button className="primary" disabled={d.score === undefined || d.score === ''} onClick={() => save(w.id)}>O‘z bahoimni saqlash</button>
               </div>
-            ) : <div className="graded">Bahosi: <b>{w.band != null ? `Band ${w.band}` : `${w.score}/100`}</b>{w.feedback && ' · ' + w.feedback}</div>}
+              </>
+            ) : <div className="graded">Bahosi: <b>{w.band != null ? `Band ${w.band}` : `${w.score}/100`}</b>
+                {' '}<Badge color={w.graded_from === 'auto' ? 'teal' : 'indigo'}>{w.graded_from === 'auto' ? 'taxmin tasdiqlangan' : 'o‘qituvchi bahosi'}</Badge>
+                {w.checked_by_name && <small className="muted"> · {w.checked_by_name}</small>}{w.feedback && ' · ' + w.feedback}</div>}
           </div>
         );
       }) : <Empty>{tab === 'pending' ? 'Tekshiriladigan ish yo‘q.' : 'Tekshirilgan ish yo‘q.'}</Empty>}

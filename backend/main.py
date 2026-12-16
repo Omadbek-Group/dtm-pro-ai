@@ -285,6 +285,9 @@ MIGRATIONS = [
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("passages", "center_id", "INTEGER"),
+    ("users", "issued_password", "TEXT DEFAULT ''"),  # admin bergan parol (xodim o‘zi o‘zgartirguncha adminga ko‘rinadi)
+    ("writings", "checked_by", "INTEGER"),            # baholagan o‘qituvchi
+    ("writings", "graded_from", "TEXT DEFAULT ''"),   # 'teacher' — o‘z bahosi, 'auto' — taxminni tasdiqlagan
 ]
 
 FIRST_CENTER = "Saminov school"
@@ -579,7 +582,7 @@ def change_password(x: PasswordIn, authorization: Optional[str] = Header(default
         row = c.execute("SELECT password_hash FROM users WHERE id=?", (u["id"],)).fetchone()
         if not check_pw(x.old_password, row["password_hash"]):
             raise HTTPException(400, "Joriy parol noto‘g‘ri")
-        c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(x.new_password), u["id"]))
+        c.execute("UPDATE users SET password_hash=?, issued_password='' WHERE id=?", (hash_pw(x.new_password), u["id"]))
         # boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
         c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?", (u["id"], authorization[7:].strip()))
     return {"ok": True, "message": "Parol o‘zgartirildi"}
@@ -1918,7 +1921,8 @@ def read_writing_files(files: list[FileIn]) -> tuple[str, list[str]]:
 class GradeIn(BaseModel):
     score: Optional[float] = Field(default=None, ge=0, le=100)
     band: Optional[float] = Field(default=None, ge=0, le=9)       # IELTS Writing uchun
-    feedback: str = Field(default="", max_length=2000)
+    feedback: str = Field(default="", max_length=4000)
+    from_auto: bool = False                                       # avtomatik taxminni tasdiqlash
 
 
 def writing_scope(u: dict, alias: str = "w") -> tuple[str, list]:
@@ -1976,19 +1980,34 @@ def list_writings(u: dict = Depends(current_user)):
         if u["role"] == "teacher":
             wsql, wargs = writing_scope(u)
             rows = c.execute(
-                """SELECT w.*, u.name AS student_name, u.group_name FROM writings w JOIN users u ON u.id=w.user_id
-                   WHERE 1=1""" + wsql + " ORDER BY (w.status='pending') DESC, w.created_at DESC", wargs).fetchall()
+                """SELECT w.*, u.name AS student_name, u.group_name, (u.teacher_id=?) AS mine,
+                          (SELECT t.name FROM users t WHERE t.id=w.checked_by) AS checked_by_name
+                   FROM writings w JOIN users u ON u.id=w.user_id
+                   WHERE 1=1""" + wsql + " ORDER BY (w.status='pending') DESC, mine DESC, w.created_at DESC",
+                [u["id"]] + wargs).fetchall()
         else:
-            rows = c.execute("SELECT * FROM writings WHERE user_id=? ORDER BY created_at DESC", (u["id"],)).fetchall()
-        return [writing_out(r) for r in rows]
+            rows = c.execute("""SELECT w.*, (SELECT t.name FROM users t WHERE t.id=w.checked_by) AS checked_by_name
+                                FROM writings w WHERE user_id=? ORDER BY created_at DESC""", (u["id"],)).fetchall()
+        out = [writing_out(r) for r in rows]
+        for d in out:
+            if "mine" in d:
+                d["mine"] = bool(d["mine"])
+        return out
 
 
 @app.post("/api/writings/{writing_id}/grade")
 def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
     with db() as c:
         wsql, wargs = writing_scope(u)
-        if not c.execute("SELECT 1 FROM writings w WHERE id=?" + wsql, [writing_id] + wargs).fetchone():
+        wr = c.execute("SELECT * FROM writings w WHERE id=?" + wsql, [writing_id] + wargs).fetchone()
+        if not wr:
             raise HTTPException(404, "Yozma ish topilmadi")
+        if x.from_auto:   # o‘qituvchi avtomatik taxminni tasdiqlaydi
+            auto = json.loads(wr["auto"]) if wr["auto"] else None
+            if not auto:
+                raise HTTPException(422, "Bu ish uchun avtomatik taxmin yo‘q — bahoni o‘zingiz qo‘ying")
+            x = GradeIn(score=auto["score"], band=auto["band"] if wr["kind"] == "ielts" else None,
+                        feedback=x.feedback or " ".join(auto.get("tips") or []), from_auto=True)
         if x.score is None and x.band is None:
             raise HTTPException(422, "Ball yoki bandni kiriting")
         band = x.band if x.band is not None else None
@@ -1996,14 +2015,16 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
         if band is not None:
             band = exams.ielts_round(band)
         cur = c.execute(
-            "UPDATE writings SET status='checked', score=?, band=?, feedback=?, checked_at=? WHERE id=?",
-            (score, band, x.feedback, ts(now()), writing_id))
+            "UPDATE writings SET status='checked', score=?, band=?, feedback=?, checked_at=?, checked_by=?, graded_from=? "
+            "WHERE id=?",
+            (score, band, x.feedback[:2000], ts(now()), u["id"], "auto" if x.from_auto else "teacher", writing_id))
         if cur.rowcount == 0:
             raise HTTPException(404, "Yozma ish topilmadi")
         w = c.execute("SELECT * FROM writings WHERE id=?", (writing_id,)).fetchone()
         if w["attempt_id"]:
             recompute_with_writing(c, w["attempt_id"])
-        return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"]}
+        return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"],
+                "graded_from": w["graded_from"], "checked_by_name": u["name"]}
 
 
 # ───────────────────────────── Rasch ─────────────────────────────
@@ -2026,28 +2047,71 @@ def rasch_me(u: dict = Depends(student_only)):
 #          → markaz admini o‘z fan o‘qituvchilarini ochadi → o‘quvchi markaz, fan va o‘qituvchini tanlaydi.
 class TeacherIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
-    username: str = Field(min_length=3, max_length=32)
-    password: str = Field(min_length=8, max_length=128)
+    username: str = Field(default="", max_length=32)        # bo‘sh — avtomatik (fan_ism)
+    password: str = Field(default="", max_length=128)       # bo‘sh — avtomatik
     subject: str = Field(min_length=2, max_length=60)
     phone: str = Field(default="", max_length=30)
     center_id: Optional[int] = None
 
 
 class ResetIn(BaseModel):
-    password: str = Field(min_length=8, max_length=128)
+    password: str = Field(default="", max_length=128)       # bo‘sh — avtomatik
 
 
-def _new_staff(c, name: str, username: str, password: str, subject: str, phone: str, center_id) -> int:
-    username = username.strip().lower()
-    if not re.fullmatch(r"[a-z0-9_.]+", username):
-        raise HTTPException(422, "Login faqat lotin harflari, raqam, '_' va '.' dan iborat bo‘lsin")
+_LAT = {"o‘": "o", "g‘": "g", "oʻ": "o", "gʻ": "g", "o'": "o", "g'": "g", "sh": "sh", "ch": "ch"}
+_CYR = dict(zip("абвгдеёжзийклмнопрстуфхцчшщъыьэюяўқғҳ",
+                ["a", "b", "v", "g", "d", "e", "yo", "j", "z", "i", "y", "k", "l", "m", "n", "o", "p", "r", "s", "t",
+                 "u", "f", "x", "ts", "ch", "sh", "sh", "", "i", "", "e", "yu", "ya", "o", "q", "g", "h"]))
+
+
+def slug(text: str) -> str:
+    t = text.lower()
+    for k, v in _LAT.items():
+        t = t.replace(k, v)
+    t = "".join(_CYR.get(ch, ch) for ch in t)
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
+def suggest_login(c, name: str, subject: str = "") -> str:
+    first = slug((name.split() or ["ustoz"])[0])[:12] or "ustoz"
+    base = (slug(subject)[:10] + "_" if subject else "") + first
+    base = base[:28] or "xodim"
+    login, n = base, 1
+    while c.execute("SELECT 1 FROM users WHERE username=?", (login,)).fetchone():
+        n += 1
+        login = f"{base}{n}"
+    return login
+
+
+def gen_password() -> str:
+    """Eslab qolish oson: 4 harf + 4 raqam (o, l, i kabi chalkash belgilarsiz)."""
+    letters = "abcdefghjkmnpqrstuvwxyz"
+    return "".join(secrets.choice(letters) for _ in range(4)) + "".join(secrets.choice("23456789") for _ in range(4))
+
+
+def _new_staff(c, name: str, username: str, password: str, subject: str, phone: str, center_id) -> tuple:
+    username = (username or "").strip().lower() or suggest_login(c, name, subject)
+    password = password or gen_password()
+    if not re.fullmatch(r"[a-z0-9_.]{3,32}", username):
+        raise HTTPException(422, "Login 3–32 belgi: faqat lotin harflari, raqam, '_' va '.'")
+    if len(password) < 8:
+        raise HTTPException(422, "Parol kamida 8 ta belgidan iborat bo‘lsin")
     if any(password == pw for _, pw in DEMO_PASSWORDS):
         raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
     if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
         raise HTTPException(409, "Bu login band")
-    return c.execute(
-        "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at,center_id) VALUES(?,?,?,?,?,?,?,?)",
-        (username, hash_pw(password), name.strip(), "teacher", phone.strip(), subject, ts(now()), center_id)).lastrowid
+    uid = c.execute(
+        "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at,center_id,issued_password) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        (username, hash_pw(password), name.strip(), "teacher", phone.strip(), subject, ts(now()), center_id,
+         password)).lastrowid
+    return uid, username, password
+
+
+@app.get("/api/admin/suggest_login")
+def suggest_login_api(name: str = "", subject: str = "", u: dict = Depends(admin_only)):
+    with db() as c:
+        return {"username": suggest_login(c, name, subject), "password": gen_password()}
 
 
 @app.get("/api/admin/teachers")
@@ -2056,6 +2120,7 @@ def list_teachers(u: dict = Depends(admin_only)):
     with db() as c:
         rows = c.execute(
             """SELECT id, username, name, phone, IFNULL(subject,'') AS subject, created_at, center_id,
+                      IFNULL(issued_password,'') AS issued_password,
                       (SELECT cc.name FROM centers cc WHERE cc.id=users.center_id) AS center_name,
                       (SELECT COUNT(*) FROM users s WHERE s.teacher_id=users.id) AS students
                FROM users WHERE role='teacher'""" + ("" if cid is None else " AND center_id=?") +
@@ -2067,6 +2132,12 @@ def list_teachers(u: dict = Depends(admin_only)):
             d["is_admin"] = not d["subject"]
             d["role_label"] = ("Dasturchi" if not d["center_id"] else "Markaz admini") if d["is_admin"] else d["subject"]
             d["me"] = d["id"] == u["id"]
+            # admin bergan parol xodim o‘zi o‘zgartirguncha ko‘rinadi; dasturchi va o‘zining paroli ko‘rsatilmaydi
+            dev_acc = d["is_admin"] and not d["center_id"]
+            hidden = d["me"] or dev_acc or (d["is_admin"] and not u["is_dev"])
+            d["password"] = None if hidden else (d.pop("issued_password") or None)
+            d.pop("issued_password", None)
+            d["password_changed"] = not hidden and d["password"] is None
             if d["subject"]:
                 d["questions"] = c.execute("SELECT COUNT(*) FROM questions WHERE subject=?", (d["subject"],)).fetchone()[0]
                 d["results"] = c.execute(
@@ -2090,8 +2161,9 @@ def create_teacher(x: TeacherIn, u: dict = Depends(admin_only)):
             center_id = first["id"] if first else None
         if not center_id or not c.execute("SELECT 1 FROM centers WHERE id=?", (center_id,)).fetchone():
             raise HTTPException(422, "O‘qituvchi qaysi o‘quv markazida ishlashini tanlang")
-        tid = _new_staff(c, x.name, x.username, x.password, x.subject.strip(), x.phone, center_id)
-    return {"id": tid, "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi"}
+        tid, login, pw = _new_staff(c, x.name, x.username, x.password, x.subject.strip(), x.phone, center_id)
+    return {"id": tid, "username": login, "password": pw,
+            "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi. Login: {login}, parol: {pw}"}
 
 
 def _managed_staff(c, u: dict, tid: int):
@@ -2114,9 +2186,12 @@ def _managed_staff(c, u: dict, tid: int):
 def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
     with db() as c:
         _managed_staff(c, u, tid)
-        c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(x.password), tid))
+        pw = x.password or gen_password()
+        if len(pw) < 8:
+            raise HTTPException(422, "Parol kamida 8 ta belgidan iborat bo‘lsin")
+        c.execute("UPDATE users SET password_hash=?, issued_password=? WHERE id=?", (hash_pw(pw), pw, tid))
         c.execute("DELETE FROM tokens WHERE user_id=?", (tid,))
-    return {"ok": True, "message": "Parol yangilandi"}
+    return {"ok": True, "password": pw, "message": f"Yangi parol: {pw}"}
 
 
 @app.delete("/api/admin/teachers/{tid}")
@@ -2164,15 +2239,15 @@ class CenterIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     city: str = Field(default="", max_length=60)
     admin_name: str = Field(min_length=2, max_length=80)
-    admin_username: str = Field(min_length=3, max_length=32)
-    admin_password: str = Field(min_length=8, max_length=128)
+    admin_username: str = Field(default="", max_length=32)
+    admin_password: str = Field(default="", max_length=128)
     admin_phone: str = Field(default="", max_length=30)
 
 
 class CenterAdminIn(BaseModel):
     admin_name: str = Field(min_length=2, max_length=80)
-    admin_username: str = Field(min_length=3, max_length=32)
-    admin_password: str = Field(min_length=8, max_length=128)
+    admin_username: str = Field(default="", max_length=32)
+    admin_password: str = Field(default="", max_length=128)
     admin_phone: str = Field(default="", max_length=30)
 
 
@@ -2192,8 +2267,9 @@ def create_center(x: CenterIn, u: dict = Depends(dev_only)):
             raise HTTPException(409, "Bunday nomli o‘quv markazi bor")
         cid = c.execute("INSERT INTO centers(name,city,created_at) VALUES(?,?,?)",
                         (x.name.strip(), x.city.strip(), ts(now()))).lastrowid
-        _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
-    return {"id": cid, "message": f"«{x.name.strip()}» ochildi. Admin logini: {x.admin_username.strip().lower()}"}
+        _, login, pw = _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+    return {"id": cid, "username": login, "password": pw,
+            "message": f"«{x.name.strip()}» ochildi. Admin logini: {login}, parol: {pw}"}
 
 
 @app.post("/api/admin/centers/{cid}/admins")
@@ -2202,8 +2278,9 @@ def add_center_admin(cid: int, x: CenterAdminIn, u: dict = Depends(dev_only)):
         ce = c.execute("SELECT * FROM centers WHERE id=?", (cid,)).fetchone()
         if not ce:
             raise HTTPException(404, "O‘quv markazi topilmadi")
-        _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
-    return {"ok": True, "message": f"«{ce['name']}» uchun admin qo‘shildi: {x.admin_username.strip().lower()}"}
+        _, login, pw = _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+    return {"ok": True, "username": login, "password": pw,
+            "message": f"«{ce['name']}» uchun admin qo‘shildi. Login: {login}, parol: {pw}"}
 
 
 @app.delete("/api/admin/centers/{cid}")

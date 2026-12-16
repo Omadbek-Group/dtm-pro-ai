@@ -97,3 +97,49 @@ def test_developer_centers_admins_and_isolation(client, S, T):
     assert client.put("/api/teacher/plans/1", json={"name": "Xyz", "price": 1}, headers=A).status_code == 403
     assert client.delete(f"/api/admin/centers/{saminov}", headers=T).status_code == 409
     assert client.delete(f"/api/admin/centers/{ilm}", headers=T).status_code == 200
+
+
+def test_auto_login_password_visible_to_admin_and_writing_grading(client, S, T):
+    saminov = client.get("/api/choices", headers=S).json()["centers"][0]["id"]
+    # login va parol bo‘sh — avtomatik beriladi, admin ko‘radi
+    sug = client.get("/api/admin/suggest_login?name=Nodira%20Karimova&subject=Kimyo", headers=T).json()
+    assert sug["username"] == "kimyo_nodira" and len(sug["password"]) == 8
+    r = client.post("/api/admin/teachers", json={"name": "Nodira Karimova", "subject": "Kimyo", "center_id": saminov}, headers=T)
+    assert r.status_code == 200, r.text
+    login_, pw = r.json()["username"], r.json()["password"]
+    assert login_ == "kimyo_nodira" and pw in r.json()["message"]
+    K = login(client, login_, pw)
+    row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
+    assert row["password"] == pw and row["password_changed"] is False
+    assert client.get("/api/admin/teachers", headers=K).status_code == 403      # o‘qituvchi parollarni ko‘rmaydi
+
+    # o‘qituvchi parolini o‘zi o‘zgartirsa — admin endi ko‘rmaydi
+    assert client.post("/api/auth/password", json={"old_password": pw, "new_password": "ozim-tanladim-9"}, headers=K).status_code == 200
+    row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
+    assert row["password"] is None and row["password_changed"] is True
+    # admin parolni tiklasa — yangisi avtomatik va yana ko‘rinadi
+    r = client.post(f"/api/admin/teachers/{row['id']}/password", json={}, headers=T)
+    newpw = r.json()["password"]
+    row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
+    assert row["password"] == newpw
+    K = login(client, login_, newpw)
+
+    # markaz admini ham avtomatik login-parol bilan ochiladi
+    r = client.post("/api/admin/centers", json={"name": "Yangi markaz", "admin_name": "Bobur Aliyev"}, headers=T)
+    assert r.status_code == 200 and r.json()["username"] == "bobur" and len(r.json()["password"]) == 8
+
+    # yozma ish: o‘qituvchi taxminni tasdiqlaydi yoki o‘zi baho qo‘yadi
+    client.put("/api/me/choice", json={"subject": "Kimyo", "center_id": saminov, "teacher_id": row["id"]}, headers=S)
+    body = ("Kimyoviy reaksiyalar tezligi harorat, konsentratsiya va katalizatorga bog‘liq. Masalan, harorat oshsa "
+            "molekulalar tezroq harakatlanadi va to‘qnashuvlar ko‘payadi. Shuning uchun reaksiya tezlashadi. ") * 3
+    w1 = client.post("/api/writings", json={"subject": "Kimyo", "title": "Reaksiya tezligi", "body": body}, headers=S).json()
+    w2 = client.post("/api/writings", json={"subject": "Kimyo", "title": "Katalizator", "body": body}, headers=S).json()
+    lst = client.get("/api/writings", headers=K).json()
+    assert {w1["id"], w2["id"]} <= {w["id"] for w in lst} and all(w["mine"] for w in lst)
+    auto = next(w for w in lst if w["id"] == w1["id"])["auto"]
+    r = client.post(f"/api/writings/{w1['id']}/grade", json={"from_auto": True}, headers=K).json()
+    assert r["score"] == auto["score"] and r["graded_from"] == "auto" and r["feedback"]
+    r = client.post(f"/api/writings/{w2['id']}/grade", json={"score": 91, "feedback": "Yaxshi"}, headers=K).json()
+    assert r["score"] == 91 and r["graded_from"] == "teacher"
+    mine = {w["id"]: w for w in client.get("/api/writings", headers=S).json()}
+    assert mine[w1["id"]]["checked_by_name"] == "Nodira Karimova" and mine[w2["id"]]["graded_from"] == "teacher"

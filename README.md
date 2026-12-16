@@ -179,3 +179,11 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   → asosiy fan → shu markazdagi shu fan o‘qituvchisi. Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
 - Markaz yaratgan mock faqat shu markaz o‘quvchilariga ko‘rinadi. Umumiy savollar bazasini faqat dasturchi o‘chiradi;
   markaz xodimlari o‘zlari qo‘shgan savollarni boshqaradi.
+
+## Xodim login-paroli va yozma ish bahosi
+
+- O‘qituvchi yoki markaz admini qo‘shilayotganda login (`fan_ism`, masalan `kimyo_nodira`) va 8 belgili parol avtomatik
+  taklif qilinadi (qo‘lda o‘zgartirsa bo‘ladi). Admin bergan parol xodim o‘zi o‘zgartirguncha adminga jadvalda ko‘rinib turadi
+  («parolni ko‘rsatish», «nusxa»). Xodim parolni o‘zgartirsa — «o‘zi o‘zgartirgan» deb chiqadi; admin yangi parol berishi mumkin.
+- Yozma ishni fan o‘qituvchisi baholaydi: **«Taxminni tasdiqlash»** (avtomatik bahoni bir bosishda qo‘yadi) yoki o‘z bahosi.
+  O‘quvchiga kim baholagani va qanday (o‘qituvchi bahosi / taxmin tasdiqlangan) ko‘rinadi.

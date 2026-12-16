@@ -78,20 +78,62 @@ export function TeacherLive({ openAttempt }) {
   );
 }
 
+/* Yangi akkaunt login-paroli — admin nusxa olib xodimga beradi */
+function CredCard({ cred, onClose }) {
+  if (!cred) return null;
+  const text = `${cred.title}\nSayt: ${window.location.origin}\nLogin: ${cred.username}\nParol: ${cred.password}`;
+  return (
+    <div className="credcard">
+      <div>
+        <b>{cred.title}</b>
+        <p>Login: <code>{cred.username}</code> · Parol: <code>{cred.password}</code></p>
+        <small className="muted">Shu ma’lumotni xodimga bering. Parol u o‘zi o‘zgartirguncha jadvalda ko‘rinib turadi.</small>
+      </div>
+      <div className="nowrap">
+        <button className="ghost sm" onClick={() => navigator.clipboard?.writeText(text)}>Nusxa olish</button>
+        <button className="iconbtn" onClick={onClose}>×</button>
+      </div>
+    </div>
+  );
+}
+
+/* Login va parol taklifi (ism/fan o‘zgarsa yangilanadi, qo‘lda ham yozish mumkin) */
+function useSuggest(name, subject, setPair) {
+  useEffect(() => {
+    if ((name || '').trim().length < 2) return undefined;
+    const t = setTimeout(() => {
+      call(`/admin/suggest_login?name=${encodeURIComponent(name)}&subject=${encodeURIComponent(subject || '')}`)
+        .then((r) => setPair(r.username, r.password)).catch(() => {});
+    }, 400);
+    return () => clearTimeout(t);
+  }, [name, subject]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /* ───────────── Dasturchi: o‘quv markazlari va ularning adminlari ───────────── */
 function CentersDev({ d, reload, notify }) {
   const blank = { name: '', city: '', admin_name: '', admin_username: '', admin_password: '', admin_phone: '' };
   const [f, setF] = useState(blank);
   const [addFor, setAddFor] = useState(null);
   const [af, setAf] = useState({ admin_name: '', admin_username: '', admin_password: '', admin_phone: '' });
+  const [cred, setCred] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  useSuggest(f.admin_name, '', (username, password) => setF((x) => ({ ...x, admin_username: username, admin_password: password })));
+  useSuggest(af.admin_name, '', (username, password) => setAf((x) => ({ ...x, admin_username: username, admin_password: password })));
   const create = async (e) => {
     e.preventDefault();
-    try { const r = await post('/admin/centers', f); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
+    try {
+      const r = await post('/admin/centers', f);
+      setCred({ title: `«${f.name}» bosh admini — ${f.admin_name}`, username: r.username, password: r.password });
+      setF(blank); reload();
+    } catch (er) { notify(er.message, true); }
   };
   const addAdmin = async (e) => {
     e.preventDefault();
-    try { const r = await post(`/admin/centers/${addFor.id}/admins`, af); notify(r.message); setAddFor(null); reload(); } catch (er) { notify(er.message, true); }
+    try {
+      const r = await post(`/admin/centers/${addFor.id}/admins`, af);
+      setCred({ title: `«${addFor.name}» bosh admini — ${af.admin_name}`, username: r.username, password: r.password });
+      setAddFor(null); reload();
+    } catch (er) { notify(er.message, true); }
   };
   const remove = async (c) => {
     if (!window.confirm(`«${c.name}» o‘quv markazi va uning admin/o‘qituvchi akkauntlari o‘chirilsinmi?`)) return;
@@ -99,6 +141,7 @@ function CentersDev({ d, reload, notify }) {
   };
   return (
     <>
+      <CredCard cred={cred} onClose={() => setCred(null)} />
       <div className="panel">
         <h3><Building2 size={17} /> O‘quv markazlari</h3>
         <p className="muted">Siz — dasturchi. Markazni ochib, uning bosh admini uchun login va parol berasiz. Markaz admini o‘z fan o‘qituvchilarini ochadi; o‘quvchilar ro‘yxatdan o‘tgach markazini, fanini va o‘qituvchisini tanlaydi. Har bir markaz faqat o‘z o‘quvchilari va natijalarini ko‘radi.</p>
@@ -133,8 +176,8 @@ function CentersDev({ d, reload, notify }) {
         </div>
         <div className="row3">
           <label>Bosh admin F.I.Sh<input required minLength={2} value={f.admin_name} onChange={set('admin_name')} /></label>
-          <label>Admin logini<input required minLength={3} value={f.admin_username} onChange={set('admin_username')} placeholder="ilm_admin" /></label>
-          <label>Admin paroli (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={f.admin_password} onChange={set('admin_password')} /></label>
+          <label>Admin logini <span className="hint2">— avtomatik</span><input minLength={3} value={f.admin_username} onChange={set('admin_username')} placeholder="ism yozilsa taklif qilinadi" /></label>
+          <label>Admin paroli <span className="hint2">— avtomatik, o‘zgartirsa bo‘ladi</span><input minLength={8} value={f.admin_password} onChange={set('admin_password')} autoComplete="off" /></label>
         </div>
         <div className="row3"><div className="formend"><button className="primary">Markazni ochish</button></div></div>
       </form>
@@ -143,8 +186,8 @@ function CentersDev({ d, reload, notify }) {
           <form className="modal form" onSubmit={addAdmin}>
             <h2>«{addFor.name}» uchun bosh admin</h2>
             <label>F.I.Sh<input required minLength={2} value={af.admin_name} onChange={(e) => setAf({ ...af, admin_name: e.target.value })} /></label>
-            <label>Login<input required minLength={3} value={af.admin_username} onChange={(e) => setAf({ ...af, admin_username: e.target.value })} /></label>
-            <label>Parol (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={af.admin_password} onChange={(e) => setAf({ ...af, admin_password: e.target.value })} /></label>
+            <label>Login <span className="hint2">— avtomatik</span><input minLength={3} value={af.admin_username} onChange={(e) => setAf({ ...af, admin_username: e.target.value })} /></label>
+            <label>Parol <span className="hint2">— avtomatik</span><input minLength={8} autoComplete="off" value={af.admin_password} onChange={(e) => setAf({ ...af, admin_password: e.target.value })} /></label>
             <label>Telefon<input value={af.admin_phone} onChange={(e) => setAf({ ...af, admin_phone: e.target.value })} /></label>
             <div className="modalbtns"><button type="button" className="ghost" onClick={() => setAddFor(null)}>Bekor qilish</button><button className="primary">Qo‘shish</button></div>
           </form>
@@ -159,15 +202,25 @@ export function TeachersAdmin({ notify }) {
   const [d, reload] = useLoad(() => call('/admin/teachers'));
   const blank = { name: '', username: '', password: '', subject: 'Kimyo', phone: '', center_id: '' };
   const [f, setF] = useState(blank);
+  const [cred, setCred] = useState(null);
+  const [shown, setShown] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  useSuggest(f.name, f.subject, (username, password) => setF((x) => ({ ...x, username, password })));
   const create = async (e) => {
     e.preventDefault();
-    try { const r = await post('/admin/teachers', { ...f, center_id: f.center_id ? Number(f.center_id) : null }); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
+    try {
+      const r = await post('/admin/teachers', { ...f, center_id: f.center_id ? Number(f.center_id) : null });
+      setCred({ title: `${f.subject} o‘qituvchisi — ${f.name}`, username: r.username, password: r.password });
+      setF({ ...blank, subject: f.subject, center_id: f.center_id }); reload();
+    } catch (er) { notify(er.message, true); }
   };
   const reset = async (t) => {
-    const pw = window.prompt(`${t.name} uchun yangi parol (kamida 8 belgi):`);
-    if (!pw) return;
-    try { const r = await post(`/admin/teachers/${t.id}/password`, { password: pw }); notify(r.message); } catch (er) { notify(er.message, true); }
+    if (!window.confirm(`${t.name} uchun yangi parol berilsinmi? Eski parol ishlamay qoladi.`)) return;
+    try {
+      const r = await post(`/admin/teachers/${t.id}/password`, {});
+      setCred({ title: `${t.name} — yangi parol`, username: t.username, password: r.password });
+      setShown({ ...shown, [t.id]: true }); reload();
+    } catch (er) { notify(er.message, true); }
   };
   const remove = async (t) => {
     if (!window.confirm(`${t.name} (${t.role_label}) o‘chirilsinmi? Uning savollari bazada qoladi.`)) return;
@@ -180,6 +233,7 @@ export function TeachersAdmin({ notify }) {
   const myCenter = d.centers.find((c) => c.id === d.my_center);
   return (
     <>
+      <CredCard cred={cred} onClose={() => setCred(null)} />
       {d.is_dev ? <CentersDev d={d} reload={reload} notify={notify} /> : (
         <div className="info slim"><div><b><Building2 size={16} /> {myCenter?.name}</b><p>Siz shu markazning bosh adminisiz. Siz ochgan o‘qituvchilar va shu markazni tanlagan o‘quvchilar faqat sizga ko‘rinadi.</p></div></div>
       )}
@@ -187,12 +241,12 @@ export function TeachersAdmin({ notify }) {
         <h3><UserPlus size={17} /> Yangi fan o‘qituvchisi</h3>
         <div className="row3">
           <label>F.I.Sh<input required minLength={2} value={f.name} onChange={set('name')} /></label>
-          <label>Login<input required minLength={3} value={f.username} onChange={set('username')} placeholder="kimyo_ustoz" /></label>
-          <label>Parol (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></label>
+          <label>Fani<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
         </div>
         <div className="row3">
-          <label>Fan<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
-          <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
+          <label>Login <span className="hint2">— avtomatik</span><input minLength={3} value={f.username} onChange={set('username')} placeholder="ism yozilsa taklif qilinadi" /></label>
+          <label>Parol <span className="hint2">— avtomatik, o‘zgartirsa bo‘ladi</span><input minLength={8} value={f.password} onChange={set('password')} autoComplete="off" /></label>
           {d.is_dev ? (
             <label>O‘quv markazi<select required value={f.center_id} onChange={set('center_id')}>
               <option value="">— tanlang —</option>
@@ -206,7 +260,7 @@ export function TeachersAdmin({ notify }) {
         {d.teachers.length ? (
           <div className="tablewrap">
             <table className="table">
-              <thead><tr><th>Xodim</th><th>Fan / rol</th><th>O‘quv markazi</th><th>O‘quvchilari</th><th>Savollar</th><th>Natijalar</th><th>Qo‘shilgan</th><th></th></tr></thead>
+              <thead><tr><th>Xodim</th><th>Fan / rol</th><th>Login / parol</th><th>O‘quv markazi</th><th>O‘quvchilari</th><th>Savollar</th><th>Natijalar</th><th></th></tr></thead>
               <tbody>
                 {d.teachers.map((t) => {
                   const dev = t.is_admin && !t.center_id;
@@ -215,6 +269,11 @@ export function TeachersAdmin({ notify }) {
                     <tr key={t.id}>
                       <td><b>{t.name}</b>{t.me && ' (siz)'}<br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
                       <td>{t.is_admin ? <Badge color={dev ? 'indigo' : 'amber'}>{t.role_label}</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
+                      <td className="credcell"><code>{t.username}</code><br />
+                        {t.password ? (shown[t.id]
+                          ? <><code>{t.password}</code> <button className="link" onClick={() => navigator.clipboard?.writeText(`Login: ${t.username}\nParol: ${t.password}`)}>nusxa</button></>
+                          : <button className="link" onClick={() => setShown({ ...shown, [t.id]: true })}>parolni ko‘rsatish</button>)
+                          : t.password_changed ? <small className="muted">o‘zi o‘zgartirgan</small> : null}</td>
                       <td>{dev ? 'hammasi' : d.is_dev && !t.is_admin ? (
                         <select className="smallselect" value={t.center_id || ''} onChange={(e) => setCenter(t, e.target.value)}>
                           {d.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -222,9 +281,8 @@ export function TeachersAdmin({ notify }) {
                       <td>{t.is_admin ? '—' : t.students}</td>
                       <td>{t.is_admin ? '—' : t.questions}</td>
                       <td>{t.is_admin ? '—' : t.results}</td>
-                      <td>{fmtDate(t.created_at)}</td>
                       <td className="nowrap">{canEdit && <>
-                        <button className="iconbtn" title="Parolni tiklash" onClick={() => reset(t)}><KeyRound size={15} /></button>
+                        <button className="iconbtn" title="Yangi parol berish" onClick={() => reset(t)}><KeyRound size={15} /></button>
                         <button className="iconbtn" title="O‘chirish" onClick={() => remove(t)}><Trash2 size={15} /></button>
                       </>}</td>
                     </tr>

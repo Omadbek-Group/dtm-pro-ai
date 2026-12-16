@@ -516,6 +516,7 @@ export function StudentWritings({ notify, user }) {
             <div>
               <b>{w.title}</b>
               <p>{w.subject} · {fmtDate(w.created_at)}{w.files?.length ? ` · ${w.files.length} ta rasm` : ''}</p>
+              {w.status === 'checked' && <p className="gradedby"><Check size={13} /> {w.checked_by_name || 'O‘qituvchi'} {w.graded_from === 'auto' ? 'avtomatik taxminni tasdiqladi' : 'baho qo‘ydi'}</p>}
               <p>{w.status === 'checked' ? 'Izoh: ' + (w.feedback || 'izoh berilmagan')
                 : w.auto ? `Taxminiy (avtomatik): ${w.kind === 'ielts' ? 'Band ' + String(w.auto.band).replace('.', ',') : w.auto.score + '/100'} · o‘qituvchi tekshiruvi kutilmoqda`
                   : 'O‘qituvchi tekshiruvi kutilmoqda'}</p>
