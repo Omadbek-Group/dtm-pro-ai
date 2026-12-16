@@ -48,7 +48,7 @@ SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
 SUBJECT_LABEL = {"Tarix": "O‘zbekiston tarixi"}
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel mock", "subject": "Fan mock", "ielts": "IELTS mock"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "subject": "Fan mock", "ielts": "IELTS mock"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -168,7 +168,7 @@ def formats(c: sqlite3.Connection) -> dict:
             "pairs": available_pairs(c),
         },
         "cefr": {
-            "title": "Multilevel mock (Ingliz tili)",
+            "title": "Multilevel (Ingliz tili)",
             "duration": duration_for("cefr", [
                 {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("listening", 0))},
                 {"section": "reading", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("reading", 0))}])
@@ -371,7 +371,7 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
         a, b = pair.split("|", 1)
         return f"DTM mock · {label(a)} + {label(b)}"
     if kind == "cefr":
-        return "Multilevel mock · Ingliz tili"
+        return "Multilevel · Ingliz tili"
     if kind == "ielts":
         return f"IELTS mock · {IELTS_MODULES.get(subject or 'academic', 'Academic')}"
     if kind == "subject" and subject:

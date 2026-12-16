@@ -150,7 +150,7 @@ def test_expired_attempt_is_auto_finalized(client, main, S, monkeypatch):
 def test_cefr_with_writing_graded_by_teacher(client, main, S, T):
     """Multilevel (ichki nomi cefr): Listening + Reading + Writing (1.1, 1.2, 2), ko‘nikmalar teng ulushda."""
     att = client.post("/api/attempts/start", json={"kind": "cefr"}, headers=S).json()
-    assert att["title"] == "Multilevel mock · Ingliz tili"
+    assert att["title"] == "Multilevel · Ingliz tili"
     ids = all_qids(att)
     assert [b["name"] for b in att["blocks"]] == ["Listening", "Reading"]
     assert [t["key"] for t in att["writing_tasks"]] == ["t11", "t12", "t2"]

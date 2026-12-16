@@ -255,7 +255,7 @@ export function ExamsPage({ startExam, user }) {
         {isEng && <div className="examcard">
           <div className="featureicon teal"><Languages /></div>
           <div className="ecbody">
-            <h3>Multilevel mock · Ingliz tili</h3>
+            <h3>Multilevel · Ingliz tili</h3>
             <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Writing']).join(' · ')} · ${f.cefr.duration} daqiqa · 75 ballik shkala` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
             <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
@@ -542,7 +542,7 @@ export function StudentWritings({ notify, user }) {
 /* IELTS / Multilevel bo‘limlari alohida narxda; to‘liq test — tejamkor */
 const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 function SectionPrices({ sp }) {
-  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel mock (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
+  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
   return (
     <div className="panel">
       <h3>IELTS va Multilevel — bo‘limlarni alohida topshiring</h3>

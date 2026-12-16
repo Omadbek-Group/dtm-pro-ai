@@ -182,7 +182,7 @@ def seed(c: sqlite3.Connection) -> None:
         today = now().replace(hour=0, minute=0, second=0)
         mocks = [
             ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 10000),
-            ("Multilevel Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 10000),
+            ("Multilevel — Ingliz tili", "cefr", None, None, 0, 14, 16, 10000),
             ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 7000),
             ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 7000),
             ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 10000),
@@ -341,14 +341,16 @@ def migrate_prices(c) -> None:
 
 
 def migrate_multilevel(c) -> None:
-    """Bir marta: «CEFR mock» nomlari «Multilevel»ga almashtiriladi."""
-    if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v1'").fetchone():
+    """Bir marta: «CEFR mock» / «Multilevel mock» nomlari shunchaki «Multilevel»ga almashtiriladi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v2'").fetchone():
         return
-    c.execute("UPDATE mocks SET title='Multilevel Mock — Ingliz tili' WHERE title='CEFR Mock — Ingliz tili'")
-    c.execute("UPDATE attempts SET title=REPLACE(title,'CEFR mock · Ingliz tili','Multilevel mock · Ingliz tili') "
-              "WHERE kind='cefr' AND title LIKE 'CEFR mock · Ingliz tili%'")
+    c.execute("UPDATE mocks SET title='Multilevel — Ingliz tili' "
+              "WHERE title IN ('CEFR Mock — Ingliz tili', 'Multilevel Mock — Ingliz tili')")
+    for old in ("CEFR mock · Ingliz tili", "Multilevel mock · Ingliz tili"):
+        c.execute("UPDATE attempts SET title=REPLACE(title, ?, 'Multilevel · Ingliz tili') WHERE kind='cefr' AND title LIKE ?",
+                  (old, old + "%"))
     c.execute("UPDATE writings SET subject='Ingliz tili (Multilevel Writing)' WHERE subject='Ingliz tili (CEFR Writing)'")
-    c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v1', ?)", (ts(now()),))
+    c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v2', ?)", (ts(now()),))
 
 
 def section_prices(c) -> dict:

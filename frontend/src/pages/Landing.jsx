@@ -241,7 +241,7 @@ export default function Landing({ onAuth }) {
           </div>
           <div className="fcard">
             <div className="featureicon teal"><Languages /></div>
-            <h3>Multilevel mock (Ingliz tili)</h3>
+            <h3>Multilevel (Ingliz tili)</h3>
             <p>{(formats?.cefr.sections || ['Listening', 'Reading', 'Writing']).join(', ')}. Writing’ga darhol taxminiy baho, so‘ng o‘qituvchi tekshiradi.</p>
             <div className="levels">{['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>

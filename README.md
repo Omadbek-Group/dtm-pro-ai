@@ -18,7 +18,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
   | 1-mutaxassislik fani (masalan, Kimyo) | 30 | × 3,1 |
   | 2-mutaxassislik fani (masalan, Biologiya) | 30 | × 2,1 |
 
-- **Multilevel mock** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
+- **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
 - **Kimyo / Biologiya fan mocki** — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
@@ -127,7 +127,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   - Listening/Reading bandi rasmiy 40 savollik jadval bo‘yicha (savol kam bo‘lsa — foizga moslab).
   - Writing = (Task 1 + 2 × Task 2) / 3; Overall — o‘rtacha, 0,5 gacha yaxlitlanadi. Speaking yo‘q.
   - Vaqt: Listening 30, Reading 60, Writing 60 daqiqa (savollar kam bo‘lsa — mutanosib qisqaradi).
-- **Multilevel mock**: bazada matnlar bo‘lsa — Listening + Reading + Writing (alohida Grammar bo‘limi yo‘q).
+- **Multilevel**: bazada matnlar bo‘lsa — Listening + Reading + Writing (alohida Grammar bo‘limi yo‘q).
 - **Matnlar** (Savollar bazasi → Reading / Listening): matn yoki audio (MP3, 20 MB gacha) + savollar.
   - Savol turlari: test, TRUE/FALSE/NOT GIVEN (tartibi aralashtirilmaydi), bo‘sh joyni yozish (`18|eighteen`).
   - Audio bo‘lmasa, brauzer skriptni ovoz chiqarib o‘qiydi («Ism: gap» — har xil ovoz). 2 marta tinglash mumkin.
