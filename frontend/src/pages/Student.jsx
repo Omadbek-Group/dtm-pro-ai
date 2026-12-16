@@ -237,7 +237,7 @@ export function ExamsPage({ startExam, user }) {
           <div className="examcard">
             <div className="featureicon purple"><Globe2 /></div>
             <div className="ecbody">
-              <h3>IELTS mock</h3>
+              <h3>IELTS</h3>
               <p>{ieltsPart === 'full' ? `${f.ielts.listening} Listening + ${f.ielts.reading} Reading savol + Writing Task 1, 2 · ${f.ielts.duration} daqiqa`
                 : ieltsPart === 'writing' ? 'Writing Task 1 + Task 2 · 60 daqiqa' : `Faqat ${PART_LABEL[ieltsPart]} · ${ieltsPart === 'listening' ? 30 : 60} daqiqa`}</p>
               <PartPick value={ieltsPart} onChange={setIeltsPart} disabled={[...(!f.ielts.listening ? ['listening', 'full'] : []), ...(!f.ielts.reading ? ['reading', 'full'] : [])]} />
@@ -542,7 +542,7 @@ export function StudentWritings({ notify, user }) {
 /* IELTS / Multilevel bo‘limlari alohida narxda; to‘liq test — tejamkor */
 const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 function SectionPrices({ sp }) {
-  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
+  const rows = [['ielts', 'IELTS', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
   return (
     <div className="panel">
       <h3>IELTS va Multilevel — bo‘limlarni alohida topshiring</h3>

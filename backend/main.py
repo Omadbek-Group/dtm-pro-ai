@@ -342,15 +342,17 @@ def migrate_prices(c) -> None:
 
 def migrate_multilevel(c) -> None:
     """Bir marta: «CEFR mock» / «Multilevel mock» nomlari shunchaki «Multilevel»ga almashtiriladi."""
-    if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v2'").fetchone():
+    if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v3'").fetchone():
         return
+    c.execute("UPDATE attempts SET title=REPLACE(title, 'IELTS mock · ', 'IELTS · ') "
+              "WHERE kind='ielts' AND title LIKE 'IELTS mock · %'")
     c.execute("UPDATE mocks SET title='Multilevel — Ingliz tili' "
               "WHERE title IN ('CEFR Mock — Ingliz tili', 'Multilevel Mock — Ingliz tili')")
     for old in ("CEFR mock · Ingliz tili", "Multilevel mock · Ingliz tili"):
         c.execute("UPDATE attempts SET title=REPLACE(title, ?, 'Multilevel · Ingliz tili') WHERE kind='cefr' AND title LIKE ?",
                   (old, old + "%"))
     c.execute("UPDATE writings SET subject='Ingliz tili (Multilevel Writing)' WHERE subject='Ingliz tili (CEFR Writing)'")
-    c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v2', ?)", (ts(now()),))
+    c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v3', ?)", (ts(now()),))
 
 
 def section_prices(c) -> dict:

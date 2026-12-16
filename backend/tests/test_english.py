@@ -56,7 +56,7 @@ def test_ielts_full_flow_with_teacher_bands(client, main, S, T):
     assert f["available"] and f["listening"] >= 10 and f["reading"] >= 10
     att = client.post("/api/attempts/start", json={"kind": "ielts", "subject": "general"}, headers=S).json()
     assert [b["name"] for b in att["blocks"]] == ["Listening", "Reading"]
-    assert att["title"] == "IELTS mock · General Training"
+    assert att["title"] == "IELTS · General Training"
     tasks = att["writing_tasks"]
     assert [t["key"] for t in tasks] == ["t1", "t2"] and "letter" in tasks[0]["prompt"].lower()
     lis = [p for p in att["passages"].values() if p["section"] == "listening"]

@@ -123,7 +123,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 ## IELTS va Multilevel (Listening, Reading, Writing)
 
-- **IELTS mock** (Academic yoki General Training): Listening, Reading, Writing Task 1 va Task 2.
+- **IELTS** (Academic yoki General Training): Listening, Reading, Writing Task 1 va Task 2.
   - Listening/Reading bandi rasmiy 40 savollik jadval bo‘yicha (savol kam bo‘lsa — foizga moslab).
   - Writing = (Task 1 + 2 × Task 2) / 3; Overall — o‘rtacha, 0,5 gacha yaxlitlanadi. Speaking yo‘q.
   - Vaqt: Listening 30, Reading 60, Writing 60 daqiqa (savollar kam bo‘lsa — mutanosib qisqaradi).

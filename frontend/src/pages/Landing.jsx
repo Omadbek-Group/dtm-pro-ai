@@ -16,7 +16,7 @@ const STEPS = [
 
 const FEATURES = [
   [Compass, 'Yo‘nalish bo‘yicha DTM', 'Tibbiyot, IT, iqtisodiyot, huquq va boshqa yo‘nalishlar — imtihon shu yo‘nalishning ikki mutaxassislik fanidan tuziladi. Istalgan fan juftligini ham tanlash mumkin.'],
-  [Globe2, 'IELTS mock', 'Listening, Reading, Writing Task 1 va 2 — Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha hisoblanadi.'],
+  [Globe2, 'IELTS', 'Listening, Reading, Writing Task 1 va 2 — Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha hisoblanadi.'],
   [Headphones, 'Listening audio bilan', 'Audio yozuvni faqat belgilangan marta tinglash mumkin — xuddi haqiqiy imtihondagidek. Bo‘sh joyni yozib to‘ldirish savollari ham bor.'],
   [PenLine, 'Writing — darhol taxminiy baho', 'Insho yozing yoki Word / PDF / rasm yuklang: tizim hajm, izchillik, so‘z boyligi va grammatika bo‘yicha darhol taxmin beradi, so‘ng o‘qituvchi tekshiradi.'],
   [Shuffle, 'Har kimga alohida variant', 'Savollar va javob variantlari har bir o‘quvchiga boshqacha aralashtiriladi — ko‘chirish imkonsiz.'],
@@ -191,7 +191,7 @@ export default function Landing({ onAuth }) {
             <div className="herostats">
               <div><b>{data.stats.questions}+</b><span>savollar bazasi</span></div>
               <div><b>189</b><span>DTM maksimal ball</span></div>
-              <div><b>Band 9</b><span>IELTS mock</span></div>
+              <div><b>Band 9</b><span>IELTS</span></div>
               <div><b>{(formats?.dtm.pairs || []).filter((p) => p.group === 'direction').length || 10}+</b><span>DTM yo‘nalishlari</span></div>
             </div>
           )}
@@ -235,7 +235,7 @@ export default function Landing({ onAuth }) {
           </div>
           <div className="fcard">
             <div className="featureicon indigo"><Globe2 /></div>
-            <h3>IELTS mock</h3>
+            <h3>IELTS</h3>
             <p>Listening (audio) · Reading (matn) · Writing Task 1 va 2. Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha.</p>
             <div className="levels">{['Listening', 'Reading', 'Writing', 'Band 0–9'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
