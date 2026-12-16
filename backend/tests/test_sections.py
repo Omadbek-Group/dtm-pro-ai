@@ -67,10 +67,10 @@ def test_section_mock_and_prices(client, main, S, T):
     assert sp["ielts"]["full"] < sp["ielts"]["listening"] + sp["ielts"]["reading"] + sp["ielts"]["writing"]
     assert sp["cefr"]["full"] < sum(v for k, v in sp["cefr"].items() if k != "full")
     prices = {p["name"]: p["price"] for p in d["plans"]}
-    assert prices["Bitta mock"] == 29000 and prices["Pro oylik"] == 79000      # hamyonbop narxlar
+    assert prices["Bitta mock"] == 19000 and prices["Pro oylik"] == 49000      # hamyonbop narxlar
     # dasturchi bo‘lim narxini o‘zgartiradi
     r = client.put("/api/teacher/section_prices", json={"prices": {"ielts": {"listening": 12000}}}, headers=T).json()
-    assert r["section_prices"]["ielts"]["listening"] == 12000 and r["section_prices"]["ielts"]["reading"] == 15000
+    assert r["section_prices"]["ielts"]["listening"] == 12000 and r["section_prices"]["ielts"]["reading"] == 9000
     # faqat Listening mocki
     m = client.post("/api/teacher/mocks", json={
         "title": "IELTS Listening mock", "kind": "ielts", "part": "listening", "price": 12000,
@@ -88,8 +88,16 @@ def test_old_default_prices_migrate(main):
     c = sqlite3.connect(":memory:")
     c.row_factory = sqlite3.Row
     c.executescript(main.SCHEMA)
-    c.execute("INSERT INTO plans(name,price,features) VALUES('Pro oylik',149000,'[]'),('Bitta mock',35000,'[]')")
+    c.execute("ALTER TABLE mocks ADD COLUMN part TEXT DEFAULT 'full'")
+    c.execute("INSERT INTO plans(name,price,features) VALUES('Pro oylik',79000,'[]'),('Bitta mock',35000,'[]'),"
+              "('O‘quv markazi',990000,'[]')")
+    for kind, price in (("dtm", 50000), ("cefr", 70000), ("subject", 33000)):
+        c.execute("INSERT INTO mocks(title,kind,starts_at,ends_at,results_at,price,created_at) VALUES('m',?,'','','',?,'')",
+                  (kind, price))
     main.migrate_prices(c)
     p = {r["name"]: r["price"] for r in c.execute("SELECT * FROM plans")}
-    assert p["Pro oylik"] == 79000 and p["Bitta mock"] == 35000     # admin o‘zgartirgan narx tegilmaydi
+    assert p["Pro oylik"] == 49000 and p["O‘quv markazi"] == 290000
+    assert p["Bitta mock"] == 35000                                 # admin o‘zgartirgan narx tegilmaydi
+    m = {r["kind"]: r["price"] for r in c.execute("SELECT * FROM mocks")}
+    assert m == {"dtm": 19000, "cefr": 19000, "subject": 33000}
     main.migrate_prices(c)                                          # ikkinchi marta hech narsa qilmaydi
