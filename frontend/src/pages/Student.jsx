@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, SlidersHorizontal,
+  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw,
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
@@ -550,5 +550,76 @@ export function PricingPage() {
       </div>
       <div className="info"><div><h3>To‘lov qanday amalga oshiriladi?</h3><p>Mockka ro‘yxatdan o‘ting, so‘ng to‘lovni o‘quv markaz administratoriga naqd yoki karta orqali qiling. Administrator to‘lovni tasdiqlagach, mock “Boshlash” tugmasi ochiladi.</p></div></div>
     </>
+  );
+}
+
+
+/* ───────────── Majburiy obuna: markaz va o‘qituvchi Telegram kanallari ───────────── */
+export function SubscribeGate({ user, notify }) {
+  const [st, setSt] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [opened, setOpened] = useState({});
+  const load = (refresh) => call('/me/subscriptions' + (refresh ? '?refresh=true' : '')).then(setSt).catch(() => {});
+  useEffect(() => { load(false); }, [user.center_id, user.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // botni ulagandan so‘ng saytga qaytganda avtomatik yangilanadi
+  useEffect(() => {
+    const f = () => { if (document.visibilityState === 'visible' && st && !st.all_ok) load(false); };
+    document.addEventListener('visibilitychange', f);
+    return () => document.removeEventListener('visibilitychange', f);
+  }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!st || st.all_ok || !st.channels.length) return null;
+
+  const bot = st.mode === 'bot';
+  const linkTg = async () => {
+    setMsg('');
+    try { const r = await post('/me/telegram/link', {}); window.open(r.url, '_blank', 'noopener'); setMsg('Telegram’da botga «Start» bosing, so‘ng shu yerga qayting.'); } catch (e) { setMsg(e.message); }
+  };
+  const check = async () => {
+    setBusy(true); setMsg('');
+    try {
+      const r = await post('/me/subscriptions/confirm', {});
+      setSt(r);
+      if (r.all_ok) notify(r.message); else setMsg(r.message);
+    } catch (e) { setMsg(e.message); }
+    setBusy(false);
+  };
+  const allOpened = st.channels.every((c) => opened[c.channel] || c.ok);
+  return (
+    <div className="modalbg">
+      <div className="modal choicemodal subgate">
+        <h3><Send size={18} /> Majburiy obuna</h3>
+        <p className="muted">Platformadan foydalanish uchun o‘quv markazingiz{st.channels.some((c) => c.kind === 'teacher') ? ' va o‘qituvchingiz' : ''} Telegram kanaliga obuna bo‘ling. Yangiliklar, mock sanalari va natijalar shu yerda e’lon qilinadi.</p>
+        <div className="sublist">
+          {st.channels.map((c) => (
+            <div className={'subrow' + (c.ok ? ' ok' : '')} key={c.channel}>
+              <div>
+                <small>{c.kind === 'center' ? 'O‘quv markazi kanali' : 'O‘qituvchingiz kanali'}{c.owner && ' · ' + c.owner}</small>
+                <b>{c.channel}</b>
+              </div>
+              {c.ok ? <Badge color="green"><Check size={13} /> obuna</Badge> : (
+                <a className="primary sm btnlink" href={c.link} target="_blank" rel="noopener noreferrer"
+                  onClick={() => setOpened({ ...opened, [c.channel]: true })}>Obuna bo‘lish <ExternalLink size={13} /></a>
+              )}
+            </div>
+          ))}
+        </div>
+        {bot && !st.linked && (
+          <div className="info slim block">
+            <b>1-qadam:</b> obunani tekshirishimiz uchun Telegram akkauntingizni ulang (bot @{st.bot_username || '…'}).
+            <div><button className="ghost sm" onClick={linkTg}><Send size={14} /> Telegram’ni ulash</button></div>
+          </div>
+        )}
+        {bot && st.linked && <p className="muted small">Telegram ulangan{st.tg_username && ': @' + st.tg_username}. Obunani bot tekshiradi.</p>}
+        {msg && <p className="error">{msg}</p>}
+        <div className="modalbtns">
+          {bot ? (
+            <button className="primary" disabled={busy} onClick={check}><RefreshCw size={15} /> Obunani tekshirish</button>
+          ) : (
+            <button className="primary" disabled={busy || !allOpened} title={allOpened ? '' : 'Avval kanallarni oching'} onClick={check}><Check size={15} /> Obuna bo‘ldim</button>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }

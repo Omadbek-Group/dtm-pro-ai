@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2 } from 'lucide-react';
+import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send } from 'lucide-react';
 import { call, post, put, del } from '../api';
 import { Badge, Bar, Empty, fmtDate, RichText } from '../ui';
 import { useLoad } from './Student';
@@ -407,6 +407,71 @@ export function RaschButtons({ mock, notify, reload }) {
     <>
       <button className="link" onClick={() => run(false)} title="Rasch’ni hozir hisoblash"><RefreshCw size={13} /> Rasch</button>
       {mock.rasch_at && <>{' · '}<button className="link" onClick={() => run(true)}>Asl holiga</button></>}
+    </>
+  );
+}
+
+
+/* ───────────── Telegram kanal: majburiy obuna sozlamasi ───────────── */
+function ChannelStatus({ status }) {
+  if (!status || !status.message) return null;
+  const cls = status.ok === true ? 'ok' : status.ok === false ? 'bad' : '';
+  return <p className={'chstatus ' + cls}>{status.message}</p>;
+}
+
+function ChannelForm({ label, initial, status, onSave }) {
+  const [v, setV] = useState(initial || '');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => setV(initial || ''), [initial]);
+  const save = async (val) => { setBusy(true); await onSave(val); setBusy(false); };
+  return (
+    <div className="chform">
+      <label>{label}<input value={v} onChange={(e) => setV(e.target.value)} placeholder="@kanal_nomi yoki https://t.me/kanal_nomi" /></label>
+      <div className="nowrap">
+        <button className="primary sm" disabled={busy} onClick={() => save(v)}>Saqlash</button>
+        {initial && <button className="ghost sm" disabled={busy} onClick={() => { setV(''); save(''); }}>O‘chirish</button>}
+      </div>
+      <ChannelStatus status={status} />
+    </div>
+  );
+}
+
+export function TelegramSettings({ notify }) {
+  const [d, reload] = useLoad(() => call('/staff/telegram'));
+  if (!d) return <div className="panel"><p className="muted">Yuklanmoqda…</p></div>;
+  const run = (fn) => async (val) => {
+    try { const r = await fn(val); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <>
+      <div className="panel">
+        <h3><Send size={17} /> Majburiy obuna — Telegram kanal</h3>
+        <p className="muted">Kanal kiritilsa, o‘quvchi saytga kirganda avval shu kanalga obuna bo‘ladi, so‘ng imtihon va yozma ishlarni ocha oladi.
+          O‘quvchi o‘z <b>o‘quv markazi</b> kanaliga va tanlagan <b>o‘qituvchisi</b> kanaliga (agar qo‘shilgan bo‘lsa) obuna bo‘ladi.</p>
+        {d.bot.enabled ? (
+          <div className="info slim block">Bot ulangan: <b>@{d.bot.username || '…'}</b>{d.bot.error && ' — ' + d.bot.error}. Obuna haqiqatan tekshiriladi.
+            Botni har bir kanalga <b>admin</b> qilib qo‘shing (huquq kerak emas, faqat admin bo‘lsa yetadi).</div>
+        ) : (
+          <div className="info slim block">Telegram bot hali ulanmagan — o‘quvchi kanalni ochib, «Obuna bo‘ldim» tugmasi bilan tasdiqlaydi (tekshirilmaydi).
+            Haqiqiy tekshiruv uchun dasturchi serverga <code>TELEGRAM_BOT_TOKEN</code> qo‘shadi.</div>
+        )}
+      </div>
+      {d.can_own && (
+        <div className="panel">
+          <h3>Mening kanalim</h3>
+          <ChannelForm label="O‘qituvchi kanali (sizni tanlagan o‘quvchilar uchun majburiy)" initial={d.channel} status={d.status}
+            onSave={run((v) => put('/staff/telegram/me', { channel: v }))} />
+        </div>
+      )}
+      {d.centers.length > 0 && (
+        <div className="panel">
+          <h3><Building2 size={17} /> O‘quv markazi kanali</h3>
+          {d.centers.map((c) => (
+            <ChannelForm key={c.id} label={c.name + ' — markaz kanali (shu markaz o‘quvchilari uchun majburiy)'} initial={c.channel} status={c.status}
+              onSave={run((v) => put(`/staff/telegram/center/${c.id}`, { channel: v }))} />
+          ))}
+        </div>
+      )}
     </>
   );
 }

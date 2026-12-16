@@ -2,16 +2,16 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
-import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal } from './pages/Student';
+import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
-import { TeacherLive, TeachersAdmin } from './pages/TeacherExtra';
+import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 
 const STUDENT_NAV = [
   ['home', 'Bosh sahifa', BarChart3],
@@ -30,6 +30,7 @@ const TEACHER_NAV = [
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
   ['t_teachers', 'O‘qituvchilar', UserCog],
+  ['t_telegram', 'Telegram kanal', Send],
   ['t_plans', 'Narxlar', Wallet],
 ];
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans']);
@@ -205,6 +206,7 @@ function App() {
         <ChoiceModal user={user} onClose={() => setChoiceOpen(false)}
           onSaved={(u, msg) => { setUser(u); setChoiceOpen(false); notify(msg); }} />
       )}
+      {user.role === 'student' && !user.needs_setup && !choiceOpen && <SubscribeGate user={user} notify={notify} />}
 
       <main className="main">
         <header>
@@ -246,6 +248,7 @@ function App() {
             {page === 't_students' && <StudentsList />}
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
+            {page === 't_telegram' && <TelegramSettings notify={notify} />}
           </>
         )}
       </main>

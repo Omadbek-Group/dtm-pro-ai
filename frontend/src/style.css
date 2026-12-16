@@ -557,3 +557,19 @@ small.warn { color: var(--amber); font-weight: 700; }
 .credcell { white-space: nowrap; line-height: 1.9; }
 .gradechoice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: #f6f7fd; font-size: 13px; }
 .gradedby { display: flex; align-items: center; gap: 5px; color: var(--green); font-weight: 600; font-size: 12.5px; margin: 4px 0; }
+.subgate h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.sublist { display: grid; gap: 10px; margin: 16px 0; }
+.subrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.subrow.ok { background: #ecfdf3; border-color: #a6e9c5; }
+.subrow small { display: block; color: var(--muted); font-size: 12px; }
+.subrow b { font-size: 15px; }
+a.btnlink { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; padding: 8px 14px; border-radius: 10px; }
+.subgate .info.slim > div { margin-top: 8px; }
+.chform { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: end; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.chform:last-child { border-bottom: 0; }
+.chform .chstatus { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
+.chstatus.ok { color: var(--green); }
+.chstatus.bad { color: var(--red); }
+.info.block { display: block; line-height: 1.6; font-size: 13.5px; }
+.chform label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.chform input { width: 100%; }

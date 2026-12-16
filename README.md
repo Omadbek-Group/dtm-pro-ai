@@ -187,3 +187,13 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   («parolni ko‘rsatish», «nusxa»). Xodim parolni o‘zgartirsa — «o‘zi o‘zgartirgan» deb chiqadi; admin yangi parol berishi mumkin.
 - Yozma ishni fan o‘qituvchisi baholaydi: **«Taxminni tasdiqlash»** (avtomatik bahoni bir bosishda qo‘yadi) yoki o‘z bahosi.
   O‘quvchiga kim baholagani va qanday (o‘qituvchi bahosi / taxmin tasdiqlangan) ko‘rinadi.
+
+## Majburiy obuna (Telegram)
+
+- Markaz admini (yoki dasturchi) **Telegram kanal** bo‘limida markaz kanalini kiritadi; fan o‘qituvchisi o‘z kanalini kiritadi.
+- O‘quvchi kirganda o‘z markazi kanaliga va tanlagan o‘qituvchisi kanaliga (kiritilgan bo‘lsa) obuna bo‘lmaguncha
+  imtihon va yozma ish ochilmaydi (server ham tekshiradi).
+- `TELEGRAM_BOT_TOKEN` yo‘q — o‘quvchi kanalni ochib «Obuna bo‘ldim» deb tasdiqlaydi (tekshirilmaydi).
+- `TELEGRAM_BOT_TOKEN` bor — o‘quvchi «Telegram’ni ulash» orqali botga kiradi, bot obunani `getChatMember` bilan haqiqatan
+  tekshiradi (har 6 soatda qayta). Bot har bir kanalda **admin** bo‘lishi kerak. Webhook Railway domeniga
+  (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.

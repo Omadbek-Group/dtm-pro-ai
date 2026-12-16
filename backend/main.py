@@ -30,6 +30,8 @@ import english
 import exams
 import importer
 import rasch
+import telegram
+import threading
 from collections import Counter
 from bank import CEFR_WRITING_TASKS, QUESTIONS
 
@@ -288,6 +290,12 @@ MIGRATIONS = [
     ("users", "issued_password", "TEXT DEFAULT ''"),  # admin bergan parol (xodim o‘zi o‘zgartirguncha adminga ko‘rinadi)
     ("writings", "checked_by", "INTEGER"),            # baholagan o‘qituvchi
     ("writings", "graded_from", "TEXT DEFAULT ''"),   # 'teacher' — o‘z bahosi, 'auto' — taxminni tasdiqlagan
+    ("centers", "tg_channel", "TEXT DEFAULT ''"),      # markazning majburiy Telegram kanali (@username)
+    ("users", "tg_channel", "TEXT DEFAULT ''"),        # o‘qituvchining majburiy Telegram kanali
+    ("users", "tg_id", "INTEGER"),                     # o‘quvchining ulangan Telegram akkaunti
+    ("users", "tg_username", "TEXT DEFAULT ''"),
+    ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
+    ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
 ]
 
 FIRST_CENTER = "Saminov school"
@@ -312,6 +320,17 @@ def init_db() -> None:
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
+    # Telegram bot webhook (Railway domeni avtomatik olinadi); ishga tushishni kutib turmaydi
+    domain = os.environ.get("PUBLIC_URL") or (
+        "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"] if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")
+    if telegram.enabled() and domain:
+        def _hook():
+            try:
+                telegram.set_webhook(domain)
+                telegram.bot()
+            except telegram.TgError as e:
+                print("Telegram webhook o‘rnatilmadi:", e)
+        threading.Thread(target=_hook, daemon=True).start()
     yield
 
 
@@ -999,6 +1018,7 @@ class StartIn(BaseModel):
 @app.post("/api/attempts/start")
 def start_attempt(x: StartIn, u: dict = Depends(student_only)):
     with db() as c:
+        ensure_subscribed(c, u)
         finalize_expired(c)
         kind, pair, subject, mock_id, title, source = x.kind, x.pair, x.subject, None, None, None
         if x.mock_id:
@@ -1934,6 +1954,8 @@ def writing_scope(u: dict, alias: str = "w") -> tuple[str, list]:
 
 @app.post("/api/writings")
 def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
+    with db() as c:
+        ensure_subscribed(c, u)
     file_text, images = read_writing_files(x.files)
     body = "\n\n".join(t for t in (x.body.strip(), file_text) if t)[:20000]
     if len(body) < 10 and not images:
@@ -2334,6 +2356,194 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                   (x.subject, x.center_id, x.teacher_id or None, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
+
+
+# ───────────────────────────── Telegram: majburiy obuna ─────────────────────────────
+SUB_FRESH = timedelta(hours=6)     # tasdiqlangan obuna shuncha vaqt qayta tekshirilmaydi
+
+
+def required_channels(c, u: dict) -> list:
+    """O‘quvchi obuna bo‘lishi shart kanallar: o‘quv markazi kanali va tanlagan o‘qituvchisi kanali."""
+    row = c.execute(
+        """SELECT (SELECT ce.tg_channel FROM centers ce WHERE ce.id=u.center_id) AS cch,
+                  (SELECT ce.name FROM centers ce WHERE ce.id=u.center_id) AS cname,
+                  (SELECT t.tg_channel FROM users t WHERE t.id=u.teacher_id) AS tch,
+                  (SELECT t.name FROM users t WHERE t.id=u.teacher_id) AS tname
+           FROM users u WHERE u.id=?""", (u["id"],)).fetchone()
+    out = []
+    for ch, kind, owner in ((row["cch"], "center", row["cname"]), (row["tch"], "teacher", row["tname"])):
+        if ch and ch not in [x["channel"] for x in out]:
+            out.append({"channel": ch, "link": telegram.link(ch), "kind": kind, "owner": owner or ""})
+    return out
+
+
+def sub_state(c, u: dict, refresh: bool = False) -> dict:
+    row = c.execute("SELECT tg_id, tg_username, tg_ok FROM users WHERE id=?", (u["id"],)).fetchone()
+    okmap = json.loads(row["tg_ok"] or "{}")
+    mode = "bot" if telegram.enabled() else "self"
+    chans = required_channels(c, u)
+    changed = False
+    for ch in chans:
+        mark = okmap.get(ch["channel"])
+        if mode == "self":
+            ch["ok"] = bool(mark)
+            continue
+        fresh = False
+        if mark and mark != "self" and not refresh:
+            try:
+                fresh = now() - parse_ts(mark) < SUB_FRESH
+            except ValueError:
+                fresh = False
+        if fresh:
+            ch["ok"] = True
+        elif not row["tg_id"]:
+            ch["ok"] = False
+        else:
+            try:
+                ch["ok"] = telegram.is_member(ch["channel"], row["tg_id"])
+            except telegram.TgError:
+                # bot kanalda admin emas yoki Telegram javob bermadi — o‘quvchini to‘sib qo‘ymaymiz
+                ch["ok"], ch["unchecked"] = True, True
+            if ch["ok"] and not ch.get("unchecked"):
+                okmap[ch["channel"]] = ts(now())
+            else:
+                okmap.pop(ch["channel"], None)
+            changed = True
+    if changed:
+        c.execute("UPDATE users SET tg_ok=? WHERE id=?", (json.dumps(okmap), u["id"]))
+    bot = {}
+    if mode == "bot":
+        try:
+            bot = telegram.bot()
+        except telegram.TgError:
+            bot = {}
+    return {"mode": mode, "linked": bool(row["tg_id"]), "tg_username": row["tg_username"] or "",
+            "bot_username": bot.get("username", ""), "channels": chans,
+            "all_ok": all(ch["ok"] for ch in chans)}
+
+
+def ensure_subscribed(c, u: dict) -> None:
+    if u["role"] == "student" and not sub_state(c, u)["all_ok"]:
+        raise HTTPException(403, "Avval o‘quv markazingiz va o‘qituvchingiz Telegram kanaliga obuna bo‘ling")
+
+
+@app.get("/api/me/subscriptions")
+def my_subscriptions(refresh: bool = False, u: dict = Depends(student_only)):
+    with db() as c:
+        return sub_state(c, u, refresh)
+
+
+@app.post("/api/me/subscriptions/confirm")
+def confirm_subscriptions(u: dict = Depends(student_only)):
+    """Bot bor — hozir qayta tekshiradi; bot yo‘q — o‘quvchi «Obuna bo‘ldim» deb tasdiqlaydi."""
+    with db() as c:
+        if not telegram.enabled():
+            okmap = json.loads(c.execute("SELECT tg_ok FROM users WHERE id=?", (u["id"],)).fetchone()["tg_ok"] or "{}")
+            for ch in required_channels(c, u):
+                okmap[ch["channel"]] = "self"
+            c.execute("UPDATE users SET tg_ok=? WHERE id=?", (json.dumps(okmap), u["id"]))
+        st = sub_state(c, u, refresh=True)
+    if not st["all_ok"]:
+        miss = ", ".join(ch["channel"] for ch in st["channels"] if not ch["ok"])
+        st["message"] = ("Avval Telegram akkauntingizni ulang" if not st["linked"]
+                         else f"Hali obuna bo‘linmagan: {miss}")
+    else:
+        st["message"] = "Rahmat! Obuna tasdiqlandi"
+    return st
+
+
+@app.post("/api/me/telegram/link")
+def telegram_link(u: dict = Depends(student_only)):
+    if not telegram.enabled():
+        raise HTTPException(400, "Telegram bot ulanmagan")
+    try:
+        name = telegram.bot().get("username")
+    except telegram.TgError as e:
+        raise HTTPException(502, f"Telegram bot javob bermadi: {e}")
+    code = secrets.token_urlsafe(9).replace("-", "a").replace("_", "b")
+    with db() as c:
+        c.execute("UPDATE users SET tg_code=? WHERE id=?", (code, u["id"]))
+    return {"url": f"https://t.me/{name}?start={code}", "bot_username": name}
+
+
+@app.post("/api/telegram/webhook", include_in_schema=False)
+async def telegram_webhook(request: Request):
+    if not telegram.enabled() or not hmac.compare_digest(
+            request.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), telegram.webhook_secret()):
+        raise HTTPException(403, "Ruxsat yo‘q")
+    upd = await request.json()
+    msg = upd.get("message") or {}
+    frm, text = msg.get("from") or {}, (msg.get("text") or "").strip()
+    if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
+        return {"ok": True}
+    code = text[7:].strip() if text.startswith("/start ") else ""
+    with db() as c:
+        row = c.execute("SELECT id, name FROM users WHERE tg_code=? AND role='student'", (code,)).fetchone() if code else None
+        if row:
+            c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='' WHERE id=?",
+                      (frm["id"], frm.get("username") or "", row["id"]))
+    if row:
+        telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
+                                 "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.")
+    else:
+        telegram.send(frm["id"], "Assalomu alaykum! Bu bot DTM PRO AI saytida majburiy obunani tekshiradi.\n"
+                                 "Saytdagi «Telegram’ni ulash» tugmasini bosing.")
+    return {"ok": True}
+
+
+class ChannelIn(BaseModel):
+    channel: str = Field(default="", max_length=120)
+
+
+def _norm_channel(text: str) -> str:
+    try:
+        return telegram.normalize_channel(text)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+@app.get("/api/staff/telegram")
+def staff_telegram(u: dict = Depends(teacher_only)):
+    bot = {"enabled": telegram.enabled(), "username": ""}
+    if telegram.enabled():
+        try:
+            bot["username"] = telegram.bot().get("username", "")
+        except telegram.TgError as e:
+            bot["error"] = str(e)
+    with db() as c:
+        me = c.execute("SELECT tg_channel FROM users WHERE id=?", (u["id"],)).fetchone()["tg_channel"] or ""
+        centers = []
+        if u["is_admin"]:
+            rows = c.execute("SELECT id, name, tg_channel FROM centers" +
+                             ("" if u["is_dev"] else " WHERE id=?") + " ORDER BY id",
+                             () if u["is_dev"] else (u["center_id"],)).fetchall()
+            centers = [{"id": r["id"], "name": r["name"], "channel": r["tg_channel"] or "",
+                        "status": telegram.channel_status(r["tg_channel"] or "")} for r in rows]
+    return {"bot": bot, "can_own": bool(u["subject"]), "channel": me,
+            "status": telegram.channel_status(me), "centers": centers}
+
+
+@app.put("/api/staff/telegram/me")
+def set_my_channel(x: ChannelIn, u: dict = Depends(teacher_only)):
+    if not u["subject"]:
+        raise HTTPException(403, "Shaxsiy kanal fan o‘qituvchisi uchun. Markaz kanalini pastda kiriting")
+    ch = _norm_channel(x.channel)
+    with db() as c:
+        c.execute("UPDATE users SET tg_channel=? WHERE id=?", (ch, u["id"]))
+    return {"channel": ch, "status": telegram.channel_status(ch),
+            "message": f"Kanal saqlandi: {ch}" if ch else "Kanal olib tashlandi — majburiy obuna o‘chdi"}
+
+
+@app.put("/api/staff/telegram/center/{cid}")
+def set_center_channel(cid: int, x: ChannelIn, u: dict = Depends(admin_only)):
+    if not owns(u, cid):
+        raise HTTPException(404, "O‘quv markazi topilmadi")
+    ch = _norm_channel(x.channel)
+    with db() as c:
+        if not c.execute("UPDATE centers SET tg_channel=? WHERE id=?", (ch, cid)).rowcount:
+            raise HTTPException(404, "O‘quv markazi topilmadi")
+    return {"channel": ch, "status": telegram.channel_status(ch),
+            "message": f"Markaz kanali saqlandi: {ch}" if ch else "Markaz kanali olib tashlandi"}
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────
