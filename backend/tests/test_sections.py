@@ -67,10 +67,10 @@ def test_section_mock_and_prices(client, main, S, T):
     assert sp["ielts"]["full"] < sp["ielts"]["listening"] + sp["ielts"]["reading"] + sp["ielts"]["writing"]
     assert sp["cefr"]["full"] < sum(v for k, v in sp["cefr"].items() if k != "full")
     prices = {p["name"]: p["price"] for p in d["plans"]}
-    assert prices["Bitta mock"] == 19000 and prices["Pro oylik"] == 49000      # hamyonbop narxlar
+    assert prices["Bitta mock"] == 10000 and prices["Pro oylik"] == 29000      # hamyonbop narxlar
     # dasturchi bo‘lim narxini o‘zgartiradi
     r = client.put("/api/teacher/section_prices", json={"prices": {"ielts": {"listening": 12000}}}, headers=T).json()
-    assert r["section_prices"]["ielts"]["listening"] == 12000 and r["section_prices"]["ielts"]["reading"] == 9000
+    assert r["section_prices"]["ielts"]["listening"] == 12000 and r["section_prices"]["ielts"]["reading"] == 5000
     # faqat Listening mocki
     m = client.post("/api/teacher/mocks", json={
         "title": "IELTS Listening mock", "kind": "ielts", "part": "listening", "price": 12000,
@@ -96,8 +96,8 @@ def test_old_default_prices_migrate(main):
                   (kind, price))
     main.migrate_prices(c)
     p = {r["name"]: r["price"] for r in c.execute("SELECT * FROM plans")}
-    assert p["Pro oylik"] == 49000 and p["O‘quv markazi"] == 290000
+    assert p["Pro oylik"] == 29000 and p["O‘quv markazi"] == 149000
     assert p["Bitta mock"] == 35000                                 # admin o‘zgartirgan narx tegilmaydi
     m = {r["kind"]: r["price"] for r in c.execute("SELECT * FROM mocks")}
-    assert m == {"dtm": 19000, "cefr": 19000, "subject": 33000}
+    assert m == {"dtm": 10000, "cefr": 10000, "subject": 33000}
     main.migrate_prices(c)                                          # ikkinchi marta hech narsa qilmaydi

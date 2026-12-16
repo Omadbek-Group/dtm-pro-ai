@@ -201,5 +201,5 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 ## IELTS / CEFR bo‘limlari alohida va hamyonbop narxlar
 - O‘quvchi IELTS yoki CEFR’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; CEFR’da natija 100 % Writing bahosidan.
 - Mock yaratishda bo‘lim tanlanadi va narx avtomatik qo‘yiladi (admin o‘zgartirishi mumkin). Mock ro‘yxatida bo‘lim belgisi ko‘rinadi.
-- Standart narxlar (so‘m): IELTS — L 9 000, R 9 000, W 12 000, to‘liq 25 000; CEFR — L 7 000, R 7 000, W 9 000, to‘liq 19 000; DTM mock 19 000; fan mock 12 000; Pro 49 000/oy; o‘quv markazi 290 000/oy.
+- Standart narxlar (so‘m): IELTS — L 5 000, R 5 000, W 7 000, to‘liq 15 000; CEFR — L 4 000, R 4 000, W 5 000, to‘liq 10 000; DTM mock 10 000; fan mock 7 000; Pro 29 000/oy; o‘quv markazi 149 000/oy.
 - Dasturchi «Narxlar» bo‘limida bo‘lim narxlarini jadvaldan o‘zgartiradi. Avvalgi standart tarif va namuna mock narxlari bir marta yangilariga almashtiriladi; admin o‘zi qo‘ygan narxlarga tegilmaydi.

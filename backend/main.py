@@ -133,21 +133,23 @@ CREATE TABLE IF NOT EXISTS plans(
 
 DEFAULT_PLANS = [
     ("Bepul", 0, "doimiy", ["Amaliy testlar (cheklanmagan)", "Natijalar tarixi", "To‘g‘ri javoblar tahlili"], 0),
-    ("Bitta mock", 19000, "bir martalik", ["DTM formatidagi 90 savollik mock", "Blok bo‘yicha ball (189 ballik)", "Umumiy reyting", "Natija e’lon qilingan kuni tahlil"], 0),
-    ("Pro oylik", 49000, "oyiga", ["Barcha mocklar: DTM, CEFR, IELTS, fan mocklari", "Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
-    ("O‘quv markazi", 290000, "oyiga", ["O‘qituvchi paneli va guruhlar", "Mock sessiyalarini rejalashtirish", "Natijalarni CSV/Excel’ga eksport", "Savollar bazasini boshqarish"], 0),
+    ("Bitta mock", 10000, "bir martalik", ["DTM formatidagi 90 savollik mock", "Blok bo‘yicha ball (189 ballik)", "Umumiy reyting", "Natija e’lon qilingan kuni tahlil"], 0),
+    ("Pro oylik", 29000, "oyiga", ["Barcha mocklar: DTM, CEFR, IELTS, fan mocklari", "Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
+    ("O‘quv markazi", 149000, "oyiga", ["O‘qituvchi paneli va guruhlar", "Mock sessiyalarini rejalashtirish", "Natijalarni CSV/Excel’ga eksport", "Savollar bazasini boshqarish"], 0),
 ]
 # Avvalgi standart narxlar — o‘zgartirilmagan bo‘lsa, yangi hamyonbop narxlarga almashtiriladi
-OLD_PLAN_PRICES = {"Bitta mock": (50000, 29000), "Pro oylik": (149000, 79000), "O‘quv markazi": (990000, 490000)}
+OLD_PLAN_PRICES = {"Bitta mock": (50000, 29000, 19000), "Pro oylik": (149000, 79000, 49000),
+                   "O‘quv markazi": (990000, 490000, 290000)}
 # namuna mocklarning avvalgi narxlari (tur bo‘yicha)
-OLD_MOCK_PRICES = {"dtm": (50000, 29000), "cefr": (70000, 29000), "subject": (40000, 19000), "ielts": (39000,)}
+OLD_MOCK_PRICES = {"dtm": (50000, 29000, 19000), "cefr": (70000, 29000, 19000), "subject": (40000, 19000, 12000),
+                   "ielts": (39000, 25000)}
 
 # IELTS / CEFR bo‘limlari alohida narxda (so‘m); to‘liq test — bo‘limlar yig‘indisidan arzon
 SECTION_PRICES = {
-    "ielts": {"listening": 9000, "reading": 9000, "writing": 12000, "full": 25000},
-    "cefr": {"listening": 7000, "reading": 7000, "writing": 9000, "full": 19000},
-    "dtm": {"full": 19000},
-    "subject": {"full": 12000},
+    "ielts": {"listening": 5000, "reading": 5000, "writing": 7000, "full": 15000},
+    "cefr": {"listening": 4000, "reading": 4000, "writing": 5000, "full": 10000},
+    "dtm": {"full": 10000},
+    "subject": {"full": 7000},
 }
 
 
@@ -179,11 +181,11 @@ def seed(c: sqlite3.Connection) -> None:
     if not c.execute("SELECT 1 FROM mocks LIMIT 1").fetchone():
         today = now().replace(hour=0, minute=0, second=0)
         mocks = [
-            ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 19000),
-            ("CEFR Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 19000),
-            ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 12000),
-            ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 12000),
-            ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 19000),
+            ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 10000),
+            ("CEFR Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 10000),
+            ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 7000),
+            ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 7000),
+            ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 10000),
         ]
         c.executemany(
             "INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -324,7 +326,7 @@ def migrate(c: sqlite3.Connection) -> None:
 def migrate_prices(c) -> None:
     """Bir marta: o‘zgartirilmagan avvalgi standart narxlarni (tariflar va namuna mocklar) yangi,
     hamyonbop narxlarga o‘tkazadi. Admin o‘zi qo‘ygan narxlarga tegilmaydi."""
-    if c.execute("SELECT 1 FROM meta WHERE key='prices_v3'").fetchone():
+    if c.execute("SELECT 1 FROM meta WHERE key='prices_v4'").fetchone():
         return
     new = {n: (p, f) for n, p, _, f, _ in DEFAULT_PLANS}
     for name, olds in OLD_PLAN_PRICES.items():
@@ -335,7 +337,7 @@ def migrate_prices(c) -> None:
         for old in olds:
             c.execute("UPDATE mocks SET price=? WHERE kind=? AND price=? AND IFNULL(part,'full')='full'",
                       (SECTION_PRICES[kind]["full"], kind, old))
-    c.execute("INSERT INTO meta(key,value) VALUES('prices_v3', ?)", (ts(now()),))
+    c.execute("INSERT INTO meta(key,value) VALUES('prices_v4', ?)", (ts(now()),))
 
 
 def section_prices(c) -> dict:
