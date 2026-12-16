@@ -92,3 +92,24 @@ def test_bot_checks_real_membership(client, S, T, monkeypatch):
     # admin panel: bot kanalda admin ekani ko‘rinadi
     info = client.get("/api/staff/telegram", headers=T).json()
     assert info["bot"]["username"] == "dtm_test_bot" and info["centers"][0]["status"]["ok"] is True
+
+
+def test_platform_channel_for_all_and_student_delete(client, S, T, monkeypatch):
+    monkeypatch.setattr(telegram, "TOKEN", "")
+    saminov, L = _setup(client, S, T)
+    assert client.put("/api/staff/telegram/platform", json={"channel": "@Omadbekgroupoffical"}, headers=L).status_code == 403
+    assert client.put("/api/staff/telegram/platform", json={"channel": "t.me/Omadbekgroupoffical"}, headers=T).json()["channel"] == "@Omadbekgroupoffical"
+    st = client.get("/api/me/subscriptions", headers=S).json()
+    assert [(c["channel"], c["kind"]) for c in st["channels"]] == [
+        ("@Omadbekgroupoffical", "platform"), ("@saminov_school", "center"), ("@lola_bio", "teacher")]
+    # markaz kanali platforma kanali bilan bir xil bo‘lsa — bir marta chiqadi
+    client.put("/api/staff/telegram/center/%d" % saminov, json={"channel": "@Omadbekgroupoffical"}, headers=T)
+    st = client.get("/api/me/subscriptions", headers=S).json()
+    assert [c["channel"] for c in st["channels"]] == ["@Omadbekgroupoffical", "@lola_bio"]
+    # admin o‘quvchini o‘chira oladi, o‘qituvchi — yo‘q
+    r = client.post("/api/auth/register", json={"name": "Sinov Oquvchi", "username": "sinov_1", "password": "sinov-parol-1"})
+    sid = r.json()["user"]["id"]
+    assert client.delete(f"/api/teacher/students/{sid}", headers=L).status_code == 403
+    assert client.delete(f"/api/teacher/students/{sid}", headers=T).status_code == 200
+    assert client.post("/api/auth/login", json={"username": "sinov_1", "password": "sinov-parol-1"}).status_code == 401
+    client.put("/api/staff/telegram/platform", json={"channel": ""}, headers=T)

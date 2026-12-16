@@ -2362,8 +2362,14 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
 SUB_FRESH = timedelta(hours=6)     # tasdiqlangan obuna shuncha vaqt qayta tekshirilmaydi
 
 
+def platform_channel(c) -> str:
+    r = c.execute("SELECT value FROM meta WHERE key='tg_platform'").fetchone()
+    return (r["value"] if r else "") or ""
+
+
 def required_channels(c, u: dict) -> list:
-    """O‘quvchi obuna bo‘lishi shart kanallar: o‘quv markazi kanali va tanlagan o‘qituvchisi kanali."""
+    """O‘quvchi obuna bo‘lishi shart kanallar: platforma kanali (barcha o‘quvchilar), o‘quv markazi kanali
+    va tanlagan o‘qituvchisi kanali."""
     row = c.execute(
         """SELECT (SELECT ce.tg_channel FROM centers ce WHERE ce.id=u.center_id) AS cch,
                   (SELECT ce.name FROM centers ce WHERE ce.id=u.center_id) AS cname,
@@ -2371,7 +2377,8 @@ def required_channels(c, u: dict) -> list:
                   (SELECT t.name FROM users t WHERE t.id=u.teacher_id) AS tname
            FROM users u WHERE u.id=?""", (u["id"],)).fetchone()
     out = []
-    for ch, kind, owner in ((row["cch"], "center", row["cname"]), (row["tch"], "teacher", row["tname"])):
+    for ch, kind, owner in ((platform_channel(c), "platform", "DTM PRO AI"), (row["cch"], "center", row["cname"]),
+                            (row["tch"], "teacher", row["tname"])):
         if ch and ch not in [x["channel"] for x in out]:
             out.append({"channel": ch, "link": telegram.link(ch), "kind": kind, "owner": owner or ""})
     return out
@@ -2519,8 +2526,35 @@ def staff_telegram(u: dict = Depends(teacher_only)):
                              () if u["is_dev"] else (u["center_id"],)).fetchall()
             centers = [{"id": r["id"], "name": r["name"], "channel": r["tg_channel"] or "",
                         "status": telegram.channel_status(r["tg_channel"] or "")} for r in rows]
+        plat = platform_channel(c)
     return {"bot": bot, "can_own": bool(u["subject"]), "channel": me,
-            "status": telegram.channel_status(me), "centers": centers}
+            "status": telegram.channel_status(me), "centers": centers,
+            "platform": {"channel": plat, "status": telegram.channel_status(plat) if u["is_dev"] else None,
+                         "editable": u["is_dev"]}}
+
+
+@app.put("/api/staff/telegram/platform")
+def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
+    ch = _norm_channel(x.channel)
+    with db() as c:
+        c.execute("INSERT INTO meta(key,value) VALUES('tg_platform',?) "
+                  "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (ch,))
+    return {"channel": ch, "status": telegram.channel_status(ch),
+            "message": f"Platforma kanali saqlandi: {ch} — barcha o‘quvchilar uchun majburiy" if ch
+            else "Platforma kanali olib tashlandi"}
+
+
+@app.delete("/api/teacher/students/{sid}")
+def delete_student(sid: int, u: dict = Depends(admin_only)):
+    """O‘quvchini (masalan sinov akkauntini) butunlay o‘chirish — natijalari va yozma ishlari bilan."""
+    with db() as c:
+        st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
+        if not st or not (u["is_dev"] or st["center_id"] == u["center_id"]):
+            raise HTTPException(404, "O‘quvchi topilmadi")
+        for t in ("tokens", "registrations", "attempts", "writings"):
+            c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
+        c.execute("DELETE FROM users WHERE id=?", (sid,))
+    return {"ok": True, "message": f"{st['name']} o‘chirildi"}
 
 
 @app.put("/api/staff/telegram/me")

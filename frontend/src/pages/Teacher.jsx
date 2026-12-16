@@ -481,15 +481,19 @@ export function PlansEditor({ notify }) {
   );
 }
 
-export function StudentsList() {
-  const [rows] = useLoad(() => call('/teacher/students'));
+export function StudentsList({ user, notify }) {
+  const [rows, reload] = useLoad(() => call('/teacher/students'));
+  const remove = async (r) => {
+    if (!window.confirm(`${r.name} (${r.username}) butunlay o‘chirilsinmi? Natijalari va yozma ishlari ham o‘chadi.`)) return;
+    try { const x = await del(`/teacher/students/${r.id}`); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
+  };
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
   return (
     <div className="panel">
       {rows.length ? (
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th></tr></thead>
+            <thead><tr><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th>{user?.is_admin && <th></th>}</tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
@@ -499,6 +503,7 @@ export function StudentsList() {
                   <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
                   <td>{r.last ? fmtDate(r.last) : <span className="muted"><Activity size={13} /> hali yo‘q</span>}</td>
+                  {user?.is_admin && <td><button className="iconbtn" title="O‘quvchini o‘chirish" onClick={() => remove(r)}><Trash2 size={15} /></button></td>}
                 </tr>
               ))}
             </tbody>

@@ -589,12 +589,12 @@ export function SubscribeGate({ user, notify }) {
     <div className="modalbg">
       <div className="modal choicemodal subgate">
         <h3><Send size={18} /> Majburiy obuna</h3>
-        <p className="muted">Platformadan foydalanish uchun o‘quv markazingiz{st.channels.some((c) => c.kind === 'teacher') ? ' va o‘qituvchingiz' : ''} Telegram kanaliga obuna bo‘ling. Yangiliklar, mock sanalari va natijalar shu yerda e’lon qilinadi.</p>
+        <p className="muted">Saytdan foydalanish uchun quyidagi {st.channels.length > 1 ? `${st.channels.length} ta Telegram kanalning hammasiga` : 'Telegram kanalga'} obuna bo‘ling. Yangiliklar, mock sanalari va natijalar shu yerda e’lon qilinadi.</p>
         <div className="sublist">
           {st.channels.map((c) => (
             <div className={'subrow' + (c.ok ? ' ok' : '')} key={c.channel}>
               <div>
-                <small>{c.kind === 'center' ? 'O‘quv markazi kanali' : 'O‘qituvchingiz kanali'}{c.owner && ' · ' + c.owner}</small>
+                <small>{{ platform: 'Platforma kanali', center: 'O‘quv markazi kanali', teacher: 'O‘qituvchingiz kanali' }[c.kind]}{c.owner && ' · ' + c.owner}</small>
                 <b>{c.channel}</b>
               </div>
               {c.ok ? <Badge color="green"><Check size={13} /> obuna</Badge> : (

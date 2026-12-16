@@ -456,6 +456,15 @@ export function TelegramSettings({ notify }) {
             Haqiqiy tekshiruv uchun dasturchi serverga <code>TELEGRAM_BOT_TOKEN</code> qo‘shadi.</div>
         )}
       </div>
+      {d.platform.editable ? (
+        <div className="panel">
+          <h3>Platforma kanali</h3>
+          <ChannelForm label="Barcha markazlarning barcha o‘quvchilari uchun majburiy" initial={d.platform.channel} status={d.platform.status}
+            onSave={run((v) => put('/staff/telegram/platform', { channel: v }))} />
+        </div>
+      ) : d.platform.channel && (
+        <div className="info slim block">Platforma kanali (barcha o‘quvchilar uchun): <b>{d.platform.channel}</b></div>
+      )}
       {d.can_own && (
         <div className="panel">
           <h3>Mening kanalim</h3>

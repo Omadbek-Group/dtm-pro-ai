@@ -245,7 +245,7 @@ function App() {
             {page === 't_mocks' && <TeacherMocks notify={notify} openAttempt={openAttempt} user={user} />}
             {page === 't_teachers' && user.is_admin && <TeachersAdmin notify={notify} />}
             {page === 't_writings' && <TeacherWritings notify={notify} />}
-            {page === 't_students' && <StudentsList />}
+            {page === 't_students' && <StudentsList user={user} notify={notify} />}
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
             {page === 't_telegram' && <TelegramSettings notify={notify} />}
