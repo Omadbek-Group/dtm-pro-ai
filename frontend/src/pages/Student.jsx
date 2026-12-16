@@ -36,6 +36,8 @@ export function ChoiceModal({ user, onSaved, onClose }) {
     }).catch((e) => setErr(e.message));
   }, []);
   const teachers = (d?.teachers || []).filter((t) => t.subject === f.subject && t.center_id === Number(f.center_id));
+  // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
+  useEffect(() => { if (d) setErr(''); }, [f.center_id, f.subject, f.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (f.teacher_id && d && !teachers.some((t) => t.id === Number(f.teacher_id))) setF((x) => ({ ...x, teacher_id: '' })); }, [f.subject, f.center_id, d]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
     e.preventDefault();
