@@ -16,7 +16,7 @@ export const fmtMoney = (n) => (n ? `${Number(n).toLocaleString('ru-RU').replace
 
 export const KIND = {
   dtm: { label: 'DTM mock', color: 'indigo' },
-  cefr: { label: 'CEFR', color: 'teal' },
+  cefr: { label: 'Multilevel', color: 'teal' },
   subject: { label: 'Fan mock', color: 'orange' },
   ielts: { label: 'IELTS', color: 'indigo' },
 };
@@ -66,7 +66,7 @@ export function Bar({ value, max = 100, tone }) {
 export function levelTone(kind, level) {
   if (!level) return 'gray';
   if (kind === 'ielts') { const b = Number(level); return b >= 7 ? 'green' : b >= 6 ? 'teal' : b >= 5 ? 'amber' : 'red'; }
-  if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', A2: 'amber', A1: 'red' }[level] || 'gray';
+  if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', 'B1 dan past': 'amber', A2: 'amber', A1: 'red' }[level] || 'gray';
   if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
   return { 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
 }
@@ -88,10 +88,13 @@ export function RichText({ text, as: Tag = 'span', className }) {
   );
 }
 
+/* Multilevel natijasi 75 ballik shkalada (ichki foiz × 0,75) */
+export const ml75 = (percent) => String(Math.round((percent || 0) * 0.75 * 10) / 10).replace('.', ',');
+
 export const PARTS = [['full', 'To‘liq test'], ['listening', 'Listening'], ['reading', 'Reading'], ['writing', 'Writing']];
 export const PART_LABEL = Object.fromEntries(PARTS);
 
-/* IELTS / CEFR: to‘liq test yoki bitta bo‘limni tanlash */
+/* IELTS / Multilevel: to‘liq test yoki bitta bo‘limni tanlash */
 export function PartPick({ value, onChange, prices, disabled = [] }) {
   return (
     <div className="partpick">

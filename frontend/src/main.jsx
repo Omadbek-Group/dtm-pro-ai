@@ -181,7 +181,7 @@ function App() {
       <aside className={'sidebar ' + (menu ? 'open' : '')}>
         <div className="brand">
           <div className="brandicon"><GraduationCap /></div>
-          <div><b>DTM PRO <span>AI</span></b><small>DTM · CEFR · MOCK</small></div>
+          <div><b>DTM PRO <span>AI</span></b><small>DTM · IELTS · MULTILEVEL</small></div>
         </div>
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>

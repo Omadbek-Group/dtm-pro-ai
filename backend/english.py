@@ -128,3 +128,59 @@ IELTS_TASK2 = [
     "Some people think that children should start learning a foreign language at primary school rather than secondary school. "
     "Do the advantages of this outweigh the disadvantages? Write at least 250 words.",
 ]
+
+
+# ───────────────────────── Multilevel (CEFR) Writing ─────────────────────────
+# Task 1: bitta vaziyat — 1.1 do‘stga norasmiy xat (~50 so‘z), 1.2 rasmiy xat (120–150 so‘z).
+# Task 2: insho (180–200 so‘z). Matnlar platforma uchun yozilgan namunalar.
+MULTILEVEL_SITUATIONS = [
+    {
+        "situation": "You are a member of a sports centre in your town. The centre has announced that it will close its swimming pool for six months for repairs.",
+        "t11": "Write a letter to your friend who also goes to this sports centre. Tell them about the news, how you feel about it and what you plan to do instead.",
+        "t12": "Write a letter to the manager of the sports centre. Explain how the closure affects you and suggest what the centre could do for its members during the repairs.",
+    },
+    {
+        "situation": "Your college is organising an international culture festival next month and is asking students to help.",
+        "t11": "Write a letter to your friend. Tell them about the festival, which activity you would like to help with and invite them to join you.",
+        "t12": "Write a letter to the festival organiser. Say which activity you would like to help with, describe your experience and ask about the details.",
+    },
+    {
+        "situation": "You recently bought a pair of headphones from an online shop. They stopped working after one week.",
+        "t11": "Write a letter to your friend who recommended this shop. Tell them what happened and how you feel about it.",
+        "t12": "Write a letter to the customer service department. Describe the problem, explain what you have already tried and say what you would like them to do.",
+    },
+    {
+        "situation": "The local library in your area has decided to reduce its opening hours and close at 5 p.m. every day.",
+        "t11": "Write a letter to your friend who also studies at this library. Tell them about the change and suggest where you could study together.",
+        "t12": "Write a letter to the head of the library. Explain why the new opening hours are a problem for students and suggest a solution.",
+    },
+    {
+        "situation": "You took part in a two-week English language summer course in another city.",
+        "t11": "Write a letter to your friend. Tell them about the course, what you enjoyed most and whether you would recommend it.",
+        "t12": "Write a letter to the course director. Give your opinion of the teaching, the accommodation and the activities, and suggest one improvement.",
+    },
+]
+
+MULTILEVEL_TASK2 = [
+    "Some people believe that young people should spend a year working or travelling before starting university. Others think they should continue studying without a break. Discuss both views and give your own opinion.",
+    "Nowadays many people prefer to shop online rather than in traditional shops. What are the advantages and disadvantages of this trend?",
+    "Some people think that the government should spend more money on public transport, while others believe building new roads is more important. Discuss both views and give your opinion.",
+    "Many students use their smartphones during lessons. Should mobile phones be banned in schools and colleges? Give reasons and examples.",
+    "In many cities, people live in large apartment buildings rather than private houses. Is this a positive or a negative development?",
+    "Some people say that learning history at school is a waste of time. To what extent do you agree or disagree?",
+]
+
+
+def multilevel_tasks(situation: dict | None = None, essay: str | None = None) -> list[dict]:
+    """Multilevel Writing: 1.1 (norasmiy xat), 1.2 (rasmiy xat), 2 (insho). weight — Writing ichidagi ulushi."""
+    import random
+    s = situation or random.choice(MULTILEVEL_SITUATIONS)
+    e = essay or random.choice(MULTILEVEL_TASK2)
+    return [
+        {"key": "t11", "title": "Task 1.1", "minutes": 15, "min_words": 50, "weight": 0.2,
+         "prompt": f"{s['situation']}\n\n{s['t11']} Write about 50 words."},
+        {"key": "t12", "title": "Task 1.2", "minutes": 20, "min_words": 120, "weight": 0.3,
+         "prompt": f"{s['situation']}\n\n{s['t12']} Write 120–150 words."},
+        {"key": "t2", "title": "Task 2", "minutes": 25, "min_words": 180, "weight": 0.5,
+         "prompt": f"{e}\n\nWrite 180–200 words."},
+    ]

@@ -3,7 +3,7 @@ import {
   Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75 } from '../ui';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
@@ -75,7 +75,7 @@ export function TeacherResults({ openAttempt, notify }) {
     <>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">CEFR</option><option value="subject">Fan mock</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="subject">Fan mock</option>
         </select>
         <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
           <option value="">Barcha (amaliy + mock)</option>
@@ -101,10 +101,10 @@ export function TeacherResults({ openAttempt, notify }) {
                       <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
                         {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
                         {r.my_block && <><br /><small>{r.my_block.name}: <b>{r.my_block.correct}/{r.my_block.total}</b> · {num(r.my_block.score)} ball</small></>}</td>
-                      <td><b>{num(r.score)}</b> / {num(r.max_score)}</td>
+                      <td>{r.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
                       <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
-                      <td>{r.rasch_ball != null ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
+                      <td>{r.rasch_ball != null && r.kind !== 'cefr' && r.kind !== 'ielts' ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
                         <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>
                       <td>{r.minutes ? r.minutes + ' daq.' : '—'}{r.leaves > 0 && <><br /><small className="leavechip" title="Imtihon oynasidan chiqishlar">⚠ {r.leaves} chiqish</small></>}</td>
                       <td>{fmtDate(r.submitted_at)}</td>
@@ -160,7 +160,7 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
         <label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
           {user.is_admin && <option value="dtm">DTM mock (90 savol)</option>}
-          {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">CEFR (Ingliz tili)</option></>}
+          {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">Multilevel (Ingliz tili)</option></>}
           <option value="subject">Fan mock (35 savol, Rasch)</option>
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
@@ -315,7 +315,7 @@ export function TeacherWritings({ notify }) {
                 <b>{w.title}</b>
                 <p>{w.student_name}{w.mine && <> <Badge color="green">sizning o‘quvchingiz</Badge></>}{w.group_name && ' · ' + w.group_name} · {w.subject} · {fmtDate(w.created_at)}</p>
               </div>
-              <div>{w.kind === 'cefr' && <Badge color="teal">CEFR Writing</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
+              <div>{w.kind === 'cefr' && <Badge color="teal">Multilevel {w.task === 't11' ? 'Task 1.1' : w.task === 't12' ? 'Task 1.2' : w.task === 't2' ? 'Task 2' : 'Writing'}</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
             </div>
             {w.body && <div className="workbody">{w.body}</div>}
             <WritingFiles files={w.files} />
@@ -450,7 +450,7 @@ function SectionPricesEditor({ notify }) {
   const [v, setV] = useState(null);
   const cur = v || sp;
   if (!cur) return null;
-  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'CEFR', ['listening', 'reading', 'writing', 'full']],
+  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']],
     ['dtm', 'DTM mock', ['full']], ['subject', 'Fan mock', ['full']]];
   const setP = (k, p, val) => setV({ ...cur, [k]: { ...cur[k], [p]: val } });
   const save = async () => {

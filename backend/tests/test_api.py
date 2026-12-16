@@ -148,28 +148,35 @@ def test_expired_attempt_is_auto_finalized(client, main, S, monkeypatch):
 
 # ─── CEFR + writing ───
 def test_cefr_with_writing_graded_by_teacher(client, main, S, T):
+    """Multilevel (ichki nomi cefr): Listening + Reading + Writing (1.1, 1.2, 2), ko‘nikmalar teng ulushda."""
     att = client.post("/api/attempts/start", json={"kind": "cefr"}, headers=S).json()
-    assert att["writing_prompt"]
+    assert att["title"] == "Multilevel mock · Ingliz tili"
     ids = all_qids(att)
-    assert [b["name"] for b in att["blocks"]] == ["Listening", "Reading", "Grammar · Vocabulary"]
-    assert att["passages"] and att["writing_tasks"][0]["key"] == "w1"
+    assert [b["name"] for b in att["blocks"]] == ["Listening", "Reading"]
+    assert [t["key"] for t in att["writing_tasks"]] == ["t11", "t12", "t2"]
+    assert [t["min_words"] for t in att["writing_tasks"]] == [50, 120, 180]
     key = answer_key(main, att)
     r = client.post(f"/api/attempts/{att['id']}/submit",
-                    json={"answers": {str(i): key[str(i)] for i in ids[:len(ids) // 2]}, "writing": "My essay text is here."},
+                    json={"answers": {str(i): key[str(i)] for i in ids[:len(ids) // 2]},
+                          "writings": {"t11": "Hi Sam, the pool is closing. Let's go running together instead!",
+                                       "t12": "My essay text is here.", "t2": "My essay text is here."}},
                     headers=S).json()
-    assert r["level"] in {"A1", "A2", "B1", "B2", "C1"} and r["writing"]["status"] == "pending"
+    assert r["level"] in {"B1 dan past", "B1", "B2", "C1"} and r["writing"]["status"] == "pending"
     assert r["writing"]["auto"]["score"] > 0                      # avtomatik taxmin bor
-    mcq = round(len(ids) // 2 / len(ids) * 100, 1)
-    w = [x for x in client.get("/api/writings", headers=T).json() if x["kind"] == "cefr"][0]
-    assert client.post(f"/api/writings/{w['id']}/grade", json={"score": 100, "feedback": "Good"}, headers=T).status_code == 200
+    secs = [b["correct"] / b["total"] * 100 for b in r["breakdown"] if b.get("total")]
+    ws = [x for x in client.get("/api/writings", headers=T).json() if x["kind"] == "cefr"]
+    assert len(ws) == 3
+    for w in ws:
+        assert client.post(f"/api/writings/{w['id']}/grade", json={"score": 100, "feedback": "Good"}, headers=T).status_code == 200
     r2 = client.get(f"/api/attempts/{att['id']}", headers=S).json()
-    assert r2["percent"] == round(mcq * 0.75 + 100 * 0.25, 1)
+    assert r2["percent"] == round((sum(secs) + 100) / (len(secs) + 1), 1)
     assert r2["writing"]["status"] == "checked"
 
 
 def test_cefr_level_and_cert_grade(main):
     import exams
-    assert exams.cefr_level(100) == "C1" and exams.cefr_level(70) == "B2" and exams.cefr_level(0) == "A1"
+    assert exams.cefr_level(100) == "C1" and exams.cefr_level(70) == "B2" and exams.cefr_level(0) == "B1 dan past"
+    assert exams.cefr_level(51) == "B1"          # 51 % → 38,25 / 75
     assert exams.cert_grade(100) == "A+" and exams.cert_grade(62) == "C" and exams.cert_grade(10) == "Sertifikatsiz"
 
 

@@ -171,7 +171,7 @@ export function PassagesAdmin({ notify }) {
   return (
     <div className="panel">
       <div className="panelhead">
-        <h3>Reading va Listening matnlari (IELTS / CEFR)</h3>
+        <h3>Reading va Listening matnlari (IELTS / Multilevel)</h3>
         <div className="quick">
           <button className="ghost" onClick={() => start('reading')}><BookOpen size={15} /> Reading matni</button>
           <button className="ghost" onClick={() => start('listening')}><Headphones size={15} /> Listening</button>

@@ -23,7 +23,7 @@ function exitFullscreen() {
 const KIND_RULES = {
   dtm: ['90 ta test: majburiy fanlar 10 tadan (1,1 ball), 1-mutaxassislik 30 ta (3,1 ball), 2-mutaxassislik 30 ta (2,1 ball).', 'Vaqt — 3 soat.'],
   ielts: ['Listening → Reading → Writing Task 1 va Task 2. Listening audiosini faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim, katta-kichik harf farq qilmaydi.', 'Writing: Task 1 — kamida 150 so‘z (~20 daqiqa), Task 2 — kamida 250 so‘z (~40 daqiqa).'],
-  cefr: ['Listening (2 marta tinglash mumkin), Reading, Grammar · Vocabulary va Writing.', 'Writing — kamida 150 so‘z; natijaning 25 % i.'],
+  cefr: ['Multilevel: Listening (2 marta tinglash mumkin) → Reading → Writing.', 'Writing: Task 1.1 — norasmiy xat (~50 so‘z), Task 1.2 — rasmiy xat (120–150 so‘z), Task 2 — insho (180–200 so‘z).', 'Natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65.'],
   subject: ['35 ta test, 90 daqiqa. Natija Milliy sertifikat uslubida (Rasch modeli) hisoblanadi.'],
 };
 // faqat bitta bo‘lim tanlanganda
@@ -36,7 +36,7 @@ const PART_RULES = {
   cefr: {
     listening: ['Faqat Listening (2 marta tinglash mumkin).'],
     reading: ['Faqat Reading.'],
-    writing: ['Faqat Writing — kamida 150 so‘z, 45 daqiqa. Natija 100 % Writing bahosidan.'],
+    writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija 100 % Writing bahosidan (1.1 — 20 %, 1.2 — 30 %, 2 — 50 %).'],
   },
 };
 

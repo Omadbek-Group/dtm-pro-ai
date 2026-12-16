@@ -9,7 +9,7 @@ import { Badge, fmtDate, fmtMoney, STATE } from '../ui';
 
 const STEPS = [
   [UserPlus, 'Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, CEFR yoki istalgan fan mocki. Pullik mocklarda to‘lov administrator tomonidan tasdiqlanadi.'],
+  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Pullik mocklarda to‘lov administrator tomonidan tasdiqlanadi.'],
   [Timer, 'Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   [Trophy, 'Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -32,13 +32,13 @@ const FEATURES = [
 const FAQ = [
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
-  ['CEFR darajasi qanday aniqlanadi?', 'Listening, Reading, Grammar/Vocabulary savollari + Writing. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
+  ['Multilevel darajasi qanday aniqlanadi?', 'Listening, Reading va Writing (Task 1.1, 1.2, 2) teng ulushda, 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
   ['Qaysi fanlar bor?', 'Ona tili, Matematika, O‘zbekiston tarixi, Kimyo, Biologiya, Fizika, Ingliz tili va o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Kimyo va biologiya fan mocki nima?', 'Milliy sertifikat uslubidagi 35 savollik, 90 daqiqalik test. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
-  ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, CEFR yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
+  ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
 ];
 
 /* Google bilan kirish: server GOOGLE_CLIENT_ID sozlangan bo‘lsa ko‘rinadi. */
@@ -180,7 +180,7 @@ export default function Landing({ onAuth }) {
           <span className="pill">2026 / 2027 · ABITURIYENTLAR UCHUN</span>
           <h1>Haqiqiy imtihonni <em>oldindan</em> sinab ko‘ring.</h1>
           <p>
-            Yo‘nalish bo‘yicha DTM mock, IELTS va CEFR (Listening, Reading, Writing), barcha fanlar bo‘yicha mocklar —
+            Yo‘nalish bo‘yicha DTM mock, IELTS va Multilevel (Listening, Reading, Writing), barcha fanlar bo‘yicha mocklar —
             haqiqiy imtihon muhiti, Rasch modeli bo‘yicha ball, Writing’ga darhol taxminiy baho va o‘qituvchi tekshiruvi.
           </p>
           <div className="herobtns">
@@ -241,8 +241,8 @@ export default function Landing({ onAuth }) {
           </div>
           <div className="fcard">
             <div className="featureicon teal"><Languages /></div>
-            <h3>CEFR mock (Ingliz tili)</h3>
-            <p>{(formats?.cefr.sections || ['Listening', 'Reading', 'Grammar · Vocabulary', 'Writing']).join(', ')}. Writing’ga darhol taxminiy baho, so‘ng o‘qituvchi tekshiradi.</p>
+            <h3>Multilevel mock (Ingliz tili)</h3>
+            <p>{(formats?.cefr.sections || ['Listening', 'Reading', 'Writing']).join(', ')}. Writing’ga darhol taxminiy baho, so‘ng o‘qituvchi tekshiradi.</p>
             <div className="levels">{['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
           <div className="fcard">

@@ -51,11 +51,13 @@ def test_cefr_sections_separately(client, main, S, T):
         r = submit_all_right(client, main, S, a)
         assert r["percent"] == 100 and all(b.get("section") != "writing" for b in r["breakdown"])
     w = client.post("/api/attempts/start", json={"kind": "cefr", "part": "writing"}, headers=S).json()
-    assert w["blocks"] == [] and len(w["writing_tasks"]) == 1
-    r = submit_all_right(client, main, S, w, {"w1": GOOD})
-    wid = next(x["id"] for x in client.get("/api/writings", headers=T).json() if x.get("attempt_id") == w["id"])
-    client.post(f"/api/writings/{wid}/grade", json={"score": 80}, headers=T)
-    assert client.get(f"/api/attempts/{w['id']}", headers=S).json()["percent"] == 80     # faqat Writing — 100 %
+    assert w["blocks"] == [] and [t["key"] for t in w["writing_tasks"]] == ["t11", "t12", "t2"]
+    r = submit_all_right(client, main, S, w, {"t11": GOOD, "t12": GOOD, "t2": GOOD})
+    ws = {x["task"]: x["id"] for x in client.get("/api/writings", headers=T).json() if x.get("attempt_id") == w["id"]}
+    for k, sc in (("t11", 60), ("t12", 80), ("t2", 90)):
+        client.post(f"/api/writings/{ws[k]}/grade", json={"score": sc}, headers=T)
+    # faqat Writing — 100 %: 0,2·60 + 0,3·80 + 0,5·90 = 81
+    assert client.get(f"/api/attempts/{w['id']}", headers=S).json()["percent"] == 81
     # to‘liq CEFR o‘zgarmagan: Writing bilan
     full = client.post("/api/attempts/start", json={"kind": "cefr"}, headers=S).json()
     assert full["part"] == "full" and full["writing_tasks"]

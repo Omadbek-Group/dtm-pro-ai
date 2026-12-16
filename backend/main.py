@@ -134,7 +134,7 @@ CREATE TABLE IF NOT EXISTS plans(
 DEFAULT_PLANS = [
     ("Bepul", 0, "doimiy", ["Amaliy testlar (cheklanmagan)", "Natijalar tarixi", "To‘g‘ri javoblar tahlili"], 0),
     ("Bitta mock", 10000, "bir martalik", ["DTM formatidagi 90 savollik mock", "Blok bo‘yicha ball (189 ballik)", "Umumiy reyting", "Natija e’lon qilingan kuni tahlil"], 0),
-    ("Pro oylik", 29000, "oyiga", ["Barcha mocklar: DTM, CEFR, IELTS, fan mocklari", "Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
+    ("Pro oylik", 29000, "oyiga", ["Barcha mocklar: DTM, Multilevel, IELTS, fan mocklari", "Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
     ("O‘quv markazi", 149000, "oyiga", ["O‘qituvchi paneli va guruhlar", "Mock sessiyalarini rejalashtirish", "Natijalarni CSV/Excel’ga eksport", "Savollar bazasini boshqarish"], 0),
 ]
 # Avvalgi standart narxlar — o‘zgartirilmagan bo‘lsa, yangi hamyonbop narxlarga almashtiriladi
@@ -182,7 +182,7 @@ def seed(c: sqlite3.Connection) -> None:
         today = now().replace(hour=0, minute=0, second=0)
         mocks = [
             ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 10000),
-            ("CEFR Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 10000),
+            ("Multilevel Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 10000),
             ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 7000),
             ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 7000),
             ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 10000),
@@ -340,6 +340,17 @@ def migrate_prices(c) -> None:
     c.execute("INSERT INTO meta(key,value) VALUES('prices_v4', ?)", (ts(now()),))
 
 
+def migrate_multilevel(c) -> None:
+    """Bir marta: «CEFR mock» nomlari «Multilevel»ga almashtiriladi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v1'").fetchone():
+        return
+    c.execute("UPDATE mocks SET title='Multilevel Mock — Ingliz tili' WHERE title='CEFR Mock — Ingliz tili'")
+    c.execute("UPDATE attempts SET title=REPLACE(title,'CEFR mock · Ingliz tili','Multilevel mock · Ingliz tili') "
+              "WHERE kind='cefr' AND title LIKE 'CEFR mock · Ingliz tili%'")
+    c.execute("UPDATE writings SET subject='Ingliz tili (Multilevel Writing)' WHERE subject='Ingliz tili (CEFR Writing)'")
+    c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v1', ?)", (ts(now()),))
+
+
 def section_prices(c) -> dict:
     r = c.execute("SELECT value FROM meta WHERE key='section_prices'").fetchone()
     saved = json.loads(r["value"]) if r else {}
@@ -354,6 +365,7 @@ def init_db() -> None:
         seed(c)
         seed_centers(c)
         migrate_prices(c)
+        migrate_multilevel(c)
         apply_account_policy(c)
 
 
@@ -716,7 +728,7 @@ def _finish(c, a, answers: dict, writings: Optional[dict] = None, submitted_at: 
     writing_id = a["writing_id"]
     tasks = writing_tasks(a)
     if tasks and writings and not writing_id:
-        label = "IELTS Writing" if a["kind"] == "ielts" else "CEFR Writing"
+        label = "IELTS Writing" if a["kind"] == "ielts" else "Multilevel Writing"
         for i, t in enumerate(tasks):
             text = (writings.get(t["key"]) or (writings.get("w1") if i == 0 else "") or "").strip()[:20000]
             if not text:
@@ -748,7 +760,8 @@ def _finish(c, a, answers: dict, writings: Optional[dict] = None, submitted_at: 
 
 def recompute_with_writing(c, attempt_id: int) -> None:
     """Writing bahosini umumiy natijaga qo‘shadi: o‘qituvchi bahosi bo‘lsa — u, aks holda avtomatik taxmin.
-    CEFR: test 75 % + Writing 25 %. IELTS: Listening, Reading, Writing bandlari o‘rtachasi
+    Multilevel: Listening, Reading (yoki test qismi) va Writing teng ulushda, 75 ballik shkala;
+    Writing = 0,2·Task 1.1 + 0,3·Task 1.2 + 0,5·Task 2 (eski bitta topshiriqli ishlar — oddiy o‘rtacha). IELTS: Listening, Reading, Writing bandlari o‘rtachasi
     (Writing = (Task 1 + 2 × Task 2) / 3)."""
     a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
     if not a or a["status"] != "submitted":
@@ -783,9 +796,17 @@ def recompute_with_writing(c, attempt_id: int) -> None:
                   (overall, round(overall / 9 * 100, 1), str(overall), json.dumps(breakdown, ensure_ascii=False),
                    attempt_id))
     else:
-        wscore = sum(score_of(ws.get(t["key"])) for t in tasks) / len(tasks)
-        share = 1.0 if (a["part"] or "full") == "writing" else exams.CEFR_WRITING_SHARE   # faqat Writing — 100 %
-        overall = round((a["mcq_percent"] or 0) * (1 - share) + wscore * share, 1)
+        wsum = sum(t.get("weight", 1) for t in tasks) or 1
+        wscore = sum(score_of(ws.get(t["key"])) * t.get("weight", 1) for t in tasks) / wsum
+        if (a["part"] or "full") == "writing":                          # faqat Writing — 100 %
+            overall = round(wscore, 1)
+        else:
+            secs = [b["correct"] / b["total"] * 100 for b in breakdown if b.get("total")]
+            if any(b.get("section") for b in breakdown):                  # Multilevel: ko‘nikmalar teng ulushda
+                overall = round((sum(secs) + wscore) / (len(secs) + 1), 1)
+            else:                                                         # eski format: test 75 % + Writing 25 %
+                share = exams.CEFR_WRITING_SHARE
+                overall = round((a["mcq_percent"] or 0) * (1 - share) + wscore * share, 1)
         breakdown.append({"name": "Writing", "subject": exams.CEFR_SUBJECT, "section": "writing",
                           "auto": not checked, "weight": 0, "correct": None, "total": None,
                           "score": round(wscore, 1), "max": 100})
@@ -1130,7 +1151,7 @@ def new_writing_tasks(kind: str, module: Optional[str]) -> list[dict]:
                 {"key": "t2", "title": "Writing Task 2", "minutes": 40, "min_words": 250,
                  "prompt": random.choice(english.IELTS_TASK2)}]
     if kind == "cefr":
-        return [{"key": "w1", "title": "Writing", "min_words": 150, "prompt": random.choice(CEFR_WRITING_TASKS)}]
+        return english.multilevel_tasks()
     return []
 
 
@@ -1279,8 +1300,10 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
         if u["role"] != "teacher" and parse_ts(m["results_at"]) > now():
             raise HTTPException(403, f"Reyting {m['results_at'].replace('T', ' ')} da e’lon qilinadi")
         refresh_rasch(c)
-        # Fan va CEFR mocklarda o‘rin Rasch ball bo‘yicha (sertifikat uslubi), DTM’da — ball bo‘yicha
-        order = ("IFNULL(a.rasch_ball,-1) DESC, a.score DESC" if m["kind"] in ("subject", "cefr")
+        # Fan mockda o‘rin Rasch ball bo‘yicha (sertifikat uslubi); Multilevel/IELTS’da — yakuniy natija
+        # (Writing bilan), DTM’da — ball bo‘yicha
+        order = ("IFNULL(a.rasch_ball,-1) DESC, a.score DESC" if m["kind"] == "subject"
+                 else "a.percent DESC, a.score DESC" if m["kind"] in ("cefr", "ielts")
                  else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
             f"""SELECT a.id, a.user_id, u.name, u.group_name, a.score, a.max_score, a.percent, a.level, a.breakdown,
@@ -1312,7 +1335,7 @@ class MockIn(BaseModel):
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
-    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — CEFR/IELTS.
+    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — Multilevel/IELTS.
     Markaz xodimi faqat o‘z markazining mocklarini boshqaradi (center=False — yangi mock)."""
     if center is not False and not owns(u, center):
         return False
@@ -2033,7 +2056,8 @@ def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
     min_words = x.min_words or (150 if x.subject.startswith(exams.CEFR_SUBJECT) else 120)
     lang = "en" if x.exam != "free" else "auto"
     auto = autograde.analyze(body, min_words, x.title, lang) if body else None
-    subject = f"{exams.CEFR_SUBJECT} ({x.exam.upper()} Writing mashqi)" if x.exam != "free" else x.subject
+    subject = (f"{exams.CEFR_SUBJECT} ({'IELTS' if x.exam == 'ielts' else 'Multilevel'} Writing mashqi)"
+               if x.exam != "free" else x.subject)
     with db() as c:
         cur = c.execute(
             "INSERT INTO writings(user_id,kind,subject,title,body,created_at,files,auto,auto_score,min_words,task) "
@@ -2051,7 +2075,7 @@ def submit_writing(x: WritingIn, u: dict = Depends(student_only)):
 
 @app.get("/api/writing/prompts")
 def writing_prompts():
-    """Writing mashqi uchun topshiriqlar: IELTS Task 1 (Academic / General), Task 2, CEFR."""
+    """Writing mashqi uchun topshiriqlar: IELTS Task 1 (Academic / General), Task 2, Multilevel."""
     out = []
     for mod, label in (("academic", "Academic"), ("general", "General Training")):
         for i, p in enumerate(english.IELTS_TASK1[mod]):
@@ -2060,9 +2084,15 @@ def writing_prompts():
     for i, p in enumerate(english.IELTS_TASK2):
         out.append({"id": f"ielts2-{i}", "exam": "ielts", "task": "t2", "group": "IELTS Task 2 (essay)",
                     "minutes": 40, "min_words": 250, "prompt": p})
-    for i, p in enumerate(CEFR_WRITING_TASKS):
-        out.append({"id": f"cefr-{i}", "exam": "cefr", "task": "w1", "group": "CEFR Writing",
-                    "minutes": 30, "min_words": 120, "prompt": p})
+    for i, sit in enumerate(english.MULTILEVEL_SITUATIONS):
+        t11, t12, _ = english.multilevel_tasks(sit, "-")
+        out.append({"id": f"ml11-{i}", "exam": "cefr", "task": "t11", "group": "Multilevel Task 1.1 (norasmiy xat)",
+                    "minutes": 15, "min_words": 50, "prompt": t11["prompt"]})
+        out.append({"id": f"ml12-{i}", "exam": "cefr", "task": "t12", "group": "Multilevel Task 1.2 (rasmiy xat)",
+                    "minutes": 20, "min_words": 120, "prompt": t12["prompt"]})
+    for i, e in enumerate(english.MULTILEVEL_TASK2):
+        out.append({"id": f"ml2-{i}", "exam": "cefr", "task": "t2", "group": "Multilevel Task 2 (insho)",
+                    "minutes": 25, "min_words": 180, "prompt": english.multilevel_tasks(english.MULTILEVEL_SITUATIONS[0], e)[2]["prompt"]})
     return out
 
 

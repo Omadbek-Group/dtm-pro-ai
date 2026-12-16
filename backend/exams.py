@@ -7,10 +7,10 @@ DTM (abituriyent) formati:
   2-mutaxassislik fani: 30 savol × 2,1 ball
   Jami: 90 savol, 189 ball, 180 daqiqa.
 
-CEFR (Ingliz tili): 30 ta test (Grammar / Vocabulary / Reading) + Writing.
+Multilevel (Ingliz tili, ichki nomi "cefr"): Listening + Reading + Writing (Task 1.1, 1.2, 2), 75 ballik shkala.
 Fan mock (Kimyo yoki Biologiya, Milliy sertifikat uslubida): 35 ta savol, 90 daqiqa.
 
-Barcha daraja va baholar TAXMINIY — rasmiy DTM / CEFR / Milliy sertifikat natijasi emas.
+Barcha daraja va baholar TAXMINIY — rasmiy DTM / Multilevel / Milliy sertifikat natijasi emas.
 """
 import json
 import math
@@ -48,7 +48,7 @@ SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
 SUBJECT_LABEL = {"Tarix": "O‘zbekiston tarixi"}
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "CEFR mock", "subject": "Fan mock", "ielts": "IELTS mock"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel mock", "subject": "Fan mock", "ielts": "IELTS mock"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -60,7 +60,8 @@ READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23
                  (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
 PARTS = ("full", "listening", "reading", "writing")       # IELTS/CEFR: to‘liq test yoki bitta bo‘lim
 PART_LABEL = {"full": "To‘liq test", "listening": "Listening", "reading": "Reading", "writing": "Writing"}
-CEFR_SECTION_COUNT = 20     # matnlar bo‘lsa: Listening ~20, Reading ~20, Grammar/Vocabulary 20
+CEFR_SECTION_COUNT = 35     # Multilevel: Listening ~35, Reading ~35 savol (bazada bor matnlar bo‘yicha)
+ML_LEVELS = ["B1 dan past", "B1", "B2", "C1"]
 FIXED_ORDER = ({"TRUE", "FALSE", "NOT GIVEN"}, {"YES", "NO", "NOT GIVEN"})
 
 
@@ -167,15 +168,17 @@ def formats(c: sqlite3.Connection) -> dict:
             "pairs": available_pairs(c),
         },
         "cefr": {
-            "title": "CEFR mock (Ingliz tili)",
+            "title": "Multilevel mock (Ingliz tili)",
             "duration": duration_for("cefr", [
-                {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT + 5, pc.get("listening", 0))},
-                {"section": "reading", "question_ids": [0] * min(CEFR_SECTION_COUNT + 5, pc.get("reading", 0))},
-                {"section": "grammar", "question_ids": [0] * CEFR_SECTION_COUNT}]) if pc else CEFR_DURATION,
+                {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("listening", 0))},
+                {"section": "reading", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("reading", 0))}])
+            if pc.get("listening") or pc.get("reading") else CEFR_DURATION,
             "questions": CEFR_COUNT,
             "writing": True,
-            "sections": [x for x in ("Listening", "Reading") if pc.get(x.lower())] + ["Grammar · Vocabulary", "Writing"],
-            "levels": ["A1", "A2", "B1", "B2", "C1"],
+            "sections": ([x for x in ("Listening", "Reading") if pc.get(x.lower())]
+                         if pc.get("listening") or pc.get("reading") else ["Reading · Grammar"]) + ["Writing"],
+            "listening": pc.get("listening", 0), "reading": pc.get("reading", 0),
+            "levels": ML_LEVELS,
             "available": counts.get(CEFR_SUBJECT, 0) >= 5,
         },
         "ielts": {
@@ -304,12 +307,12 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     elif kind == "cefr" and part in ("listening", "reading"):
         ids = _sample_passages(c, CEFR_SUBJECT, part, CEFR_SECTION_COUNT, source)
         if not ids:
-            raise ValueError(f"CEFR {PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
+            raise ValueError(f"Multilevel {PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
         blocks = [{"name": PART_LABEL[part], "subject": CEFR_SUBJECT, "section": part, "weight": 1.0, "question_ids": ids}]
     elif kind == "cefr" and (passage_counts(c).get("listening") or passage_counts(c).get("reading")):
         L = _sample_passages(c, CEFR_SUBJECT, "listening", CEFR_SECTION_COUNT, source)
         R = _sample_passages(c, CEFR_SUBJECT, "reading", CEFR_SECTION_COUNT, source)
-        G = _sample(c, CEFR_SUBJECT, CEFR_SECTION_COUNT, used, source)
+        G = []   # Multilevel’da alohida Grammar bo‘limi yo‘q
         order = {r[0]: (r[1] or "", r[2]) for r in c.execute(
             f"SELECT id, level, difficulty FROM questions WHERE id IN ({','.join('?' * len(G))})", G)} if G else {}
         G.sort(key=lambda i: order.get(i, ("", 0)))
@@ -346,14 +349,15 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         L = max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
         R = max(20, round(60 * n.get("reading", IELTS_FULL) / IELTS_FULL))
         return {"listening": L, "reading": R, "writing": 60}.get(part, L + R + 60)
-    if kind == "cefr" and part != "full":
+    if kind == "cefr" and (part != "full" or (blocks and any(b.get("section") for b in blocks))):
+        # Multilevel: Listening ~1 daq/savol (35 savol ≈ 35 daq), Reading 60 daq / 35 savol, Writing 60 daq
         n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
-        return {"listening": max(10, round(n.get("listening", CEFR_SECTION_COUNT) * 1.25)),
-                "reading": max(15, round(n.get("reading", CEFR_SECTION_COUNT) * 2)), "writing": 45}[part]
-    if kind == "cefr" and blocks and any(b.get("section") for b in blocks):
-        n = {b.get("section"): len(b["question_ids"]) for b in blocks}
-        return (max(10, round(n.get("listening", 0) * 1.25)) + max(15, round(n.get("reading", 0) * 2))
-                + n.get("grammar", 0) + 45)
+        d = {"listening": max(10, round(n.get("listening", CEFR_SECTION_COUNT) * 1.0)),
+             "reading": max(15, round(n.get("reading", CEFR_SECTION_COUNT) * 60 / 35)), "writing": 60}
+        if part != "full":
+            return d[part]
+        return (d["listening"] if n.get("listening") else 0) + (d["reading"] if n.get("reading") else 0) \
+            + n.get("grammar", 0) + 60
     return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "subject": SUBJECT_MOCK_DURATION, "ielts": 150}[kind]
 
 
@@ -367,7 +371,7 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
         a, b = pair.split("|", 1)
         return f"DTM mock · {label(a)} + {label(b)}"
     if kind == "cefr":
-        return "CEFR mock · Ingliz tili"
+        return "Multilevel mock · Ingliz tili"
     if kind == "ielts":
         return f"IELTS mock · {IELTS_MODULES.get(subject or 'academic', 'Academic')}"
     if kind == "subject" and subject:
@@ -376,7 +380,8 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
 
 
 def cefr_level(percent: float) -> str:
-    """0–100 % natijani 75 ballik shkalaga o‘tkazib, taxminiy CEFR darajasini beradi."""
+    """0–100 % natijani 75 ballik Multilevel shkalasiga o‘tkazib, taxminiy darajani beradi
+    (B1 ≥ 38, B2 ≥ 51, C1 ≥ 65; undan past — «B1 dan past»)."""
     s = percent * 0.75
     if s >= 65:
         return "C1"
@@ -384,9 +389,7 @@ def cefr_level(percent: float) -> str:
         return "B2"
     if s >= 38:
         return "B1"
-    if s >= 26:
-        return "A2"
-    return "A1"
+    return "B1 dan past"
 
 
 def cert_grade(percent: float) -> str:
@@ -457,6 +460,9 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
                 "correct": correct_total, "total": len(all_ids), "breakdown": breakdown, "detail": detail,
                 "mcq_percent": percent}
     if kind == "cefr":
+        secs = [e for e in breakdown if e.get("total")]
+        if len(secs) > 1 and all(e.get("section") for e in secs):   # har bir ko‘nikma teng ulushda
+            percent = round(sum(e["correct"] / e["total"] * 100 for e in secs) / len(secs), 1)
         level = cefr_level(percent)
     elif kind == "subject":
         level = cert_grade(percent)

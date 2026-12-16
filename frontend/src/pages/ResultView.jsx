@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
-import { Badge, Bar, fmtDate, levelTone, RichText } from '../ui';
+import { Badge, Bar, fmtDate, levelTone, RichText, ml75 } from '../ui';
 import { AutoEstimate, IeltsBands } from './English';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
-  cefr: 'Taxminiy CEFR darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65).',
+  cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Listening, Reading va Writing teng ulushda.',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
@@ -62,14 +62,16 @@ export default function ResultView({ result, onBack }) {
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
+          ) : result.kind === 'cefr' ? (
+            <><b>{ml75(result.percent)}</b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
           ) : (
             <><b>{num(result.percent)}%</b><span>{result.correct} / {result.total} to‘g‘ri</span></>
           )}
-          {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.kind === 'cefr' ? 'CEFR ' : ''}{result.level}</Badge>}
+          {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
-      {result.rasch && result.kind !== 'ielts' && (
+      {result.rasch && !['ielts', 'cefr'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
@@ -138,7 +140,7 @@ export default function ResultView({ result, onBack }) {
               </div>
             );
           })}
-          {result.kind === 'cefr' && <p className="muted small">Test qismi: {num(result.mcq_percent)}% (75 %) + Writing (25 %) → yakuniy natija: <b>{num(result.percent)}%</b></p>}
+          {result.kind === 'cefr' && <p className="muted small">Writing = Task 1.1 (20 %) + Task 1.2 (30 %) + Task 2 (50 %); Listening, Reading va Writing teng ulushda → yakuniy natija: <b>{ml75(result.percent)} / 75</b></p>}
         </div>
       )}
 

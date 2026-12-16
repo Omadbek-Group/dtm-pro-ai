@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75 } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -123,7 +123,7 @@ export function StudentHome({ user, nav, onChoose }) {
           <h1>Bugun bir qadam<br /><em>oldinga.</em></h1>
           <p>{user.study_subject
             ? `${subjLabel(user.study_subject)} bo‘yicha imtihonlar va mocklar siz uchun tanlab ko‘rsatiladi. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.`
-            : 'DTM mock, CEFR yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.'}</p>
+            : 'DTM mock, IELTS, Multilevel yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.'}</p>
           <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash →</button>
         </div>
         <div className="heroart">
@@ -255,8 +255,8 @@ export function ExamsPage({ startExam, user }) {
         {isEng && <div className="examcard">
           <div className="featureicon teal"><Languages /></div>
           <div className="ecbody">
-            <h3>CEFR mock · Ingliz tili</h3>
-            <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Grammar', 'Writing']).join(' · ')} · ${f.cefr.duration} daqiqa` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
+            <h3>Multilevel mock · Ingliz tili</h3>
+            <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Writing']).join(' · ')} · ${f.cefr.duration} daqiqa · 75 ballik shkala` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
             <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
           </div>
@@ -298,10 +298,10 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
                     <td><b>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</b></td>
                     <td>{r.name}{r.me && ' (siz)'}</td>
                     <td>{r.group_name || '—'}</td>
-                    <td><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</td>
+                    <td>{d.mock.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</>}</td>
                     <td>{r.percent}%</td>
                     <td><Badge color={levelTone(d.mock.kind, r.level)}>{r.level}</Badge></td>
-                    <td>{r.rasch_ball != null ? <><b>{String(r.rasch_ball).replace('.', ',')}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
+                    <td>{r.rasch_ball != null && d.mock.kind === 'subject' ? <><b>{String(r.rasch_ball).replace('.', ',')}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
                     {openAttempt && <td><button className="link" onClick={() => { onClose(); openAttempt(r.id); }}>Ko‘rish</button></td>}
                   </tr>
                 ))}
@@ -391,7 +391,7 @@ export function MyResults({ openAttempt, resume }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
+                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.kind === 'cefr' ? `${ml75(r.percent)} / 75` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>
@@ -435,7 +435,7 @@ function WritingPractice({ notify, onSent }) {
   };
   return (
     <div className="panel">
-      <h3>Writing mashqi (IELTS / CEFR)</h3>
+      <h3>Writing mashqi (IELTS / Multilevel)</h3>
       <p className="muted">Topshiriqni tanlang — taymer ishga tushadi. Yozib bo‘lgach darhol taxminiy band / ball va maslahatlar chiqadi, so‘ng o‘qituvchi tekshiradi.</p>
       <div className="form narrow">
         <label>Topshiriq<select value={pid} onChange={(e) => { setPid(e.target.value); setStarted(e.target.value ? Date.now() : null); setRes(null); }}>
@@ -539,13 +539,13 @@ export function StudentWritings({ notify, user }) {
   );
 }
 
-/* IELTS / CEFR bo‘limlari alohida narxda; to‘liq test — tejamkor */
+/* IELTS / Multilevel bo‘limlari alohida narxda; to‘liq test — tejamkor */
 const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 function SectionPrices({ sp }) {
-  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'CEFR mock (Ingliz tili)', 'A1–C1 daraja']];
+  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel mock (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
   return (
     <div className="panel">
-      <h3>IELTS va CEFR — bo‘limlarni alohida topshiring</h3>
+      <h3>IELTS va Multilevel — bo‘limlarni alohida topshiring</h3>
       <p className="muted">Faqat kerakli bo‘limni tanlang va faqat shuning uchun to‘lang. Hammasini birga olsangiz — arzonroq.</p>
       <div className="secprices">
         {rows.map(([k, title, sub]) => {

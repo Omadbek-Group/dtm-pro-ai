@@ -1,8 +1,8 @@
-# DTM PRO AI — DTM mock, CEFR va fan mocklari platformasi
+# DTM PRO AI — DTM mock, IELTS, Multilevel va fan mocklari platformasi
 
-Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **CEFR (ingliz tili)**, **Kimyo** va **Biologiya** fan mocklari, o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
+Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz tili)**, **Kimyo** va **Biologiya** fan mocklari, o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
 
-> Ball va darajalar **taxminiy**. Platforma rasmiy DTM, CEFR yoki Milliy sertifikat natijasini bermaydi.
+> Ball va darajalar **taxminiy**. Platforma rasmiy DTM, IELTS, Multilevel yoki Milliy sertifikat natijasini bermaydi.
 
 ## Imkoniyatlar
 
@@ -18,7 +18,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
   | 1-mutaxassislik fani (masalan, Kimyo) | 30 | × 3,1 |
   | 2-mutaxassislik fani (masalan, Biologiya) | 30 | × 2,1 |
 
-- **CEFR mock** — Grammar / Vocabulary / Reading (30 savol, 60 daqiqa) + **Writing**. Writing’ni o‘qituvchi tekshiradi, u yakuniy natijaning 25 % ini tashkil qiladi. Daraja: A1–C1 (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65).
+- **Multilevel mock** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
 - **Kimyo / Biologiya fan mocki** — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
@@ -29,7 +29,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - Boshqaruv paneli: o‘quvchilar, topshirilgan imtihonlar, zaif fanlar, eng yaxshi o‘quvchilar.
 - **Natijalar**: filtr (tur, mock, ism/guruh), blok bo‘yicha batafsil, har bir ishning tahlili, **Excel (CSV) eksport**.
 - **Mock va to‘lovlar**: mock yaratish (tur, fan juftligi, boshlanish/tugash, **natija e’lon qilinadigan sana**, narx, joy), ro‘yxatdan o‘tganlar, to‘lovni tasdiqlash, reyting.
-- **Yozma ishlar** va CEFR Writing’ni 100 ballik tizimda baholash.
+- **Yozma ishlar** va Multilevel Writing’ni 100 ballik tizimda baholash.
 - **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi).
 - **Narxlar (tariflar)**ni tahrirlash — bosh sahifada ko‘rinadi.
 
@@ -121,18 +121,18 @@ Har urinishda savollar bazadan (yoki to‘plamdan) tasodifiy olinadi, savollar v
 ## Jonli kuzatuv
 O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqtni ko‘radi (10 soniyada yangilanadi).
 
-## IELTS va yangi CEFR (Listening, Reading, Writing)
+## IELTS va Multilevel (Listening, Reading, Writing)
 
 - **IELTS mock** (Academic yoki General Training): Listening, Reading, Writing Task 1 va Task 2.
   - Listening/Reading bandi rasmiy 40 savollik jadval bo‘yicha (savol kam bo‘lsa — foizga moslab).
   - Writing = (Task 1 + 2 × Task 2) / 3; Overall — o‘rtacha, 0,5 gacha yaxlitlanadi. Speaking yo‘q.
   - Vaqt: Listening 30, Reading 60, Writing 60 daqiqa (savollar kam bo‘lsa — mutanosib qisqaradi).
-- **CEFR mock**: bazada matnlar bo‘lsa — Listening + Reading + Grammar/Vocabulary + Writing.
+- **Multilevel mock**: bazada matnlar bo‘lsa — Listening + Reading + Writing (alohida Grammar bo‘limi yo‘q).
 - **Matnlar** (Savollar bazasi → Reading / Listening): matn yoki audio (MP3, 20 MB gacha) + savollar.
   - Savol turlari: test, TRUE/FALSE/NOT GIVEN (tartibi aralashtirilmaydi), bo‘sh joyni yozish (`18|eighteen`).
   - Audio bo‘lmasa, brauzer skriptni ovoz chiqarib o‘qiydi («Ism: gap» — har xil ovoz). 2 marta tinglash mumkin.
   - Namuna: 2 ta Reading va 2 ta Listening matni (`backend/english.py`).
-- Matnlarni ingliz tili o‘qituvchisi yoki bosh admin qo‘shadi; ingliz tili o‘qituvchisi IELTS/CEFR mock yarata oladi.
+- Matnlarni ingliz tili o‘qituvchisi yoki bosh admin qo‘shadi; ingliz tili o‘qituvchisi IELTS/Multilevel mock yarata oladi.
 
 ## Yozma ishlar: fayl yuklash va avtomatik taxmin
 
@@ -160,11 +160,11 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - Boshlashdan oldin qoidalar oynasi va rozilik belgisi, so‘ng to‘liq ekran.
 - Boshqa oyna/tab/ilovaga o‘tish qayd etiladi (`attempts.leaves`) — o‘qituvchi jonli kuzatuv va natijalarda ko‘radi.
 - Nusxalash, kontekst menyu va Writing’ga tashqaridan matn qo‘yish o‘chirilgan; 10, 5 va 1 daqiqa qolganda ogohlantirish.
-- IELTS Listening — 1 marta, CEFR — 2 marta tinglash.
+- IELTS Listening — 1 marta, Multilevel — 2 marta tinglash.
 
 ## Writing mashqi
 
-- «Yozma ishlar» → «Writing mashqi»: IELTS Task 1 (Academic/General), Task 2 yoki CEFR topshirig‘i, taymer va so‘z hisoblagich.
+- «Yozma ishlar» → «Writing mashqi»: IELTS Task 1 (Academic/General), Task 2 yoki Multilevel Task 1.1 / 1.2 / 2, taymer va so‘z hisoblagich.
 - Topshirilgach darhol taxminiy band/ball va maslahatlar; o‘qituvchi band (0–9) yoki ball qo‘yadi.
 
 ## O‘quv markazlari: dasturchi → markaz admini → o‘qituvchi → o‘quvchi
@@ -198,8 +198,8 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   tekshiradi (har 6 soatda qayta). Bot har bir kanalda **admin** bo‘lishi kerak. Webhook Railway domeniga
   (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.
 
-## IELTS / CEFR bo‘limlari alohida va hamyonbop narxlar
-- O‘quvchi IELTS yoki CEFR’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; CEFR’da natija 100 % Writing bahosidan.
+## IELTS / Multilevel bo‘limlari alohida va hamyonbop narxlar
+- O‘quvchi IELTS yoki Multilevel’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; Multilevel’da natija 100 % Writing bahosidan.
 - Mock yaratishda bo‘lim tanlanadi va narx avtomatik qo‘yiladi (admin o‘zgartirishi mumkin). Mock ro‘yxatida bo‘lim belgisi ko‘rinadi.
-- Standart narxlar (so‘m): IELTS — L 5 000, R 5 000, W 7 000, to‘liq 15 000; CEFR — L 4 000, R 4 000, W 5 000, to‘liq 10 000; DTM mock 10 000; fan mock 7 000; Pro 29 000/oy; o‘quv markazi 149 000/oy.
+- Standart narxlar (so‘m): IELTS — L 5 000, R 5 000, W 7 000, to‘liq 15 000; Multilevel — L 4 000, R 4 000, W 5 000, to‘liq 10 000; DTM mock 10 000; fan mock 7 000; Pro 29 000/oy; o‘quv markazi 149 000/oy.
 - Dasturchi «Narxlar» bo‘limida bo‘lim narxlarini jadvaldan o‘zgartiradi. Avvalgi standart tarif va namuna mock narxlari bir marta yangilariga almashtiriladi; admin o‘zi qo‘ygan narxlarga tegilmaydi.
