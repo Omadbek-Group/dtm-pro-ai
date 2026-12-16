@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -200,6 +200,8 @@ export function ExamsPage({ startExam, user }) {
     if (best) setPair(best.value);
   }, [f, user?.study_subject]);
   const [module, setModule] = useState('academic');
+  const [ieltsPart, setIeltsPart] = useState('full');
+  const [cefrPart, setCefrPart] = useState('full');
   const [busy, setBusy] = useState('');
   const go = async (body, key) => { setBusy(key); await startExam(body); setBusy(''); };
 
@@ -236,7 +238,9 @@ export function ExamsPage({ startExam, user }) {
             <div className="featureicon purple"><Globe2 /></div>
             <div className="ecbody">
               <h3>IELTS mock</h3>
-              <p>{f.ielts.listening} Listening + {f.ielts.reading} Reading savol + Writing Task 1, 2 · {f.ielts.duration} daqiqa</p>
+              <p>{ieltsPart === 'full' ? `${f.ielts.listening} Listening + ${f.ielts.reading} Reading savol + Writing Task 1, 2 · ${f.ielts.duration} daqiqa`
+                : ieltsPart === 'writing' ? 'Writing Task 1 + Task 2 · 60 daqiqa' : `Faqat ${PART_LABEL[ieltsPart]} · ${ieltsPart === 'listening' ? 30 : 60} daqiqa`}</p>
+              <PartPick value={ieltsPart} onChange={setIeltsPart} disabled={[...(!f.ielts.listening ? ['listening', 'full'] : []), ...(!f.ielts.reading ? ['reading', 'full'] : [])]} />
               <label className="inline">Modul:
                 <select value={module} onChange={(e) => setModule(e.target.value)}>
                   {f.ielts.modules.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
@@ -244,7 +248,7 @@ export function ExamsPage({ startExam, user }) {
               </label>
               <div className="levels">{f.ielts.sections.map((l) => <span key={l}>{l}</span>)}<span>Band 0–9</span></div>
             </div>
-            <button className="primary" disabled={!!busy || !f.ielts.available} onClick={() => go({ kind: 'ielts', subject: module }, 'ielts')}><Play size={15} /> {busy === 'ielts' ? '…' : 'Boshlash'}</button>
+            <button className="primary" disabled={!!busy || (ieltsPart === 'full' && !f.ielts.available)} onClick={() => go({ kind: 'ielts', subject: module, part: ieltsPart }, 'ielts')}><Play size={15} /> {busy === 'ielts' ? '…' : 'Boshlash'}</button>
           </div>
         )}
 
@@ -252,10 +256,11 @@ export function ExamsPage({ startExam, user }) {
           <div className="featureicon teal"><Languages /></div>
           <div className="ecbody">
             <h3>CEFR mock · Ingliz tili</h3>
-            <p>{(f.cefr.sections || ['Grammar', 'Writing']).join(' · ')} · {f.cefr.duration} daqiqa</p>
+            <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Grammar', 'Writing']).join(' · ')} · ${f.cefr.duration} daqiqa` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
+            <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
           </div>
-          <button className="primary" disabled={!!busy || !f.cefr.available} onClick={() => go({ kind: 'cefr' }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
+          <button className="primary" disabled={!!busy || (cefrPart !== 'writing' && !f.cefr.available)} onClick={() => go({ kind: 'cefr', part: cefrPart }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
         </div>}
 
         {subjMocks.map((s) => (
@@ -330,7 +335,7 @@ export function StudentMocks({ startExam, openAttempt, notify, user }) {
           return (
             <div className="mockitem" key={m.id}>
               <div className="mihead">
-                <Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge>
+                <Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge>{m.part_label && m.part !== 'full' && <> <Badge color="amber">{m.part_label}</Badge></>}
                 <Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge>
               </div>
               <h3>{m.title}</h3>
@@ -357,7 +362,7 @@ export function StudentMocks({ startExam, openAttempt, notify, user }) {
                 ) : m.state === 'upcoming' ? (
                   <span className="okline"><Check size={15} /> Yozilgansiz — {fmtDate(m.starts_at)} da ochiladi</span>
                 ) : m.state === 'open' ? (
-                  <button className="primary sm" onClick={() => startExam({ mock_id: m.id })}><Play size={14} /> {inprog ? 'Davom ettirish' : 'Boshlash'}</button>
+                  <button className="primary sm" onClick={() => startExam({ mock_id: m.id, kind: m.kind, part: m.part })}><Play size={14} /> {inprog ? 'Davom ettirish' : 'Boshlash'}</button>
                 ) : <span className="muted">Muddati tugagan</span>}
               </div>
             </div>
@@ -534,6 +539,40 @@ export function StudentWritings({ notify, user }) {
   );
 }
 
+/* IELTS / CEFR bo‘limlari alohida narxda; to‘liq test — tejamkor */
+const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
+function SectionPrices({ sp }) {
+  const rows = [['ielts', 'IELTS mock', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'CEFR mock (Ingliz tili)', 'A1–C1 daraja']];
+  return (
+    <div className="panel">
+      <h3>IELTS va CEFR — bo‘limlarni alohida topshiring</h3>
+      <p className="muted">Faqat kerakli bo‘limni tanlang va faqat shuning uchun to‘lang. Hammasini birga olsangiz — arzonroq.</p>
+      <div className="secprices">
+        {rows.map(([k, title, sub]) => {
+          const p = sp[k];
+          const sum = p.listening + p.reading + p.writing;
+          return (
+            <div className="secprice" key={k}>
+              <div className="sechead"><b>{title}</b><small>{sub}</small></div>
+              {['listening', 'reading', 'writing'].map((x) => (
+                <div className="secrow" key={x}><span>{PART_LABEL[x]}</span><b>{so(p[x])} so‘m</b></div>
+              ))}
+              <div className="secrow full"><span>To‘liq test <small>(3 bo‘lim)</small></span><b>{so(p.full)} so‘m</b></div>
+              {sum > p.full && <div className="save">Tejaysiz: {so(sum - p.full)} so‘m</div>}
+            </div>
+          );
+        })}
+        <div className="secprice">
+          <div className="sechead"><b>DTM va fan mocklari</b><small>Bir martalik</small></div>
+          <div className="secrow"><span>DTM mock (90 savol)</span><b>{so(sp.dtm.full)} so‘m</b></div>
+          <div className="secrow"><span>Fan mock (35 savol)</span><b>{so(sp.subject.full)} so‘m</b></div>
+          <div className="secrow full"><span>Amaliy testlar</span><b>Bepul</b></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PricingPage() {
   const [d] = useLoad(() => call('/public/overview'));
   return (
@@ -548,6 +587,7 @@ export function PricingPage() {
           </div>
         ))}
       </div>
+      {d?.section_prices && <SectionPrices sp={d.section_prices} />}
       <div className="info"><div><h3>To‘lov qanday amalga oshiriladi?</h3><p>Mockka ro‘yxatdan o‘ting, so‘ng to‘lovni o‘quv markaz administratoriga naqd yoki karta orqali qiling. Administrator to‘lovni tasdiqlagach, mock “Boshlash” tugmasi ochiladi.</p></div></div>
     </>
   );

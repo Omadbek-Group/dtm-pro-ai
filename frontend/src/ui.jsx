@@ -87,3 +87,19 @@ export function RichText({ text, as: Tag = 'span', className }) {
     </Tag>
   );
 }
+
+export const PARTS = [['full', 'To‘liq test'], ['listening', 'Listening'], ['reading', 'Reading'], ['writing', 'Writing']];
+export const PART_LABEL = Object.fromEntries(PARTS);
+
+/* IELTS / CEFR: to‘liq test yoki bitta bo‘limni tanlash */
+export function PartPick({ value, onChange, prices, disabled = [] }) {
+  return (
+    <div className="partpick">
+      {PARTS.map(([v, l]) => (
+        <button type="button" key={v} className={value === v ? 'on' : ''} disabled={disabled.includes(v)} onClick={() => onChange(v)}>
+          {l}{prices?.[v] != null && <small>{fmtMoney(prices[v])}</small>}
+        </button>
+      ))}
+    </div>
+  );
+}

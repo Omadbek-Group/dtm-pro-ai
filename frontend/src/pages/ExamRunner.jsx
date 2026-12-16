@@ -26,6 +26,19 @@ const KIND_RULES = {
   cefr: ['Listening (2 marta tinglash mumkin), Reading, Grammar · Vocabulary va Writing.', 'Writing — kamida 150 so‘z; natijaning 25 % i.'],
   subject: ['35 ta test, 90 daqiqa. Natija Milliy sertifikat uslubida (Rasch modeli) hisoblanadi.'],
 };
+// faqat bitta bo‘lim tanlanganda
+const PART_RULES = {
+  ielts: {
+    listening: ['Faqat Listening: 4 qism, ~30 daqiqa. Audioni faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim.'],
+    reading: ['Faqat Reading: 3 matn, ~60 daqiqa.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim.'],
+    writing: ['Faqat Writing: Task 1 — kamida 150 so‘z, Task 2 — kamida 250 so‘z. Vaqt — 60 daqiqa.', 'Bahoni o‘qituvchi qo‘yadi; ungacha avtomatik taxmin ko‘rsatiladi.'],
+  },
+  cefr: {
+    listening: ['Faqat Listening (2 marta tinglash mumkin).'],
+    reading: ['Faqat Reading.'],
+    writing: ['Faqat Writing — kamida 150 so‘z, 45 daqiqa. Natija 100 % Writing bahosidan.'],
+  },
+};
 
 export function ExamRules({ body, onStart, onCancel }) {
   const [ok, setOk] = useState(false);
@@ -35,7 +48,7 @@ export function ExamRules({ body, onStart, onCancel }) {
         <ShieldAlert size={30} className="rulesicon" />
         <h2>Imtihon qoidalari</h2>
         <ul className="ruleslist">
-          {(KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
+          {(PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
           {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
           <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
           <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna, ilova yoki tabga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi.</li>
@@ -60,7 +73,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
   }, [attempt]);
   const isCefr = attempt.kind === 'cefr';
   const tasks = attempt.writing_tasks?.length ? attempt.writing_tasks
-    : isCefr ? [{ key: 'w1', title: 'Writing', prompt: attempt.writing_prompt, min_words: 150 }] : [];
+    : isCefr && ['full', 'writing'].includes(attempt.part || 'full') ? [{ key: 'w1', title: 'Writing', prompt: attempt.writing_prompt, min_words: 150 }] : [];
   const hasWriting = tasks.length > 0;
   const passages = attempt.passages || {};
   const local = `attempt_${attempt.id}`;
@@ -75,7 +88,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
   const [flags, setFlags] = useState(stored.flags || {});
   const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : {}));
   const [idx, setIdx] = useState(0);
-  const [onWriting, setOnWriting] = useState(false);   // false yoki topshiriq kaliti
+  const [onWriting, setOnWriting] = useState(flat.length ? false : (tasks[0]?.key || false));   // false yoki topshiriq kaliti; faqat Writing — darhol
   const [saveState, setSaveState] = useState('saved');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -302,10 +315,10 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
         </div>
 
         <aside className="qgridpanel">
-          <div className="progress">
+          {flat.length > 0 ? <div className="progress">
             <b>{answered}</b> / {flat.length} javob berildi
             <div className="bar"><i className="good" style={{ width: (answered / Math.max(1, flat.length)) * 100 + '%' }} /></div>
-          </div>
+          </div> : <div className="progress"><b>Writing</b> — {tasks.map((t) => `${t.title}: ${wc(writings[t.key])} so‘z`).join(' · ')}</div>}
           {attempt.blocks.map((b, bi) => (
             <div key={bi} className="gridblock">
               <small>{b.name}</small>
@@ -319,7 +332,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
               </div>
             </div>
           ))}
-          <div className="legend"><span><i className="done" /> javob</span><span><i className="flag" /> belgilangan</span><span><i /> bo‘sh</span></div>
+          {flat.length > 0 && <div className="legend"><span><i className="done" /> javob</span><span><i className="flag" /> belgilangan</span><span><i /> bo‘sh</span></div>}
           {leaves > 0 && <p className="leavesnote"><ShieldAlert size={13} /> Oynadan chiqishlar: {leaves}</p>}
           <button className="ghost wide" onClick={() => { exitFullscreen(); onExit(); }}>Keyinroq davom ettirish</button>
         </aside>

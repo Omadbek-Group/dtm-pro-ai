@@ -58,6 +58,8 @@ LISTENING_BANDS = [(39, 9), (37, 8.5), (35, 8), (32, 7.5), (30, 7), (26, 6.5), (
                    (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
 READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23, 6), (19, 5.5), (15, 5),
                  (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
+PARTS = ("full", "listening", "reading", "writing")       # IELTS/CEFR: to‘liq test yoki bitta bo‘lim
+PART_LABEL = {"full": "To‘liq test", "listening": "Listening", "reading": "Reading", "writing": "Writing"}
 CEFR_SECTION_COUNT = 20     # matnlar bo‘lsa: Listening ~20, Reading ~20, Grammar/Vocabulary 20
 FIXED_ORDER = ({"TRUE", "FALSE", "NOT GIVEN"}, {"YES", "NO", "NOT GIVEN"})
 
@@ -270,8 +272,12 @@ def from_display(letter: str | None, order: list[int] | None) -> str | None:
 
 
 def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: str | None,
-                 source: str | None = None) -> list[dict]:
+                 source: str | None = None, part: str = "full") -> list[dict]:
     used: set = set()
+    if kind not in ("ielts", "cefr"):
+        part = "full"
+    if part == "writing":        # faqat Writing — test savollari yo‘q
+        return []
     if kind == "dtm":
         if not pair or "|" not in pair:
             raise ValueError("Fan juftligini tanlang")
@@ -286,12 +292,20 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
             blocks.append({"name": f"{label(subj)} ({title})", "subject": subj, "weight": w,
                            "question_ids": _sample(c, subj, n, used, source)})
     elif kind == "ielts":
-        L = _sample_passages(c, CEFR_SUBJECT, "listening", IELTS_FULL, source)
-        R = _sample_passages(c, CEFR_SUBJECT, "reading", IELTS_FULL, source)
-        if not L or not R:
-            raise ValueError("IELTS uchun bazada Listening va Reading matnlari kerak")
-        blocks = [{"name": "Listening", "subject": CEFR_SUBJECT, "section": "listening", "weight": 1.0, "question_ids": L},
-                  {"name": "Reading", "subject": CEFR_SUBJECT, "section": "reading", "weight": 1.0, "question_ids": R}]
+        L = _sample_passages(c, CEFR_SUBJECT, "listening", IELTS_FULL, source) if part in ("full", "listening") else []
+        R = _sample_passages(c, CEFR_SUBJECT, "reading", IELTS_FULL, source) if part in ("full", "reading") else []
+        need = {"full": "Listening va Reading", "listening": "Listening", "reading": "Reading"}[part]
+        if (part != "reading" and not L) or (part != "listening" and not R):
+            raise ValueError(f"IELTS uchun bazada {need} matnlari kerak")
+        blocks = [b for b in (
+            {"name": "Listening", "subject": CEFR_SUBJECT, "section": "listening", "weight": 1.0, "question_ids": L},
+            {"name": "Reading", "subject": CEFR_SUBJECT, "section": "reading", "weight": 1.0, "question_ids": R})
+            if b["question_ids"]]
+    elif kind == "cefr" and part in ("listening", "reading"):
+        ids = _sample_passages(c, CEFR_SUBJECT, part, CEFR_SECTION_COUNT, source)
+        if not ids:
+            raise ValueError(f"CEFR {PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
+        blocks = [{"name": PART_LABEL[part], "subject": CEFR_SUBJECT, "section": part, "weight": 1.0, "question_ids": ids}]
     elif kind == "cefr" and (passage_counts(c).get("listening") or passage_counts(c).get("reading")):
         L = _sample_passages(c, CEFR_SUBJECT, "listening", CEFR_SECTION_COUNT, source)
         R = _sample_passages(c, CEFR_SUBJECT, "reading", CEFR_SECTION_COUNT, source)
@@ -324,12 +338,18 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     return blocks
 
 
-def duration_for(kind: str, blocks: list[dict] | None = None) -> int:
-    """Daqiqalarda. IELTS/CEFR — bo‘limlar savollari soniga qarab (to‘liq IELTS = 30 + 60 + 60)."""
+def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full") -> int:
+    """Daqiqalarda. IELTS/CEFR — bo‘limlar savollari soniga qarab (to‘liq IELTS = 30 + 60 + 60).
+    Bitta bo‘lim (part) tanlansa — faqat o‘sha bo‘lim vaqti."""
     if kind == "ielts":
         n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
-        return (max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
-                + max(20, round(60 * n.get("reading", IELTS_FULL) / IELTS_FULL)) + 60)
+        L = max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
+        R = max(20, round(60 * n.get("reading", IELTS_FULL) / IELTS_FULL))
+        return {"listening": L, "reading": R, "writing": 60}.get(part, L + R + 60)
+    if kind == "cefr" and part != "full":
+        n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
+        return {"listening": max(10, round(n.get("listening", CEFR_SECTION_COUNT) * 1.25)),
+                "reading": max(15, round(n.get("reading", CEFR_SECTION_COUNT) * 2)), "writing": 45}[part]
     if kind == "cefr" and blocks and any(b.get("section") for b in blocks):
         n = {b.get("section"): len(b["question_ids"]) for b in blocks}
         return (max(10, round(n.get("listening", 0) * 1.25)) + max(15, round(n.get("reading", 0) * 2))
@@ -337,7 +357,12 @@ def duration_for(kind: str, blocks: list[dict] | None = None) -> int:
     return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "subject": SUBJECT_MOCK_DURATION, "ielts": 150}[kind]
 
 
-def title_for(kind: str, pair: str | None, subject: str | None) -> str:
+def title_for(kind: str, pair: str | None, subject: str | None, part: str = "full") -> str:
+    base = _title(kind, pair, subject)
+    return base + (f" · {PART_LABEL[part]}" if kind in ("ielts", "cefr") and part in PART_LABEL and part != "full" else "")
+
+
+def _title(kind: str, pair: str | None, subject: str | None) -> str:
     if kind == "dtm" and pair:
         a, b = pair.split("|", 1)
         return f"DTM mock · {label(a)} + {label(b)}"

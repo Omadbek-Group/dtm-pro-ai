@@ -197,3 +197,9 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - `TELEGRAM_BOT_TOKEN` bor — o‘quvchi «Telegram’ni ulash» orqali botga kiradi, bot obunani `getChatMember` bilan haqiqatan
   tekshiradi (har 6 soatda qayta). Bot har bir kanalda **admin** bo‘lishi kerak. Webhook Railway domeniga
   (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.
+
+## IELTS / CEFR bo‘limlari alohida va hamyonbop narxlar
+- O‘quvchi IELTS yoki CEFR’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; CEFR’da natija 100 % Writing bahosidan.
+- Mock yaratishda bo‘lim tanlanadi va narx avtomatik qo‘yiladi (admin o‘zgartirishi mumkin). Mock ro‘yxatida bo‘lim belgisi ko‘rinadi.
+- Standart narxlar (so‘m): IELTS — L 15 000, R 15 000, W 20 000, to‘liq 39 000; CEFR — L 10 000, R 10 000, W 15 000, to‘liq 29 000; DTM mock 29 000; fan mock 19 000; Pro 79 000/oy; o‘quv markazi 490 000/oy.
+- Dasturchi «Narxlar» bo‘limida bo‘lim narxlarini jadvaldan o‘zgartiradi. Eski standart tarif narxlari (50 000 / 149 000 / 990 000) bir marta yangilariga almashtiriladi; admin o‘zi qo‘ygan narxlarga tegilmaydi.

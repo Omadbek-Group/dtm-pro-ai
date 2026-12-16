@@ -573,3 +573,21 @@ a.btnlink { display: inline-flex; align-items: center; gap: 6px; text-decoration
 .info.block { display: block; line-height: 1.6; font-size: 13.5px; }
 .chform label { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color: var(--ink2); }
 .chform input { width: 100%; }
+.partpick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.partpick button { display: grid; gap: 1px; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+.partpick button small { font-weight: 500; color: var(--muted); font-size: 11.5px; }
+.partpick button.on { background: var(--brand, #4f5bd5); border-color: transparent; color: #fff; }
+.partpick button.on small { color: #e3e6ff; }
+.partpick button:disabled { opacity: .45; cursor: not-allowed; }
+.secprices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
+.secprice { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; }
+.sechead { display: grid; gap: 2px; margin-bottom: 4px; }
+.sechead b { font-size: 16px; }
+.sechead small { color: var(--muted); font-size: 12.5px; }
+.secrow { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.secrow.full { border-bottom: 0; font-weight: 700; color: var(--brand, #4f5bd5); }
+.secrow small { color: var(--muted); font-weight: 500; }
+.secprice .save { justify-self: start; background: #ecfdf3; color: var(--green); font-weight: 700; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; }
+.table input.smallinput, input.smallinput { width: 92px; min-width: 0; padding: 6px 8px; }
+.partfield { display: grid; gap: 2px; margin-bottom: 12px; }
+.partfield > span { font-size: 13px; font-weight: 600; color: var(--text, #1f2540); }

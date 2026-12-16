@@ -3,7 +3,7 @@ import {
   Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick } from '../ui';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
@@ -142,9 +142,13 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
   const [f, setF] = useState({
     title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo', module: 'academic',
-    starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? 50000 : 0, location: 'Onlayn', source: '',
+    starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? 29000 : 0, location: 'Onlayn', source: '', part: 'full',
   });
+  const [sp] = useLoad(() => call('/public/overview').then((d) => d.section_prices));
+  const priceOf = (kind, part) => (sp ? (sp[kind]?.[(kind === 'ielts' || kind === 'cefr') ? part : 'full'] ?? f.price) : f.price);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  // tur yoki bo‘lim o‘zgarsa — tavsiya etilgan narx qo‘yiladi (admin o‘zgartirishi mumkin)
+  const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
   const save = async (e) => {
     e.preventDefault();
     try { await post('/teacher/mocks', { ...f, subject: f.kind === 'ielts' ? f.module : f.subject, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
@@ -154,7 +158,7 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
       <h3>Yangi mock sessiyasi</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        <label>Turi<select value={f.kind} onChange={set('kind')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
+        <label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
           {user.is_admin && <option value="dtm">DTM mock (90 savol)</option>}
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">CEFR (Ingliz tili)</option></>}
           <option value="subject">Fan mock (35 savol, Rasch)</option>
@@ -166,6 +170,11 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
           : <input disabled value={user.subject} />}</label>}
         {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}
       </div>
+      {(f.kind === 'ielts' || f.kind === 'cefr') && (
+        <div className="partfield"><span>Bo‘lim — to‘liq test yoki faqat bittasi (narx avtomatik qo‘yiladi)</span>
+          <PartPick value={f.part} onChange={(p) => setKindPart(f.kind, p)} prices={sp?.[f.kind]} />
+        </div>
+      )}
       <div className="row3">
         <label>Boshlanish<input type="datetime-local" required value={f.starts_at} onChange={set('starts_at')} /></label>
         <label>Tugash (topshirish oxiri)<input type="datetime-local" required value={f.ends_at} onChange={set('ends_at')} /></label>
@@ -245,7 +254,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
               <tbody>
                 {mocks.map((m) => (
                   <tr key={m.id}>
-                    <td><b>{m.title}</b><br /><Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge> <small className="muted">{m.duration} daq. · {m.location}</small></td>
+                    <td><b>{m.title}</b><br /><Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge>{m.part_label && m.part !== 'full' && <> <Badge color="amber">{m.part_label}</Badge></>} <small className="muted">{m.duration} daq. · {m.location}</small></td>
                     <td>{fmtDate(m.starts_at)}<br /><small className="muted">→ {fmtDate(m.ends_at)}</small></td>
                     <td><b>{fmtDate(m.results_at)}</b></td>
                     <td>{fmtMoney(m.price)}</td>
@@ -436,6 +445,35 @@ export function QuestionBank({ notify, user }) {
   );
 }
 
+function SectionPricesEditor({ notify }) {
+  const [sp, reload] = useLoad(() => call('/public/overview').then((d) => d.section_prices));
+  const [v, setV] = useState(null);
+  const cur = v || sp;
+  if (!cur) return null;
+  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'CEFR', ['listening', 'reading', 'writing', 'full']],
+    ['dtm', 'DTM mock', ['full']], ['subject', 'Fan mock', ['full']]];
+  const setP = (k, p, val) => setV({ ...cur, [k]: { ...cur[k], [p]: val } });
+  const save = async () => {
+    const prices = Object.fromEntries(Object.entries(cur).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([p, x]) => [p, Number(x) || 0]))]));
+    try { const r = await put('/teacher/section_prices', { prices }); notify(r.message); setV(null); reload(); } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <div className="panel">
+      <h3>Mock narxlari — bo‘limlar bo‘yicha</h3>
+      <p className="muted">Yangi mock yaratilganda shu narx avtomatik qo‘yiladi va «Narxlar» sahifasida ko‘rinadi. To‘liq test bo‘limlar yig‘indisidan arzon bo‘lsa, o‘quvchiga tejash ko‘rsatiladi.</p>
+      <div className="tablewrap"><table className="table compact">
+        <thead><tr><th>Imtihon</th><th>Listening</th><th>Reading</th><th>Writing</th><th>To‘liq / bitta mock</th></tr></thead>
+        <tbody>{rows.map(([k, l, parts]) => (
+          <tr key={k}><td><b>{l}</b></td>
+            {['listening', 'reading', 'writing', 'full'].map((p) => <td key={p}>{parts.includes(p)
+              ? <input className="smallinput" type="number" min={0} step={1000} value={cur[k][p]} onChange={(e) => setP(k, p, e.target.value)} /> : '—'}</td>)}
+          </tr>))}</tbody>
+      </table></div>
+      <div className="formfoot"><small>So‘mda. Mavjud mocklar narxi o‘zgarmaydi — ularni «Mock va to‘lovlar»da tahrirlang.</small><button className="primary" disabled={!v} onClick={save}>Saqlash</button></div>
+    </div>
+  );
+}
+
 export function PlansEditor({ notify }) {
   const [plans, reload] = useLoad(() => call('/public/overview').then((d) => d.plans));
   const [edit, setEdit] = useState({});
@@ -450,7 +488,8 @@ export function PlansEditor({ notify }) {
   };
   return (
     <>
-      <p className="muted">Bu narxlar bosh sahifadagi “Narxlar” bo‘limida ko‘rinadi. Har bir mock narxi “Mock imtihonlar” bo‘limida alohida belgilanadi.</p>
+      <SectionPricesEditor notify={notify} />
+      <p className="muted">Tariflar bosh sahifadagi “Narxlar” bo‘limida ko‘rinadi. Har bir mock narxi “Mock imtihonlar” bo‘limida alohida belgilanadi.</p>
       <div className="plans">
         {(plans || []).map((p) => {
           const e = edit[p.id];

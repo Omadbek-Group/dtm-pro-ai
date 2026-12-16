@@ -133,10 +133,20 @@ CREATE TABLE IF NOT EXISTS plans(
 
 DEFAULT_PLANS = [
     ("Bepul", 0, "doimiy", ["Amaliy testlar (cheklanmagan)", "Natijalar tarixi", "To‘g‘ri javoblar tahlili"], 0),
-    ("Bitta mock", 50000, "bir martalik", ["DTM formatidagi 90 savollik mock", "Blok bo‘yicha ball (189 ballik)", "Umumiy reyting", "Natija e’lon qilingan kuni tahlil"], 0),
-    ("Pro oylik", 149000, "oyiga", ["Barcha mocklar: DTM, CEFR, Kimyo, Biologiya", "CEFR Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
-    ("O‘quv markazi", 990000, "oyiga", ["O‘qituvchi paneli va guruhlar", "Mock sessiyalarini rejalashtirish", "Natijalarni CSV/Excel’ga eksport", "Savollar bazasini boshqarish"], 0),
+    ("Bitta mock", 29000, "bir martalik", ["DTM formatidagi 90 savollik mock", "Blok bo‘yicha ball (189 ballik)", "Umumiy reyting", "Natija e’lon qilingan kuni tahlil"], 0),
+    ("Pro oylik", 79000, "oyiga", ["Barcha mocklar: DTM, CEFR, IELTS, fan mocklari", "Writing’ni o‘qituvchi tekshiradi", "Yozma ishlar tekshiruvi", "Shaxsiy Rasch tahlili"], 1),
+    ("O‘quv markazi", 490000, "oyiga", ["O‘qituvchi paneli va guruhlar", "Mock sessiyalarini rejalashtirish", "Natijalarni CSV/Excel’ga eksport", "Savollar bazasini boshqarish"], 0),
 ]
+# Eski standart narxlar — o‘zgartirilmagan bo‘lsa, yangi hamyonbop narxlarga almashtiriladi
+OLD_PLAN_PRICES = {"Bitta mock": 50000, "Pro oylik": 149000, "O‘quv markazi": 990000}
+
+# IELTS / CEFR bo‘limlari alohida narxda (so‘m); to‘liq test — bo‘limlar yig‘indisidan arzon
+SECTION_PRICES = {
+    "ielts": {"listening": 15000, "reading": 15000, "writing": 20000, "full": 39000},
+    "cefr": {"listening": 10000, "reading": 10000, "writing": 15000, "full": 29000},
+    "dtm": {"full": 29000},
+    "subject": {"full": 19000},
+}
 
 
 def seed(c: sqlite3.Connection) -> None:
@@ -167,11 +177,11 @@ def seed(c: sqlite3.Connection) -> None:
     if not c.execute("SELECT 1 FROM mocks LIMIT 1").fetchone():
         today = now().replace(hour=0, minute=0, second=0)
         mocks = [
-            ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 50000),
-            ("CEFR Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 70000),
-            ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 40000),
-            ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 40000),
-            ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 50000),
+            ("DTM Mock №1 — Kimyo + Biologiya", "dtm", "Kimyo|Biologiya", None, 0, 14, 15, 29000),
+            ("CEFR Mock — Ingliz tili", "cefr", None, None, 0, 14, 16, 29000),
+            ("Kimyo fan mocki", "subject", None, "Kimyo", 0, 10, 11, 19000),
+            ("Biologiya fan mocki", "subject", None, "Biologiya", 0, 10, 11, 19000),
+            ("DTM Mock №2 — Biologiya + Kimyo", "dtm", "Biologiya|Kimyo", None, 21, 22, 23, 29000),
         ]
         c.executemany(
             "INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,created_at) VALUES(?,?,?,?,?,?,?,?,?)",
@@ -296,6 +306,8 @@ MIGRATIONS = [
     ("users", "tg_username", "TEXT DEFAULT ''"),
     ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
     ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
+    ("attempts", "part", "TEXT DEFAULT 'full'"),        # IELTS/CEFR: full | listening | reading | writing
+    ("mocks", "part", "TEXT DEFAULT 'full'"),
 ]
 
 FIRST_CENTER = "Saminov school"
@@ -307,6 +319,23 @@ def migrate(c: sqlite3.Connection) -> None:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
 
 
+def migrate_prices(c) -> None:
+    """Bir marta: o‘zgartirilmagan eski narxlarni yangi, hamyonbop narxlarga o‘tkazadi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='prices_v2'").fetchone():
+        return
+    new = {n: (p, f) for n, p, _, f, _ in DEFAULT_PLANS}
+    for name, old in OLD_PLAN_PRICES.items():
+        c.execute("UPDATE plans SET price=?, features=? WHERE name=? AND price=?",
+                  (new[name][0], json.dumps(new[name][1], ensure_ascii=False), name, old))
+    c.execute("INSERT INTO meta(key,value) VALUES('prices_v2', ?)", (ts(now()),))
+
+
+def section_prices(c) -> dict:
+    r = c.execute("SELECT value FROM meta WHERE key='section_prices'").fetchone()
+    saved = json.loads(r["value"]) if r else {}
+    return {k: {**v, **saved.get(k, {})} for k, v in SECTION_PRICES.items()}
+
+
 def init_db() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
     with db() as c:
@@ -314,6 +343,7 @@ def init_db() -> None:
         migrate(c)
         seed(c)
         seed_centers(c)
+        migrate_prices(c)
         apply_account_policy(c)
 
 
@@ -619,7 +649,9 @@ def mock_public(m: sqlite3.Row) -> dict:
     starts, ends, res = parse_ts(d["starts_at"]), parse_ts(d["ends_at"]), parse_ts(d["results_at"])
     d["state"] = "upcoming" if n < starts else ("open" if n <= ends else ("waiting_results" if n < res else "results"))
     d["kind_label"] = exams.KIND_LABEL.get(d["kind"], d["kind"])
-    d["duration"] = exams.duration_for(d["kind"])
+    d["part"] = d.get("part") or "full"
+    d["part_label"] = exams.PART_LABEL[d["part"]] if d["kind"] in ("ielts", "cefr") else ""
+    d["duration"] = exams.duration_for(d["kind"], part=d["part"])
     d["subjects"] = mock_subjects(d)
     return d
 
@@ -644,6 +676,7 @@ def overview():
             "attempts": c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted'").fetchone()[0],
         }
         return {"plans": plan_rows(c), "mocks": mocks, "formats": exams.formats(c), "stats": stats,
+                "section_prices": section_prices(c),
                 "demo": demo_enabled(),
                 "now": ts(now())}
 
@@ -741,7 +774,7 @@ def recompute_with_writing(c, attempt_id: int) -> None:
                    attempt_id))
     else:
         wscore = sum(score_of(ws.get(t["key"])) for t in tasks) / len(tasks)
-        share = exams.CEFR_WRITING_SHARE
+        share = 1.0 if (a["part"] or "full") == "writing" else exams.CEFR_WRITING_SHARE   # faqat Writing — 100 %
         overall = round((a["mcq_percent"] or 0) * (1 - share) + wscore * share, 1)
         breakdown.append({"name": "Writing", "subject": exams.CEFR_SUBJECT, "section": "writing",
                           "auto": not checked, "weight": 0, "correct": None, "total": None,
@@ -945,6 +978,7 @@ def writing_out(w) -> dict:
 def attempt_payload(c, a, viewer: dict) -> dict:
     base = {k: a[k] for k in ("id", "kind", "title", "status", "started_at", "deadline", "submitted_at",
                               "mock_id", "pair", "subject", "user_id")}
+    base["part"] = a["part"] or "full"
     base["server_now"] = ts(now())
     variant = json.loads(a["variant"] or "{}")
     perm = variant.get("perm", {})
@@ -1013,6 +1047,7 @@ class StartIn(BaseModel):
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
+    part: Literal["full", "listening", "reading", "writing"] = "full"
 
 
 @app.post("/api/attempts/start")
@@ -1020,7 +1055,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
     with db() as c:
         ensure_subscribed(c, u)
         finalize_expired(c)
-        kind, pair, subject, mock_id, title, source = x.kind, x.pair, x.subject, None, None, None
+        kind, pair, subject, mock_id, title, source, part = x.kind, x.pair, x.subject, None, None, None, x.part
         if x.mock_id:
             m = c.execute("SELECT * FROM mocks WHERE id=?", (x.mock_id,)).fetchone()
             if not m:
@@ -1041,34 +1076,38 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             if done:
                 return attempt_payload(c, c.execute("SELECT * FROM attempts WHERE id=?", (done["id"],)).fetchone(), u)
             kind, pair, subject, mock_id, title = m["kind"], m["pair"], m["subject"], m["id"], m["title"]
-            source = m["source"] or None
+            source, part = m["source"] or None, m["part"] or "full"
         if not kind:
             raise HTTPException(422, "Imtihon turini tanlang")
+        if kind not in ("ielts", "cefr"):
+            part = "full"
         if not mock_id:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
                 """SELECT * FROM attempts WHERE user_id=? AND status='in_progress' AND mock_id IS NULL
-                   AND kind=? AND IFNULL(pair,'')=IFNULL(?,'') AND IFNULL(subject,'')=IFNULL(?,'')""",
-                (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None),
+                   AND kind=? AND IFNULL(pair,'')=IFNULL(?,'') AND IFNULL(subject,'')=IFNULL(?,'')
+                   AND IFNULL(part,'full')=?""",
+                (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, part),
             ).fetchone()
             if open_a:
                 return attempt_payload(c, open_a, u)
         try:
-            blocks = exams.build_blocks(c, kind, pair, subject, source)
+            blocks = exams.build_blocks(c, kind, pair, subject, source, part)
         except ValueError as e:
             raise HTTPException(400, str(e))
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
-        tasks = new_writing_tasks(kind, subject)
+        tasks = new_writing_tasks(kind, subject) if part in ("full", "writing") else []
         start = now()
-        deadline = start + timedelta(minutes=exams.duration_for(kind, blocks))
+        deadline = start + timedelta(minutes=exams.duration_for(kind, blocks, part))
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
-               variant,writing_tasks) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+               variant,writing_tasks,part) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, mock_id,
-             title or exams.title_for(kind, pair, subject), json.dumps(blocks), ts(start), ts(deadline),
+             title or exams.title_for(kind, pair, subject, part), json.dumps(blocks), ts(start), ts(deadline),
              tasks[0]["prompt"] if tasks else None,
-             json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None),
+             json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None,
+             part),
         )
         a = c.execute("SELECT * FROM attempts WHERE id=?", (cur.lastrowid,)).fetchone()
         return attempt_payload(c, a, u)
@@ -1259,6 +1298,7 @@ class MockIn(BaseModel):
     price: int = Field(default=0, ge=0, le=100_000_000)
     location: str = Field(default="Onlayn", max_length=120)
     source: str = Field(default="", max_length=120)
+    part: Literal["full", "listening", "reading", "writing"] = "full"
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
@@ -1290,17 +1330,20 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
     with db() as c:
         if x.kind == "dtm" and (not x.pair or "|" not in x.pair or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
-        if x.kind == "ielts" and not exams.ielts_available(c):
+        part = x.part if x.kind in ("ielts", "cefr") else "full"
+        if x.kind == "ielts" and part == "full" and not exams.ielts_available(c):
             raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
+        if part in ("listening", "reading") and not exams.passage_counts(c).get(part):
+            raise HTTPException(422, f"{exams.PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
         if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
             raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
         cur = c.execute(
-            """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at,center_id)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at,center_id,part)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None,
              x.subject if x.kind == "subject" else ((x.subject if x.subject in exams.IELTS_MODULES else "academic")
                                                     if x.kind == "ielts" else None),
-             s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u)),
+             s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u), part),
         )
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
 
@@ -1882,6 +1925,23 @@ class PlanIn(BaseModel):
     period: str = Field(default="", max_length=40)
     features: list[str] = Field(default=[], max_length=12)
     highlight: bool = False
+
+
+class SectionPricesIn(BaseModel):
+    prices: dict[str, dict[str, int]]
+
+
+@app.put("/api/teacher/section_prices")
+def set_section_prices(x: SectionPricesIn, u: dict = Depends(dev_only)):
+    clean = {}
+    for kind, parts in x.prices.items():
+        if kind not in SECTION_PRICES:
+            continue
+        clean[kind] = {p: int(v) for p, v in parts.items() if p in SECTION_PRICES[kind] and 0 <= int(v) <= 100_000_000}
+    with db() as c:
+        c.execute("INSERT INTO meta(key,value) VALUES('section_prices',?) "
+                  "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(clean),))
+        return {"section_prices": section_prices(c), "message": "Bo‘lim narxlari saqlandi"}
 
 
 @app.put("/api/teacher/plans/{plan_id}")
