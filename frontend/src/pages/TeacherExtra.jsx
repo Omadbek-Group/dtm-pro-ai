@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio } from 'lucide-react';
-import { call, post, del } from '../api';
+import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2 } from 'lucide-react';
+import { call, post, put, del } from '../api';
 import { Badge, Bar, Empty, fmtDate, RichText } from '../ui';
 import { useLoad } from './Student';
 
@@ -78,15 +78,91 @@ export function TeacherLive({ openAttempt }) {
   );
 }
 
-/* ───────────── Bosh admin: fan o‘qituvchilari ───────────── */
+/* ───────────── Dasturchi: o‘quv markazlari va ularning adminlari ───────────── */
+function CentersDev({ d, reload, notify }) {
+  const blank = { name: '', city: '', admin_name: '', admin_username: '', admin_password: '', admin_phone: '' };
+  const [f, setF] = useState(blank);
+  const [addFor, setAddFor] = useState(null);
+  const [af, setAf] = useState({ admin_name: '', admin_username: '', admin_password: '', admin_phone: '' });
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const create = async (e) => {
+    e.preventDefault();
+    try { const r = await post('/admin/centers', f); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
+  };
+  const addAdmin = async (e) => {
+    e.preventDefault();
+    try { const r = await post(`/admin/centers/${addFor.id}/admins`, af); notify(r.message); setAddFor(null); reload(); } catch (er) { notify(er.message, true); }
+  };
+  const remove = async (c) => {
+    if (!window.confirm(`«${c.name}» o‘quv markazi va uning admin/o‘qituvchi akkauntlari o‘chirilsinmi?`)) return;
+    try { await del(`/admin/centers/${c.id}`); notify('Markaz o‘chirildi'); reload(); } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <>
+      <div className="panel">
+        <h3><Building2 size={17} /> O‘quv markazlari</h3>
+        <p className="muted">Siz — dasturchi. Markazni ochib, uning bosh admini uchun login va parol berasiz. Markaz admini o‘z fan o‘qituvchilarini ochadi; o‘quvchilar ro‘yxatdan o‘tgach markazini, fanini va o‘qituvchisini tanlaydi. Har bir markaz faqat o‘z o‘quvchilari va natijalarini ko‘radi.</p>
+        {d.centers.length ? (
+          <div className="tablewrap">
+            <table className="table">
+              <thead><tr><th>#</th><th>Markaz</th><th>Bosh admin(lar)</th><th>O‘qituvchilar</th><th>O‘quvchilar</th><th></th></tr></thead>
+              <tbody>
+                {d.centers.map((c, i) => (
+                  <tr key={c.id}>
+                    <td>{i + 1}</td>
+                    <td><b>{c.name}</b>{c.city && <><br /><small className="muted">{c.city}</small></>}</td>
+                    <td>{c.admins || <span className="muted">admin yo‘q</span>}</td>
+                    <td>{c.teachers}</td><td>{c.students}</td>
+                    <td className="nowrap">
+                      <button className="ghost sm" onClick={() => { setAddFor(c); setAf({ admin_name: '', admin_username: '', admin_password: '', admin_phone: '' }); }}>+ Admin</button>
+                      <button className="iconbtn" title="Markazni o‘chirish" onClick={() => remove(c)}><Trash2 size={15} /></button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <Empty>Markaz yo‘q.</Empty>}
+      </div>
+      <form className="form panel" onSubmit={create}>
+        <h3><Building2 size={17} /> Yangi o‘quv markazini ochish</h3>
+        <div className="row3">
+          <label>Markaz nomi<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Ilm markazi" /></label>
+          <label>Shahar / tuman<input value={f.city} onChange={set('city')} placeholder="Toshkent" /></label>
+          <label>Admin telefoni<input value={f.admin_phone} onChange={set('admin_phone')} /></label>
+        </div>
+        <div className="row3">
+          <label>Bosh admin F.I.Sh<input required minLength={2} value={f.admin_name} onChange={set('admin_name')} /></label>
+          <label>Admin logini<input required minLength={3} value={f.admin_username} onChange={set('admin_username')} placeholder="ilm_admin" /></label>
+          <label>Admin paroli (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={f.admin_password} onChange={set('admin_password')} /></label>
+        </div>
+        <div className="row3"><div className="formend"><button className="primary">Markazni ochish</button></div></div>
+      </form>
+      {addFor && (
+        <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && setAddFor(null)}>
+          <form className="modal form" onSubmit={addAdmin}>
+            <h2>«{addFor.name}» uchun bosh admin</h2>
+            <label>F.I.Sh<input required minLength={2} value={af.admin_name} onChange={(e) => setAf({ ...af, admin_name: e.target.value })} /></label>
+            <label>Login<input required minLength={3} value={af.admin_username} onChange={(e) => setAf({ ...af, admin_username: e.target.value })} /></label>
+            <label>Parol (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={af.admin_password} onChange={(e) => setAf({ ...af, admin_password: e.target.value })} /></label>
+            <label>Telefon<input value={af.admin_phone} onChange={(e) => setAf({ ...af, admin_phone: e.target.value })} /></label>
+            <div className="modalbtns"><button type="button" className="ghost" onClick={() => setAddFor(null)}>Bekor qilish</button><button className="primary">Qo‘shish</button></div>
+          </form>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ───────────── Bosh admin (dasturchi yoki markaz admini): fan o‘qituvchilari ───────────── */
 export function TeachersAdmin({ notify }) {
   const [d, reload] = useLoad(() => call('/admin/teachers'));
-  const blank = { name: '', username: '', password: '', subject: 'Kimyo', phone: '' };
+  const blank = { name: '', username: '', password: '', subject: 'Kimyo', phone: '', center_id: '' };
   const [f, setF] = useState(blank);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const create = async (e) => {
     e.preventDefault();
-    try { const r = await post('/admin/teachers', f); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
+    try { const r = await post('/admin/teachers', { ...f, center_id: f.center_id ? Number(f.center_id) : null }); notify(r.message); setF(blank); reload(); } catch (er) { notify(er.message, true); }
   };
   const reset = async (t) => {
     const pw = window.prompt(`${t.name} uchun yangi parol (kamida 8 belgi):`);
@@ -94,12 +170,19 @@ export function TeachersAdmin({ notify }) {
     try { const r = await post(`/admin/teachers/${t.id}/password`, { password: pw }); notify(r.message); } catch (er) { notify(er.message, true); }
   };
   const remove = async (t) => {
-    if (!window.confirm(`${t.name} (${t.subject}) o‘chirilsinmi? Uning savollari bazada qoladi.`)) return;
-    try { await del(`/admin/teachers/${t.id}`); notify('O‘qituvchi o‘chirildi.'); reload(); } catch (er) { notify(er.message, true); }
+    if (!window.confirm(`${t.name} (${t.role_label}) o‘chirilsinmi? Uning savollari bazada qoladi.`)) return;
+    try { await del(`/admin/teachers/${t.id}`); notify('Akkaunt o‘chirildi.'); reload(); } catch (er) { notify(er.message, true); }
   };
+  const setCenter = async (t, cid) => {
+    try { const r = await put(`/admin/teachers/${t.id}/center`, { center_id: Number(cid) }); notify(r.message); reload(); } catch (er) { notify(er.message, true); }
+  };
+  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  const myCenter = d.centers.find((c) => c.id === d.my_center);
   return (
     <>
-      <p className="muted">Har bir fan o‘qituvchisi faqat o‘z fani: savollari, natijalari (o‘sha fan bloki bor imtihonlar), yozma ishlari va «Fan mock»larini ko‘radi. Bosh administrator hammasini ko‘radi, to‘lov va narxlarni boshqaradi.</p>
+      {d.is_dev ? <CentersDev d={d} reload={reload} notify={notify} /> : (
+        <div className="info slim"><div><b><Building2 size={16} /> {myCenter?.name}</b><p>Siz shu markazning bosh adminisiz. Siz ochgan o‘qituvchilar va shu markazni tanlagan o‘quvchilar faqat sizga ko‘rinadi.</p></div></div>
+      )}
       <form className="form panel" onSubmit={create}>
         <h3><UserPlus size={17} /> Yangi fan o‘qituvchisi</h3>
         <div className="row3">
@@ -108,30 +191,45 @@ export function TeachersAdmin({ notify }) {
           <label>Parol (kamida 8 belgi)<input required minLength={8} type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></label>
         </div>
         <div className="row3">
-          <label>Fan<select value={f.subject} onChange={set('subject')}>{(d?.subjects || ['Kimyo', 'Biologiya']).map((s) => <option key={s}>{s}</option>)}</select></label>
+          <label>Fan<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
           <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
-          <div className="formend"><button className="primary">Qo‘shish</button></div>
+          {d.is_dev ? (
+            <label>O‘quv markazi<select required value={f.center_id} onChange={set('center_id')}>
+              <option value="">— tanlang —</option>
+              {d.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select></label>
+          ) : <label>O‘quv markazi<input disabled value={myCenter?.name || ''} /></label>}
         </div>
+        <div className="row3"><div className="formend"><button className="primary">Qo‘shish</button></div></div>
       </form>
       <div className="panel">
-        {d?.teachers?.length ? (
+        {d.teachers.length ? (
           <div className="tablewrap">
             <table className="table">
-              <thead><tr><th>O‘qituvchi</th><th>Fan / rol</th><th>Savollar</th><th>Natijalar</th><th>Qo‘shilgan</th><th></th></tr></thead>
+              <thead><tr><th>Xodim</th><th>Fan / rol</th><th>O‘quv markazi</th><th>O‘quvchilari</th><th>Savollar</th><th>Natijalar</th><th>Qo‘shilgan</th><th></th></tr></thead>
               <tbody>
-                {d.teachers.map((t) => (
-                  <tr key={t.id}>
-                    <td><b>{t.name}</b><br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
-                    <td>{t.is_admin ? <Badge color="indigo">Bosh administrator</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
-                    <td>{t.is_admin ? 'hammasi' : t.questions}</td>
-                    <td>{t.is_admin ? 'hammasi' : t.results}</td>
-                    <td>{fmtDate(t.created_at)}</td>
-                    <td className="nowrap">{!t.is_admin && <>
-                      <button className="iconbtn" title="Parolni tiklash" onClick={() => reset(t)}><KeyRound size={15} /></button>
-                      <button className="iconbtn" title="O‘chirish" onClick={() => remove(t)}><Trash2 size={15} /></button>
-                    </>}</td>
-                  </tr>
-                ))}
+                {d.teachers.map((t) => {
+                  const dev = t.is_admin && !t.center_id;
+                  const canEdit = !t.me && !dev && (d.is_dev || !t.is_admin);
+                  return (
+                    <tr key={t.id}>
+                      <td><b>{t.name}</b>{t.me && ' (siz)'}<br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
+                      <td>{t.is_admin ? <Badge color={dev ? 'indigo' : 'amber'}>{t.role_label}</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
+                      <td>{dev ? 'hammasi' : d.is_dev && !t.is_admin ? (
+                        <select className="smallselect" value={t.center_id || ''} onChange={(e) => setCenter(t, e.target.value)}>
+                          {d.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                        </select>) : (t.center_name || '—')}</td>
+                      <td>{t.is_admin ? '—' : t.students}</td>
+                      <td>{t.is_admin ? '—' : t.questions}</td>
+                      <td>{t.is_admin ? '—' : t.results}</td>
+                      <td>{fmtDate(t.created_at)}</td>
+                      <td className="nowrap">{canEdit && <>
+                        <button className="iconbtn" title="Parolni tiklash" onClick={() => reset(t)}><KeyRound size={15} /></button>
+                        <button className="iconbtn" title="O‘chirish" onClick={() => remove(t)}><Trash2 size={15} /></button>
+                      </>}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
+  Building2, BookOpen, UserCheck, SlidersHorizontal,
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
-import { call, post } from '../api';
+import { call, post, put } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
@@ -19,6 +20,84 @@ export function PairSelect({ pairs, value, onChange }) {
   );
 }
 
+const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
+const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
+
+/* O‘quvchi: o‘quv markazi → fan → o‘qituvchi tanlovi */
+export function ChoiceModal({ user, onSaved, onClose }) {
+  const [d, setD] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [f, setF] = useState({ center_id: user.center_id || '', subject: user.study_subject || '', teacher_id: user.teacher_id || '' });
+  useEffect(() => {
+    call('/choices').then((x) => {
+      setD(x);
+      setF((cur) => (cur.center_id || !x.centers.length ? cur : { ...cur, center_id: String(x.centers[0].id) }));
+    }).catch((e) => setErr(e.message));
+  }, []);
+  const teachers = (d?.teachers || []).filter((t) => t.subject === f.subject && t.center_id === Number(f.center_id));
+  useEffect(() => { if (f.teacher_id && d && !teachers.some((t) => t.id === Number(f.teacher_id))) setF((x) => ({ ...x, teacher_id: '' })); }, [f.subject, f.center_id, d]); // eslint-disable-line react-hooks/exhaustive-deps
+  const save = async (e) => {
+    e.preventDefault();
+    if (!f.center_id) { setErr('O‘quv markazini tanlang'); return; }
+    if (!f.subject) { setErr('Fanni tanlang'); return; }
+    setBusy(true); setErr('');
+    try {
+      const r = await put('/me/choice', { subject: f.subject, center_id: Number(f.center_id), teacher_id: f.teacher_id ? Number(f.teacher_id) : null });
+      onSaved(r.user, r.message);
+    } catch (er) { setErr(er.message); }
+    setBusy(false);
+  };
+  return (
+    <div className="modalbg">
+      <form className="modal choicemodal" onSubmit={save}>
+        <h2>{user.needs_setup ? 'Xush kelibsiz! Keling, sozlab olamiz' : 'Fan, markaz va o‘qituvchi'}</h2>
+        <p className="muted">Tanlovingizga qarab imtihonlar, mocklar va yozma ishlar sizning faningiz bo‘yicha ko‘rsatiladi. Tanlagan o‘qituvchingiz natijalaringizni ko‘radi va yozma ishlaringizni tekshiradi.</p>
+        {!d && !err && <p className="muted">Yuklanmoqda…</p>}
+        {d && (
+          <div className="form">
+            <label><span className="lbl"><Building2 size={15} /> 1. O‘qiyotgan o‘quv markazim</span></label>
+            <div className="subjpick">
+              {d.centers.map((c) => (
+                <button type="button" key={c.id} className={String(f.center_id) === String(c.id) ? 'on' : ''} onClick={() => setF({ ...f, center_id: String(c.id) })}>{c.name}{c.city ? ' · ' + c.city : ''}</button>
+              ))}
+            </div>
+            <label><span className="lbl"><BookOpen size={15} /> 2. Asosiy fanim</span></label>
+            <div className="subjpick">
+              {d.subjects.map((s) => (
+                <button type="button" key={s.value} className={f.subject === s.value ? 'on' : ''} onClick={() => setF({ ...f, subject: s.value })}>{s.label}</button>
+              ))}
+            </div>
+            <label><span className="lbl"><UserCheck size={15} /> 3. O‘qituvchim</span>
+              <select value={f.teacher_id} onChange={(e) => setF({ ...f, teacher_id: e.target.value })} disabled={!f.subject}>
+                <option value="">{!f.subject ? 'avval fanni tanlang' : teachers.length ? '— o‘qituvchisiz —' : 'bu fan bo‘yicha o‘qituvchi hali yo‘q'}</option>
+                {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}{t.center_name ? ' · ' + t.center_name : ''}</option>)}
+              </select></label>
+          </div>
+        )}
+        {err && <p className="error">{err}</p>}
+        <div className="modalbtns">
+          {!user.needs_setup && <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>}
+          <button className="primary" disabled={busy || !d}>{busy ? 'Saqlanmoqda…' : 'Saqlash va davom etish'}</button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/* «Mening fanim» / «Hammasi» filtri */
+function SubjectFilter({ user, all, setAll }) {
+  if (!user?.study_subject) return null;
+  return (
+    <div className="subjfilter">
+      <SlidersHorizontal size={15} />
+      <button className={!all ? 'on' : ''} onClick={() => setAll(false)}>{subjLabel(user.study_subject)} bo‘yicha</button>
+      <button className={all ? 'on' : ''} onClick={() => setAll(true)}>Hammasi</button>
+    </div>
+  );
+}
+const mockMatches = (m, subj) => !subj || (m.subjects || []).includes(subj);
+
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
@@ -28,11 +107,11 @@ export function useLoad(fn, deps = []) {
   return [data, reload, err];
 }
 
-export function StudentHome({ user, nav }) {
+export function StudentHome({ user, nav, onChoose }) {
   const [sum] = useLoad(() => call('/me/summary'));
   const [mocks] = useLoad(() => call('/mocks'));
   const [rasch] = useLoad(() => call('/rasch/me'));
-  const open = (mocks || []).filter((m) => m.state === 'open' || m.state === 'upcoming').slice(0, 3);
+  const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user.study_subject)).slice(0, 3);
 
   return (
     <>
@@ -40,7 +119,9 @@ export function StudentHome({ user, nav }) {
         <div>
           <span className="pill">SALOM, {user.name.split(' ')[0].toUpperCase()}!</span>
           <h1>Bugun bir qadam<br /><em>oldinga.</em></h1>
-          <p>DTM mock, CEFR yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.</p>
+          <p>{user.study_subject
+            ? `${subjLabel(user.study_subject)} bo‘yicha imtihonlar va mocklar siz uchun tanlab ko‘rsatiladi. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.`
+            : 'DTM mock, CEFR yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.'}</p>
           <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash →</button>
         </div>
         <div className="heroart">
@@ -50,6 +131,13 @@ export function StudentHome({ user, nav }) {
           <div className="float f2">A1 → C1</div>
         </div>
       </section>
+
+      <div className="mysetup">
+        <div><BookOpen size={18} /><span>Fanim</span><b>{user.study_subject ? subjLabel(user.study_subject) : 'tanlanmagan'}</b></div>
+        <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || '—'}</b></div>
+        <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || '—'}</b></div>
+        <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
+      </div>
 
       <div className="stats">
         <Stat icon={ClipboardList} label="Topshirilgan imtihonlar" value={sum?.attempts ?? '…'} />
@@ -97,19 +185,35 @@ export function StudentHome({ user, nav }) {
   );
 }
 
-export function ExamsPage({ startExam }) {
+export function ExamsPage({ startExam, user }) {
   const [f] = useLoad(() => call('/formats'));
   const [pair, setPair] = useState('Kimyo|Biologiya');
+  const [all, setAll] = useState(false);
+  const subj = all ? '' : (user?.study_subject || '');
+  useEffect(() => {
+    if (!f || !user?.study_subject) return;
+    const s = user.study_subject;
+    const best = f.dtm.pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === s)
+      || f.dtm.pairs.find((p) => p.available && p.value.split('|').includes(s));
+    if (best) setPair(best.value);
+  }, [f, user?.study_subject]);
   const [module, setModule] = useState('academic');
   const [busy, setBusy] = useState('');
   const go = async (body, key) => { setBusy(key); await startExam(body); setBusy(''); };
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
+  const isEng = !subj || subj === 'Ingliz tili';
+  const showDtm = !subj || MANDATORY.includes(subj) || f.dtm.pairs.some((p) => p.value.split('|').includes(subj));
+  const subjMocks = f.subject.subjects.filter((s) => !subj || s.value === subj);
   return (
     <>
+      <SubjectFilter user={user} all={all} setAll={setAll} />
       <p className="muted">Amaliy rejim — bepul, cheklanmagan, natija va xatolar tahlili darhol ko‘rinadi. Rejalashtirilgan (reytingli) mocklar “Mock imtihonlar” bo‘limida.</p>
+      {subj && !isEng && !subjMocks.length && (
+        <div className="info slim"><div><b>{subjLabel(subj)} bo‘yicha alohida fan mocki hali tayyor emas</b><p>Hozircha DTM mockda shu fan qatnashgan yo‘nalishni tanlang. O‘qituvchingiz savollarni yuklashi bilan fan mocki shu yerda paydo bo‘ladi.</p></div></div>
+      )}
       <div className="examgrid">
-        <div className="examcard wide2">
+        {showDtm && <div className="examcard wide2">
           <div className="featureicon purple"><ClipboardList /></div>
           <div className="ecbody">
             <h3>DTM mock imtihoni</h3>
@@ -123,9 +227,9 @@ export function ExamsPage({ startExam }) {
             <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
           </div>
           <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {busy === 'dtm' ? 'Tayyorlanmoqda…' : 'Boshlash'}</button>
-        </div>
+        </div>}
 
-        {f.ielts && (
+        {f.ielts && isEng && (
           <div className="examcard">
             <div className="featureicon purple"><Globe2 /></div>
             <div className="ecbody">
@@ -142,7 +246,7 @@ export function ExamsPage({ startExam }) {
           </div>
         )}
 
-        <div className="examcard">
+        {isEng && <div className="examcard">
           <div className="featureicon teal"><Languages /></div>
           <div className="ecbody">
             <h3>CEFR mock · Ingliz tili</h3>
@@ -150,9 +254,9 @@ export function ExamsPage({ startExam }) {
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
           </div>
           <button className="primary" disabled={!!busy || !f.cefr.available} onClick={() => go({ kind: 'cefr' }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
-        </div>
+        </div>}
 
-        {f.subject.subjects.map((s) => (
+        {subjMocks.map((s) => (
           <div className="examcard" key={s.value}>
             <div className={'featureicon ' + (s.value === 'Kimyo' ? 'orange' : s.value === 'Biologiya' ? 'green' : 'purple')}>{s.value === 'Kimyo' ? <FlaskConical /> : s.value === 'Biologiya' ? <Dna /> : <ClipboardList />}</div>
             <div className="ecbody">
@@ -204,18 +308,21 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
   );
 }
 
-export function StudentMocks({ startExam, openAttempt, notify }) {
+export function StudentMocks({ startExam, openAttempt, notify, user }) {
   const [mocks, reload] = useLoad(() => call('/mocks'));
   const [rank, setRank] = useState(null);
+  const [all, setAll] = useState(false);
   const register = async (m) => {
     try { notify((await post(`/mocks/${m.id}/register`)).message); reload(); } catch (e) { notify(e.message, true); }
   };
   if (!mocks) return <p className="muted">Yuklanmoqda…</p>;
   return (
     <>
+      <SubjectFilter user={user} all={all} setAll={setAll} />
       <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
+      {!mocks.some((m) => all || mockMatches(m, user?.study_subject)) && <Empty>Faningiz bo‘yicha rejalashtirilgan mock hozircha yo‘q. «Hammasi» tugmasi bilan barcha mocklarni ko‘ring.</Empty>}
       <div className="mocklist">
-        {mocks.map((m) => {
+        {mocks.filter((m) => all || mockMatches(m, user?.study_subject)).map((m) => {
           const done = m.attempt?.status === 'submitted';
           const inprog = m.attempt?.status === 'in_progress';
           return (
@@ -353,9 +460,10 @@ function RichTextBox({ text }) {
   return <div className="taskprompt">{text}</div>;
 }
 
-export function StudentWritings({ notify }) {
+export function StudentWritings({ notify, user }) {
   const [list, reload] = useLoad(() => call('/writings'));
-  const [f, setF] = useState({ subject: SUBJECTS[0][0], title: '', body: '' });
+  const mySubj = SUBJECTS.find(([v]) => v === user?.study_subject)?.[0];
+  const [f, setF] = useState({ subject: mySubj || SUBJECTS[0][0], title: '', body: '' });
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState(null);
@@ -378,7 +486,7 @@ export function StudentWritings({ notify }) {
   };
   return (
     <>
-      <WritingPractice notify={notify} onSent={reload} />
+      {(!user?.study_subject || user.study_subject === 'Ingliz tili') && <WritingPractice notify={notify} onSent={reload} />}
       <div className="panel">
         <h3>Yozma ish topshirish (istalgan fan)</h3>
         <p className="muted">Insho, esse yoki masala yechimini shu yerga yozing <b>yoki</b> fayl yuklang: Word (.docx), PDF, .txt yoki qo‘lda yozilgan ishning surati (JPG/PNG). Yozilgan matn darhol avtomatik baholanadi (taxminiy), so‘ng o‘qituvchi tekshirib yakuniy ball qo‘yadi.</p>

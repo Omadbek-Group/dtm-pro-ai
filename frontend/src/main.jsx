@@ -2,14 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
-import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage } from './pages/Student';
+import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin } from './pages/TeacherExtra';
 
@@ -34,8 +34,9 @@ const TEACHER_NAV = [
 ];
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans']);
 const teacherNav = (u) => TEACHER_NAV
-  .filter(([id]) => u.is_admin || !ADMIN_ONLY.has(id))
-  .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I] : [id, t, I]));
+  .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
+  .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I]
+    : id === 't_teachers' && u.is_dev ? [id, 'Markazlar va xodimlar', I] : [id, t, I]));
 const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
 TITLES.home = 'Umumiy ko‘rinish';
 
@@ -76,6 +77,7 @@ function PasswordModal({ onClose, notify }) {
 
 function App() {
   const [pwOpen, setPwOpen] = useState(false);
+  const [choiceOpen, setChoiceOpen] = useState(false);
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(!!getToken());
   const [page, setPage] = useState('home');
@@ -182,7 +184,7 @@ function App() {
         </div>
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
-          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_admin ? 'Bosh administrator' : `${user.subject} o‘qituvchisi`) : `O‘quvchi${user.group_name ? ' · ' + user.group_name : ''}`}</small></div>
+          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + (user.study_subject === 'Tarix' ? 'O‘zbekiston tarixi' : user.study_subject) : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
         </div>
         <div className="navlabel">ASOSIY MENYU</div>
         {NAV.map(([id, label, Icon]) => (
@@ -191,6 +193,7 @@ function App() {
           </button>
         ))}
         <div className="sidebottom">
+          {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><BookOpen size={18} />Fan va o‘qituvchi</button>}
           <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
           <div className="help"><Brain /><b>Bilim sari yo‘l</b><small>Har kuni oz-ozdan — natija albatta keladi.</small></div>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
@@ -198,6 +201,10 @@ function App() {
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} />}
+      {user.role === 'student' && (user.needs_setup || choiceOpen) && (
+        <ChoiceModal user={user} onClose={() => setChoiceOpen(false)}
+          onSaved={(u, msg) => { setUser(u); setChoiceOpen(false); notify(msg); }} />
+      )}
 
       <main className="main">
         <header>
@@ -205,7 +212,7 @@ function App() {
             <button className="iconbtn burger" onClick={() => setMenu(!menu)} aria-label="Menyu"><Menu size={20} /></button>
             <div>
               <span className="eyebrow">{user.role === 'teacher' ? 'O‘QITUVCHI PANELI' : 'DTM TAYYORGARLIK PLATFORMASI'}</span>
-              <h2>{result ? 'Natija tahlili' : TITLES[page]}</h2>
+              <h2>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
             </div>
           </div>
           <div className="headeruser"><span className="live" /> Tizim faol<div className="avatar small">{user.name[0]}</div></div>
@@ -223,11 +230,11 @@ function App() {
           <ResultView result={result} onBack={() => { setResult(null); if (user.role === 'student') setPage('results'); }} />
         ) : (
           <>
-            {page === 'home' && <StudentHome user={user} nav={nav} />}
-            {page === 'exams' && <ExamsPage startExam={startExam} />}
-            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} />}
+            {page === 'home' && <StudentHome user={user} nav={nav} onChoose={() => setChoiceOpen(true)} />}
+            {page === 'exams' && <ExamsPage startExam={startExam} user={user} />}
+            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} />}
             {page === 'results' && <MyResults openAttempt={openAttempt} resume={openAttempt} />}
-            {page === 'writing' && <StudentWritings notify={notify} />}
+            {page === 'writing' && <StudentWritings notify={notify} user={user} />}
             {page === 'pricing' && <PricingPage />}
 
             {page === 't_home' && <TeacherHome nav={nav} user={user} />}

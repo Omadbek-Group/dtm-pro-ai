@@ -166,3 +166,16 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 - «Yozma ishlar» → «Writing mashqi»: IELTS Task 1 (Academic/General), Task 2 yoki CEFR topshirig‘i, taymer va so‘z hisoblagich.
 - Topshirilgach darhol taxminiy band/ball va maslahatlar; o‘qituvchi band (0–9) yoki ball qo‘yadi.
+
+## O‘quv markazlari: dasturchi → markaz admini → o‘qituvchi → o‘quvchi
+
+- **Dasturchi** — `ADMIN_PASSWORD` bilan ochiladigan akkaunt (markazsiz). U barcha markazlarni ko‘radi,
+  «Markazlar va xodimlar» bo‘limida yangi o‘quv markazini ochadi va uning **bosh admini** uchun login-parol beradi.
+  Tariflarni ham faqat dasturchi o‘zgartiradi.
+- Birinchi markaz — **Saminov school** (avtomatik yaratiladi; avvalgi fan o‘qituvchilari va mocklar unga biriktirilgan).
+- **Markaz admini** faqat o‘z markazini ko‘radi: o‘z fan o‘qituvchilarini ochadi, o‘z o‘quvchilari natijalari,
+  yozma ishlari, mock to‘lovlari va jonli kuzatuvi. Boshqa markaz ma’lumotlari ko‘rinmaydi.
+- **O‘quvchi** birinchi kirganda (Google orqali ham) majburiy tanlaydi: o‘quv markazi (ro‘yxatda Saminov school birinchi)
+  → asosiy fan → shu markazdagi shu fan o‘qituvchisi. Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
+- Markaz yaratgan mock faqat shu markaz o‘quvchilariga ko‘rinadi. Umumiy savollar bazasini faqat dasturchi o‘chiradi;
+  markaz xodimlari o‘zlari qo‘shgan savollarni boshqaradi.

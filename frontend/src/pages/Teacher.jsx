@@ -474,11 +474,13 @@ export function StudentsList() {
       {rows.length ? (
         <div className="tablewrap">
           <table className="table">
-            <thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th></tr></thead>
+            <thead><tr><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td><b>{r.name}</b><br /><small className="muted">{r.username}</small></td>
+                  <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted">{r.username}</small></td>
+                  <td>{r.study_subject || <span className="muted">tanlanmagan</span>}{r.teacher_name && <><br /><small className="muted">{r.teacher_name}</small></>}</td>
+                  <td>{r.center_name || '—'}</td>
                   <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
                   <td>{r.last ? fmtDate(r.last) : <span className="muted"><Activity size={13} /> hali yo‘q</span>}</td>

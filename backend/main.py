@@ -120,6 +120,8 @@ CREATE TABLE IF NOT EXISTS passages(
     id INTEGER PRIMARY KEY, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS centers(
+    id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, city TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS question_stats(
     qid INTEGER PRIMARY KEY, n INTEGER DEFAULT 0, ok INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS plans(
@@ -210,6 +212,19 @@ def demo_enabled() -> bool:
     return os.environ.get("DEMO_ACCOUNTS", "1").strip() not in ("0", "false", "no")
 
 
+def seed_centers(c: sqlite3.Connection) -> None:
+    """Birinchi o‘quv markazi — Saminov school. Bir marta: markazsiz fan o‘qituvchilari va mocklar unga biriktiriladi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='seed_centers'").fetchone():
+        return
+    row = c.execute("SELECT id FROM centers ORDER BY id LIMIT 1").fetchone()
+    cid = row["id"] if row else c.execute("INSERT INTO centers(name,city,created_at) VALUES(?,?,?)",
+                                          (FIRST_CENTER, "", ts(now()))).lastrowid
+    c.execute("UPDATE users SET center_id=? WHERE role='teacher' AND IFNULL(subject,'')<>'' AND center_id IS NULL", (cid,))
+    c.execute("UPDATE mocks SET center_id=? WHERE center_id IS NULL", (cid,))
+    c.execute("UPDATE users SET center_id=? WHERE username='student' AND role='student' AND center_id IS NULL", (cid,))
+    c.execute("INSERT INTO meta(key,value) VALUES('seed_centers', ?)", (ts(now()),))
+
+
 def apply_account_policy(c: sqlite3.Connection) -> None:
     """
     Ishga tushishda akkaunt xavfsizligini qo‘llaydi:
@@ -225,8 +240,9 @@ def apply_account_policy(c: sqlite3.Connection) -> None:
             c.execute(
                 "INSERT INTO users(username,password_hash,name,role,created_at) VALUES(?,?,?,?,?)",
                 (admin_user, hash_pw(admin_pw), "Administrator", "teacher", ts(now())))
-        elif row["role"] != "teacher" or (row["subject"] or "") or not check_pw(admin_pw, row["password_hash"]):
-            c.execute("UPDATE users SET password_hash=?, role='teacher', subject='' WHERE id=?",
+        elif (row["role"] != "teacher" or (row["subject"] or "") or row["center_id"]
+              or not check_pw(admin_pw, row["password_hash"])):
+            c.execute("UPDATE users SET password_hash=?, role='teacher', subject='', center_id=NULL WHERE id=?",
                       (hash_pw(admin_pw), row["id"]))
             c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
     if not demo_enabled():
@@ -263,7 +279,15 @@ MIGRATIONS = [
     ("users", "email", "TEXT DEFAULT ''"),
     ("users", "google_sub", "TEXT DEFAULT ''"),       # Google akkaunt identifikatori
     ("attempts", "leaves", "INTEGER DEFAULT 0"),     # imtihon oynasidan chiqishlar soni
+    ("users", "center_id", "INTEGER"),                # o‘quv markazi (o‘quvchi va o‘qituvchi)
+    ("users", "teacher_id", "INTEGER"),               # o‘quvchi tanlagan o‘qituvchi
+    ("users", "study_subject", "TEXT DEFAULT ''"),    # o‘quvchining asosiy fani
+    ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
+    ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
+    ("passages", "center_id", "INTEGER"),
 ]
+
+FIRST_CENTER = "Saminov school"
 
 
 def migrate(c: sqlite3.Connection) -> None:
@@ -278,6 +302,7 @@ def init_db() -> None:
         c.executescript(SCHEMA)
         migrate(c)
         seed(c)
+        seed_centers(c)
         apply_account_policy(c)
 
 
@@ -298,7 +323,9 @@ app.add_middleware(
 
 
 # ───────────────────────────── Auth ─────────────────────────────
-USER_COLS = "u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject"
+USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,"
+             "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
+             "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name")
 
 
 def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
@@ -318,6 +345,9 @@ def user_out(row) -> dict:
     d = dict(row)
     d["subject"] = d.get("subject") or ""
     d["is_admin"] = d["role"] == "teacher" and not d["subject"]
+    d["is_dev"] = d["is_admin"] and not d.get("center_id")       # dasturchi — barcha markazlar
+    d["study_subject"] = d.get("study_subject") or ""
+    d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not d.get("center_id"))
     return d
 
 
@@ -333,6 +363,30 @@ def admin_only(u: dict = Depends(teacher_only)) -> dict:
     return u
 
 
+def dev_only(u: dict = Depends(teacher_only)) -> dict:
+    if not u["is_dev"]:
+        raise HTTPException(403, "Faqat dasturchi (platforma egasi) uchun")
+    return u
+
+
+def center_of(u: dict) -> Optional[int]:
+    """Xodim cheklangan markaz: dasturchi — None (hammasi), markaz xodimi — o‘z markazi."""
+    return None if u.get("is_dev") else u.get("center_id")
+
+
+def student_center_sql(u: dict, col: str) -> tuple[str, list]:
+    """col — o‘quvchi id ustuni; markaz xodimi faqat o‘z markazi o‘quvchilarini ko‘radi."""
+    cid = center_of(u)
+    if u["role"] != "teacher" or cid is None:
+        return "", []
+    return f" AND {col} IN (SELECT id FROM users WHERE center_id=?)", [cid]
+
+
+def owns(u: dict, row_center) -> bool:
+    """Savol / matn / mockni o‘zgartirish huquqi: dasturchi — hammasi, qolganlar — o‘z markaziniki."""
+    return bool(u.get("is_dev")) or (row_center is not None and row_center == u.get("center_id"))
+
+
 def subject_like(subject: str) -> str:
     """attempts.blocks JSON ichida shu fan bloki borligini topish uchun LIKE namunasi."""
     return '%"subject": ' + json.dumps(subject) + '%'
@@ -345,6 +399,12 @@ def attempt_subjects(a) -> set:
 def can_see_attempt(u: dict, a) -> bool:
     if u["role"] != "teacher":
         return a["user_id"] == u["id"]
+    cid = center_of(u)
+    if cid is not None:
+        with db() as c:
+            r = c.execute("SELECT center_id FROM users WHERE id=?", (a["user_id"],)).fetchone()
+        if not r or r["center_id"] != cid:
+            return False
     return u["is_admin"] or u["subject"] in attempt_subjects(a)
 
 
@@ -538,7 +598,17 @@ def mock_public(m: sqlite3.Row) -> dict:
     d["state"] = "upcoming" if n < starts else ("open" if n <= ends else ("waiting_results" if n < res else "results"))
     d["kind_label"] = exams.KIND_LABEL.get(d["kind"], d["kind"])
     d["duration"] = exams.duration_for(d["kind"])
+    d["subjects"] = mock_subjects(d)
     return d
+
+
+def mock_subjects(m: dict) -> list:
+    """Mock qaysi fanlarga tegishli — o‘quvchiga o‘z fani bo‘yicha ko‘rsatish uchun."""
+    if m["kind"] in ("cefr", "ielts"):
+        return [exams.CEFR_SUBJECT]
+    if m["kind"] == "subject":
+        return [m.get("subject") or ""]
+    return [s for s, _, _ in exams.MANDATORY] + [x for x in (m.get("pair") or "").split("|") if x]
 
 
 @app.get("/api/public/overview")
@@ -1092,7 +1162,11 @@ def my_summary(u: dict = Depends(student_only)):
 def list_mocks(u: dict = Depends(current_user)):
     with db() as c:
         out = []
-        for m in c.execute("SELECT * FROM mocks ORDER BY starts_at DESC").fetchall():
+        cid = u.get("center_id") if u["role"] == "student" else center_of(u)
+        sql, args = "SELECT * FROM mocks", []
+        if cid is not None or u["role"] == "student":
+            sql, args = sql + " WHERE center_id IS NULL OR center_id=?", [cid]
+        for m in c.execute(sql + " ORDER BY starts_at DESC", args).fetchall():
             d = mock_public(m)
             if u["role"] == "student":
                 reg = c.execute("SELECT id, paid FROM registrations WHERE mock_id=? AND user_id=?", (m["id"], u["id"])).fetchone()
@@ -1105,7 +1179,7 @@ def list_mocks(u: dict = Depends(current_user)):
                 d["unpaid"] = c.execute("SELECT COUNT(*) FROM registrations WHERE mock_id=? AND paid=0", (m["id"],)).fetchone()[0] if m["price"] else 0
                 d["submitted"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='submitted'", (m["id"],)).fetchone()[0]
                 d["in_progress"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='in_progress'", (m["id"],)).fetchone()[0]
-                d["can_manage"] = can_manage_mock(u, m["kind"], m["subject"])
+                d["can_manage"] = can_manage_mock(u, m["kind"], m["subject"], m["center_id"])
             out.append(d)
         return out
 
@@ -1164,8 +1238,11 @@ class MockIn(BaseModel):
     source: str = Field(default="", max_length=120)
 
 
-def can_manage_mock(u: dict, kind: str, subject: Optional[str]) -> bool:
-    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — CEFR/IELTS."""
+def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
+    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — CEFR/IELTS.
+    Markaz xodimi faqat o‘z markazining mocklarini boshqaradi (center=False — yangi mock)."""
+    if center is not False and not owns(u, center):
+        return False
     return (u["is_admin"] or (kind == "subject" and subject == u["subject"])
             or (kind in ("cefr", "ielts") and u["subject"] == exams.CEFR_SUBJECT))
 
@@ -1195,12 +1272,12 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
             raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
         cur = c.execute(
-            """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
+            """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at,center_id)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
             (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None,
              x.subject if x.kind == "subject" else ((x.subject if x.subject in exams.IELTS_MODULES else "academic")
                                                     if x.kind == "ielts" else None),
-             s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now())),
+             s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u)),
         )
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
 
@@ -1212,7 +1289,7 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
         raise HTTPException(422, "Sanalar tartibi noto‘g‘ri")
     with db() as c:
         m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
-        if m and not can_manage_mock(u, m["kind"], m["subject"]):
+        if m and not can_manage_mock(u, m["kind"], m["subject"], m["center_id"]):
             raise HTTPException(403, "Bu mockni faqat bosh administrator o‘zgartira oladi")
         if m and not u["is_admin"] and x.price != m["price"]:
             raise HTTPException(403, "Narxni faqat bosh administrator o‘zgartiradi")
@@ -1228,7 +1305,7 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
 def delete_mock(mock_id: int, u: dict = Depends(teacher_only)):
     with db() as c:
         m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
-        if m and not can_manage_mock(u, m["kind"], m["subject"]):
+        if m and not can_manage_mock(u, m["kind"], m["subject"], m["center_id"]):
             raise HTTPException(403, "Bu mockni faqat bosh administrator o‘chira oladi")
         if c.execute("SELECT 1 FROM attempts WHERE mock_id=?", (mock_id,)).fetchone():
             raise HTTPException(409, "Bu mockda topshirilgan ishlar bor — o‘chirib bo‘lmaydi")
@@ -1256,7 +1333,7 @@ def mock_rasch_reset(mock_id: int, u: dict = Depends(teacher_only)):
         m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
         if not m:
             raise HTTPException(404, "Mock topilmadi")
-        if not can_manage_mock(u, m["kind"], m["subject"]):
+        if not can_manage_mock(u, m["kind"], m["subject"], m["center_id"]):
             raise HTTPException(403, "Bu mockni faqat bosh administrator boshqaradi")
         n = reset_mock_rasch(c, mock_id)
     return {"reset": n, "message": f"Rasch bekor qilindi: {n} ta ish asl (dastlabki) holiga qaytdi. "
@@ -1302,12 +1379,13 @@ def live_monitor(u: dict = Depends(teacher_only)):
 
 @app.get("/api/teacher/mocks/{mock_id}/registrations")
 def mock_registrations(mock_id: int, u: dict = Depends(admin_only)):
+    sc, sa = student_center_sql(u, "r.user_id")
     with db() as c:
         rows = c.execute(
             """SELECT r.id, r.paid, r.created_at, u.name, u.username, u.phone, u.group_name,
                       (SELECT status FROM attempts a WHERE a.mock_id=r.mock_id AND a.user_id=r.user_id) AS attempt_status
-               FROM registrations r JOIN users u ON u.id=r.user_id WHERE r.mock_id=? ORDER BY r.created_at""",
-            (mock_id,)).fetchall()
+               FROM registrations r JOIN users u ON u.id=r.user_id WHERE r.mock_id=?""" + sc + " ORDER BY r.created_at",
+            [mock_id] + sa).fetchall()
         return [dict(r) for r in rows]
 
 
@@ -1318,7 +1396,8 @@ class PaidIn(BaseModel):
 @app.post("/api/teacher/registrations/{reg_id}/paid")
 def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(admin_only)):
     with db() as c:
-        cur = c.execute("UPDATE registrations SET paid=? WHERE id=?", (int(x.paid), reg_id))
+        sc, sa = student_center_sql(u, "user_id")
+        cur = c.execute("UPDATE registrations SET paid=? WHERE id=?" + sc, [int(x.paid), reg_id] + sa)
         if not cur.rowcount:
             raise HTTPException(404, "Ro‘yxat topilmadi")
     return {"ok": True, "paid": x.paid}
@@ -1326,10 +1405,11 @@ def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(admin_only)):
 
 # ───────────────────────────── Teacher: results & stats ─────────────────────────────
 def scope_sql(u: dict, alias: str = "a") -> tuple[str, list]:
-    """Fan o‘qituvchisi faqat o‘z fani qatnashgan urinishlarni ko‘radi."""
+    """Fan o‘qituvchisi faqat o‘z fani qatnashgan urinishlarni ko‘radi; markaz xodimi — faqat o‘z markazi o‘quvchilarini."""
+    cs, ca = student_center_sql(u, f"{alias}.user_id")
     if u["is_admin"]:
-        return "", []
-    return f" AND {alias}.blocks LIKE ?", [subject_like(u["subject"])]
+        return cs, ca
+    return f" AND {alias}.blocks LIKE ?" + cs, [subject_like(u["subject"])] + ca
 
 
 def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str]):
@@ -1430,11 +1510,14 @@ def teacher_stats(u: dict = Depends(teacher_only)):
         q_sql, q_args = ("", []) if u["is_admin"] else (" WHERE subject=?", [u["subject"]])
         return {
             "role": "admin" if u["is_admin"] else "subject", "subject": u["subject"],
-            "students": one("SELECT COUNT(*) FROM users WHERE role='student'"),
+            "students": one("SELECT COUNT(*) FROM users WHERE role='student'"
+                            + ("" if center_of(u) is None else " AND center_id=?"),
+                            *([] if center_of(u) is None else [center_of(u)])),
             "attempts": one("SELECT COUNT(*) FROM attempts a WHERE status='submitted'" + sc, *sa),
             "in_progress": one("SELECT COUNT(*) FROM attempts a WHERE status='in_progress'" + sc, *sa),
             "pending_writings": one("SELECT COUNT(*) FROM writings w WHERE status='pending'" + wsql, *wargs),
-            "unpaid": one("SELECT COUNT(*) FROM registrations r JOIN mocks m ON m.id=r.mock_id WHERE r.paid=0 AND m.price>0")
+            "unpaid": one("SELECT COUNT(*) FROM registrations r JOIN mocks m ON m.id=r.mock_id WHERE r.paid=0 AND m.price>0"
+                          + student_center_sql(u, "r.user_id")[0], *student_center_sql(u, "r.user_id")[1])
             if u["is_admin"] else 0,
             "questions": one("SELECT COUNT(*) FROM questions" + q_sql, *q_args),
             "by_kind": by_kind, "top": top, "subjects": weak,
@@ -1445,24 +1528,28 @@ def teacher_stats(u: dict = Depends(teacher_only)):
 def teacher_students(u: dict = Depends(teacher_only)):
     """Bosh admin — barcha o‘quvchilar. Fan o‘qituvchisi — faqat o‘z fanidan imtihon topshirgan yoki
     yozma ish yuborgan o‘quvchilar, natijalari ham faqat o‘z fani bo‘yicha."""
+    cols = """u.id, u.name, u.username, u.phone, u.group_name, u.created_at, IFNULL(u.study_subject,'') AS study_subject,
+              (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,
+              (SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name, u.teacher_id,
+              COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last"""
     with db() as c:
+        cs, ca = student_center_sql(u, "u.id")
         if u["is_admin"]:
             rows = c.execute(
-                """SELECT u.id, u.name, u.username, u.phone, u.group_name, u.created_at,
-                          COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last
-                   FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
-                   WHERE u.role='student' GROUP BY u.id ORDER BY u.name""").fetchall()
+                f"""SELECT {cols} FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
+                   WHERE u.role='student'""" + cs + " GROUP BY u.id ORDER BY u.name", ca).fetchall()
             return [dict(r) for r in rows]
         like = subject_like(u["subject"])
         rows = c.execute(
-            """SELECT u.id, u.name, u.username, u.phone, u.group_name, u.created_at,
-                      COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last
+            f"""SELECT {cols}, (u.teacher_id=?) AS mine
                FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted' AND a.blocks LIKE ?
                WHERE u.role='student' AND (
-                   EXISTS(SELECT 1 FROM attempts x WHERE x.user_id=u.id AND x.blocks LIKE ?)
-                   OR EXISTS(SELECT 1 FROM writings w WHERE w.user_id=u.id AND w.subject LIKE ?))
-               GROUP BY u.id ORDER BY u.name""", (like, like, u["subject"] + "%")).fetchall()
-        return [dict(r) for r in rows]
+                   u.teacher_id=?
+                   OR EXISTS(SELECT 1 FROM attempts x WHERE x.user_id=u.id AND x.blocks LIKE ?)
+                   OR EXISTS(SELECT 1 FROM writings w WHERE w.user_id=u.id AND w.subject LIKE ?))""" + cs + """
+               GROUP BY u.id ORDER BY mine DESC, u.name""",
+            [u["id"], like, u["id"], like, u["subject"] + "%"] + ca).fetchall()
+        return [{**dict(r), "mine": bool(r["mine"])} for r in rows]
 
 
 # ───────────────────────────── Questions ─────────────────────────────
@@ -1513,16 +1600,16 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
 
 
 def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
-                     difficulty: float = 0.0, source: str = "") -> int:
+                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None) -> int:
     opts = [o.strip() for o in options]
     if len(opts) < 2 or any(not o for o in opts):
         raise HTTPException(422, "Barcha variantlarni to‘ldiring (kamida 2 ta)")
     if not answer or ord(answer) - 65 >= len(opts) or ord(answer) < 65:
         raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
     cur = c.execute(
-        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source) VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id) VALUES(?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip()))
+         difficulty, source.strip(), center_id))
     return cur.lastrowid
 
 
@@ -1530,15 +1617,18 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
 def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
     subject = own_subject(u, x.subject)
     with db() as c:
-        return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty)}
+        return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty,
+                                       center_id=center_of(u))}
 
 
 @app.delete("/api/teacher/questions/{qid}")
 def delete_question(qid: int, u: dict = Depends(teacher_only)):
     with db() as c:
-        q = c.execute("SELECT subject FROM questions WHERE id=?", (qid,)).fetchone()
+        q = c.execute("SELECT subject, center_id FROM questions WHERE id=?", (qid,)).fetchone()
         if q and not u["is_admin"] and q["subject"] != u["subject"]:
             raise HTTPException(403, "Bu savol boshqa fanga tegishli")
+        if q and not owns(u, q["center_id"]):
+            raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning savolini o‘chirib bo‘lmaydi")
         c.execute("DELETE FROM questions WHERE id=?", (qid,))
     return {"ok": True}
 
@@ -1677,6 +1767,9 @@ def create_passage(x: PassageIn, u: dict = Depends(teacher_only)):
     with db() as c:
         pid = add_passage(c, exams.CEFR_SUBJECT, x.section, x.title, x.body, x.audio, x.level.strip().upper(),
                           "", qs)
+        if center_of(u) is not None:
+            c.execute("UPDATE passages SET center_id=? WHERE id=?", (center_of(u), pid))
+            c.execute("UPDATE questions SET center_id=? WHERE passage_id=?", (center_of(u), pid))
     return {"id": pid, "message": f"Matn va {len(qs)} ta savol qo‘shildi"}
 
 
@@ -1684,6 +1777,9 @@ def create_passage(x: PassageIn, u: dict = Depends(teacher_only)):
 def delete_passage(pid: int, u: dict = Depends(teacher_only)):
     english_teacher(u)
     with db() as c:
+        p_ = c.execute("SELECT center_id FROM passages WHERE id=?", (pid,)).fetchone()
+        if p_ and not owns(u, p_["center_id"]):
+            raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning matnini o‘chirib bo‘lmaydi")
         c.execute("DELETE FROM questions WHERE passage_id=?", (pid,))
         c.execute("DELETE FROM passages WHERE id=?", (pid,))
     return {"ok": True}
@@ -1734,7 +1830,7 @@ class BulkIn(BaseModel):
 def import_save(x: BulkIn, u: dict = Depends(teacher_only)):
     subject = own_subject(u, x.subject)
     with db() as c:
-        ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source)
+        ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source, center_of(u))
                for q in x.questions]
     return {"saved": len(ids), "subject": subject, "source": x.source.strip(),
             "message": f"{len(ids)} ta savol «{subject}» bazasiga qo‘shildi"}
@@ -1750,6 +1846,8 @@ def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
         sql, args = "DELETE FROM questions WHERE source=?", [x.source]
         if not u["is_admin"]:
             sql, args = sql + " AND subject=?", args + [u["subject"]]
+        if not u["is_dev"]:
+            sql, args = sql + " AND center_id=?", args + [u.get("center_id")]
         n = c.execute(sql, args).rowcount
     return {"deleted": n}
 
@@ -1764,7 +1862,7 @@ class PlanIn(BaseModel):
 
 
 @app.put("/api/teacher/plans/{plan_id}")
-def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(admin_only)):
+def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(dev_only)):
     with db() as c:
         cur = c.execute("UPDATE plans SET name=?, price=?, period=?, features=?, highlight=? WHERE id=?",
                         (x.name, x.price, x.period, json.dumps([f for f in x.features if f.strip()], ensure_ascii=False),
@@ -1824,9 +1922,10 @@ class GradeIn(BaseModel):
 
 
 def writing_scope(u: dict, alias: str = "w") -> tuple[str, list]:
+    cs, ca = student_center_sql(u, f"{alias}.user_id")
     if u["is_admin"]:
-        return "", []
-    return f" AND {alias}.subject LIKE ?", [u["subject"] + "%"]
+        return cs, ca
+    return f" AND {alias}.subject LIKE ?" + cs, [u["subject"] + "%"] + ca
 
 
 @app.post("/api/writings")
@@ -1923,66 +2022,98 @@ def rasch_me(u: dict = Depends(student_only)):
 
 
 # ───────────────────────────── Bosh admin: o‘qituvchilar ─────────────────────────────
+# Tuzilma: dasturchi (ADMIN_PASSWORD akkaunti, markazsiz) → o‘quv markazi va uning bosh admini
+#          → markaz admini o‘z fan o‘qituvchilarini ochadi → o‘quvchi markaz, fan va o‘qituvchini tanlaydi.
 class TeacherIn(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     username: str = Field(min_length=3, max_length=32)
     password: str = Field(min_length=8, max_length=128)
     subject: str = Field(min_length=2, max_length=60)
     phone: str = Field(default="", max_length=30)
+    center_id: Optional[int] = None
 
 
 class ResetIn(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+def _new_staff(c, name: str, username: str, password: str, subject: str, phone: str, center_id) -> int:
+    username = username.strip().lower()
+    if not re.fullmatch(r"[a-z0-9_.]+", username):
+        raise HTTPException(422, "Login faqat lotin harflari, raqam, '_' va '.' dan iborat bo‘lsin")
+    if any(password == pw for _, pw in DEMO_PASSWORDS):
+        raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
+    if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
+        raise HTTPException(409, "Bu login band")
+    return c.execute(
+        "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at,center_id) VALUES(?,?,?,?,?,?,?,?)",
+        (username, hash_pw(password), name.strip(), "teacher", phone.strip(), subject, ts(now()), center_id)).lastrowid
+
+
 @app.get("/api/admin/teachers")
 def list_teachers(u: dict = Depends(admin_only)):
+    cid = center_of(u)
     with db() as c:
         rows = c.execute(
-            """SELECT id, username, name, phone, IFNULL(subject,'') AS subject, created_at FROM users
-               WHERE role='teacher' ORDER BY (IFNULL(subject,'')=''), subject, name""").fetchall()
+            """SELECT id, username, name, phone, IFNULL(subject,'') AS subject, created_at, center_id,
+                      (SELECT cc.name FROM centers cc WHERE cc.id=users.center_id) AS center_name,
+                      (SELECT COUNT(*) FROM users s WHERE s.teacher_id=users.id) AS students
+               FROM users WHERE role='teacher'""" + ("" if cid is None else " AND center_id=?") +
+            " ORDER BY (center_id IS NOT NULL), center_id, (IFNULL(subject,'')<>''), subject, name",
+            [] if cid is None else [cid]).fetchall()
         out = []
         for r in rows:
             d = dict(r)
             d["is_admin"] = not d["subject"]
+            d["role_label"] = ("Dasturchi" if not d["center_id"] else "Markaz admini") if d["is_admin"] else d["subject"]
+            d["me"] = d["id"] == u["id"]
             if d["subject"]:
                 d["questions"] = c.execute("SELECT COUNT(*) FROM questions WHERE subject=?", (d["subject"],)).fetchone()[0]
-                d["results"] = c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted' AND blocks LIKE ?",
-                                         (subject_like(d["subject"]),)).fetchone()[0]
+                d["results"] = c.execute(
+                    "SELECT COUNT(*) FROM attempts a WHERE status='submitted' AND blocks LIKE ?"
+                    + ("" if not d["center_id"] else " AND a.user_id IN (SELECT id FROM users WHERE center_id=?)"),
+                    [subject_like(d["subject"])] + ([d["center_id"]] if d["center_id"] else [])).fetchone()[0]
             out.append(d)
-        return {"teachers": out, "subjects": sorted(set(exams.subject_counts(c)) | {s for s, _, _ in exams.MANDATORY}
-                                                     | set(exams.SUBJECT_MOCK_SUBJECTS) | {"Fizika", exams.CEFR_SUBJECT})}
+        centers = centers_list(c)
+        if cid is not None:
+            centers = [x for x in centers if x["id"] == cid]
+        return {"teachers": out, "subjects": all_subjects(c), "centers": centers,
+                "is_dev": u["is_dev"], "my_center": cid}
 
 
 @app.post("/api/admin/teachers")
 def create_teacher(x: TeacherIn, u: dict = Depends(admin_only)):
-    username = x.username.strip().lower()
-    if not re.fullmatch(r"[a-z0-9_.]+", username):
-        raise HTTPException(422, "Login faqat lotin harflari, raqam, '_' va '.' dan iborat bo‘lsin")
-    if any(x.password == pw for _, pw in DEMO_PASSWORDS):
-        raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
+    center_id = center_of(u) if not u["is_dev"] else x.center_id
     with db() as c:
-        if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
-            raise HTTPException(409, "Bu login band")
-        cur = c.execute(
-            "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at) VALUES(?,?,?,?,?,?,?)",
-            (username, hash_pw(x.password), x.name.strip(), "teacher", x.phone.strip(), x.subject.strip(), ts(now())))
-    return {"id": cur.lastrowid, "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi"}
+        if not center_id:   # dasturchi markazni ko‘rsatmasa — birinchi markaz (Saminov school)
+            first = c.execute("SELECT id FROM centers ORDER BY id LIMIT 1").fetchone()
+            center_id = first["id"] if first else None
+        if not center_id or not c.execute("SELECT 1 FROM centers WHERE id=?", (center_id,)).fetchone():
+            raise HTTPException(422, "O‘qituvchi qaysi o‘quv markazida ishlashini tanlang")
+        tid = _new_staff(c, x.name, x.username, x.password, x.subject.strip(), x.phone, center_id)
+    return {"id": tid, "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi"}
 
 
-def _subject_teacher(c, tid: int):
+def _managed_staff(c, u: dict, tid: int):
+    """Dasturchi — barcha xodimlar (o‘zidan tashqari dasturchilar emas); markaz admini — o‘z markazi o‘qituvchilari."""
     t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (tid,)).fetchone()
     if not t:
         raise HTTPException(404, "O‘qituvchi topilmadi")
-    if not (t["subject"] or ""):
-        raise HTTPException(403, "Bosh administrator akkauntini bu yerdan o‘zgartirib bo‘lmaydi")
+    is_admin_acc = not (t["subject"] or "")
+    if is_admin_acc and not t["center_id"]:
+        raise HTTPException(403, "Dasturchi akkauntini bu yerdan o‘zgartirib bo‘lmaydi")
+    if not u["is_dev"]:
+        if t["center_id"] != u.get("center_id"):
+            raise HTTPException(404, "O‘qituvchi topilmadi")
+        if is_admin_acc:
+            raise HTTPException(403, "Markaz admini akkauntini faqat dasturchi o‘zgartiradi")
     return t
 
 
 @app.post("/api/admin/teachers/{tid}/password")
 def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
     with db() as c:
-        _subject_teacher(c, tid)
+        _managed_staff(c, u, tid)
         c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(x.password), tid))
         c.execute("DELETE FROM tokens WHERE user_id=?", (tid,))
     return {"ok": True, "message": "Parol yangilandi"}
@@ -1991,9 +2122,141 @@ def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
 @app.delete("/api/admin/teachers/{tid}")
 def delete_teacher(tid: int, u: dict = Depends(admin_only)):
     with db() as c:
-        _subject_teacher(c, tid)
+        _managed_staff(c, u, tid)
+        c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
         c.execute("DELETE FROM users WHERE id=?", (tid,))
     return {"ok": True}
+
+
+class CenterAssignIn(BaseModel):
+    center_id: int
+
+
+@app.put("/api/admin/teachers/{tid}/center")
+def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only)):
+    with db() as c:
+        _managed_staff(c, u, tid)
+        if not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
+            raise HTTPException(404, "O‘quv markazi topilmadi")
+        c.execute("UPDATE users SET center_id=? WHERE id=?", (x.center_id, tid))
+        c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=? AND IFNULL(center_id,0)<>?", (tid, x.center_id))
+    return {"ok": True, "message": "O‘qituvchi markazi yangilandi"}
+
+
+# ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
+def all_subjects(c) -> list:
+    return sorted(set(exams.subject_counts(c)) | {s for s, _, _ in exams.MANDATORY}
+                  | set(exams.SUBJECT_MOCK_SUBJECTS) | {"Fizika", exams.CEFR_SUBJECT}
+                  | {r[0] for r in c.execute("SELECT DISTINCT subject FROM users WHERE role='teacher' AND IFNULL(subject,'')<>''")})
+
+
+def centers_list(c) -> list:
+    return [dict(r) for r in c.execute(
+        """SELECT ce.id, ce.name, ce.city, ce.created_at,
+                  (SELECT COUNT(*) FROM users t WHERE t.center_id=ce.id AND t.role='teacher' AND IFNULL(t.subject,'')<>'') AS teachers,
+                  (SELECT COUNT(*) FROM users s WHERE s.center_id=ce.id AND s.role='student') AS students,
+                  (SELECT GROUP_CONCAT(a.name || ' (' || a.username || ')', ', ') FROM users a
+                     WHERE a.center_id=ce.id AND a.role='teacher' AND IFNULL(a.subject,'')='') AS admins
+           FROM centers ce ORDER BY ce.id""")]
+
+
+class CenterIn(BaseModel):
+    name: str = Field(min_length=2, max_length=80)
+    city: str = Field(default="", max_length=60)
+    admin_name: str = Field(min_length=2, max_length=80)
+    admin_username: str = Field(min_length=3, max_length=32)
+    admin_password: str = Field(min_length=8, max_length=128)
+    admin_phone: str = Field(default="", max_length=30)
+
+
+class CenterAdminIn(BaseModel):
+    admin_name: str = Field(min_length=2, max_length=80)
+    admin_username: str = Field(min_length=3, max_length=32)
+    admin_password: str = Field(min_length=8, max_length=128)
+    admin_phone: str = Field(default="", max_length=30)
+
+
+@app.get("/api/admin/centers")
+def admin_centers(u: dict = Depends(admin_only)):
+    with db() as c:
+        rows = centers_list(c)
+    cid = center_of(u)
+    return rows if cid is None else [x for x in rows if x["id"] == cid]
+
+
+@app.post("/api/admin/centers")
+def create_center(x: CenterIn, u: dict = Depends(dev_only)):
+    """Dasturchi yangi o‘quv markazini ochadi va uning bosh admini uchun login-parol beradi."""
+    with db() as c:
+        if c.execute("SELECT 1 FROM centers WHERE lower(name)=lower(?)", (x.name.strip(),)).fetchone():
+            raise HTTPException(409, "Bunday nomli o‘quv markazi bor")
+        cid = c.execute("INSERT INTO centers(name,city,created_at) VALUES(?,?,?)",
+                        (x.name.strip(), x.city.strip(), ts(now()))).lastrowid
+        _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+    return {"id": cid, "message": f"«{x.name.strip()}» ochildi. Admin logini: {x.admin_username.strip().lower()}"}
+
+
+@app.post("/api/admin/centers/{cid}/admins")
+def add_center_admin(cid: int, x: CenterAdminIn, u: dict = Depends(dev_only)):
+    with db() as c:
+        ce = c.execute("SELECT * FROM centers WHERE id=?", (cid,)).fetchone()
+        if not ce:
+            raise HTTPException(404, "O‘quv markazi topilmadi")
+        _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+    return {"ok": True, "message": f"«{ce['name']}» uchun admin qo‘shildi: {x.admin_username.strip().lower()}"}
+
+
+@app.delete("/api/admin/centers/{cid}")
+def delete_center(cid: int, u: dict = Depends(dev_only)):
+    with db() as c:
+        if c.execute("SELECT 1 FROM users WHERE center_id=? AND role='student'", (cid,)).fetchone():
+            raise HTTPException(409, "Bu markazda o‘quvchilar bor — o‘chirib bo‘lmaydi")
+        staff = [r["id"] for r in c.execute("SELECT id FROM users WHERE center_id=? AND role='teacher'", (cid,))]
+        for tid in staff:
+            c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
+            c.execute("DELETE FROM users WHERE id=?", (tid,))
+        c.execute("UPDATE mocks SET center_id=NULL WHERE center_id=?", (cid,))
+        c.execute("DELETE FROM centers WHERE id=?", (cid,))
+    return {"ok": True}
+
+
+@app.get("/api/choices")
+def choices(u: dict = Depends(current_user)):
+    """O‘quvchi tanlashi uchun: o‘quv markazlari (birinchisi — Saminov school), fanlar va markaz o‘qituvchilari."""
+    with db() as c:
+        teachers = [dict(r) for r in c.execute(
+            """SELECT t.id, t.name, t.subject, t.center_id,
+                      (SELECT cc.name FROM centers cc WHERE cc.id=t.center_id) AS center_name
+               FROM users t WHERE t.role='teacher' AND IFNULL(t.subject,'')<>'' AND t.center_id IS NOT NULL
+               ORDER BY t.subject, t.name""")]
+        return {"centers": [{"id": r["id"], "name": r["name"], "city": r["city"]} for r in centers_list(c)],
+                "subjects": [{"value": s, "label": exams.label(s)} for s in all_subjects(c)],
+                "teachers": teachers}
+
+
+class ChoiceIn(BaseModel):
+    subject: str = Field(min_length=2, max_length=60)
+    center_id: int
+    teacher_id: Optional[int] = None
+
+
+@app.put("/api/me/choice")
+def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
+    with db() as c:
+        if x.subject not in all_subjects(c):
+            raise HTTPException(422, "Bunday fan yo‘q")
+        if not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
+            raise HTTPException(404, "O‘quv markazi topilmadi")
+        if x.teacher_id:
+            t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (x.teacher_id,)).fetchone()
+            if not t or (t["subject"] or "") != x.subject:
+                raise HTTPException(422, "Bu o‘qituvchi tanlangan fandan dars bermaydi")
+            if t["center_id"] != x.center_id:
+                raise HTTPException(422, "Bu o‘qituvchi boshqa o‘quv markazida ishlaydi")
+        c.execute("UPDATE users SET study_subject=?, center_id=?, teacher_id=? WHERE id=?",
+                  (x.subject, x.center_id, x.teacher_id or None, u["id"]))
+        user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
+    return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────
