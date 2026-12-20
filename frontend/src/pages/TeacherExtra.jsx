@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send } from 'lucide-react';
+import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send, BookPlus, X } from 'lucide-react';
 import { call, post, put, del } from '../api';
 import { Badge, Bar, Empty, fmtDate, RichText } from '../ui';
 import { useLoad } from './Student';
@@ -197,6 +197,41 @@ function CentersDev({ d, reload, notify }) {
   );
 }
 
+/* ───────────── Fanlar: admin yangi fan qo‘shadi ───────────── */
+function SubjectsPanel({ notify, onChange }) {
+  const [list, reload] = useLoad(() => call('/admin/subjects'));
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const add = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try { const r = await post('/admin/subjects', { subject: name }); notify(r.message); setName(''); reload(); onChange(r.name); } catch (er) { notify(er.message, true); }
+    setBusy(false);
+  };
+  const remove = async (s) => {
+    if (!window.confirm(`«${s.label}» fani o‘chirilsinmi?`)) return;
+    try { const r = await del('/admin/subjects/' + encodeURIComponent(s.name)); notify(r.message); reload(); onChange(); } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <div className="panel subjpanel">
+      <h3><BookPlus size={17} /> Fanlar</h3>
+      <div className="subjchips">
+        {(list || []).map((s) => (
+          <span key={s.name} className={'subjchip' + (s.custom ? ' custom' : '')} title={`${s.teachers} o‘qituvchi, ${s.questions} savol`}>
+            {s.label} <small>{s.teachers} o‘qit. · {s.questions} savol</small>
+            {s.custom && <button className="chipx" title="Fanni o‘chirish" onClick={() => remove(s)}><X size={13} /></button>}
+          </span>
+        ))}
+      </div>
+      <form className="subjadd form" onSubmit={add}>
+        <input required minLength={2} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Yangi fan nomi, masalan: Geografiya" />
+        <button className="primary" disabled={busy}>Fan qo‘shish</button>
+      </form>
+      <p className="muted small">Yangi fan qo‘shilgach, unga o‘qituvchi biriktirasiz va «Savollar bazasi»dan savol yuklaysiz. Fanda 10 tadan ko‘p savol bo‘lsa, o‘quvchilarga shu fan bo‘yicha mock ochiladi.</p>
+    </div>
+  );
+}
+
 /* ───────────── Bosh admin (dasturchi yoki markaz admini): fan o‘qituvchilari ───────────── */
 export function TeachersAdmin({ notify }) {
   const [d, reload] = useLoad(() => call('/admin/teachers'));
@@ -237,11 +272,12 @@ export function TeachersAdmin({ notify }) {
       {d.is_dev ? <CentersDev d={d} reload={reload} notify={notify} /> : (
         <div className="info slim"><div><b><Building2 size={16} /> {myCenter?.name}</b><p>Siz shu markazning bosh adminisiz. Siz ochgan o‘qituvchilar va shu markazni tanlagan o‘quvchilar faqat sizga ko‘rinadi.</p></div></div>
       )}
+      <SubjectsPanel notify={notify} onChange={(s) => { reload(); if (s) setF((x) => ({ ...x, subject: s })); }} />
       <form className="form panel" onSubmit={create}>
         <h3><UserPlus size={17} /> Yangi fan o‘qituvchisi</h3>
         <div className="row3">
           <label>F.I.Sh<input required minLength={2} value={f.name} onChange={set('name')} /></label>
-          <label>Fani<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <label>Fani<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s} value={s}>{s === 'Tarix' ? 'O‘zbekiston tarixi' : s}</option>)}</select></label>
           <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
         </div>
         <div className="row3">

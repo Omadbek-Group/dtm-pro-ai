@@ -1855,6 +1855,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             counts = {k: v for k, v in counts.items() if k == u["subject"]}
             pools = {k: v for k, v in pools.items() if k == u["subject"]}
         return {"subjects": counts, "sources": sources, "pools": pools,
+                "subject_list": all_subjects(c) if u["is_admin"] else [u["subject"]],
                 "questions": [{**dict(r), "options": json.loads(r["options"])} for r in rows]}
 
 
@@ -2467,6 +2468,8 @@ def create_teacher(x: TeacherIn, u: dict = Depends(admin_only)):
             center_id = first["id"] if first else None
         if not center_id or not c.execute("SELECT 1 FROM centers WHERE id=?", (center_id,)).fetchone():
             raise HTTPException(422, "O‘qituvchi qaysi o‘quv markazida ishlashini tanlang")
+        if x.subject.strip() not in all_subjects(c):
+            raise HTTPException(422, "Bunday fan yo‘q. Avval «Fanlar» bo‘limida fanni qo‘shing")
         tid, login, pw = _new_staff(c, x.name, x.username, x.password, x.subject.strip(), x.phone, center_id)
     return {"id": tid, "username": login, "password": pw,
             "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi. Login: {login}, parol: {pw}"}
@@ -2525,10 +2528,71 @@ def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only))
 
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
+BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili"}
+
+
+def custom_subjects(c) -> list:
+    r = c.execute("SELECT value FROM meta WHERE key='custom_subjects'").fetchone()
+    return json.loads(r["value"]) if r else []
+
+
 def all_subjects(c) -> list:
-    return sorted(set(exams.subject_counts(c)) | {s for s, _, _ in exams.MANDATORY}
-                  | set(exams.SUBJECT_MOCK_SUBJECTS) | {"Fizika", exams.CEFR_SUBJECT}
+    return sorted(set(exams.subject_counts(c)) | {s for s, _, _ in exams.MANDATORY} | BASE_SUBJECTS
+                  | set(exams.SUBJECT_MOCK_SUBJECTS) | {exams.CEFR_SUBJECT} | set(custom_subjects(c))
                   | {r[0] for r in c.execute("SELECT DISTINCT subject FROM users WHERE role='teacher' AND IFNULL(subject,'')<>''")})
+
+
+class SubjectIn(BaseModel):
+    subject: str = Field(min_length=2, max_length=40, pattern=r"^\s*[^\W\d_][\w\s'‘’ʻ\-]*$")
+
+
+def _subject_key(name: str) -> str:
+    return slug(name)
+
+
+@app.get("/api/admin/subjects")
+def list_subjects(u: dict = Depends(admin_only)):
+    with db() as c:
+        custom = set(custom_subjects(c))
+        out = []
+        for s in all_subjects(c):
+            out.append({
+                "name": s, "label": exams.label(s), "custom": s in custom,
+                "questions": c.execute("SELECT COUNT(*) FROM questions WHERE subject=? AND IFNULL(pool,'')<>'archive'",
+                                       (s,)).fetchone()[0],
+                "teachers": c.execute("SELECT COUNT(*) FROM users WHERE role='teacher' AND subject=?", (s,)).fetchone()[0],
+            })
+        return out
+
+
+@app.post("/api/admin/subjects")
+def add_subject(x: SubjectIn, u: dict = Depends(admin_only)):
+    name = " ".join(x.subject.split())
+    name = name[0].upper() + name[1:]
+    with db() as c:
+        taken = {_subject_key(s) for s in all_subjects(c)} | {_subject_key(exams.label(s)) for s in all_subjects(c)}
+        if _subject_key(name) in taken:
+            raise HTTPException(409, f"«{name}» fani allaqachon bor")
+        custom = custom_subjects(c) + [name]
+        c.execute("INSERT INTO meta(key,value) VALUES('custom_subjects',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  (json.dumps(custom, ensure_ascii=False),))
+    return {"ok": True, "name": name,
+            "message": f"«{name}» fani qo‘shildi. Endi shu fanga o‘qituvchi qo‘shish va savol yuklash mumkin"}
+
+
+@app.delete("/api/admin/subjects/{name}")
+def delete_subject(name: str, u: dict = Depends(admin_only)):
+    with db() as c:
+        custom = custom_subjects(c)
+        if name not in custom:
+            raise HTTPException(403, "Asosiy fanlarni o‘chirib bo‘lmaydi")
+        if c.execute("SELECT 1 FROM users WHERE role='teacher' AND subject=?", (name,)).fetchone():
+            raise HTTPException(409, "Bu fanda o‘qituvchi bor. Avval o‘qituvchini o‘chiring")
+        if c.execute("SELECT 1 FROM questions WHERE subject=?", (name,)).fetchone():
+            raise HTTPException(409, "Bu fanda savollar bor. Avval savollarni o‘chiring")
+        c.execute("UPDATE meta SET value=? WHERE key='custom_subjects'",
+                  (json.dumps([s for s in custom if s != name], ensure_ascii=False),))
+    return {"ok": True, "message": f"«{name}» fani o‘chirildi"}
 
 
 def centers_list(c) -> list:

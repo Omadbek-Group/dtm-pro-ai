@@ -1,6 +1,6 @@
 import { RichText } from '../ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check, Lock } from 'lucide-react';
 import { post, put } from '../api';
 import { ListenPlayer, ReadingText } from './English';
 
@@ -56,6 +56,7 @@ export function ExamRules({ body, onStart, onCancel }) {
               : 'Bu imtihon bepul.'}</li>
           )}
           <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
+          <li><Check size={14} /> Imtihon boshlangach undan faqat «Yakunlash» tugmasi orqali chiqiladi. Sahifa yangilansa yoki qayta kirilsa, imtihon o‘sha joyidan davom etadi.</li>
           <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna, ilova yoki tabga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi.</li>
           <li><Check size={14} /> Matnni nusxalash va Writing’ga tashqaridan matn qo‘yish o‘chirilgan.</li>
           <li><Check size={14} /> Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.</li>
@@ -70,7 +71,7 @@ export function ExamRules({ body, onStart, onCancel }) {
   );
 }
 
-export default function ExamRunner({ attempt, onFinish, onExit }) {
+export default function ExamRunner({ attempt, onFinish }) {
   const flat = useMemo(() => {
     const out = [];
     attempt.blocks.forEach((b, bi) => b.questions.forEach((q) => out.push({ ...q, block: bi, blockName: b.name, weight: b.weight })));
@@ -181,12 +182,19 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
     return () => clearInterval(t);
   }, [deadline, submit]);
 
-  // sahifadan chiqib ketishdan ogohlantirish
+  // sahifadan chiqib ketishdan ogohlantirish; brauzerning «Orqaga» tugmasi imtihondan chiqarmaydi
   useEffect(() => {
-    const h = (e) => { e.preventDefault(); e.returnValue = ''; };
+    const h = (e) => { if (submitted.current) return; e.preventDefault(); e.returnValue = ''; };
+    const back = () => {
+      if (submitted.current) return;
+      window.history.pushState({ exam: attempt.id }, '');
+      setAlert('Imtihondan faqat «Yakunlash» tugmasi orqali chiqiladi.');
+    };
+    window.history.pushState({ exam: attempt.id }, '');
     window.addEventListener('beforeunload', h);
-    return () => window.removeEventListener('beforeunload', h);
-  }, []);
+    window.addEventListener('popstate', back);
+    return () => { window.removeEventListener('beforeunload', h); window.removeEventListener('popstate', back); };
+  }, [attempt.id]);
 
   const q = flat[idx];
   const choose = (letter) => q && setAnswers((a) => ({ ...a, [q.id]: letter }));
@@ -339,7 +347,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
           ))}
           {flat.length > 0 && <div className="legend"><span><i className="done" /> javob</span><span><i className="flag" /> belgilangan</span><span><i /> bo‘sh</span></div>}
           {leaves > 0 && <p className="leavesnote"><ShieldAlert size={13} /> Oynadan chiqishlar: {leaves}</p>}
-          <button className="ghost wide" onClick={() => { exitFullscreen(); onExit(); }}>Keyinroq davom ettirish</button>
+          <p className="lockednote"><Lock size={13} /> Imtihondan faqat «Yakunlash» tugmasi orqali chiqiladi.</p>
         </aside>
       </div>
 

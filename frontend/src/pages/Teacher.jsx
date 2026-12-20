@@ -369,7 +369,7 @@ export function QuestionBank({ notify, user }) {
   };
   const [f, setF] = useState(null);
   const subjects = user.is_admin
-    ? Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...Object.keys(d?.subjects || {})]))
+    ? Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...(d?.subject_list || []), ...Object.keys(d?.subjects || {})]))
     : [user.subject];
   const removeSource = async (src) => {
     if (!window.confirm(`«${src}» to‘plamidagi barcha savollar o‘chirilsinmi?`)) return;

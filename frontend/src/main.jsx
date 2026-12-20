@@ -93,10 +93,19 @@ function App() {
 
   const notify = useCallback((text, error = false) => setNotice({ text, error }), []);
 
+  // tugallanmagan imtihon bo‘lsa — darhol o‘sha imtihonga qaytariladi (faqat «Yakunlash» orqali chiqiladi)
+  const resumeOpen = (u) => {
+    if (u?.role !== 'student') return;
+    call('/me/attempts')
+      .then((list) => { const a = list.find((x) => x.status === 'in_progress'); return a && call('/attempts/' + a.id); })
+      .then((a) => { if (a && a.status === 'in_progress') setAttempt(a); })
+      .catch(() => {});
+  };
+
   useEffect(() => {
     if (!getToken()) return;
     call('/auth/me')
-      .then((u) => { setUser(u); setPage(u.role === 'teacher' ? 't_home' : 'home'); })
+      .then((u) => { setUser(u); setPage(u.role === 'teacher' ? 't_home' : 'home'); resumeOpen(u); })
       .catch(() => setToken(null))
       .finally(() => setBooting(false));
   }, []);
@@ -109,6 +118,7 @@ function App() {
 
   const onAuth = (u) => {
     setUser(u);
+    resumeOpen(u);
     setPage(u.role === 'teacher' ? 't_home' : 'home');
     window.scrollTo(0, 0);
   };
@@ -172,11 +182,6 @@ function App() {
       <ExamRunner
         key={attempt.id}
         attempt={attempt}
-        onExit={() => {
-          setAttempt(null);
-          nav('results');
-          notify('Javoblaringiz saqlandi. “Natijalarim” bo‘limidan davom ettirasiz — taymer to‘xtamaydi.');
-        }}
         onFinish={(r) => { setAttempt(null); setResult(r); window.scrollTo(0, 0); }}
       />
     );
