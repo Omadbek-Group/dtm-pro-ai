@@ -106,3 +106,57 @@ export function PartPick({ value, onChange, prices, disabled = [] }) {
     </div>
   );
 }
+
+/* Logo: javoblar varaqasidagi bo‘yalgan doiracha */
+export function Logo({ sub }) {
+  return (
+    <div className="logo2">
+      <svg className="logomark" viewBox="0 0 36 36" aria-hidden="true">
+        <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="18" cy="18" r="9" fill="currentColor" />
+      </svg>
+      <div><b>DTM PRO <span>AI</span></b>{sub && <small>{sub}</small>}</div>
+    </div>
+  );
+}
+
+/* Javoblar varaqasi (OMR). Bosh sahifadagi asosiy rasm: doirachalar bir marta, ketma-ket bo‘yaladi. */
+const KEY = 'DBACDBADCBACDDBCABDACBBDACADCB';
+const pick = (n) => 'ABCD'.indexOf(KEY[(n - 1) % KEY.length]);
+export function AnswerSheet({ rows = 10, cols = 3, filled = 27, mini = false, animate = true }) {
+  const total = rows * cols;
+  return (
+    <div className={'omr' + (mini ? ' mini' : '') + (animate ? ' anim' : '')} aria-hidden="true">
+      {!mini && (
+        <div className="omrhead">
+          <div><b>Javoblar varaqasi</b><small>DTM mock, Kimyo va Biologiya</small></div>
+          <span className="omrtime">02:47:12</span>
+        </div>
+      )}
+      <div className="omrcols" style={{ gridTemplateColumns: `repeat(${cols}, 1fr)` }}>
+        {Array.from({ length: cols }).map((_, c) => (
+          <div className="omrcol" key={c}>
+            {Array.from({ length: rows }).map((__, r) => {
+              const n = c * rows + r + 1;
+              const done = n <= filled;
+              return (
+                <div className={'omrrow' + (n === filled + 1 ? ' cur' : '')} key={n}>
+                  <span className="omrno">{n}</span>
+                  {['A', 'B', 'C', 'D'].map((l, k) => (
+                    <i key={l} className={done && pick(n) === k ? 'on' : ''} style={done && pick(n) === k ? { '--d': n } : undefined}>{l}</i>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      {!mini && (
+        <div className="omrfoot">
+          <span>Belgilangan: {filled} / {total}</span>
+          <b>156,4 ball</b>
+        </div>
+      )}
+    </div>
+  );
+}

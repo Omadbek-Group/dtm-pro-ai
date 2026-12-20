@@ -5,11 +5,11 @@ import {
   FileUp, Activity, Maximize, Users, Smartphone, Compass,
 } from 'lucide-react';
 import { call, post, setToken } from '../api';
-import { Badge, fmtDate, fmtMoney, STATE } from '../ui';
+import { Badge, fmtDate, fmtMoney, STATE, Logo, AnswerSheet } from '../ui';
 
 const STEPS = [
   [UserPlus, 'Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Narx hamyondan avtomatik yechiladi, birinchi sinov — bepul.'],
+  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
   [Timer, 'Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   [Trophy, 'Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -109,7 +109,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal authbox">
         <button className="iconbtn close" onClick={onClose} aria-label="Yopish"><X size={18} /></button>
-        <div className="logo"><GraduationCap size={28} /></div>
+        <div className="logo"><svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>
         <h2>{mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
         <div className="tabs">
           <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirish</button>
@@ -157,10 +157,7 @@ export default function Landing({ onAuth }) {
   return (
     <div className="landing">
       <nav className="topnav">
-        <div className="brand dark">
-          <div className="brandicon"><GraduationCap /></div>
-          <b>DTM PRO <span>AI</span></b>
-        </div>
+        <Logo />
         <div className="links">
           <button onClick={() => go('formats')}>Imtihonlar</button>
           <button onClick={() => go('features')}>Imkoniyatlar</button>
@@ -177,41 +174,23 @@ export default function Landing({ onAuth }) {
 
       <header className="lhero">
         <div className="lhero-text">
-          <span className="pill">2026 / 2027 · ABITURIYENTLAR UCHUN</span>
-          <h1>Haqiqiy imtihonni <em>oldindan</em> sinab ko‘ring.</h1>
+          <h1>Haqiqiy imtihonni oldindan sinab ko‘ring</h1>
           <p>
-            Yo‘nalish bo‘yicha DTM mock, IELTS va Multilevel (Listening, Reading, Writing), barcha fanlar bo‘yicha mocklar —
-            haqiqiy imtihon muhiti, Rasch modeli bo‘yicha ball, Writing’ga darhol taxminiy baho va o‘qituvchi tekshiruvi.
+            DTM, IELTS va Multilevel bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
+            ball va har bir xato tahlili. Writing ishlarini o‘qituvchi tekshiradi.
           </p>
           <div className="herobtns">
-            <button className="lightbtn" onClick={() => setAuth('register')}>Bepul boshlash →</button>
-            <button className="outline" onClick={() => go('schedule')}>Mock jadvalini ko‘rish</button>
+            <button className="primary big" onClick={() => setAuth('register')}>Bepul boshlash</button>
+            <button className="ghost big" onClick={() => go('schedule')}>Mock jadvali</button>
           </div>
-          {data && (
-            <div className="herostats">
-              <div><b>{data.stats.questions}+</b><span>savollar bazasi</span></div>
-              <div><b>189</b><span>DTM maksimal ball</span></div>
-              <div><b>Band 9</b><span>IELTS</span></div>
-              <div><b>{(formats?.dtm.pairs || []).filter((p) => p.group === 'direction').length || 10}+</b><span>DTM yo‘nalishlari</span></div>
-            </div>
-          )}
+          <ul className="herofacts">
+            <li><b>90</b> savol, 3 soat, 189 ball — DTM bilan bir xil</li>
+            <li><b>{data ? data.stats.questions : '…'}</b> ta savol bazada</li>
+            <li><b>{(formats?.dtm.pairs || []).filter((p) => p.group === 'direction').length || 10}</b> ta DTM yo‘nalishi</li>
+          </ul>
         </div>
-        <div className="lhero-card">
-          <div className="mockcard">
-            <div className="mc-top"><span>DTM MOCK · Kimyo + Biologiya</span><b>02:47:12</b></div>
-            <div className="mc-q">
-              <small>SAVOL 34 / 90 · KIMYO (3,1 ball)</small>
-              <p>Normal sharoitda 1 mol gazning hajmi necha litr?</p>
-              <div className="mc-opts">
-                <span>A) 11,2</span><span className="on">B) 22,4</span><span>C) 44,8</span><span>D) 1</span>
-              </div>
-            </div>
-            <div className="mc-grid">
-              {Array.from({ length: 30 }).map((_, i) => <i key={i} className={i < 21 ? 'done' : i === 21 ? 'cur' : ''} />)}
-            </div>
-          </div>
-          <div className="float f1"><ShieldCheck size={14} /> Javoblar avtomatik saqlanadi</div>
-          <div className="float f2"><BarChart3 size={14} /> 156,4 / 189 ball</div>
+        <div className="lhero-sheet">
+          <AnswerSheet />
         </div>
       </header>
 
@@ -224,7 +203,7 @@ export default function Landing({ onAuth }) {
           <div className="fcard">
             <div className="featureicon purple"><ClipboardList /></div>
             <h3>DTM mock</h3>
-            <p>90 savol · 3 soat · 189 ball. Majburiy fanlar + yo‘nalishingizning ikki mutaxassislik fani.</p>
+            <p>90 savol, 3 soat, 189 ball. Majburiy fanlar va yo‘nalishingizning ikki mutaxassislik fani.</p>
             <table className="mini">
               <tbody>
                 {(formats?.dtm.blocks || []).map((b) => (
@@ -236,7 +215,7 @@ export default function Landing({ onAuth }) {
           <div className="fcard">
             <div className="featureicon indigo"><Globe2 /></div>
             <h3>IELTS</h3>
-            <p>Listening (audio) · Reading (matn) · Writing Task 1 va 2. Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha.</p>
+            <p>Listening (audio), Reading (matn), Writing Task 1 va 2. Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha.</p>
             <div className="levels">{['Listening', 'Reading', 'Writing', 'Band 0–9'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
           <div className="fcard">
@@ -248,7 +227,7 @@ export default function Landing({ onAuth }) {
           <div className="fcard">
             <div className="featureicon orange"><FlaskConical /></div>
             <h3>Fan mocklari</h3>
-            <p>35 savol · 90 daqiqa · Milliy sertifikat uslubi va Rasch modeli: {(formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya'}.</p>
+            <p>35 savol, 90 daqiqa, Milliy sertifikat uslubi va Rasch modeli: {(formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya'}.</p>
             <div className="levels">{['A+', 'A', 'B+', 'B', 'C+', 'C'].map((l) => <span key={l}>{l}</span>)}</div>
           </div>
         </div>
@@ -282,10 +261,9 @@ export default function Landing({ onAuth }) {
         <h2>Test qanday ishlaydi?</h2>
         <p className="sub">To‘rt qadam — ro‘yxatdan o‘tishdan reytinggacha.</p>
         <div className="steps">
-          {STEPS.map(([Icon, t, d], i) => (
+          {STEPS.map(([, t, d], i) => (
             <div className="step" key={t}>
               <span className="stepno">{i + 1}</span>
-              <Icon size={22} />
               <h3>{t}</h3>
               <p>{d}</p>
             </div>
@@ -341,11 +319,11 @@ export default function Landing({ onAuth }) {
               <h3>{p.name}</h3>
               <div className="price">{p.price ? Number(p.price).toLocaleString('ru-RU') : '0'}<small> so‘m {p.period && '/ ' + p.period}</small></div>
               <ul>{p.features.map((f) => <li key={f}><Check size={14} /> {f}</li>)}</ul>
-              <button className={p.highlight ? 'lightbtn wide' : 'primary wide'} onClick={() => setAuth('register')}>Tanlash</button>
+              <button className={p.highlight ? 'lightbtn wide' : 'ghost wide'} onClick={() => setAuth('register')}>Tanlash</button>
             </div>
           ))}
         </div>
-        <p className="muted center">Hamyonni karta orqali (Click, Payme, Uzum) yoki naqd to‘ldirasiz — imtihon narxi boshlanganda avtomatik yechiladi.</p>
+        <p className="muted center">Mock narxini hamyondan to‘laysiz. Hamyonni karta orqali (Click, Payme, Uzum) yoki o‘quv markazida naqd to‘ldirasiz.</p>
       </section>
 
       <section id="faq" className="lsection">
@@ -362,7 +340,7 @@ export default function Landing({ onAuth }) {
 
       <footer className="lfooter">
         <b>DTM PRO AI</b>
-        <span>Imtihonga tayyorgarlik platformasi · Natijalar taxminiy, rasmiy sertifikat emas.</span>
+        <span>Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</span>
       </footer>
 
       {auth && <AuthModal mode={auth} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}

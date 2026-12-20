@@ -226,7 +226,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
       )}
       <div className="runtop">
         <div>
-          <span className="eyebrow">{attempt.mock_id ? 'REJALASHTIRILGAN MOCK' : 'AMALIY REJIM'}</span>
+          <span className="eyebrow">{attempt.mock_id ? 'Rejalashtirilgan mock' : 'Amaliy rejim'}</span>
           <h2>{attempt.title}</h2>
           {attempt.variant_code && <small className="muted">Variant: {attempt.variant_code}</small>}
         </div>
@@ -262,7 +262,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
           {task ? (
             <div className="question big">
               <div className="qmeta">
-                <span>{task.title.toUpperCase()}</span>
+                <span>{task.title}</span>
                 <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}kamida {task.min_words} so‘z · avtomatik taxmin + o‘qituvchi bahosi</span>
               </div>
               <RichText as="div" className="taskprompt" text={task.prompt} />
@@ -281,7 +281,7 @@ export default function ExamRunner({ attempt, onFinish, onExit }) {
               {passage?.section === 'listening' && <ListenPlayer passage={passage} storeKey={attempt.id} maxPlays={attempt.kind === 'ielts' ? 1 : 2} />}
               <div className="qside">
               <div className="qmeta">
-                <span>SAVOL {idx + 1} / {flat.length}</span>
+                <span>Savol {idx + 1} / {flat.length}</span>
                 <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               <RichText as="h3" text={q.prompt} />

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75 } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, AnswerSheet } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -119,18 +119,14 @@ export function StudentHome({ user, nav, onChoose }) {
     <>
       <section className="hero">
         <div>
-          <span className="pill">SALOM, {user.name.split(' ')[0].toUpperCase()}!</span>
-          <h1>Bugun bir qadam<br /><em>oldinga.</em></h1>
+          <h1>Bugun bir qadam oldinga</h1>
           <p>{user.study_subject
             ? `${subjLabel(user.study_subject)} bo‘yicha imtihonlar va mocklar siz uchun tanlab ko‘rsatiladi. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.`
             : 'DTM mock, IELTS, Multilevel yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.'}</p>
-          <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash →</button>
+          <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash</button>
         </div>
         <div className="heroart">
-          <div className="orbit">✦</div>
-          <div className="book"><Trophy size={72} /></div>
-          <div className="float f1">✓ 189 ballik tizim</div>
-          <div className="float f2">A1 → C1</div>
+          <AnswerSheet rows={6} cols={2} filled={9} mini animate={false} />
         </div>
       </section>
 
@@ -150,7 +146,7 @@ export function StudentHome({ user, nav, onChoose }) {
 
       <div className="twocol">
         <div className="panel">
-          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('mocks')}>Barchasi →</button></div>
+          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('mocks')}>Barchasi</button></div>
           {open.length ? open.map((m) => (
             <div className="minirow" key={m.id}>
               <div>

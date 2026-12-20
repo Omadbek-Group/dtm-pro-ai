@@ -55,7 +55,7 @@ export function WalletPage({ notify }) {
     <>
       <div className="walletgrid">
         <div className="walletcard">
-          <span className="eyebrow light">HAMYON QOLDIG‘I</span>
+          <span className="eyebrow light">Hamyon qoldig‘i</span>
           <b>{som(w.balance)}</b>
           <div className="walletmeta">
             {w.free_left > 0 && <span><Gift size={14} /> {w.free_left} ta bepul sinov bor</span>}

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
+  BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
   Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send, Tag, Banknote,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
+import { Logo } from './ui';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
@@ -155,7 +156,7 @@ function App() {
     }
   };
 
-  if (booting) return <div className="boot"><GraduationCap size={36} /></div>;
+  if (booting) return <div className="boot"><svg viewBox="0 0 36 36" width="36" height="36" aria-label="Yuklanmoqda"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>;
   if (!user) return <Landing onAuth={onAuth} />;
 
   const rulesModal = rules && (
@@ -186,15 +187,11 @@ function App() {
   return (
     <div className="app">
       <aside className={'sidebar ' + (menu ? 'open' : '')}>
-        <div className="brand">
-          <div className="brandicon"><GraduationCap /></div>
-          <div><b>DTM PRO <span>AI</span></b><small>DTM · IELTS · MULTILEVEL</small></div>
-        </div>
+        <Logo sub="DTM, IELTS, Multilevel" />
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
           <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + (user.study_subject === 'Tarix' ? 'O‘zbekiston tarixi' : user.study_subject) : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
         </div>
-        <div className="navlabel">ASOSIY MENYU</div>
         {NAV.map(([id, label, Icon]) => (
           <button key={id} onClick={() => nav(id)} className={'navitem ' + (page === id && !result ? 'active' : '')}>
             <Icon size={18} />{label}
@@ -203,7 +200,6 @@ function App() {
         <div className="sidebottom">
           {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><BookOpen size={18} />Fan va o‘qituvchi</button>}
           <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
-          <div className="help"><Brain /><b>Bilim sari yo‘l</b><small>Har kuni oz-ozdan — natija albatta keladi.</small></div>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
         </div>
       </aside>
@@ -220,7 +216,7 @@ function App() {
           <div className="hleft">
             <button className="iconbtn burger" onClick={() => setMenu(!menu)} aria-label="Menyu"><Menu size={20} /></button>
             <div>
-              <span className="eyebrow">{user.role === 'teacher' ? 'O‘QITUVCHI PANELI' : 'DTM TAYYORGARLIK PLATFORMASI'}</span>
+              <span className="eyebrow">{user.role === 'teacher' ? (user.is_dev ? 'Barcha markazlar' : user.is_admin ? (user.center_name || 'Bosh admin') : `${user.subject} o‘qituvchisi`) : `Salom, ${user.name.split(' ')[0]}`}</span>
               <h2>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
             </div>
           </div>

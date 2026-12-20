@@ -41,7 +41,7 @@ export function TeacherHome({ nav, user }) {
           )) : <Empty>Ma’lumot yo‘q.</Empty>}
         </div>
         <div className="panel">
-          <div className="panelhead"><h3>Eng yaxshi o‘quvchilar</h3><button className="link" onClick={() => nav('t_results')}>Barcha natijalar →</button></div>
+          <div className="panelhead"><h3>Eng yaxshi o‘quvchilar</h3><button className="link" onClick={() => nav('t_results')}>Barcha natijalar</button></div>
           {s.top.length ? (
             <table className="table compact">
               <tbody>

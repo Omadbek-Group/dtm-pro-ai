@@ -53,7 +53,7 @@ export default function ResultView({ result, onBack }) {
 
       <div className="scorecard">
         <div>
-          <span className="eyebrow light">{result.student ? `${result.student.name}${result.student.group_name ? ' · ' + result.student.group_name : ''}` : 'NATIJA'}</span>
+          <span className="eyebrow light">{result.student ? `${result.student.name}${result.student.group_name ? ' · ' + result.student.group_name : ''}` : 'Natija'}</span>
           <h2>{result.title}</h2>
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
