@@ -9,8 +9,13 @@ Savollar «pool» ustuni bilan ajratiladi:
 """
 from bank_dtm_fanlar import BIOLOGIYA, FIZIKA, INGLIZ_TILI, KIMYO
 from bank_dtm_majburiy import MATEMATIKA, ONA_TILI, TARIX
+import bank_cert_aniq
+import bank_cert_gum
+import bank_cert_tabiiy
 
 SOURCE = "DTM PRO: davlat imtihoni savollari"
+CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
+PLATFORM_SOURCES = (SOURCE, CERT_SOURCE)
 POOLS = ("", "dtm", "cert")
 POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "archive": "Arxiv"}
 
@@ -28,10 +33,22 @@ def _place(prompt: str, options: list[str]) -> tuple[list[str], str]:
     return out, chr(65 + k)
 
 
-def rows() -> list[tuple]:
+CERT_BY_SUBJECT = {
+    "Kimyo": bank_cert_tabiiy.KIMYO, "Biologiya": bank_cert_tabiiy.BIOLOGIYA,
+    "Matematika": bank_cert_aniq.MATEMATIKA, "Fizika": bank_cert_aniq.FIZIKA,
+    "Tarix": bank_cert_gum.TARIX, "Ona tili": bank_cert_gum.ONA_TILI,
+}
+
+
+def cert_rows() -> list[tuple]:
+    """Milliy sertifikat uslubidagi savollar, rows() bilan bir xil ko‘rinishda."""
+    return rows(CERT_BY_SUBJECT)
+
+
+def rows(bank: dict | None = None) -> list[tuple]:
     """(fan, mavzu, savol, variantlar, to‘g‘ri harf, qiyinlik)"""
     out = []
-    for subject, items in BY_SUBJECT.items():
+    for subject, items in (bank or BY_SUBJECT).items():
         for topic, prompt, options, diff in items:
             opts, ans = _place(prompt, options)
             out.append((subject, topic, prompt, opts, ans, diff))

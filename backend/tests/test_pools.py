@@ -36,9 +36,21 @@ def test_every_direction_builds_full_dtm_from_dtm_pool(client, main):
             assert pools_of(main, ids) <= {"dtm", ""}
 
 
+def test_cert_bank_is_valid_and_separate():
+    cert = bank_dtm.cert_rows()
+    assert len(cert) >= 220
+    keys = [(s, p) for s, _t, p, *_ in cert]
+    assert len(keys) == len(set(keys))
+    assert not set(keys) & {(s, p) for s, _t, p, *_ in bank_dtm.rows()}
+    for s, _t, p, o, a, _d in cert:
+        assert len(o) == 4 and len(set(o)) == 4 and a in "ABCD", p
+
+
 def test_subject_mock_uses_certificate_pool(client, main):
     with main.db() as c:
-        for s in ("Kimyo", "Biologiya"):
+        subjects = exams.subject_mock_subjects(c)
+        assert {"Kimyo", "Biologiya", "Matematika", "Fizika", "Tarix", "Ona tili"} <= set(subjects)
+        for s in subjects:
             ids = exams.build_blocks(c, "subject", None, s)[0]["question_ids"]
             assert len(ids) == exams.SUBJECT_MOCK_COUNT
             assert pools_of(main, ids) == {"cert"}
@@ -60,7 +72,7 @@ def test_teacher_sets_pool_on_add_import_and_change(client, main, T):
          "answer": "B", "pool": "cert"}
     qid = client.post("/api/teacher/questions", json=q, headers=T).json()["id"]
     got = client.get("/api/teacher/questions?subject=Fizika&pool=cert", headers=T).json()["questions"]
-    assert [x["id"] for x in got] == [qid]
+    assert qid in [x["id"] for x in got] and all(x["pool"] == "cert" for x in got)
     r = client.put(f"/api/teacher/questions/{qid}/pool", json={"pool": "dtm"}, headers=T)
     assert r.status_code == 200 and r.json()["pool"] == "dtm"
     assert client.put(f"/api/teacher/questions/{qid}/pool", json={"pool": "xyz"}, headers=T).status_code == 422

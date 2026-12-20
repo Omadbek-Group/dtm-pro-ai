@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw, Wallet, Gift,
+  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark,
 } from 'lucide-react';
+
+const SUBJECT_ICON = {
+  Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
+  Tarix: [Landmark, 'orange'], 'Ona tili': [BookOpen, 'green'],
+};
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, AnswerSheet } from '../ui';
@@ -283,7 +288,7 @@ export function ExamsPage({ startExam, user, nav }) {
 
         {subjMocks.map((s) => (
           <div className="examcard" key={s.value}>
-            <div className={'featureicon ' + (s.value === 'Kimyo' ? 'orange' : s.value === 'Biologiya' ? 'green' : 'purple')}>{s.value === 'Kimyo' ? <FlaskConical /> : s.value === 'Biologiya' ? <Dna /> : <ClipboardList />}</div>
+            {(() => { const [Ic, tone] = SUBJECT_ICON[s.value] || [ClipboardList, 'purple']; return <div className={'featureicon ' + tone}><Ic /></div>; })()}
             <div className="ecbody">
               <h3>{s.label} fan mocki</h3>
               <p>{f.subject.questions} savol · {f.subject.duration} daqiqa · Milliy sertifikat uslubi</p>

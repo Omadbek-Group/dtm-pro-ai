@@ -384,6 +384,19 @@ def migrate_bank(c) -> None:
     c.execute("INSERT INTO meta(key,value) VALUES('bank_dtm_v1','1')")
 
 
+def migrate_cert_bank(c) -> None:
+    """Bir martalik: Milliy sertifikat uslubidagi savollar banki (pool='cert')."""
+    if c.execute("SELECT 1 FROM meta WHERE key='bank_cert_v1'").fetchone():
+        return
+    have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
+    c.executemany(
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.CERT_SOURCE, "cert")
+         for s, t, p, o, a, d in bank_dtm.cert_rows() if (s, p) not in have])
+    c.execute("INSERT INTO meta(key,value) VALUES('bank_cert_v1','1')")
+
+
 def migrate_multilevel(c) -> None:
     """Bir marta: «CEFR mock» / «Multilevel mock» nomlari shunchaki «Multilevel»ga almashtiriladi."""
     if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v3'").fetchone():
@@ -454,6 +467,7 @@ def init_db() -> None:
         migrate_prices(c)
         migrate_multilevel(c)
         migrate_bank(c)
+        migrate_cert_bank(c)
         apply_account_policy(c)
 
 
@@ -2108,8 +2122,8 @@ class SourceDel(BaseModel):
 
 @app.post("/api/teacher/questions/delete_source")
 def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
-    if x.source == bank_dtm.SOURCE:
-        raise HTTPException(403, "Platformaning DTM savollar to‘plamini butunlay o‘chirib bo‘lmaydi. "
+    if x.source in bank_dtm.PLATFORM_SOURCES:
+        raise HTTPException(403, "Platformaning savollar to‘plamini butunlay o‘chirib bo‘lmaydi. "
                                  "Keraksiz savolni alohida o‘chiring yoki «Arxiv»ga o‘tkazing")
     with db() as c:
         sql, args = "DELETE FROM questions WHERE source=?", [x.source]
