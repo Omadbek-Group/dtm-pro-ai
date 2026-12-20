@@ -100,9 +100,18 @@ def label(subject: str) -> str:
     return SUBJECT_LABEL.get(subject, subject)
 
 
-def subject_counts(c: sqlite3.Connection) -> dict:
+def pool_sql(pool: str | None) -> str:
+    """DTM mock — DTM va umumiy savollar; fan (sertifikat) mocki — sertifikat va umumiy; arxiv hech qayerga tushmaydi."""
+    if pool == "dtm":
+        return "IFNULL(pool,'') IN ('dtm','')"
+    if pool == "cert":
+        return "IFNULL(pool,'') IN ('cert','')"
+    return "IFNULL(pool,'')<>'archive'"
+
+
+def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
     return {r[0]: r[1] for r in c.execute(
-        "SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL GROUP BY subject")}
+        f"SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL AND {pool_sql(pool)} GROUP BY subject")}
 
 
 def passage_counts(c: sqlite3.Connection, subject: str = CEFR_SUBJECT) -> dict:
@@ -114,14 +123,14 @@ def passage_counts(c: sqlite3.Connection, subject: str = CEFR_SUBJECT) -> dict:
 
 def valid_pair(c: sqlite3.Connection, s1: str, s2: str) -> bool:
     """Har qanday ikki xil fan juftligi — ikkalasida ham yetarli savol bo‘lsa."""
-    counts = subject_counts(c)
+    counts = subject_counts(c, "dtm")
     return bool(s1 and s2 and s1 != s2 and counts.get(s1, 0) >= MIN_SPEC_QUESTIONS
                 and counts.get(s2, 0) >= MIN_SPEC_QUESTIONS)
 
 
 def available_pairs(c: sqlite3.Connection) -> list[dict]:
     """Avval yo‘nalishlar (nomi bilan), keyin bazadagi fanlardan tuziladigan boshqa juftliklar."""
-    counts = subject_counts(c)
+    counts = subject_counts(c, "dtm")
     ok = lambda a, b: counts.get(a, 0) >= MIN_SPEC_QUESTIONS and counts.get(b, 0) >= MIN_SPEC_QUESTIONS
     names: dict = {}
     for name, a, b in DIRECTIONS:
@@ -138,8 +147,8 @@ def available_pairs(c: sqlite3.Connection) -> list[dict]:
 
 
 def subject_mock_subjects(c: sqlite3.Connection) -> list[str]:
-    """Kimyo va Biologiya doim; o‘qituvchi yuklagan boshqa fanlar — kamida 10 ta savol bo‘lsa."""
-    counts = subject_counts(c)
+    """Kimyo va Biologiya doim; o‘qituvchi yuklagan boshqa fanlar — kamida 10 ta sertifikat/umumiy savol bo‘lsa."""
+    counts = subject_counts(c, "cert")
     extra = sorted(s for s, n in counts.items() if n >= 10 and s not in SUBJECT_MOCK_SUBJECTS and s != CEFR_SUBJECT)
     return SUBJECT_MOCK_SUBJECTS + extra
 
@@ -151,6 +160,7 @@ def ielts_available(c: sqlite3.Connection) -> bool:
 
 def formats(c: sqlite3.Connection) -> dict:
     counts = subject_counts(c)
+    cert = subject_counts(c, "cert")
     pc = passage_counts(c)
     return {
         "dtm": {
@@ -196,7 +206,7 @@ def formats(c: sqlite3.Connection) -> dict:
             "duration": SUBJECT_MOCK_DURATION,
             "questions": SUBJECT_MOCK_COUNT,
             "subjects": [
-                {"value": s, "label": label(s), "available": counts.get(s, 0) >= 5}
+                {"value": s, "label": label(s), "available": cert.get(s, 0) >= 5}
                 for s in subject_mock_subjects(c)
             ],
             "grades": ["A+", "A", "B+", "B", "C+", "C"],
@@ -204,10 +214,11 @@ def formats(c: sqlite3.Connection) -> dict:
     }
 
 
-def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: str | None = None) -> list[int]:
+def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: str | None = None,
+            pool: str | None = None) -> list[int]:
     """Fan bo‘yicha tasodifiy savollar. source berilsa — avval shu yuklangan to‘plamdan, yetmasa bazadan to‘ldiradi."""
-    rows = c.execute("SELECT id, IFNULL(source,'') FROM questions WHERE subject=? AND passage_id IS NULL ORDER BY id",
-                     (subject,)).fetchall()
+    rows = c.execute(f"SELECT id, IFNULL(source,'') FROM questions WHERE subject=? AND passage_id IS NULL "
+                     f"AND {pool_sql(pool)} ORDER BY id", (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
     rest = [r[0] for r in rows if r[0] not in exclude and r[0] not in set(pool)]
     picked = random.sample(pool, min(n, len(pool)))
@@ -290,10 +301,10 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         blocks = []
         for subj, n, w in MANDATORY:
             blocks.append({"name": label(subj), "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used, source)})
+                           "question_ids": _sample(c, subj, n, used, source, "dtm")})
         for (n, w), subj, title in zip(SPEC_BLOCKS, (s1, s2), ("1-mutaxassislik", "2-mutaxassislik")):
             blocks.append({"name": f"{label(subj)} ({title})", "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used, source)})
+                           "question_ids": _sample(c, subj, n, used, source, "dtm")})
     elif kind == "ielts":
         L = _sample_passages(c, CEFR_SUBJECT, "listening", IELTS_FULL, source) if part in ("full", "listening") else []
         R = _sample_passages(c, CEFR_SUBJECT, "reading", IELTS_FULL, source) if part in ("full", "reading") else []
@@ -333,7 +344,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         if subject not in subject_mock_subjects(c):
             raise ValueError("Bu fan bo‘yicha mock uchun savollar yetarli emas")
         blocks = [{"name": label(subject), "subject": subject, "weight": 1.0,
-                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source)}]
+                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source, "cert")}]
     else:
         raise ValueError("Noma’lum imtihon turi")
     if not any(b["question_ids"] for b in blocks):

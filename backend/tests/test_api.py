@@ -95,7 +95,7 @@ def test_public_overview(client):
     d = client.get("/api/public/overview").json()
     assert len(d["plans"]) == 4 and d["mocks"]
     pairs = {p["value"]: p["available"] for p in d["formats"]["dtm"]["pairs"]}
-    assert pairs["Kimyo|Biologiya"] is True and pairs["Matematika|Fizika"] is False
+    assert pairs["Kimyo|Biologiya"] is True and pairs["Matematika|Fizika"] is True  # DTM bankida Fizika ham bor
 
 
 # ─── DTM mock ───
@@ -124,7 +124,7 @@ def test_dtm_resume_and_autosave(client, S):
 
 
 def test_bad_pair(client, S):
-    for bad in ("Kimyo|Kimyo", "Kimyo|Fizika", "Kimyo"):
+    for bad in ("Kimyo|Kimyo", "Kimyo|Astronomiya", "Kimyo"):
         assert client.post("/api/attempts/start", json={"kind": "dtm", "pair": bad}, headers=S).status_code == 400
     # yo‘nalishlar ro‘yxatida bo‘lmagan, lekin savollari yetarli juftlik ham ishlaydi
     assert client.post("/api/attempts/start", json={"kind": "dtm", "pair": "Kimyo|Tarix"}, headers=S).status_code == 200
@@ -234,7 +234,7 @@ def test_question_bank_crud(client, S, T):
     q = {"subject": "Fizika", "prompt": "Tezlik birligi?", "options": ["m/s", "kg", "N", "J"], "answer": "A"}
     assert client.post("/api/teacher/questions", json=q, headers=S).status_code == 403
     qid = client.post("/api/teacher/questions", json=q, headers=T).json()["id"]
-    assert client.get("/api/teacher/questions?subject=Fizika", headers=T).json()["questions"][0]["id"] == qid
+    assert qid in [x["id"] for x in client.get("/api/teacher/questions?subject=Fizika", headers=T).json()["questions"]]
     assert client.post("/api/teacher/questions", json={**q, "answer": "F"}, headers=T).status_code == 422
     assert client.delete(f"/api/teacher/questions/{qid}", headers=T).status_code == 200
 

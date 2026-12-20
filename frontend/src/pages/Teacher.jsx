@@ -351,13 +351,22 @@ export function TeacherWritings({ notify }) {
   );
 }
 
+const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
+const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', archive: 'Arxiv' };
+const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', archive: 'amber' };
+
 export function QuestionBank({ notify, user }) {
   const [subject, setSubject] = useState(user.subject || 'Kimyo');
   const [imp, setImp] = useState(false);
   const [texts, setTexts] = useState(false);
   const canTexts = user.is_admin || user.subject === 'Ingliz tili';
-  const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject)), [subject]);
-  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0 };
+  const [pool, setPool] = useState('all');
+  const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool]);
+  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, pool: pool === 'cert' ? 'cert' : pool === 'dtm' ? 'dtm' : '' };
+  const pc = d?.pools?.[subject] || {};
+  const setQPool = async (q, value) => {
+    try { const r = await put(`/teacher/questions/${q.id}/pool`, { pool: value }); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
+  };
   const [f, setF] = useState(null);
   const subjects = user.is_admin
     ? Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...Object.keys(d?.subjects || {})]))
@@ -388,16 +397,23 @@ export function QuestionBank({ notify, user }) {
           {canTexts && <button className={texts ? 'primary' : 'ghost'} onClick={() => setTexts(!texts)}>Reading / Listening</button>}
         </div>
       </div>
+      <div className="filters">
+        <div className="seg wrap">
+          {POOLS.map(([k, l]) => (
+            <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
+          ))}
+        </div>
+      </div>
       {texts && <PassagesAdmin notify={notify} />}
       {imp && <ImportPanel user={user} subjects={subjects} notify={notify} onDone={(subj) => { setImp(false); setSubject(subj); reload(); }} />}
       {d?.sources?.length > 0 && (
         <div className="blockchips">
           {d.sources.filter((x) => x.subject === subject).map((x) => (
-            <span key={x.source}>To‘plam «{x.source}»: <b>{x.count}</b> ta <button className="iconbtn" title="To‘plamni o‘chirish" onClick={() => removeSource(x.source)}><Trash2 size={13} /></button></span>
+            <span key={x.source}>To‘plam «{x.source}»: <b>{x.count}</b> ta {!x.source.startsWith('DTM PRO:') && <button className="iconbtn" title="To‘plamni o‘chirish" onClick={() => removeSource(x.source)}><Trash2 size={13} /></button>}</span>
           ))}
         </div>
       )}
-      <p className="muted small">DTM mock uchun har bir mutaxassislik fanida kamida 10 ta (to‘liq format uchun 30 ta), majburiy fanlarda 10 tadan savol bo‘lishi kerak. Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi.</p>
+      <p className="muted small">DTM mockiga «DTM» va «Umumiy» savollar, Milliy sertifikat uslubidagi fan mockiga «Sertifikat» va «Umumiy» savollar tushadi. «Arxiv»dagi savollar imtihonga tushmaydi. To‘liq DTM uchun fanda kamida 30 ta, fan yo‘nalishda ham, majburiy blokda ham bo‘lsa 40 ta savol kerak.</p>
       {f && (
         <form className="form panel" onSubmit={save}>
           <div className="row3">
@@ -405,6 +421,9 @@ export function QuestionBank({ notify, user }) {
             <label>Mavzu<input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Masalan: Organik kimyo" /></label>
             <label>Qiyinlik (−3 oson … +3 qiyin)<input type="number" step="0.1" min={-4} max={4} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })} /></label>
           </div>
+          <label className="inline">Qaysi imtihon uchun<select value={f.pool} onChange={(e) => setF({ ...f, pool: e.target.value })}>
+            <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>
+          </select></label>
           <label>Savol matni (formula: x^{2}, H_{2}O, √(9), a/b)<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
           <div className="formfoot">
             <label className="ghost sm">Rasm qo‘shish<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={async (e) => {
@@ -436,11 +455,18 @@ export function QuestionBank({ notify, user }) {
             <div>
               <RichText as="p" text={q.prompt} />
               <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
-              <small className="muted">{q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
+              <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
             </div>
-            <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
+            <div className="qactions">
+              {user.is_admin && (
+                <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
+                  <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option><option value="archive">Arxiv</option>
+                </select>
+              )}
+              <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
+            </div>
           </div>
-        )) : <Empty>Bu fanda savol yo‘q.</Empty>}
+        )) : <Empty>Bu bo‘limda savol yo‘q.</Empty>}
       </div>
     </>
   );

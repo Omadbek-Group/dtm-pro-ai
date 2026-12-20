@@ -302,7 +302,7 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [prev, setPrev] = useState(null);
-  const [meta, setMeta] = useState({ subject: user.subject || 'Kimyo', topic: '', source: '' });
+  const [meta, setMeta] = useState({ subject: user.subject || 'Kimyo', topic: '', source: '', pool: '' });
 
   const read = (f) => new Promise((res, rej) => {
     const r = new FileReader();
@@ -332,7 +332,7 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
     setBusy(true);
     try {
       const r = await post('/teacher/questions/bulk', {
-        subject: meta.subject, topic: meta.topic, source: meta.source || file.name,
+        subject: meta.subject, topic: meta.topic, source: meta.source || file.name, pool: meta.pool,
         questions: chosen.map((q) => ({ prompt: q.prompt, options: q.options, answer: q.answer })),
       });
       notify(r.message);
@@ -363,7 +363,12 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
           <div className="row3">
             <label>To‘plam nomi (mockda tanlash uchun)<input value={meta.source} onChange={(e) => setMeta({ ...meta, source: e.target.value })} /></label>
             <label>Mavzu (ixtiyoriy)<input value={meta.topic} onChange={(e) => setMeta({ ...meta, topic: e.target.value })} /></label>
-            <div className="formend"><button className="primary" disabled={busy || !chosen.length} onClick={save}>Bazaga saqlash ({chosen.length} ta)</button></div>
+            <label>Qaysi imtihon uchun<select value={meta.pool} onChange={(e) => setMeta({ ...meta, pool: e.target.value })}>
+              <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>
+            </select></label>
+          </div>
+          <div className="formfoot"><span />
+            <div><button className="primary" disabled={busy || !chosen.length} onClick={save}>Bazaga saqlash ({chosen.length} ta)</button></div>
           </div>
           {prev.map((q, i) => (
             <div className={'qrow ' + (q.warnings.length && !valid(q) ? 'warnrow' : '')} key={i}>

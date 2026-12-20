@@ -762,3 +762,6 @@ header h2 { font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin: 4
 header { gap: 12px; } .hleft { flex: 1; min-width: 0; } .headeruser { flex: none; }
 @media (max-width: 600px) { header h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hleft > div { min-width: 0; } }
 @media (max-width: 600px) { .headeruser .avatar { display: none; } }
+.qactions { display: flex; align-items: flex-start; gap: 6px; }
+.poolselect { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font-size: 12px; background: #fff; color: var(--ink2); }
+.qrow small .badge { margin-right: 4px; }

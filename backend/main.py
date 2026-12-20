@@ -34,6 +34,7 @@ import telegram
 import threading
 from collections import Counter
 from bank import CEFR_WRITING_TASKS, QUESTIONS
+import bank_dtm
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("DTM_DB", os.path.join(BASE_DIR, "dtm_pro_v2.db"))
@@ -312,6 +313,7 @@ MIGRATIONS = [
     ("users", "study_subject", "TEXT DEFAULT ''"),    # o‘quvchining asosiy fani
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
+    ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
     ("passages", "center_id", "INTEGER"),
     ("users", "issued_password", "TEXT DEFAULT ''"),  # admin bergan parol (xodim o‘zi o‘zgartirguncha adminga ko‘rinadi)
     ("writings", "checked_by", "INTEGER"),            # baholagan o‘qituvchi
@@ -357,6 +359,29 @@ def migrate_prices(c) -> None:
             c.execute("UPDATE mocks SET price=? WHERE kind=? AND price=? AND IFNULL(part,'full')='full'",
                       (SECTION_PRICES[kind]["full"], kind, old))
     c.execute("INSERT INTO meta(key,value) VALUES('prices_v4', ?)", (ts(now()),))
+
+
+def migrate_bank(c) -> None:
+    """Bir martalik: DTM va sertifikat savollarini ajratish, DTM savollar bankini qo‘shish.
+    Eski juda oson namuna savollar (Ona tili, Matematika, Tarix) arxivga o‘tadi — eski natijalar uchun saqlanadi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='bank_dtm_v1'").fetchone():
+        return
+    seed_prompts: dict = {}
+    for s, _, _, p, _, _, _ in QUESTIONS:
+        seed_prompts.setdefault(s, []).append(p)
+    for subject, pool in (("Kimyo", "cert"), ("Biologiya", "cert"), ("Ona tili", "archive"),
+                          ("Matematika", "archive"), ("Tarix", "archive")):
+        ps = seed_prompts.get(subject, [])
+        if ps:
+            c.execute(f"UPDATE questions SET pool=? WHERE subject=? AND IFNULL(source,'')='' AND center_id IS NULL "
+                      f"AND passage_id IS NULL AND prompt IN ({','.join('?' * len(ps))})", [pool, subject] + ps)
+    have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
+    c.executemany(
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.SOURCE, "dtm")
+         for s, t, p, o, a, d in bank_dtm.rows() if (s, p) not in have])
+    c.execute("INSERT INTO meta(key,value) VALUES('bank_dtm_v1','1')")
 
 
 def migrate_multilevel(c) -> None:
@@ -428,6 +453,7 @@ def init_db() -> None:
         seed_centers(c)
         migrate_prices(c)
         migrate_multilevel(c)
+        migrate_bank(c)
         apply_account_policy(c)
 
 
@@ -756,7 +782,7 @@ def overview():
         mocks = [mock_public(m) for m in c.execute(
             "SELECT * FROM mocks WHERE results_at >= ? ORDER BY starts_at", (ts(now() - timedelta(days=7)),))]
         stats = {
-            "questions": c.execute("SELECT COUNT(*) FROM questions").fetchone()[0],
+            "questions": c.execute("SELECT COUNT(*) FROM questions WHERE IFNULL(pool,'')<>'archive'").fetchone()[0],
             "students": c.execute("SELECT COUNT(*) FROM users WHERE role='student'").fetchone()[0],
             "attempts": c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted'").fetchone()[0],
         }
@@ -1767,6 +1793,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
+    pool: str = Field(default="", pattern=r"^(|dtm|cert)$")
 
 
 def own_subject(u: dict, subject: str) -> str:
@@ -1782,7 +1809,8 @@ def own_subject(u: dict, subject: str) -> str:
 
 
 @app.get("/api/teacher/questions")
-def list_questions(subject: Optional[str] = None, source: Optional[str] = None, u: dict = Depends(teacher_only)):
+def list_questions(subject: Optional[str] = None, source: Optional[str] = None, pool: Optional[str] = None,
+                   u: dict = Depends(teacher_only)):
     if not u["is_admin"]:
         subject = u["subject"]
     with db() as c:
@@ -1791,6 +1819,12 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             sql, args = sql + " AND subject=?", args + [subject]
         if source:
             sql, args = sql + " AND source=?", args + [source]
+        if pool in ("dtm", "cert", "archive"):
+            sql, args = sql + " AND IFNULL(pool,'')=?", args + [pool]
+        elif pool == "general":
+            sql += " AND IFNULL(pool,'')=''"
+        else:
+            sql += " AND IFNULL(pool,'')<>'archive'"
         rows = c.execute(sql + " ORDER BY subject, id", args).fetchall()
         src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL"
         src_args: list = []
@@ -1799,23 +1833,29 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
         sources = [{"source": r["source"], "subject": r["subject"], "count": r["n"]}
                    for r in c.execute(src_sql + " GROUP BY source, subject ORDER BY source", src_args)]
         counts = exams.subject_counts(c)
+        pools: dict = {}
+        for r in c.execute("SELECT subject, IFNULL(pool,'') p, COUNT(*) n FROM questions WHERE passage_id IS NULL "
+                           "GROUP BY subject, p"):
+            pools.setdefault(r["subject"], {})[r["p"] or "general"] = r["n"]
         if not u["is_admin"]:
             counts = {k: v for k, v in counts.items() if k == u["subject"]}
-        return {"subjects": counts, "sources": sources,
+            pools = {k: v for k, v in pools.items() if k == u["subject"]}
+        return {"subjects": counts, "sources": sources, "pools": pools,
                 "questions": [{**dict(r), "options": json.loads(r["options"])} for r in rows]}
 
 
 def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
-                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None) -> int:
+                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "") -> int:
     opts = [o.strip() for o in options]
     if len(opts) < 2 or any(not o for o in opts):
         raise HTTPException(422, "Barcha variantlarni to‘ldiring (kamida 2 ta)")
     if not answer or ord(answer) - 65 >= len(opts) or ord(answer) < 65:
         raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
     cur = c.execute(
-        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id) VALUES(?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else ""))
     return cur.lastrowid
 
 
@@ -1824,7 +1864,26 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
     subject = own_subject(u, x.subject)
     with db() as c:
         return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty,
-                                       center_id=center_of(u))}
+                                       center_id=center_of(u), pool=x.pool)}
+
+
+class PoolIn(BaseModel):
+    pool: str = Field(pattern=r"^(|dtm|cert|archive)$")
+
+
+@app.put("/api/teacher/questions/{qid}/pool")
+def set_question_pool(qid: int, x: PoolIn, u: dict = Depends(teacher_only)):
+    """Savol qaysi imtihonga tushishini belgilash: DTM, sertifikat, umumiy yoki arxiv."""
+    with db() as c:
+        q = c.execute("SELECT subject, center_id FROM questions WHERE id=?", (qid,)).fetchone()
+        if not q:
+            raise HTTPException(404, "Savol topilmadi")
+        if not u["is_admin"] and q["subject"] != u["subject"]:
+            raise HTTPException(403, "Bu savol boshqa fanga tegishli")
+        if not owns(u, q["center_id"]):
+            raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning savolini o‘zgartirib bo‘lmaydi")
+        c.execute("UPDATE questions SET pool=? WHERE id=?", (x.pool, qid))
+    return {"ok": True, "pool": x.pool, "message": f"Savol: {bank_dtm.POOL_LABEL[x.pool]}"}
 
 
 @app.delete("/api/teacher/questions/{qid}")
@@ -2029,6 +2088,7 @@ class BulkIn(BaseModel):
     topic: str = Field(default="", max_length=80)
     level: str = Field(default="", max_length=4)
     source: str = Field(min_length=1, max_length=120)
+    pool: str = Field(default="", pattern=r"^(|dtm|cert)$")
     questions: list[BulkQuestion] = Field(min_length=1, max_length=1000)
 
 
@@ -2036,8 +2096,8 @@ class BulkIn(BaseModel):
 def import_save(x: BulkIn, u: dict = Depends(teacher_only)):
     subject = own_subject(u, x.subject)
     with db() as c:
-        ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source, center_of(u))
-               for q in x.questions]
+        ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source, center_of(u),
+                                x.pool) for q in x.questions]
     return {"saved": len(ids), "subject": subject, "source": x.source.strip(),
             "message": f"{len(ids)} ta savol «{subject}» bazasiga qo‘shildi"}
 
@@ -2048,6 +2108,9 @@ class SourceDel(BaseModel):
 
 @app.post("/api/teacher/questions/delete_source")
 def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
+    if x.source == bank_dtm.SOURCE:
+        raise HTTPException(403, "Platformaning DTM savollar to‘plamini butunlay o‘chirib bo‘lmaydi. "
+                                 "Keraksiz savolni alohida o‘chiring yoki «Arxiv»ga o‘tkazing")
     with db() as c:
         sql, args = "DELETE FROM questions WHERE source=?", [x.source]
         if not u["is_admin"]:
