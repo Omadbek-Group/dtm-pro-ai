@@ -11,10 +11,13 @@ function fmtLeft(ms) {
 }
 
 export function enterFullscreen() {
+  // true — to‘liq ekran ochildi (yoki allaqachon ochiq); false — brauzer ruxsat bermadi
   try {
     const el = document.documentElement;
-    if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
-  } catch { /* qo‘llab-quvvatlanmaydi */ }
+    if (document.fullscreenElement) return Promise.resolve(true);
+    if (!el.requestFullscreen) return Promise.resolve(false);
+    return el.requestFullscreen().then(() => true).catch(() => false);
+  } catch { return Promise.resolve(false); }
 }
 function exitFullscreen() {
   try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch { /* */ }
@@ -28,6 +31,10 @@ const KIND_RULES = {
 };
 // faqat bitta bo‘lim tanlanganda
 const PART_RULES = {
+  dtm: {
+    majburiy: ['Faqat majburiy fanlar: Ona tili, Matematika, O‘zbekiston tarixi — 10 tadan, har biri 1,1 ball (maksimal 33 ball).', 'Vaqt — 60 daqiqa.'],
+    fan: ['Bitta fan: DTM uslubidagi 30 ta test, har biri 3,1 ball (maksimal 93 ball).', 'Vaqt — 60 daqiqa.'],
+  },
   ielts: {
     listening: ['Faqat Listening: 4 qism, ~30 daqiqa. Audioni faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim.'],
     reading: ['Faqat Reading: 3 matn, ~60 daqiqa.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim.'],
@@ -39,6 +46,8 @@ const PART_RULES = {
     writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija 100 % Writing bahosidan (1.1 — 20 %, 1.2 — 30 %, 2 — 50 %).'],
   },
 };
+
+export const MAX_LEAVES = 3;
 
 export function ExamRules({ body, onStart, onCancel }) {
   const [ok, setOk] = useState(false);
@@ -57,7 +66,7 @@ export function ExamRules({ body, onStart, onCancel }) {
           )}
           <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
           <li><Check size={14} /> Imtihon boshlangach undan faqat «Yakunlash» tugmasi orqali chiqiladi. Sahifa yangilansa yoki qayta kirilsa, imtihon o‘sha joyidan davom etadi.</li>
-          <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna, ilova yoki tabga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi.</li>
+          <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa tab, oyna yoki dasturga o‘tish mumkin emas: har bir chiqish qayd etiladi, {MAX_LEAVES}-marta chiqilsa imtihon avtomatik yakunlanadi.</li>
           <li><Check size={14} /> Matnni nusxalash va Writing’ga tashqaridan matn qo‘yish o‘chirilgan.</li>
           <li><Check size={14} /> Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.</li>
         </ul>
@@ -91,6 +100,9 @@ export default function ExamRunner({ attempt, onFinish }) {
   const [leaves, setLeaves] = useState(Math.max(attempt.leaves || 0, stored.leaves || 0));
   const [alert, setAlert] = useState('');
   const [fullscreen, setFullscreen] = useState(!!document.fullscreenElement);
+  const [away, setAway] = useState(false);   // oynadan chiqildi — qaytmaguncha imtihon yopiq
+  const [fsDenied, setFsDenied] = useState(false);   // brauzer to‘liq ekranga ruxsat bermasa — oddiy oynada davom etadi
+  const backToExam = () => { setAway(false); enterFullscreen().then((ok) => { if (!ok) setFsDenied(true); }); };
   const [flags, setFlags] = useState(stored.flags || {});
   const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : {}));
   const [idx, setIdx] = useState(0);
@@ -109,20 +121,30 @@ export default function ExamRunner({ attempt, onFinish }) {
     localStorage.setItem(local, JSON.stringify({ answers, flags, writings, leaves }));
   }, [answers, flags, writings, leaves, local]);
 
-  // haqiqiy imtihon muhiti: oynadan chiqishlarni qayd etish, to‘liq ekran, nusxalash taqiqi
+  // haqiqiy imtihon muhiti: boshqa tab / dasturga o‘tish taqiqlangan. Har chiqish qayd etiladi va imtihon
+  // to‘siladi; MAX_LEAVES-marta chiqilsa imtihon avtomatik yakunlanadi. To‘liq ekran, nusxalash taqiqi.
+  const submitRef = useRef(null);
   useEffect(() => {
     let lastLeave = 0;
+    let blurAt = 0;
     const leave = () => {
       if (submitted.current || Date.now() - lastLeave < 1500) return;
       lastLeave = Date.now();
+      setAway(true);
       setLeaves((n) => {
-        setAlert(`Diqqat: imtihon oynasidan chiqdingiz (${n + 1}-marta). Bu o‘qituvchiga ko‘rinadi.`);
-        return n + 1;
+        const k = n + 1;
+        if (k >= MAX_LEAVES) setTimeout(() => submitRef.current?.(), 0);
+        return k;
       });
     };
     const onVis = () => { if (document.visibilityState === 'hidden') leave(); };
-    const onBlur = () => { if (document.visibilityState === 'visible') leave(); };
-    const onFs = () => setFullscreen(!!document.fullscreenElement);
+    const onBlur = () => { blurAt = Date.now(); };
+    const onFocus = () => { if (blurAt && Date.now() - blurAt > 1500) leave(); blurAt = 0; };
+    const onFs = () => {
+      const fs = !!document.fullscreenElement;
+      setFullscreen((was) => { if (was && !fs) leave(); return fs; });
+    };
+    window.addEventListener('focus', onFocus);
     const block = (e) => e.preventDefault();
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('blur', onBlur);
@@ -131,6 +153,7 @@ export default function ExamRunner({ attempt, onFinish }) {
     document.addEventListener('copy', block);
     document.addEventListener('cut', block);
     return () => {
+      window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('fullscreenchange', onFs);
@@ -168,7 +191,10 @@ export default function ExamRunner({ attempt, onFinish }) {
       setErr(e.message);
       setBusy(false);
     }
-  }, [answers, writings, attempt.id, hasWriting, local, onFinish]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [answers, writings, leaves, attempt.id, hasWriting, local, onFinish]); // eslint-disable-line react-hooks/exhaustive-deps
+  submitRef.current = submit;
+  // qayta ochilganda chiqishlar chegarasi allaqachon to‘lgan bo‘lsa — darhol yakunlanadi
+  useEffect(() => { if (leaves >= MAX_LEAVES) submitRef.current?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // taymer
   useEffect(() => {
@@ -226,10 +252,22 @@ export default function ExamRunner({ attempt, onFinish }) {
   return (
     <div className="runner noselect">
       {alert && <div className="examalert"><ShieldAlert size={16} /> {alert}</div>}
-      {!fullscreen && document.fullscreenEnabled && !submitted.current && (
-        <div className="fsbar">
-          <span>Imtihon to‘liq ekranda o‘tishi kerak.{leaves > 0 && ` Oynadan chiqishlar: ${leaves}.`}</span>
-          <button className="primary sm" onClick={enterFullscreen}><Maximize size={14} /> To‘liq ekran</button>
+      {(away || (!fullscreen && document.fullscreenEnabled && !fsDenied)) && !submitted.current && (
+        <div className="lockscreen">
+          <div className="lockbox">
+            <ShieldAlert size={34} />
+            {away ? <>
+              <h2>Siz imtihon oynasidan chiqdingiz</h2>
+              <p>Imtihon paytida boshqa tab, oyna yoki dasturga o‘tish mumkin emas. Chiqishlar: <b>{Math.min(leaves, MAX_LEAVES)} / {MAX_LEAVES}</b>.
+                {leaves < MAX_LEAVES ? ` Yana ${MAX_LEAVES - leaves} marta chiqsangiz, imtihon avtomatik yakunlanadi.` : ' Imtihon yakunlanmoqda…'} Bu o‘qituvchiga ko‘rinadi.</p>
+            </> : <>
+              <h2>Imtihon to‘liq ekranda o‘tadi</h2>
+              <p>Davom etish uchun to‘liq ekranga qayting. To‘liq ekrandan chiqish ham oynadan chiqish hisoblanadi.</p>
+            </>}
+            {leaves < MAX_LEAVES && (
+              <button className="primary" onClick={backToExam}><Maximize size={15} /> Imtihonga qaytish</button>
+            )}
+          </div>
         </div>
       )}
       <div className="runtop">

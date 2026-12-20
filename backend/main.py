@@ -431,7 +431,7 @@ def pay_settings(c) -> dict:
 
 def price_for(c, kind: str, part: str = "full") -> int:
     sp = section_prices(c)
-    if kind in ("ielts", "cefr"):
+    if kind in ("ielts", "cefr", "dtm"):
         return int(sp[kind].get(part) or sp[kind]["full"])
     return int(sp.get(kind, {}).get("full", 0))
 
@@ -800,15 +800,26 @@ def overview():
             "students": c.execute("SELECT COUNT(*) FROM users WHERE role='student'").fetchone()[0],
             "attempts": c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted'").fetchone()[0],
         }
-        return {"plans": plan_rows(c), "mocks": mocks, "formats": exams.formats(c), "stats": stats,
+        with exams.center_scope(None):
+            fmt = exams.formats(c)
+        return {"plans": plan_rows(c), "mocks": mocks, "formats": fmt, "stats": stats,
                 "section_prices": section_prices(c),
                 "demo": demo_enabled(),
                 "now": ts(now())}
 
 
+def optional_user(authorization: Optional[str] = Header(default=None)) -> Optional[dict]:
+    try:
+        return current_user(authorization)
+    except HTTPException:
+        return None
+
+
 @app.get("/api/formats")
-def get_formats():
-    with db() as c:
+def get_formats(u: Optional[dict] = Depends(optional_user)):
+    """O‘quvchi — umumiy baza + o‘z markazi; markaz xodimi — o‘z markazi; dasturchi va mehmon — umumiy baza."""
+    cid = (u.get("center_id") if u["role"] == "student" else center_of(u)) if u else None
+    with db() as c, exams.center_scope(cid):
         return exams.formats(c)
 
 
@@ -1183,7 +1194,7 @@ class StartIn(BaseModel):
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
-    part: Literal["full", "listening", "reading", "writing"] = "full"
+    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
 
 
 @app.post("/api/attempts/start")
@@ -1216,22 +1227,30 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             source, part = m["source"] or None, m["part"] or "full"
         if not kind:
             raise HTTPException(422, "Imtihon turini tanlang")
-        if kind not in ("ielts", "cefr"):
+        if kind == "dtm" and part not in exams.DTM_PARTS:
+            raise HTTPException(422, "DTM uchun test turini tanlang")
+        if kind not in ("ielts", "cefr", "dtm"):
             part = "full"
+        if kind in ("ielts", "cefr") and part not in exams.PARTS:
+            raise HTTPException(422, "Bo‘limni tanlang")
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
+        keep_pair = kind == "dtm" and part == "full"
+        keep_subject = kind in ("subject", "ielts") or (kind == "dtm" and part == "fan")
         if not mock_id:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
                 """SELECT * FROM attempts WHERE user_id=? AND status='in_progress' AND mock_id IS NULL
                    AND kind=? AND IFNULL(pair,'')=IFNULL(?,'') AND IFNULL(subject,'')=IFNULL(?,'')
                    AND IFNULL(part,'full')=?""",
-                (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, part),
+                (u["id"], kind, pair if keep_pair else None, subject if keep_subject else None, part),
             ).fetchone()
             if open_a:
                 return attempt_payload(c, open_a, u)
         try:
-            blocks = exams.build_blocks(c, kind, pair, subject, source, part)
+            # o‘quvchiga faqat umumiy baza va o‘z markazi savollari tushadi (mockda — mockni yaratgan markaz)
+            with exams.center_scope(m["center_id"] if mock_id else u.get("center_id")):
+                blocks = exams.build_blocks(c, kind, pair, subject, source, part)
         except ValueError as e:
             raise HTTPException(400, str(e))
         if kind == "ielts":
@@ -1253,7 +1272,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
                variant,writing_tasks,part,paid,free_trial) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, mock_id,
+            (u["id"], kind, pair if keep_pair else None, subject if keep_subject else None, mock_id,
              title or exams.title_for(kind, pair, subject, part), json.dumps(blocks), ts(start), ts(deadline),
              tasks[0]["prompt"] if tasks else None,
              json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None,
@@ -1506,7 +1525,7 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         raise HTTPException(422, "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak")
     if r < s:
         raise HTTPException(422, "Natija e’lon qilish vaqti boshlanishdan oldin bo‘lishi mumkin emas")
-    with db() as c:
+    with db() as c, exams.center_scope(center_of(u)):
         if x.kind == "dtm" and (not x.pair or "|" not in x.pair or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
         part = x.part if x.kind in ("ielts", "cefr") else "full"
@@ -1657,7 +1676,7 @@ def scope_sql(u: dict, alias: str = "a") -> tuple[str, list]:
     return f" AND {alias}.blocks LIKE ?" + cs, [subject_like(u["subject"])] + ca
 
 
-def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str]):
+def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str], sort: str = "date"):
     sc, args = scope_sql(u)
     sql = """SELECT a.*, u.name AS student_name, u.username, u.group_name FROM attempts a
              JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc
@@ -1670,7 +1689,8 @@ def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: O
     if q:
         sql += " AND (u.name LIKE ? OR u.username LIKE ? OR u.group_name LIKE ?)"
         args += [f"%{q}%"] * 3
-    return c.execute(sql + " ORDER BY a.submitted_at DESC", args).fetchall()
+    order = " ORDER BY a.percent DESC, a.score DESC, a.submitted_at" if sort == "rank" else " ORDER BY a.submitted_at DESC"
+    return c.execute(sql + order, args).fetchall()
 
 
 def _minutes(a) -> Optional[int]:
@@ -1682,12 +1702,12 @@ def _minutes(a) -> Optional[int]:
 
 @app.get("/api/teacher/results")
 def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q: Optional[str] = None,
-                    u: dict = Depends(teacher_only)):
+                    sort: str = "date", u: dict = Depends(teacher_only)):
     with db() as c:
         finalize_expired(c)
         refresh_rasch(c)
         out = []
-        for a in _results_query(c, u, kind, mock_id, q):
+        for a in _results_query(c, u, kind, mock_id, q, sort):
             mine = next((b for b in json.loads(a["breakdown"] or "[]") if b["subject"] == u["subject"]), None)
             out.append({
                 "id": a["id"], "student_name": a["student_name"], "username": a["username"],
@@ -1700,7 +1720,154 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                 "rasch_method": a["rasch_method"], "diff_ball": a["diff_ball"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
                 "my_block": mine,
             })
+        if sort == "rank":
+            for i, r in enumerate(out, 1):
+                r["rank"] = i
         return out
+
+
+# ─── Natijalar jadvali: reyting tartibida PDF / Excel / Word ───
+EXPORT_HEAD = ["№", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Foiz", "Daraja", "To‘g‘ri", "Bloklar", "Sana"]
+
+
+def _export_rows(c, u, kind, mock_id, q, sort) -> list[list]:
+    out = []
+    for i, a in enumerate(_results_query(c, u, kind, mock_id, q, sort), 1):
+        blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']}" for b in json.loads(a["breakdown"] or "[]"))
+        score = f"{a['score']:g} / {a['max_score']:g}" if a["max_score"] else f"{a['score'] or 0:g}"
+        out.append([i, a["student_name"], a["username"], a["group_name"] or "", a["title"], score,
+                    f"{a['percent'] or 0:g}%", a["level"] or "", f"{a['correct']}/{a['total']}", blocks,
+                    (a["submitted_at"] or "")[:16].replace("T", " ")])
+    return out
+
+
+def _export_title(c, u, kind, mock_id) -> str:
+    parts = ["Natijalar reytingi"]
+    cid = center_of(u)
+    if cid:
+        r = c.execute("SELECT name FROM centers WHERE id=?", (cid,)).fetchone()
+        if r:
+            parts.append(r["name"])
+    if not u["is_admin"]:
+        parts.append(u["subject"])
+    if mock_id:
+        r = c.execute("SELECT title FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if r:
+            parts.append(r["title"])
+    elif kind:
+        parts.append(exams.KIND_LABEL.get(kind, kind))
+    return " — ".join(parts)
+
+
+def _xlsx(title: str, rows: list[list]) -> bytes:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Natijalar"
+    ws.append([title])
+    ws["A1"].font = Font(bold=True, size=13)
+    ws.append([f"Yuklangan: {now().strftime('%Y-%m-%d %H:%M')}"])
+    ws.append([])
+    ws.append(EXPORT_HEAD)
+    thin = Side(style="thin", color="C9CFDB")
+    for cell in ws[4]:
+        cell.font = Font(bold=True, color="FFFFFF")
+        cell.fill = PatternFill("solid", fgColor="2F4BE0")
+        cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for r in rows:
+        ws.append(r)
+    for row in ws.iter_rows(min_row=4, max_row=ws.max_row):
+        for cell in row:
+            cell.border = Border(top=thin, bottom=thin, left=thin, right=thin)
+            if cell.row > 4:
+                cell.alignment = Alignment(vertical="top", wrap_text=cell.column == 10)
+    for i, w in enumerate([5, 26, 16, 14, 30, 13, 9, 14, 10, 46, 17], 1):
+        ws.column_dimensions[chr(64 + i)].width = w
+    ws.freeze_panes = "A5"
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def _docx(title: str, rows: list[list]) -> bytes:
+    from docx import Document
+    from docx.enum.section import WD_ORIENT
+    from docx.shared import Cm, Pt
+    doc = Document()
+    sec = doc.sections[0]
+    sec.orientation = WD_ORIENT.LANDSCAPE
+    sec.page_width, sec.page_height = sec.page_height, sec.page_width
+    for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
+        setattr(sec, side, Cm(1.5))
+    doc.add_heading(title, level=1)
+    doc.add_paragraph(f"Yuklangan: {now().strftime('%Y-%m-%d %H:%M')} · Jami: {len(rows)} ta natija")
+    t = doc.add_table(rows=1, cols=len(EXPORT_HEAD))
+    t.style = "Table Grid"
+    for cell, h in zip(t.rows[0].cells, EXPORT_HEAD):
+        cell.text = h
+        cell.paragraphs[0].runs[0].bold = True
+    for r in rows:
+        cells = t.add_row().cells
+        for cell, v in zip(cells, r):
+            cell.text = str(v)
+    for row in t.rows:
+        for cell in row.cells:
+            for par in cell.paragraphs:
+                for run in par.runs:
+                    run.font.size = Pt(8.5)
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
+def _pdf(title: str, rows: list[list]) -> bytes:
+    import html as _h
+    import pymupdf
+    esc = lambda v: _h.escape(str(v))
+    head = "".join(f"<th>{esc(h)}</th>" for h in EXPORT_HEAD)
+    body = "".join("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in r) + "</tr>" for r in rows)
+    page_html = (f"<h2>{esc(title)}</h2><p class='m'>Yuklangan: {now().strftime('%Y-%m-%d %H:%M')} · "
+                 f"Jami: {len(rows)} ta natija</p><table><tr>{head}</tr>{body}</table>")
+    css = ("* {font-family: sans-serif;} h2 {font-size: 14pt; margin: 0 0 4pt 0;} p.m {font-size: 8pt; color: #555;} "
+           "table {border-collapse: collapse; width: 100%;} th {color: #1d2960; font-size: 7.5pt; font-weight: bold; "
+           "text-align: left; padding: 3pt; border-bottom: 1.2pt solid #2f4be0;} "
+           "td {font-size: 7.5pt; padding: 3pt; border-bottom: 0.5pt solid #ccc;}")
+    story = pymupdf.Story(html=page_html, user_css=css)
+    buf = io.BytesIO()
+    writer = pymupdf.DocumentWriter(buf)
+    rect = pymupdf.paper_rect("a4-l")
+    where = rect + (28, 28, -28, -28)
+    more = True
+    while more:
+        dev = writer.begin_page(rect)
+        more, _ = story.place(where)
+        story.draw(dev)
+        writer.end_page()
+    writer.close()
+    return buf.getvalue()
+
+
+EXPORT_TYPES = {
+    "xlsx": (_xlsx, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
+    "docx": (_docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    "pdf": (_pdf, "application/pdf"),
+}
+
+
+@app.get("/api/teacher/results/export")
+def teacher_results_export(fmt: str = "xlsx", kind: Optional[str] = None, mock_id: Optional[int] = None,
+                           q: Optional[str] = None, sort: str = "rank", u: dict = Depends(teacher_only)):
+    if fmt not in EXPORT_TYPES:
+        raise HTTPException(422, "Fayl turi: pdf, xlsx yoki docx")
+    with db() as c:
+        finalize_expired(c)
+        refresh_rasch(c)
+        rows = _export_rows(c, u, kind, mock_id, q, sort)
+        title = _export_title(c, u, kind, mock_id)
+    make, mime = EXPORT_TYPES[fmt]
+    return Response(make(title, rows), media_type=mime,
+                    headers={"Content-Disposition": f'attachment; filename="natijalar.{fmt}"'})
 
 
 @app.get("/api/teacher/results.csv")
@@ -1827,8 +1994,10 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
                    u: dict = Depends(teacher_only)):
     if not u["is_admin"]:
         subject = u["subject"]
-    with db() as c:
-        sql, args = "SELECT * FROM questions WHERE passage_id IS NULL", []
+    cid = center_of(u)
+    cen = "" if cid is None else f" AND (center_id IS NULL OR center_id={int(cid)})"
+    with db() as c, exams.center_scope(cid if cid is not None else "all"):
+        sql, args = "SELECT * FROM questions WHERE passage_id IS NULL" + cen, []
         if subject:
             sql, args = sql + " AND subject=?", args + [subject]
         if source:
@@ -1840,7 +2009,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
         else:
             sql += " AND IFNULL(pool,'')<>'archive'"
         rows = c.execute(sql + " ORDER BY subject, id", args).fetchall()
-        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL"
+        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL" + cen
         src_args: list = []
         if not u["is_admin"]:
             src_sql, src_args = src_sql + " AND subject=?", [u["subject"]]
@@ -1848,8 +2017,8 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
                    for r in c.execute(src_sql + " GROUP BY source, subject ORDER BY source", src_args)]
         counts = exams.subject_counts(c)
         pools: dict = {}
-        for r in c.execute("SELECT subject, IFNULL(pool,'') p, COUNT(*) n FROM questions WHERE passage_id IS NULL "
-                           "GROUP BY subject, p"):
+        for r in c.execute("SELECT subject, IFNULL(pool,'') p, COUNT(*) n FROM questions WHERE passage_id IS NULL" + cen +
+                           " GROUP BY subject, p"):
             pools.setdefault(r["subject"], {})[r["p"] or "general"] = r["n"]
         if not u["is_admin"]:
             counts = {k: v for k, v in counts.items() if k == u["subject"]}

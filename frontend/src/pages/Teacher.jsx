@@ -67,8 +67,11 @@ export function TeacherResults({ openAttempt, notify }) {
   const [kind, setKind] = useState('');
   const [mockId, setMockId] = useState('');
   const [q, setQ] = useState('');
-  const qs = () => new URLSearchParams(Object.entries({ kind, mock_id: mockId, q }).filter(([, v]) => v)).toString();
-  const [rows, reload] = useLoad(() => call('/teacher/results?' + qs()), [kind, mockId]);
+  const [sort, setSort] = useState('rank');
+  const qs = () => new URLSearchParams(Object.entries({ kind, mock_id: mockId, q, sort }).filter(([, v]) => v)).toString();
+  const [rows, reload] = useLoad(() => call('/teacher/results?' + qs()), [kind, mockId, sort]);
+  const exp = (fmt) => download(`/teacher/results/export?fmt=${fmt}&` + qs(), `natijalar.${fmt}`).catch((e) => notify(e.message, true));
+  const n = rows?.length || 0;
   const [mocks] = useLoad(() => call('/mocks'));
   const [open, setOpen] = useState(null);
 
@@ -85,19 +88,27 @@ export function TeacherResults({ openAttempt, notify }) {
         <form className="searchbox" onSubmit={(e) => { e.preventDefault(); reload(); }}>
           <Search size={15} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ism, login yoki guruh…" />
         </form>
-        <button className="ghost" onClick={() => download('/teacher/results.csv?' + qs(), 'natijalar.csv').catch((e) => notify(e.message, true))}>
-          <Download size={15} /> Excel (CSV)
-        </button>
+        <div className="seg">
+          <button className={sort === 'rank' ? 'on' : ''} onClick={() => setSort('rank')}>Reyting</button>
+          <button className={sort === 'date' ? 'on' : ''} onClick={() => setSort('date')}>Sana bo‘yicha</button>
+        </div>
+        <div className="exportbtns">
+          <span className="muted small"><Download size={14} /> Yuklab olish:</span>
+          <button className="ghost sm" onClick={() => exp('pdf')}>PDF</button>
+          <button className="ghost sm" onClick={() => exp('xlsx')}>Excel</button>
+          <button className="ghost sm" onClick={() => exp('docx')}>Word</button>
+        </div>
       </div>
       <div className="panel">
         {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
           <div className="tablewrap">
             <table className="table">
-              <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
+              <thead><tr>{sort === 'rank' && <th>O‘rin</th>}<th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <React.Fragment key={r.id}>
-                    <tr>
+                    <tr className={sort === 'rank' ? (r.rank <= 3 ? 'toprow' : r.rank > n - 3 && n > 6 ? 'lowrow' : '') : ''}>
+                      {sort === 'rank' && <td><span className={'rankno' + (r.rank <= 3 ? ' r' + r.rank : '')}>{r.rank}</span></td>}
                       <td><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
                       <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
                         {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
@@ -115,7 +126,7 @@ export function TeacherResults({ openAttempt, notify }) {
                       </td>
                     </tr>
                     {open === r.id && (
-                      <tr className="subrow"><td colSpan={9}>
+                      <tr className="subrow"><td colSpan={sort === 'rank' ? 10 : 9}>
                         <div className="blockchips">
                           {r.breakdown.map((b) => <span key={b.name}>{b.name}: <b>{b.correct}/{b.total}</b> → {num(b.score)} ball</span>)}
                         </div>

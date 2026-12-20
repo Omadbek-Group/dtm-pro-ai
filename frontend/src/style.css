@@ -775,3 +775,16 @@ header { gap: 12px; } .hleft { flex: 1; min-width: 0; } .headeruser { flex: none
 .subjadd { display: flex; gap: 10px; flex-wrap: wrap; }
 .subjadd input { flex: 1; min-width: 220px; }
 .lockednote { display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+.exportbtns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.exportbtns .muted { display: inline-flex; align-items: center; gap: 4px; margin-right: 2px; }
+.rankno { display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; font-family: var(--display); font-weight: 700; font-size: 13px; background: var(--bg); color: var(--ink); }
+.rankno.r1 { background: #f6c64a; color: #4a3500; }
+.rankno.r2 { background: #d5dbe5; color: #2b3445; }
+.rankno.r3 { background: #e7b48a; color: #4a2a10; }
+tr.toprow td { background: #f7f9ff; }
+tr.lowrow td { background: #fff7f8; }
+.lockscreen { position: fixed; inset: 0; z-index: 80; background: rgba(19, 29, 75, .92); display: grid; place-items: center; padding: 20px; }
+.lockbox { background: #fff; border-radius: 18px; padding: 30px 28px; max-width: 460px; text-align: center; box-shadow: 0 20px 60px #0005; }
+.lockbox svg { color: var(--mark); }
+.lockbox h2 { margin: 10px 0 8px; font-family: var(--display); font-size: 20px; color: var(--ink); }
+.lockbox p { color: var(--ink2); line-height: 1.55; margin: 0 0 18px; }

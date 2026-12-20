@@ -12,6 +12,8 @@ Fan mock (Kimyo yoki Biologiya, Milliy sertifikat uslubida): 35 ta savol, 90 daq
 
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / Multilevel / Milliy sertifikat natijasi emas.
 """
+import contextlib
+import contextvars
 import json
 import math
 import random
@@ -96,6 +98,35 @@ def text_ok(chosen: str | None, answer: str) -> bool:
     return bool(c) and c in {norm_text(a) for a in answer.split("|")}
 
 
+# ─── O‘quv markazi chegarasi: har bir markaz o‘quvchisiga faqat umumiy baza + o‘z markazi savollari ───
+_ALL = "all"
+_CENTER: contextvars.ContextVar = contextvars.ContextVar("dtm_center", default=_ALL)
+
+
+@contextlib.contextmanager
+def center_scope(center_id):
+    """center_id — markaz (umumiy + shu markaz savollari); None — faqat umumiy (platforma) bazasi."""
+    tok = _CENTER.set(_ALL if center_id == _ALL else (int(center_id) if center_id else None))
+    try:
+        yield
+    finally:
+        _CENTER.reset(tok)
+
+
+def center_sql(alias: str = "") -> str:
+    p = alias + "." if alias else ""
+    cid = _CENTER.get()
+    if cid == _ALL:
+        return "1=1"
+    return f"({p}center_id IS NULL OR {p}center_id={int(cid)})" if cid else f"{p}center_id IS NULL"
+
+
+DTM_PARTS = ("full", "majburiy", "fan")
+DTM_PART_LABEL = {"full": "To‘liq DTM", "majburiy": "Majburiy fanlar", "fan": "Bitta fan"}
+DTM_PART_DURATION = {"majburiy": 60, "fan": 60}
+DTM_SINGLE = (30, 3.1)          # bitta fan testi: 30 savol, 1-mutaxassislik bahosi bilan
+
+
 def label(subject: str) -> str:
     return SUBJECT_LABEL.get(subject, subject)
 
@@ -111,14 +142,15 @@ def pool_sql(pool: str | None) -> str:
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
     return {r[0]: r[1] for r in c.execute(
-        f"SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL AND {pool_sql(pool)} GROUP BY subject")}
+        f"SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL AND {pool_sql(pool)} AND {center_sql()} "
+        "GROUP BY subject")}
 
 
 def passage_counts(c: sqlite3.Connection, subject: str = CEFR_SUBJECT) -> dict:
     """{'reading': savollar soni, 'listening': ...} — matnga bog‘langan savollar."""
     return {r[0]: r[1] for r in c.execute(
         "SELECT p.section, COUNT(q.id) FROM passages p JOIN questions q ON q.passage_id=p.id "
-        "WHERE p.subject=? GROUP BY p.section", (subject,))}
+        f"WHERE p.subject=? AND {center_sql('p')} GROUP BY p.section", (subject,))}
 
 
 def valid_pair(c: sqlite3.Connection, s1: str, s2: str) -> bool:
@@ -161,6 +193,7 @@ def ielts_available(c: sqlite3.Connection) -> bool:
 def formats(c: sqlite3.Connection) -> dict:
     counts = subject_counts(c)
     cert = subject_counts(c, "cert")
+    dtm_counts = subject_counts(c, "dtm")
     pc = passage_counts(c)
     return {
         "dtm": {
@@ -176,6 +209,17 @@ def formats(c: sqlite3.Connection) -> dict:
                 {"name": "2-mutaxassislik fani", "count": 30, "weight": 2.1},
             ],
             "pairs": available_pairs(c),
+            "parts": [
+                {"value": "full", "label": "To‘liq DTM", "questions": 90, "duration": DTM_DURATION, "max_score": 189},
+                {"value": "majburiy", "label": "Faqat majburiy fanlar", "questions": 30,
+                 "duration": DTM_PART_DURATION["majburiy"], "max_score": 33},
+                {"value": "fan", "label": "Bitta fan", "questions": DTM_SINGLE[0],
+                 "duration": DTM_PART_DURATION["fan"], "max_score": round(DTM_SINGLE[0] * DTM_SINGLE[1], 1)},
+            ],
+            "single_subjects": [{"value": s, "label": label(s)} for s, n in sorted(dtm_counts.items())
+                                if n >= MIN_SPEC_QUESTIONS and s != CEFR_SUBJECT] +
+                               ([{"value": CEFR_SUBJECT, "label": label(CEFR_SUBJECT)}]
+                                if dtm_counts.get(CEFR_SUBJECT, 0) >= MIN_SPEC_QUESTIONS else []),
         },
         "cefr": {
             "title": "Multilevel (Ingliz tili)",
@@ -218,7 +262,7 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
             pool: str | None = None) -> list[int]:
     """Fan bo‘yicha tasodifiy savollar. source berilsa — avval shu yuklangan to‘plamdan, yetmasa bazadan to‘ldiradi."""
     rows = c.execute(f"SELECT id, IFNULL(source,'') FROM questions WHERE subject=? AND passage_id IS NULL "
-                     f"AND {pool_sql(pool)} ORDER BY id", (subject,)).fetchall()
+                     f"AND {pool_sql(pool)} AND {center_sql()} ORDER BY id", (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
     rest = [r[0] for r in rows if r[0] not in exclude and r[0] not in set(pool)]
     picked = random.sample(pool, min(n, len(pool)))
@@ -233,7 +277,8 @@ def _sample_passages(c: sqlite3.Connection, subject: str, section: str, target: 
                      source: str | None = None) -> list[int]:
     """Butun matnlarni (savollari bilan) tanlaydi, savollar soni target ga yetguncha. Tartib — osondan qiyinga."""
     ps = [dict(r) for r in c.execute(
-        "SELECT id, level, IFNULL(source,'') AS source FROM passages WHERE subject=? AND section=?", (subject, section))]
+        f"SELECT id, level, IFNULL(source,'') AS source FROM passages WHERE subject=? AND section=? AND {center_sql()}",
+        (subject, section))]
     random.shuffle(ps)
     ps.sort(key=lambda p: 0 if source and p["source"] == source else 1)
     picked, n = [], 0
@@ -288,11 +333,23 @@ def from_display(letter: str | None, order: list[int] | None) -> str | None:
 def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: str | None,
                  source: str | None = None, part: str = "full") -> list[dict]:
     used: set = set()
-    if kind not in ("ielts", "cefr"):
+    if kind == "dtm" and part not in DTM_PARTS:
+        part = "full"
+    if kind not in ("ielts", "cefr", "dtm"):
         part = "full"
     if part == "writing":        # faqat Writing — test savollari yo‘q
         return []
-    if kind == "dtm":
+    if kind == "dtm" and part == "majburiy":
+        blocks = [{"name": label(subj), "subject": subj, "weight": w, "question_ids": _sample(c, subj, n, used, source, "dtm")}
+                  for subj, n, w in MANDATORY]
+    elif kind == "dtm" and part == "fan":
+        counts = subject_counts(c, "dtm")
+        if not subject or counts.get(subject, 0) < MIN_SPEC_QUESTIONS:
+            raise ValueError("Bu fan bo‘yicha DTM savollari yetarli emas (kamida 10 ta kerak)")
+        n, w = DTM_SINGLE
+        blocks = [{"name": label(subject), "subject": subject, "weight": w,
+                   "question_ids": _sample(c, subject, n, used, source, "dtm")}]
+    elif kind == "dtm":
         if not pair or "|" not in pair:
             raise ValueError("Fan juftligini tanlang")
         s1, s2 = pair.split("|", 1)
@@ -369,10 +426,16 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
             return d[part]
         return (d["listening"] if n.get("listening") else 0) + (d["reading"] if n.get("reading") else 0) \
             + n.get("grammar", 0) + 60
+    if kind == "dtm" and part in DTM_PART_DURATION:
+        return DTM_PART_DURATION[part]
     return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "subject": SUBJECT_MOCK_DURATION, "ielts": 150}[kind]
 
 
 def title_for(kind: str, pair: str | None, subject: str | None, part: str = "full") -> str:
+    if kind == "dtm" and part == "majburiy":
+        return "DTM · Majburiy fanlar"
+    if kind == "dtm" and part == "fan" and subject:
+        return f"DTM · {label(subject)}"
     base = _title(kind, pair, subject)
     return base + (f" · {PART_LABEL[part]}" if kind in ("ielts", "cefr") and part in PART_LABEL and part != "full" else "")
 

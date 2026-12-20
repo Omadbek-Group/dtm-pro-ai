@@ -196,7 +196,7 @@ export function ExamsPage({ startExam, user, nav }) {
     if (!w) return null;
     if (!w.practice_paid) return { label: 'bepul', price: 0 };
     const p = w.prices[kind] || {};
-    const price = (kind === 'ielts' || kind === 'cefr') ? (p[part] ?? p.full) : p.full;
+    const price = (kind === 'ielts' || kind === 'cefr' || kind === 'dtm') ? (p[part] ?? p.full) : p.full;
     if (!price) return { label: 'bepul', price: 0 };
     if (w.free_left > 0) return { label: 'bepul sinov', price: 0, free: true };
     return { label: fmtMoney(price), price, short: w.balance < price };
@@ -215,6 +215,8 @@ export function ExamsPage({ startExam, user, nav }) {
       || f.dtm.pairs.find((p) => p.available && p.value.split('|').includes(s));
     if (best) setPair(best.value);
   }, [f, user?.study_subject]);
+  const [dtmPart, setDtmPart] = useState('full');
+  const [dtmSubj, setDtmSubj] = useState('');
   const [module, setModule] = useState('academic');
   const [ieltsPart, setIeltsPart] = useState('full');
   const [cefrPart, setCefrPart] = useState('full');
@@ -243,17 +245,43 @@ export function ExamsPage({ startExam, user, nav }) {
         {showDtm && <div className="examcard wide2">
           <div className="featureicon purple"><ClipboardList /></div>
           <div className="ecbody">
-            <h3>DTM mock imtihoni</h3>
-            <p>{f.dtm.questions} savol · {f.dtm.duration / 60} soat · maksimal {f.dtm.max_score} ball</p>
-            <div className="blockchips">
-              {f.dtm.blocks.map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
-            </div>
-            <label className="inline">Yo‘nalish (1-fan + 2-fan):
-              <PairSelect pairs={f.dtm.pairs} value={pair} onChange={setPair} />
-            </label>
-            <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
+            <h3>DTM test</h3>
+            {(() => {
+              const parts = f.dtm.parts || [{ value: 'full', label: 'To‘liq DTM', questions: f.dtm.questions, duration: f.dtm.duration, max_score: f.dtm.max_score }];
+              const cur = parts.find((x) => x.value === dtmPart) || parts[0];
+              const singles = f.dtm.single_subjects || [];
+              const one = dtmSubj || (singles.find((x) => x.value === subj) || singles[0])?.value || '';
+              return <>
+                <div className="partpick">
+                  {parts.map((x) => <button type="button" key={x.value} className={dtmPart === x.value ? 'on' : ''} onClick={() => setDtmPart(x.value)}>{x.label}</button>)}
+                </div>
+                <p>{cur.questions} savol · {cur.duration >= 120 ? cur.duration / 60 + ' soat' : cur.duration + ' daqiqa'} · maksimal {cur.max_score} ball</p>
+                {dtmPart === 'full' && <>
+                  <div className="blockchips">
+                    {f.dtm.blocks.map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
+                  </div>
+                  <label className="inline">Yo‘nalish (1-fan + 2-fan):
+                    <PairSelect pairs={f.dtm.pairs} value={pair} onChange={setPair} />
+                  </label>
+                  <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
+                </>}
+                {dtmPart === 'majburiy' && <div className="blockchips">
+                  {f.dtm.blocks.slice(0, 3).map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
+                </div>}
+                {dtmPart === 'fan' && <label className="inline">Fan:
+                  <select value={one} onChange={(e) => setDtmSubj(e.target.value)}>
+                    {singles.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+                  </select>
+                </label>}
+                {dtmPart === 'fan' && <small className="muted">Tanlangan fandan DTM uslubidagi 30 ta savol, har biri 3,1 ball.</small>}
+              </>;
+            })()}
           </div>
-          <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {btn('dtm', 'dtm')}</button>
+          <button className="primary" disabled={!!busy || (dtmPart === 'fan' && !(f.dtm.single_subjects || []).length)}
+            onClick={() => go(dtmPart === 'full' ? { kind: 'dtm', pair, part: 'full' }
+              : dtmPart === 'majburiy' ? { kind: 'dtm', part: 'majburiy' }
+              : { kind: 'dtm', part: 'fan', subject: dtmSubj || ((f.dtm.single_subjects || []).find((x) => x.value === subj) || (f.dtm.single_subjects || [])[0])?.value }, 'dtm')}>
+            <Play size={15} /> {btn('dtm', 'dtm', dtmPart)}</button>
         </div>}
 
         {f.ielts && isEng && (
