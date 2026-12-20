@@ -381,7 +381,8 @@ def section_prices(c) -> dict:
 
 
 # To‘lov sozlamalari (platforma bo‘yicha; karta ma’lumoti markazda alohida bo‘lishi mumkin)
-PAY_DEFAULTS = {"practice_paid": True, "free_trials": 1, "card": "", "holder": "", "note": ""}
+# practice_paid: hozircha bepul — administrator «To‘lovlar» sahifasida yoqadi
+PAY_DEFAULTS = {"practice_paid": False, "free_trials": 1, "card": "", "holder": "", "note": ""}
 TOPUP_MIN, TOPUP_MAX = 1000, 5_000_000
 
 

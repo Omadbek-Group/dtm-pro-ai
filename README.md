@@ -205,6 +205,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - Dasturchi «Narxlar» bo‘limida bo‘lim narxlarini jadvaldan o‘zgartiradi. Avvalgi standart tarif va namuna mock narxlari bir marta yangilariga almashtiriladi; admin o‘zi qo‘ygan narxlarga tegilmaydi.
 
 ## Hamyon va to‘lovlar
+- Hozircha amaliy testlar **bepul** (standart). Administrator «To‘lovlar» → «To‘lov sozlamalari»da «Amaliy testlar pullik»ni yoqsa, quyidagi tartib ishlaydi.
 - Har bir o‘quvchining **hamyoni** bor. Amaliy imtihon boshlanganda narxi (bo‘lim narxi: IELTS / Multilevel Listening, Reading, Writing yoki to‘liq test, DTM, fan testi) hamyondan avtomatik yechiladi. Tugallanmagan urinishni davom ettirish bepul.
 - Yangi o‘quvchiga **bepul sinov** beriladi (soni sozlanadi, standart — 1).
 - **To‘ldirish**: o‘quvchi «Hamyon» bo‘limida summani tanlaydi, ko‘rsatilgan kartaga (Click, Payme, Uzum, bank ilovasi) o‘tkazadi va chek rasmini yuklaydi. Administrator «To‘lovlar» bo‘limida chekni ko‘rib tasdiqlaydi (kerak bo‘lsa summani to‘g‘rilaydi) yoki sabab bilan rad etadi.
