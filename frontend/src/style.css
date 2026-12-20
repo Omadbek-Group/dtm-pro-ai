@@ -73,7 +73,7 @@ h1, h2, h3 { font-family: Manrope, sans-serif; }
 
 /* ── forms ── */
 .form label { display: grid; gap: 7px; font-size: 12px; font-weight: 700; color: var(--ink2); margin: 0 0 14px; }
-.form input, .form textarea, .form select, .grading input, .grading textarea, .filters select, label.inline select, .question textarea {
+.form input, .topupform input:not([type=file]), .smallinput, .receiptmodal input, .form textarea, .form select, .grading input, .grading textarea, .filters select, label.inline select, .question textarea {
   border: 1px solid #dfe4ee; border-radius: 10px; padding: 11px 12px; background: #fbfcff; outline: none; color: #202b49; width: 100%; }
 .form input:focus, .form textarea:focus, .form select:focus, .grading input:focus, .grading textarea:focus, .question textarea:focus { border-color: #8190f0; box-shadow: 0 0 0 3px #5365e81a; }
 .form textarea, .grading textarea, .question textarea { resize: vertical; line-height: 1.6; }
@@ -591,3 +591,63 @@ a.btnlink { display: inline-flex; align-items: center; gap: 6px; text-decoration
 .table input.smallinput, input.smallinput { width: 92px; min-width: 0; padding: 6px 8px; }
 .partfield { display: grid; gap: 2px; margin-bottom: 12px; }
 .partfield > span { font-size: 13px; font-weight: 600; color: var(--text, #1f2540); }
+
+/* ───────── Hamyon va to‘lovlar ───────── */
+.balancechip { display: inline-flex; align-items: center; gap: 6px; background: var(--greensoft); color: var(--green); font-weight: 800; font-size: 13px; padding: 7px 12px; border-radius: 999px; margin-right: 10px; }
+.balancechip:hover { filter: brightness(.97); }
+.btnprice { font-weight: 600; opacity: .85; }
+.btnprice.short { color: #ffd8a8; }
+.walletstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-bottom: 14px; font-size: 13px; }
+.walletstrip > span:first-child { display: inline-flex; align-items: center; gap: 6px; }
+.walletstrip .muted { flex: 1; min-width: 200px; }
+.freechip { display: inline-flex; align-items: center; gap: 5px; background: #e6f7f5; color: #0f7d72; font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 12px; }
+.walletgrid { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(300px, 1.4fr); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 860px) { .walletgrid { grid-template-columns: 1fr; } }
+.walletcard { background: linear-gradient(135deg, var(--navy), #2c3c86); color: #fff; border-radius: 20px; padding: 24px; display: grid; gap: 10px; align-content: start; }
+.walletcard b { font: 800 34px Manrope; letter-spacing: -.5px; }
+.walletcard small { color: #c6cdf0; font-size: 12.5px; line-height: 1.5; }
+.walletmeta { display: flex; flex-wrap: wrap; gap: 8px; }
+.walletmeta span { display: inline-flex; align-items: center; gap: 5px; background: #ffffff1f; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+.pricecheat { margin: 0; }
+.cheatrow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.cheatrow:last-child { border-bottom: 0; }
+.cheatrow b { white-space: nowrap; }
+.topupform h3 { display: flex; align-items: center; gap: 8px; }
+.paysteps { margin: 8px 0 4px; padding-left: 20px; display: grid; grid-template-columns: 1fr; gap: 18px; }
+.paysteps li { padding-left: 4px; font-size: 13.5px; }
+.paysteps li > b { display: block; margin-bottom: 8px; }
+.quickamt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.quickamt button { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 13px; }
+.quickamt button.on { background: var(--brand); color: #fff; border-color: transparent; }
+.quickamt input { width: 140px; }
+.paycard { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--brandsoft); border-radius: 14px; padding: 12px 16px; max-width: 520px; }
+.paycard .cardno { display: block; font: 800 19px Manrope; letter-spacing: 1.5px; color: var(--ink); white-space: nowrap; }
+.paycard small { color: var(--ink2); font-size: 12.5px; }
+.filepick { display: inline-flex; align-items: center; gap: 8px; border: 1.5px dashed #b9c2e0; border-radius: 12px; padding: 12px 16px; cursor: pointer; font-weight: 600; color: var(--brand); background: #fafbff; }
+.noteinput { display: block; margin-top: 10px; max-width: 460px; width: 100%; }
+.txlist { list-style: none; margin: 0; padding: 0; }
+.txlist li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f3f8; }
+.txlist li:last-child { border-bottom: 0; }
+.txlist li > div { flex: 1; display: grid; }
+.txlist li small { color: var(--mute); font-size: 12px; }
+.txicon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: #f1f3f9; color: var(--ink2); }
+.txicon.green { background: var(--greensoft); color: var(--green); }
+.txicon.indigo { background: var(--brandsoft); color: var(--brand); }
+.txicon.teal { background: #e6f7f5; color: #0f7d72; }
+.txamt { font-weight: 800; white-space: nowrap; }
+.txamt.plus { color: var(--green); }
+.txamt.minus { color: var(--ink); }
+.thumbbtn { padding: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); width: 54px; height: 54px; }
+.thumbbtn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.receiptmodal img { max-width: 100%; max-height: 60vh; display: block; margin: 10px auto; border-radius: 12px; border: 1px solid var(--line); }
+.receiptmodal .modalbtns input { width: 150px; }
+.subhead { margin: 18px 0 8px; font-size: 14px; }
+.centercard { align-items: end; }
+.inlinebtn { display: flex; gap: 8px; }
+.inlinebtn input { flex: 1; }
+.balancecell { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; }
+.costline { color: var(--green); font-weight: 700; }
+.paysettings .check { margin-bottom: 6px; }
+.pricetable { margin-bottom: 8px; }
+.pricetable td, .pricetable th { white-space: nowrap; padding: 8px 6px; }
+.topupform .quickamt input { width: 150px; }

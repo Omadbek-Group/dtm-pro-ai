@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 def main(tmp_path, monkeypatch):
     m = importlib.import_module("main")
     monkeypatch.setattr(m, "DB", str(tmp_path / "t.db"))
+    monkeypatch.setitem(m.PAY_DEFAULTS, "practice_paid", False)   # to‘lov oqimi test_wallet.py’da alohida
     return m
 
 

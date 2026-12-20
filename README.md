@@ -203,3 +203,12 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - Mock yaratishda bo‘lim tanlanadi va narx avtomatik qo‘yiladi (admin o‘zgartirishi mumkin). Mock ro‘yxatida bo‘lim belgisi ko‘rinadi.
 - Standart narxlar (so‘m): IELTS — L 5 000, R 5 000, W 7 000, to‘liq 15 000; Multilevel — L 4 000, R 4 000, W 5 000, to‘liq 10 000; DTM mock 10 000; fan mock 7 000; Pro 29 000/oy; o‘quv markazi 149 000/oy.
 - Dasturchi «Narxlar» bo‘limida bo‘lim narxlarini jadvaldan o‘zgartiradi. Avvalgi standart tarif va namuna mock narxlari bir marta yangilariga almashtiriladi; admin o‘zi qo‘ygan narxlarga tegilmaydi.
+
+## Hamyon va to‘lovlar
+- Har bir o‘quvchining **hamyoni** bor. Amaliy imtihon boshlanganda narxi (bo‘lim narxi: IELTS / Multilevel Listening, Reading, Writing yoki to‘liq test, DTM, fan testi) hamyondan avtomatik yechiladi. Tugallanmagan urinishni davom ettirish bepul.
+- Yangi o‘quvchiga **bepul sinov** beriladi (soni sozlanadi, standart — 1).
+- **To‘ldirish**: o‘quvchi «Hamyon» bo‘limida summani tanlaydi, ko‘rsatilgan kartaga (Click, Payme, Uzum, bank ilovasi) o‘tkazadi va chek rasmini yuklaydi. Administrator «To‘lovlar» bo‘limida chekni ko‘rib tasdiqlaydi (kerak bo‘lsa summani to‘g‘rilaydi) yoki sabab bilan rad etadi.
+- **Naqd to‘lov**: administrator «O‘quvchilar» ro‘yxatida hamyonga summa qo‘shadi (+) yoki ayiradi (−).
+- **Mocklar**: ro‘yxatdan o‘tgach «Hamyondan to‘lash» — to‘lov darhol tasdiqlanadi (admin qo‘lda tasdiqlashi ham ishlaydi).
+- **Sozlamalar** («To‘lovlar» sahifasi): amaliy testlar pullik/bepul, bepul sinovlar soni, platforma kartasi; har bir markaz o‘z kartasini kiritadi — o‘sha markaz o‘quvchilari markaz kartasini ko‘radi.
+- Har bir harakat `wallet_tx` jurnaliga yoziladi (kirim, chiqim, qoldiq), cheklar `topups` jadvalida.

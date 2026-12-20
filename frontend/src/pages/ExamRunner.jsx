@@ -50,6 +50,11 @@ export function ExamRules({ body, onStart, onCancel }) {
         <ul className="ruleslist">
           {(PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
           {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
+          {body.cost && !body.mock_id && (
+            <li className="costline"><Check size={14} /> {body.cost.free ? 'Bu urinish — bepul sinov (hamyondan pul yechilmaydi).'
+              : body.cost.price ? `«Boshlash» bosilganda hamyondan ${body.cost.label} yechiladi. Tugallanmagan urinishni davom ettirish bepul.`
+              : 'Bu imtihon bepul.'}</li>
+          )}
           <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
           <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna, ilova yoki tabga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi.</li>
           <li><Check size={14} /> Matnni nusxalash va Writing’ga tashqaridan matn qo‘yish o‘chirilgan.</li>

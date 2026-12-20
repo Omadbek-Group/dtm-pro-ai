@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap, Brain,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send, Tag, Banknote,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -12,6 +12,7 @@ import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
+import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
   ['home', 'Bosh sahifa', BarChart3],
@@ -19,13 +20,15 @@ const STUDENT_NAV = [
   ['mocks', 'Mock imtihonlar', CalendarClock],
   ['results', 'Natijalarim', Trophy],
   ['writing', 'Yozma ishlar', PenLine],
-  ['pricing', 'Narxlar', Wallet],
+  ['wallet', 'Hamyon', Wallet],
+  ['pricing', 'Narxlar', Tag],
 ];
 const TEACHER_NAV = [
   ['t_home', 'Boshqaruv paneli', LayoutDashboard],
   ['t_live', 'Jonli kuzatuv', Activity],
   ['t_results', 'Natijalar', Trophy],
   ['t_mocks', 'Mock va to‘lovlar', CalendarClock],
+  ['t_payments', 'To‘lovlar', Banknote],
   ['t_writings', 'Yozma ishlar', PenLine],
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
@@ -33,7 +36,7 @@ const TEACHER_NAV = [
   ['t_telegram', 'Telegram kanal', Send],
   ['t_plans', 'Narxlar', Wallet],
 ];
-const ADMIN_ONLY = new Set(['t_teachers', 't_plans']);
+const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
   .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I]
@@ -119,6 +122,7 @@ function App() {
   };
 
   const nav = (id) => {
+    if (id === 'wallet' || id === 'exams') call('/auth/me').then(setUser).catch(() => {});
     setPage(id);
     setResult(null);
     setNotice(null);
@@ -128,13 +132,16 @@ function App() {
 
   const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
   const startExam = (body) => new Promise((resolve) => setRules({ body, resolve }));
+  const refreshUser = () => call('/auth/me').then(setUser).catch(() => {});
   const reallyStart = async (body) => {
     try {
       const a = await post('/attempts/start', body);
       if (a.status === 'in_progress') setAttempt(a);
       else setResult(a);
+      if (a.paid || a.free_trial) refreshUser();
     } catch (e) {
       notify(e.message, true);
+      if (e.status === 402 && !body.mock_id) { setPage('wallet'); setResult(null); }
     }
   };
 
@@ -217,7 +224,10 @@ function App() {
               <h2>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
             </div>
           </div>
-          <div className="headeruser"><span className="live" /> Tizim faol<div className="avatar small">{user.name[0]}</div></div>
+          <div className="headeruser">
+            {user.role === 'student' ? <BalanceChip user={user} onClick={() => nav('wallet')} /> : <><span className="live" /> Tizim faol</>}
+            <div className="avatar small">{user.name[0]}</div>
+          </div>
         </header>
 
         {rulesModal}
@@ -233,11 +243,12 @@ function App() {
         ) : (
           <>
             {page === 'home' && <StudentHome user={user} nav={nav} onChoose={() => setChoiceOpen(true)} />}
-            {page === 'exams' && <ExamsPage startExam={startExam} user={user} />}
-            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} />}
+            {page === 'exams' && <ExamsPage startExam={startExam} user={user} nav={nav} />}
+            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults openAttempt={openAttempt} resume={openAttempt} />}
             {page === 'writing' && <StudentWritings notify={notify} user={user} />}
             {page === 'pricing' && <PricingPage />}
+            {page === 'wallet' && <WalletPage key={page} notify={notify} />}
 
             {page === 't_home' && <TeacherHome nav={nav} user={user} />}
             {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
@@ -248,6 +259,7 @@ function App() {
             {page === 't_students' && <StudentsList user={user} notify={notify} />}
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
+            {page === 't_payments' && user.is_admin && <PaymentsAdmin user={user} notify={notify} />}
             {page === 't_telegram' && <TelegramSettings notify={notify} />}
           </>
         )}

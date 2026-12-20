@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw,
+  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw, Wallet, Gift,
 } from 'lucide-react';
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
@@ -187,8 +187,23 @@ export function StudentHome({ user, nav, onChoose }) {
   );
 }
 
-export function ExamsPage({ startExam, user }) {
+export function ExamsPage({ startExam, user, nav }) {
   const [f] = useLoad(() => call('/formats'));
+  const [w, reloadW] = useLoad(() => call('/wallet'));
+  // narx yorlig‘i: bepul / bepul sinov / X so‘m
+  const cost = (kind, part = 'full') => {
+    if (!w) return null;
+    if (!w.practice_paid) return { label: 'bepul', price: 0 };
+    const p = w.prices[kind] || {};
+    const price = (kind === 'ielts' || kind === 'cefr') ? (p[part] ?? p.full) : p.full;
+    if (!price) return { label: 'bepul', price: 0 };
+    if (w.free_left > 0) return { label: 'bepul sinov', price: 0, free: true };
+    return { label: fmtMoney(price), price, short: w.balance < price };
+  };
+  const btn = (key, kind, part) => {
+    const c = cost(kind, part);
+    return <>{busy === key ? 'Tayyorlanmoqda…' : 'Boshlash'}{c && busy !== key && <small className={'btnprice' + (c.short ? ' short' : '')}> · {c.label}</small>}</>;
+  };
   const [pair, setPair] = useState('Kimyo|Biologiya');
   const [all, setAll] = useState(false);
   const subj = all ? '' : (user?.study_subject || '');
@@ -203,7 +218,7 @@ export function ExamsPage({ startExam, user }) {
   const [ieltsPart, setIeltsPart] = useState('full');
   const [cefrPart, setCefrPart] = useState('full');
   const [busy, setBusy] = useState('');
-  const go = async (body, key) => { setBusy(key); await startExam(body); setBusy(''); };
+  const go = async (body, key) => { setBusy(key); await startExam({ ...body, cost: cost(body.kind, body.part) }); setBusy(''); reloadW(); };
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
   const isEng = !subj || subj === 'Ingliz tili';
@@ -212,7 +227,14 @@ export function ExamsPage({ startExam, user }) {
   return (
     <>
       <SubjectFilter user={user} all={all} setAll={setAll} />
-      <p className="muted">Amaliy rejim — bepul, cheklanmagan, natija va xatolar tahlili darhol ko‘rinadi. Rejalashtirilgan (reytingli) mocklar “Mock imtihonlar” bo‘limida.</p>
+      {w && w.practice_paid ? (
+        <div className="walletstrip">
+          <span><Wallet size={16} /> Hamyon: <b>{Number(w.balance).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m</b></span>
+          {w.free_left > 0 && <span className="freechip"><Gift size={14} /> {w.free_left} ta bepul sinov</span>}
+          <span className="muted">Har bir imtihon narxi boshlanganda hamyondan yechiladi. Natija va xatolar tahlili darhol ko‘rinadi.</span>
+          <button className="primary sm" onClick={() => nav?.('wallet')}>Hamyonni to‘ldirish</button>
+        </div>
+      ) : <p className="muted">Amaliy rejim — natija va xatolar tahlili darhol ko‘rinadi. Rejalashtirilgan (reytingli) mocklar “Mock imtihonlar” bo‘limida.</p>}
       {subj && !isEng && !subjMocks.length && (
         <div className="info slim"><div><b>{subjLabel(subj)} bo‘yicha alohida fan mocki hali tayyor emas</b><p>Hozircha DTM mockda shu fan qatnashgan yo‘nalishni tanlang. O‘qituvchingiz savollarni yuklashi bilan fan mocki shu yerda paydo bo‘ladi.</p></div></div>
       )}
@@ -230,7 +252,7 @@ export function ExamsPage({ startExam, user }) {
             </label>
             <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
           </div>
-          <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {busy === 'dtm' ? 'Tayyorlanmoqda…' : 'Boshlash'}</button>
+          <button className="primary" disabled={!!busy} onClick={() => go({ kind: 'dtm', pair }, 'dtm')}><Play size={15} /> {btn('dtm', 'dtm')}</button>
         </div>}
 
         {f.ielts && isEng && (
@@ -248,7 +270,7 @@ export function ExamsPage({ startExam, user }) {
               </label>
               <div className="levels">{f.ielts.sections.map((l) => <span key={l}>{l}</span>)}<span>Band 0–9</span></div>
             </div>
-            <button className="primary" disabled={!!busy || (ieltsPart === 'full' && !f.ielts.available)} onClick={() => go({ kind: 'ielts', subject: module, part: ieltsPart }, 'ielts')}><Play size={15} /> {busy === 'ielts' ? '…' : 'Boshlash'}</button>
+            <button className="primary" disabled={!!busy || (ieltsPart === 'full' && !f.ielts.available)} onClick={() => go({ kind: 'ielts', subject: module, part: ieltsPart }, 'ielts')}><Play size={15} /> {btn('ielts', 'ielts', ieltsPart)}</button>
           </div>
         )}
 
@@ -260,7 +282,7 @@ export function ExamsPage({ startExam, user }) {
             <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
             <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
           </div>
-          <button className="primary" disabled={!!busy || (cefrPart !== 'writing' && !f.cefr.available)} onClick={() => go({ kind: 'cefr', part: cefrPart }, 'cefr')}><Play size={15} /> {busy === 'cefr' ? '…' : 'Boshlash'}</button>
+          <button className="primary" disabled={!!busy || (cefrPart !== 'writing' && !f.cefr.available)} onClick={() => go({ kind: 'cefr', part: cefrPart }, 'cefr')}><Play size={15} /> {btn('cefr', 'cefr', cefrPart)}</button>
         </div>}
 
         {subjMocks.map((s) => (
@@ -271,7 +293,7 @@ export function ExamsPage({ startExam, user }) {
               <p>{f.subject.questions} savol · {f.subject.duration} daqiqa · Milliy sertifikat uslubi</p>
               <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
             </div>
-            <button className="primary" disabled={!!busy || !s.available} onClick={() => go({ kind: 'subject', subject: s.value }, s.value)}><Play size={15} /> {busy === s.value ? '…' : 'Boshlash'}</button>
+            <button className="primary" disabled={!!busy || !s.available} onClick={() => go({ kind: 'subject', subject: s.value }, s.value)}><Play size={15} /> {btn(s.value, 'subject')}</button>
           </div>
         ))}
       </div>
@@ -315,12 +337,16 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
   );
 }
 
-export function StudentMocks({ startExam, openAttempt, notify, user }) {
+export function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
   const [mocks, reload] = useLoad(() => call('/mocks'));
   const [rank, setRank] = useState(null);
   const [all, setAll] = useState(false);
   const register = async (m) => {
     try { notify((await post(`/mocks/${m.id}/register`)).message); reload(); } catch (e) { notify(e.message, true); }
+  };
+  const pay = async (m) => {
+    if (!window.confirm(`«${m.title}» uchun hamyondan ${fmtMoney(m.price)} yechilsinmi?`)) return;
+    try { notify((await post(`/mocks/${m.id}/pay`)).message); reload(); } catch (e) { notify(e.message, true); if (e.status === 402) nav?.('wallet'); }
   };
   if (!mocks) return <p className="muted">Yuklanmoqda…</p>;
   return (
@@ -358,7 +384,10 @@ export function StudentMocks({ startExam, openAttempt, notify, user }) {
                     ? <span className="muted">Muddati tugagan</span>
                     : <button className="primary sm" onClick={() => register(m)}>Ro‘yxatdan o‘tish</button>
                 ) : !m.paid ? (
-                  <span className="pendingline">To‘lov tasdiqlanishi kutilmoqda ({fmtMoney(m.price)})</span>
+                  m.state === 'waiting_results' || m.state === 'results'
+                    ? <span className="muted">Muddati tugagan</span>
+                    : <><button className="primary sm" onClick={() => pay(m)}><Wallet size={14} /> Hamyondan to‘lash · {fmtMoney(m.price)}</button>
+                      <small className="muted">yoki administratorga naqd to‘lang</small></>
                 ) : m.state === 'upcoming' ? (
                   <span className="okline"><Check size={15} /> Yozilgansiz — {fmtDate(m.starts_at)} da ochiladi</span>
                 ) : m.state === 'open' ? (
@@ -588,7 +617,11 @@ export function PricingPage() {
         ))}
       </div>
       {d?.section_prices && <SectionPrices sp={d.section_prices} />}
-      <div className="info"><div><h3>To‘lov qanday amalga oshiriladi?</h3><p>Mockka ro‘yxatdan o‘ting, so‘ng to‘lovni o‘quv markaz administratoriga naqd yoki karta orqali qiling. Administrator to‘lovni tasdiqlagach, mock “Boshlash” tugmasi ochiladi.</p></div></div>
+      <div className="info block"><div><h3>To‘lov qanday amalga oshiriladi?</h3>
+        <p>1) «Hamyon» bo‘limida summani tanlang va ko‘rsatilgan kartaga Click, Payme, Uzum yoki bank ilovasi orqali o‘tkazing.
+        2) To‘lov chekining rasmini yuklang — administrator tekshirib tasdiqlaydi va pul hamyoningizga tushadi.
+        3) Imtihonni boshlaganingizda narxi hamyondan avtomatik yechiladi. Yangi o‘quvchiga bitta bepul sinov beriladi.
+        Naqd to‘lov qilsangiz, administrator summani hamyoningizga o‘zi qo‘shadi.</p></div></div>
     </>
   );
 }

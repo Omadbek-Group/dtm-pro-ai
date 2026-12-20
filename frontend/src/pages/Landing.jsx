@@ -9,7 +9,7 @@ import { Badge, fmtDate, fmtMoney, STATE } from '../ui';
 
 const STEPS = [
   [UserPlus, 'Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Pullik mocklarda to‘lov administrator tomonidan tasdiqlanadi.'],
+  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Narx hamyondan avtomatik yechiladi, birinchi sinov — bepul.'],
   [Timer, 'Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   [Trophy, 'Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -345,7 +345,7 @@ export default function Landing({ onAuth }) {
             </div>
           ))}
         </div>
-        <p className="muted center">To‘lov naqd yoki karta orqali qabul qilinadi, administrator tasdiqlagach mock ochiladi.</p>
+        <p className="muted center">Hamyonni karta orqali (Click, Payme, Uzum) yoki naqd to‘ldirasiz — imtihon narxi boshlanganda avtomatik yechiladi.</p>
       </section>
 
       <section id="faq" className="lsection">

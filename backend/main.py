@@ -122,6 +122,13 @@ CREATE TABLE IF NOT EXISTS passages(
     id INTEGER PRIMARY KEY, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS topups(
+    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, receipt TEXT DEFAULT '',
+    note TEXT DEFAULT '', status TEXT DEFAULT 'pending', reason TEXT DEFAULT '', created_at TEXT,
+    decided_at TEXT, decided_by INTEGER);
+CREATE TABLE IF NOT EXISTS wallet_tx(
+    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, balance_after INTEGER,
+    kind TEXT NOT NULL, note TEXT DEFAULT '', ref INTEGER, by_user INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS centers(
     id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, city TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS question_stats(
@@ -163,6 +170,11 @@ def seed(c: sqlite3.Connection) -> None:
                 ("teacher", hash_pw("teacher123"), "Demo O‘qituvchi", "teacher", "", t),
             ],
         )
+        # demo o‘quvchi hamyoni — platformani sinab ko‘rish uchun
+        sid = c.execute("SELECT id FROM users WHERE username='student'").fetchone()[0]
+        c.execute("UPDATE users SET balance=50000 WHERE id=?", (sid,))
+        c.execute("INSERT INTO wallet_tx(user_id,amount,balance_after,kind,note,created_at) VALUES(?,?,?,?,?,?)",
+                  (sid, 50000, 50000, "admin", "Demo hamyon", t))
     if not c.execute("SELECT 1 FROM questions LIMIT 1").fetchone():
         c.executemany(
             "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty) VALUES(?,?,?,?,?,?,?)",
@@ -312,6 +324,13 @@ MIGRATIONS = [
     ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
     ("attempts", "part", "TEXT DEFAULT 'full'"),        # IELTS/CEFR: full | listening | reading | writing
     ("mocks", "part", "TEXT DEFAULT 'full'"),
+    ("users", "balance", "INTEGER DEFAULT 0"),          # hamyon (so‘m)
+    ("users", "free_used", "INTEGER DEFAULT 0"),        # ishlatilgan bepul sinovlar
+    ("attempts", "paid", "INTEGER DEFAULT 0"),          # shu urinish uchun yechilgan summa
+    ("attempts", "free_trial", "INTEGER DEFAULT 0"),
+    ("centers", "pay_card", "TEXT DEFAULT ''"),         # markaz to‘lov kartasi (o‘quvchi shu kartaga o‘tkazadi)
+    ("centers", "pay_holder", "TEXT DEFAULT ''"),
+    ("centers", "pay_note", "TEXT DEFAULT ''"),
 ]
 
 FIRST_CENTER = "Saminov school"
@@ -361,6 +380,44 @@ def section_prices(c) -> dict:
     return {k: {**v, **saved.get(k, {})} for k, v in SECTION_PRICES.items()}
 
 
+# To‘lov sozlamalari (platforma bo‘yicha; karta ma’lumoti markazda alohida bo‘lishi mumkin)
+PAY_DEFAULTS = {"practice_paid": True, "free_trials": 1, "card": "", "holder": "", "note": ""}
+TOPUP_MIN, TOPUP_MAX = 1000, 5_000_000
+
+
+def pay_settings(c) -> dict:
+    r = c.execute("SELECT value FROM meta WHERE key='pay_settings'").fetchone()
+    return {**PAY_DEFAULTS, **(json.loads(r["value"]) if r else {})}
+
+
+def price_for(c, kind: str, part: str = "full") -> int:
+    sp = section_prices(c)
+    if kind in ("ielts", "cefr"):
+        return int(sp[kind].get(part) or sp[kind]["full"])
+    return int(sp.get(kind, {}).get("full", 0))
+
+
+def wallet_move(c, user_id: int, amount: int, kind: str, note: str, ref=None, by=None) -> int:
+    """Hamyon harakati (+ kirim, − chiqim). Chiqimda mablag‘ yetmasa — 402. Yangi qoldiqni qaytaradi."""
+    if amount < 0:
+        cur = c.execute("UPDATE users SET balance=IFNULL(balance,0)+? WHERE id=? AND IFNULL(balance,0)>=?",
+                        (amount, user_id, -amount))
+        if not cur.rowcount:
+            bal = c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (user_id,)).fetchone()[0]
+            raise HTTPException(402, f"Hamyoningizda mablag‘ yetarli emas: kerak {fmt_som(-amount)}, "
+                                     f"hamyonda {fmt_som(bal)}. «Hamyon» bo‘limidan to‘ldiring.")
+    else:
+        c.execute("UPDATE users SET balance=IFNULL(balance,0)+? WHERE id=?", (amount, user_id))
+    bal = c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (user_id,)).fetchone()[0]
+    c.execute("INSERT INTO wallet_tx(user_id,amount,balance_after,kind,note,ref,by_user,created_at) VALUES(?,?,?,?,?,?,?,?)",
+              (user_id, amount, bal, kind, note, ref, by, ts(now())))
+    return bal
+
+
+def fmt_som(n) -> str:
+    return f"{int(n or 0):,}".replace(",", " ") + " so‘m"
+
+
 def init_db() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
     with db() as c:
@@ -402,6 +459,7 @@ app.add_middleware(
 
 # ───────────────────────────── Auth ─────────────────────────────
 USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,"
+             "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,"
              "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
              "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name")
 
@@ -1014,6 +1072,8 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     base = {k: a[k] for k in ("id", "kind", "title", "status", "started_at", "deadline", "submitted_at",
                               "mock_id", "pair", "subject", "user_id")}
     base["part"] = a["part"] or "full"
+    base["paid"] = a["paid"] or 0
+    base["free_trial"] = bool(a["free_trial"])
     base["server_now"] = ts(now())
     variant = json.loads(a["variant"] or "{}")
     perm = variant.get("perm", {})
@@ -1104,7 +1164,8 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             if not reg:
                 raise HTTPException(400, "Avval mockka ro‘yxatdan o‘ting")
             if m["price"] > 0 and not reg["paid"]:
-                raise HTTPException(402, "To‘lov tasdiqlanmagan. O‘qituvchi/administrator to‘lovni tasdiqlagach boshlay olasiz")
+                raise HTTPException(402, f"Mock to‘lanmagan ({fmt_som(m['price'])}). «Mock imtihonlar» bo‘limida "
+                                         "«Hamyondan to‘lash»ni bosing yoki administratorga to‘lang")
             done = c.execute("SELECT id, status FROM attempts WHERE mock_id=? AND user_id=?", (m["id"], u["id"])).fetchone()
             if done and done["status"] == "submitted":
                 raise HTTPException(400, "Siz bu mockni allaqachon topshirgansiz. Har bir mock faqat bir marta topshiriladi")
@@ -1116,6 +1177,8 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Imtihon turini tanlang")
         if kind not in ("ielts", "cefr"):
             part = "full"
+        if kind == "ielts":
+            subject = subject if subject in exams.IELTS_MODULES else "academic"
         if not mock_id:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -1133,17 +1196,36 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
         tasks = new_writing_tasks(kind, subject) if part in ("full", "writing") else []
+        # amaliy imtihon — to‘lovdan keyin: avval bepul sinov, so‘ng hamyondan bo‘lim narxi yechiladi
+        paid, free = 0, 0
+        if not mock_id:
+            ps = pay_settings(c)
+            price = price_for(c, kind, part)
+            if ps["practice_paid"] and price > 0:
+                used = c.execute("SELECT IFNULL(free_used,0) FROM users WHERE id=?", (u["id"],)).fetchone()[0]
+                if used < int(ps["free_trials"] or 0):
+                    free = 1
+                else:
+                    paid = price
         start = now()
         deadline = start + timedelta(minutes=exams.duration_for(kind, blocks, part))
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
-               variant,writing_tasks,part) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               variant,writing_tasks,part,paid,free_trial) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (u["id"], kind, pair if kind == "dtm" else None, subject if kind in ("subject", "ielts") else None, mock_id,
              title or exams.title_for(kind, pair, subject, part), json.dumps(blocks), ts(start), ts(deadline),
              tasks[0]["prompt"] if tasks else None,
              json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None,
-             part),
+             part, paid, free),
         )
+        new_title = title or exams.title_for(kind, pair, subject, part)
+        if paid:
+            wallet_move(c, u["id"], -paid, "exam", new_title, ref=cur.lastrowid)
+        elif free:
+            c.execute("UPDATE users SET free_used=IFNULL(free_used,0)+1 WHERE id=?", (u["id"],))
+            c.execute("INSERT INTO wallet_tx(user_id,amount,balance_after,kind,note,ref,created_at) "
+                      "VALUES(?,0,(SELECT IFNULL(balance,0) FROM users WHERE id=?),'free',?,?,?)",
+                      (u["id"], u["id"], "Bepul sinov: " + new_title, cur.lastrowid, ts(now())))
         a = c.execute("SELECT * FROM attempts WHERE id=?", (cur.lastrowid,)).fetchone()
         return attempt_payload(c, a, u)
 
@@ -1279,6 +1361,25 @@ def list_mocks(u: dict = Depends(current_user)):
                 d["can_manage"] = can_manage_mock(u, m["kind"], m["subject"], m["center_id"])
             out.append(d)
         return out
+
+
+@app.post("/api/mocks/{mock_id}/pay")
+def pay_mock(mock_id: int, u: dict = Depends(student_only)):
+    """Mock to‘lovi hamyondan — darhol tasdiqlanadi."""
+    with db() as c:
+        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if not m:
+            raise HTTPException(404, "Mock topilmadi")
+        reg = c.execute("SELECT * FROM registrations WHERE mock_id=? AND user_id=?", (mock_id, u["id"])).fetchone()
+        if not reg:
+            raise HTTPException(400, "Avval mockka ro‘yxatdan o‘ting")
+        if reg["paid"] or not m["price"]:
+            return {"ok": True, "message": "To‘lov allaqachon tasdiqlangan"}
+        if now() > parse_ts(m["ends_at"]):
+            raise HTTPException(400, "Mock muddati tugagan")
+        bal = wallet_move(c, u["id"], -m["price"], "mock", m["title"], ref=mock_id)
+        c.execute("UPDATE registrations SET paid=1 WHERE id=?", (reg["id"],))
+    return {"ok": True, "balance": bal, "message": f"To‘landi: {fmt_som(m['price'])}. Mock boshlanganda «Boshlash» ochiladi"}
 
 
 @app.post("/api/mocks/{mock_id}/register")
@@ -1634,6 +1735,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
     cols = """u.id, u.name, u.username, u.phone, u.group_name, u.created_at, IFNULL(u.study_subject,'') AS study_subject,
               (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,
               (SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name, u.teacher_id,
+              IFNULL(u.balance,0) AS balance,
               COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last"""
     with db() as c:
         cs, ca = student_center_sql(u, "u.id")
@@ -2655,7 +2757,7 @@ def delete_student(sid: int, u: dict = Depends(admin_only)):
         st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
         if not st or not (u["is_dev"] or st["center_id"] == u["center_id"]):
             raise HTTPException(404, "O‘quvchi topilmadi")
-        for t in ("tokens", "registrations", "attempts", "writings"):
+        for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
             c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
         c.execute("DELETE FROM users WHERE id=?", (sid,))
     return {"ok": True, "message": f"{st['name']} o‘chirildi"}
@@ -2682,6 +2784,197 @@ def set_center_channel(cid: int, x: ChannelIn, u: dict = Depends(admin_only)):
             raise HTTPException(404, "O‘quv markazi topilmadi")
     return {"channel": ch, "status": telegram.channel_status(ch),
             "message": f"Markaz kanali saqlandi: {ch}" if ch else "Markaz kanali olib tashlandi"}
+
+
+# ───────────────────────────── Hamyon va to‘lovlar ─────────────────────────────
+def card_for(c, center_id) -> dict:
+    """O‘quvchi pul o‘tkazadigan karta: markaz kartasi, bo‘lmasa — platforma kartasi."""
+    ps = pay_settings(c)
+    if center_id:
+        r = c.execute("SELECT pay_card, pay_holder, pay_note, name FROM centers WHERE id=?", (center_id,)).fetchone()
+        if r and (r["pay_card"] or "").strip():
+            return {"card": r["pay_card"], "holder": r["pay_holder"], "note": r["pay_note"], "owner": r["name"]}
+    return {"card": ps["card"], "holder": ps["holder"], "note": ps["note"], "owner": "DTM PRO AI"}
+
+
+def topup_out(r) -> dict:
+    d = dict(r)
+    d["receipt_url"] = f"/api/media/{d['receipt']}" if d.get("receipt") else ""
+    return d
+
+
+@app.get("/api/wallet")
+def my_wallet(u: dict = Depends(student_only)):
+    with db() as c:
+        ps = pay_settings(c)
+        row = c.execute("SELECT IFNULL(balance,0) AS balance, IFNULL(free_used,0) AS free_used FROM users WHERE id=?",
+                        (u["id"],)).fetchone()
+        return {
+            "balance": row["balance"],
+            "free_left": max(0, int(ps["free_trials"] or 0) - row["free_used"]),
+            "practice_paid": bool(ps["practice_paid"]),
+            "prices": section_prices(c),
+            "pay_to": card_for(c, u.get("center_id")),
+            "limits": {"min": TOPUP_MIN, "max": TOPUP_MAX},
+            "topups": [topup_out(r) for r in c.execute(
+                "SELECT * FROM topups WHERE user_id=? ORDER BY id DESC LIMIT 30", (u["id"],))],
+            "history": [dict(r) for r in c.execute(
+                "SELECT id, amount, balance_after, kind, note, created_at FROM wallet_tx WHERE user_id=? "
+                "ORDER BY id DESC LIMIT 50", (u["id"],))],
+        }
+
+
+class TopupIn(BaseModel):
+    amount: int = Field(ge=TOPUP_MIN, le=TOPUP_MAX)
+    receipt: FileIn
+    note: str = Field(default="", max_length=300)
+
+
+@app.post("/api/wallet/topup")
+def request_topup(x: TopupIn, u: dict = Depends(student_only)):
+    """Hamyonni to‘ldirish so‘rovi: o‘quvchi kartaga o‘tkazadi va chek (skrinshot) yuklaydi, admin tasdiqlaydi."""
+    try:
+        raw = base64.b64decode(x.receipt.data.split(",", 1)[-1])
+    except (ValueError, TypeError):
+        raise HTTPException(422, "Chek rasmi buzilgan")
+    ext = os.path.splitext(x.receipt.filename.lower())[1].lstrip(".")
+    is_image = raw[:8] == b"\x89PNG\r\n\x1a\n" or raw[:3] == b"\xff\xd8\xff" or raw[:4] == b"GIF8" \
+        or (raw[:4] == b"RIFF" and raw[8:12] == b"WEBP")
+    conv = importer.to_web_image(raw, "jpg" if ext == "jpeg" else ext) if is_image else None
+    if not conv or len(conv[0]) > 6 * 1024 * 1024:
+        raise HTTPException(422, "Chekni rasm ko‘rinishida yuklang (PNG yoki JPG, 6 MB gacha)")
+    with db() as c:
+        if c.execute("SELECT COUNT(*) FROM topups WHERE user_id=? AND status='pending'", (u["id"],)).fetchone()[0] >= 3:
+            raise HTTPException(429, "Sizda 3 ta tekshirilmagan to‘lov bor. Administrator tasdiqlashini kuting")
+        name = save_media(*conv)
+        cur = c.execute("INSERT INTO topups(user_id,amount,receipt,note,created_at) VALUES(?,?,?,?,?)",
+                        (u["id"], x.amount, name, x.note.strip(), ts(now())))
+        r = c.execute("SELECT * FROM topups WHERE id=?", (cur.lastrowid,)).fetchone()
+    return {"topup": topup_out(r), "message": "Chek yuborildi. Administrator tasdiqlashi bilan hamyoningizga tushadi"}
+
+
+@app.get("/api/teacher/topups")
+def list_topups(status: str = "pending", u: dict = Depends(admin_only)):
+    wsql, wargs = student_center_sql(u, "t.user_id")
+    if status not in ("pending", "approved", "rejected", "all"):
+        status = "pending"
+    ssql = "" if status == "all" else " AND t.status=?"
+    sargs = [] if status == "all" else [status]
+    with db() as c:
+        rows = c.execute(
+            f"""SELECT t.*, us.name AS student_name, us.username, us.phone, us.group_name, IFNULL(us.balance,0) AS balance,
+                       (SELECT name FROM users WHERE id=t.decided_by) AS decided_by_name
+                FROM topups t JOIN users us ON us.id=t.user_id WHERE 1=1{ssql}{wsql}
+                ORDER BY t.id DESC LIMIT 200""", sargs + wargs).fetchall()
+        month = now().strftime("%Y-%m")
+        msql, margs = student_center_sql(u, "user_id")
+        summary = {
+            "pending": c.execute(f"SELECT COUNT(*) FROM topups WHERE status='pending'{msql}", margs).fetchone()[0],
+            "month_income": c.execute(
+                f"SELECT IFNULL(SUM(amount),0) FROM topups WHERE status='approved' AND decided_at LIKE ?{msql}",
+                [month + "%"] + margs).fetchone()[0],
+            "month_spent": -c.execute(
+                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE amount<0 AND created_at LIKE ?{msql}",
+                [month + "%"] + margs).fetchone()[0],
+        }
+    return {"rows": [topup_out(r) for r in rows], "summary": summary}
+
+
+class DecideIn(BaseModel):
+    approve: bool
+    amount: Optional[int] = Field(default=None, ge=1, le=TOPUP_MAX)   # admin chekdagi haqiqiy summani kiritishi mumkin
+    reason: str = Field(default="", max_length=300)
+
+
+def _student_in_scope(c, u: dict, sid: int):
+    st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
+    if not st or not (u["is_dev"] or st["center_id"] == u["center_id"]):
+        raise HTTPException(404, "O‘quvchi topilmadi")
+    return st
+
+
+@app.post("/api/teacher/topups/{tid}/decide")
+def decide_topup(tid: int, x: DecideIn, u: dict = Depends(admin_only)):
+    with db() as c:
+        t = c.execute("SELECT * FROM topups WHERE id=?", (tid,)).fetchone()
+        if not t:
+            raise HTTPException(404, "To‘lov topilmadi")
+        st = _student_in_scope(c, u, t["user_id"])
+        if t["status"] != "pending":
+            raise HTTPException(409, "Bu to‘lov allaqachon ko‘rib chiqilgan")
+        if not x.approve and not x.reason.strip():
+            raise HTTPException(422, "Rad etish sababini yozing (o‘quvchiga ko‘rinadi)")
+        amount = x.amount or t["amount"]
+        c.execute("UPDATE topups SET status=?, amount=?, reason=?, decided_at=?, decided_by=? WHERE id=?",
+                  ("approved" if x.approve else "rejected", amount, x.reason.strip(), ts(now()), u["id"], tid))
+        if x.approve:
+            bal = wallet_move(c, t["user_id"], amount, "topup", "Hamyon to‘ldirildi (chek)", ref=tid, by=u["id"])
+            msg = f"{st['name']} hamyoniga {fmt_som(amount)} tushdi. Qoldiq: {fmt_som(bal)}"
+        else:
+            msg = f"To‘lov rad etildi — {st['name']}ga sababi ko‘rinadi"
+    return {"ok": True, "message": msg}
+
+
+class BalanceIn(BaseModel):
+    amount: int = Field(ge=-TOPUP_MAX, le=TOPUP_MAX)
+    note: str = Field(default="", max_length=200)
+
+
+@app.post("/api/teacher/students/{sid}/balance")
+def adjust_balance(sid: int, x: BalanceIn, u: dict = Depends(admin_only)):
+    """Naqd to‘lov yoki tuzatish: administrator hamyonga qo‘shadi (+) yoki ayiradi (−)."""
+    if not x.amount:
+        raise HTTPException(422, "Summani kiriting")
+    with db() as c:
+        st = _student_in_scope(c, u, sid)
+        bal = wallet_move(c, sid, x.amount, "admin", x.note.strip() or ("Naqd to‘lov" if x.amount > 0 else "Tuzatish"),
+                          by=u["id"])
+    return {"ok": True, "balance": bal, "message": f"{st['name']}: hamyon qoldig‘i {fmt_som(bal)}"}
+
+
+@app.get("/api/teacher/pay_settings")
+def get_pay_settings(u: dict = Depends(admin_only)):
+    with db() as c:
+        ps = pay_settings(c)
+        cid = center_of(u)
+        centers = [dict(r) for r in c.execute(
+            "SELECT id, name, pay_card, pay_holder, pay_note FROM centers" + (" WHERE id=?" if cid else "") + " ORDER BY name",
+            (cid,) if cid else ())]
+    return {"platform": ps, "editable": bool(u["is_dev"]), "centers": centers}
+
+
+class PaySettingsIn(BaseModel):
+    practice_paid: bool = True
+    free_trials: int = Field(default=1, ge=0, le=20)
+    card: str = Field(default="", max_length=40)
+    holder: str = Field(default="", max_length=80)
+    note: str = Field(default="", max_length=300)
+
+
+@app.put("/api/teacher/pay_settings/platform")
+def set_pay_settings(x: PaySettingsIn, u: dict = Depends(dev_only)):
+    with db() as c:
+        c.execute("INSERT INTO meta(key,value) VALUES('pay_settings',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  (json.dumps(x.model_dump(), ensure_ascii=False),))
+        return {"platform": pay_settings(c), "message": "To‘lov sozlamalari saqlandi"}
+
+
+class CenterCardIn(BaseModel):
+    card: str = Field(default="", max_length=40)
+    holder: str = Field(default="", max_length=80)
+    note: str = Field(default="", max_length=300)
+
+
+@app.put("/api/teacher/pay_settings/center/{cid}")
+def set_center_card(cid: int, x: CenterCardIn, u: dict = Depends(admin_only)):
+    if not owns(u, cid):
+        raise HTTPException(403, "Faqat o‘z markazingiz kartasini o‘zgartira olasiz")
+    with db() as c:
+        cur = c.execute("UPDATE centers SET pay_card=?, pay_holder=?, pay_note=? WHERE id=?",
+                        (x.card.strip(), x.holder.strip(), x.note.strip(), cid))
+        if not cur.rowcount:
+            raise HTTPException(404, "Markaz topilmadi")
+    return {"ok": True, "message": "Markaz to‘lov kartasi saqlandi"}
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────
