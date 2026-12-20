@@ -69,3 +69,17 @@ def test_ranking_and_exports(client, S, T):
         assert r.status_code == 200 and r.content.startswith(magic), fmt
     assert client.get("/api/teacher/results/export?fmt=exe", headers=T).status_code == 422
     assert client.get("/api/teacher/results/export?fmt=pdf", headers=S).status_code == 403
+
+
+def test_scheduled_dtm_mock_types(client, T):
+    base = {"starts_at": "2030-01-01T09:00", "ends_at": "2030-01-01T12:00", "results_at": "2030-01-02T18:00", "price": 0}
+    m1 = client.post("/api/teacher/mocks", json={**base, "title": "Majburiy fanlar mocki", "kind": "dtm", "part": "majburiy"},
+                     headers=T)
+    assert m1.status_code == 200, m1.text
+    assert m1.json()["part"] == "majburiy" and m1.json()["duration"] == 60 and m1.json()["pair"] is None
+    m2 = client.post("/api/teacher/mocks", json={**base, "title": "Fizika DTM mocki", "kind": "dtm", "part": "fan",
+                                                 "subject": "Fizika"}, headers=T)
+    assert m2.status_code == 200 and m2.json()["subject"] == "Fizika" and m2.json()["subjects"] == ["Fizika"]
+    bad = client.post("/api/teacher/mocks", json={**base, "title": "Xato mock", "kind": "dtm", "part": "fan",
+                                                  "subject": "Astronomiya"}, headers=T)
+    assert bad.status_code == 422

@@ -788,3 +788,7 @@ tr.lowrow td { background: #fff7f8; }
 .lockbox svg { color: var(--mark); }
 .lockbox h2 { margin: 10px 0 8px; font-family: var(--display); font-size: 20px; color: var(--ink); }
 .lockbox p { color: var(--ink2); line-height: 1.55; margin: 0 0 18px; }
+.resultstable { min-width: 1040px; }
+.resultstable td.c-wide { min-width: 170px; }
+.resultstable th, .resultstable td { vertical-align: middle; }
+.resultstable td:not(.c-wide) { white-space: nowrap; }

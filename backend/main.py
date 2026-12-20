@@ -775,7 +775,8 @@ def mock_public(m: sqlite3.Row) -> dict:
     d["state"] = "upcoming" if n < starts else ("open" if n <= ends else ("waiting_results" if n < res else "results"))
     d["kind_label"] = exams.KIND_LABEL.get(d["kind"], d["kind"])
     d["part"] = d.get("part") or "full"
-    d["part_label"] = exams.PART_LABEL[d["part"]] if d["kind"] in ("ielts", "cefr") else ""
+    d["part_label"] = exams.PART_LABEL[d["part"]] if d["kind"] in ("ielts", "cefr") else \
+        (exams.DTM_PART_LABEL.get(d["part"], "") if d["kind"] == "dtm" and d["part"] != "full" else "")
     d["duration"] = exams.duration_for(d["kind"], part=d["part"])
     d["subjects"] = mock_subjects(d)
     return d
@@ -785,8 +786,10 @@ def mock_subjects(m: dict) -> list:
     """Mock qaysi fanlarga tegishli — o‘quvchiga o‘z fani bo‘yicha ko‘rsatish uchun."""
     if m["kind"] in ("cefr", "ielts"):
         return [exams.CEFR_SUBJECT]
-    if m["kind"] == "subject":
+    if m["kind"] == "subject" or (m["kind"] == "dtm" and m.get("part") == "fan"):
         return [m.get("subject") or ""]
+    if m["kind"] == "dtm" and m.get("part") == "majburiy":
+        return [s for s, _, _ in exams.MANDATORY]
     return [s for s, _, _ in exams.MANDATORY] + [x for x in (m.get("pair") or "").split("|") if x]
 
 
@@ -1496,7 +1499,7 @@ class MockIn(BaseModel):
     price: int = Field(default=0, ge=0, le=100_000_000)
     location: str = Field(default="Onlayn", max_length=120)
     source: str = Field(default="", max_length=120)
-    part: Literal["full", "listening", "reading", "writing"] = "full"
+    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
@@ -1526,9 +1529,13 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
     if r < s:
         raise HTTPException(422, "Natija e’lon qilish vaqti boshlanishdan oldin bo‘lishi mumkin emas")
     with db() as c, exams.center_scope(center_of(u)):
-        if x.kind == "dtm" and (not x.pair or "|" not in x.pair or not exams.valid_pair(c, *x.pair.split("|", 1))):
+        part = x.part if (x.kind in ("ielts", "cefr") and x.part in exams.PARTS) or \
+            (x.kind == "dtm" and x.part in exams.DTM_PARTS) else "full"
+        if x.kind == "dtm" and part == "full" and (not x.pair or "|" not in x.pair
+                                                   or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
-        part = x.part if x.kind in ("ielts", "cefr") else "full"
+        if x.kind == "dtm" and part == "fan" and exams.subject_counts(c, "dtm").get(x.subject or "", 0) < exams.MIN_SPEC_QUESTIONS:
+            raise HTTPException(422, "Bitta fan testi uchun fanni tanlang (bazada kamida 10 ta DTM savoli bo‘lishi kerak)")
         if x.kind == "ielts" and part == "full" and not exams.ielts_available(c):
             raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
         if part in ("listening", "reading") and not exams.passage_counts(c).get(part):
@@ -1538,9 +1545,9 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         cur = c.execute(
             """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at,center_id,part)
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" else None,
-             x.subject if x.kind == "subject" else ((x.subject if x.subject in exams.IELTS_MODULES else "academic")
-                                                    if x.kind == "ielts" else None),
+            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" and part == "full" else None,
+             x.subject if x.kind == "subject" or (x.kind == "dtm" and part == "fan")
+             else ((x.subject if x.subject in exams.IELTS_MODULES else "academic") if x.kind == "ielts" else None),
              s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u), part),
         )
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
@@ -1721,9 +1728,17 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                 "my_block": mine,
             })
         if sort == "rank":
-            for i, r in enumerate(out, 1):
-                r["rank"] = i
+            for r, k in zip(out, _ranks([(r["percent"], r["score"]) for r in out])):
+                r["rank"] = k
         return out
+
+
+def _ranks(keys: list) -> list[int]:
+    """Teng natijaga bir xil o‘rin (1, 2, 2, 4 …); keys allaqachon kamayish tartibida."""
+    out = []
+    for i, k in enumerate(keys):
+        out.append(out[-1] if i and k == keys[i - 1] else i + 1)
+    return out
 
 
 # ─── Natijalar jadvali: reyting tartibida PDF / Excel / Word ───
@@ -1732,7 +1747,9 @@ EXPORT_HEAD = ["№", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Foiz",
 
 def _export_rows(c, u, kind, mock_id, q, sort) -> list[list]:
     out = []
-    for i, a in enumerate(_results_query(c, u, kind, mock_id, q, sort), 1):
+    rows = _results_query(c, u, kind, mock_id, q, sort)
+    ranks = _ranks([(a["percent"], a["score"]) for a in rows]) if sort == "rank" else list(range(1, len(rows) + 1))
+    for i, a in zip(ranks, rows):
         blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']}" for b in json.loads(a["breakdown"] or "[]"))
         score = f"{a['score']:g} / {a['max_score']:g}" if a["max_score"] else f"{a['score'] or 0:g}"
         out.append([i, a["student_name"], a["username"], a["group_name"] or "", a["title"], score,
@@ -2008,7 +2025,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             sql += " AND IFNULL(pool,'')=''"
         else:
             sql += " AND IFNULL(pool,'')<>'archive'"
-        rows = c.execute(sql + " ORDER BY subject, id", args).fetchall()
+        rows = c.execute(sql + " ORDER BY (center_id IS NULL), subject, id", args).fetchall()   # o‘z markazi savollari tepada
         src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL" + cen
         src_args: list = []
         if not u["is_admin"]:

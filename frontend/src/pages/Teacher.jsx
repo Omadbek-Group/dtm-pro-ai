@@ -72,6 +72,7 @@ export function TeacherResults({ openAttempt, notify }) {
   const [rows, reload] = useLoad(() => call('/teacher/results?' + qs()), [kind, mockId, sort]);
   const exp = (fmt) => download(`/teacher/results/export?fmt=${fmt}&` + qs(), `natijalar.${fmt}`).catch((e) => notify(e.message, true));
   const n = rows?.length || 0;
+  const lastRank = n ? rows[n - 1].rank || n : 0;
   const [mocks] = useLoad(() => call('/mocks'));
   const [open, setOpen] = useState(null);
 
@@ -102,15 +103,15 @@ export function TeacherResults({ openAttempt, notify }) {
       <div className="panel">
         {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <table className="table resultstable">
               <thead><tr>{sort === 'rank' && <th>O‘rin</th>}<th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
                   <React.Fragment key={r.id}>
-                    <tr className={sort === 'rank' ? (r.rank <= 3 ? 'toprow' : r.rank > n - 3 && n > 6 ? 'lowrow' : '') : ''}>
+                    <tr className={sort === 'rank' ? (r.rank <= 3 ? 'toprow' : r.rank > lastRank - 3 && n > 6 ? 'lowrow' : '') : ''}>
                       {sort === 'rank' && <td><span className={'rankno' + (r.rank <= 3 ? ' r' + r.rank : '')}>{r.rank}</span></td>}
-                      <td><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
-                      <td>{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
+                      <td className="c-wide"><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
+                      <td className="c-wide">{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
                         {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
                         {r.my_block && <><br /><small>{r.my_block.name}: <b>{r.my_block.correct}/{r.my_block.total}</b> · {num(r.my_block.score)} ball</small></>}</td>
                       <td>{r.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
@@ -148,7 +149,9 @@ const toLocal = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
+const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)']];
+
+function MockForm({ onSaved, notify, pairs, dtmSubjects, subjects, sources, user }) {
   const base = new Date(); base.setDate(base.getDate() + 7); base.setHours(9, 0, 0, 0);
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
@@ -163,7 +166,8 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
   const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
   const save = async (e) => {
     e.preventDefault();
-    try { await post('/teacher/mocks', { ...f, subject: f.kind === 'ielts' ? f.module : f.subject, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
+    const subject = f.kind === 'ielts' ? f.module : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
+    try { await post('/teacher/mocks', { ...f, subject, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
   };
   return (
     <form className="form panel" onSubmit={save}>
@@ -171,12 +175,18 @@ function MockForm({ onSaved, notify, pairs, subjects, sources, user }) {
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
         <label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
-          {user.is_admin && <option value="dtm">DTM mock (90 savol)</option>}
+          {user.is_admin && <option value="dtm">DTM test</option>}
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">Multilevel (Ingliz tili)</option></>}
           <option value="subject">Fan mock (35 savol, Rasch)</option>
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
-        {f.kind === 'dtm' && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
+        {f.kind === 'dtm' && <label>DTM turi<select value={f.part} onChange={(e) => setF({ ...f, part: e.target.value })}>
+          {DTM_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select></label>}
+        {f.kind === 'dtm' && f.part === 'full' && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
+        {f.kind === 'dtm' && f.part === 'fan' && <label>Fan<select value={f.dtmSubject || dtmSubjects[0]?.value || ''} onChange={(e) => setF({ ...f, dtmSubject: e.target.value })}>
+          {dtmSubjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
+        </select></label>}
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
@@ -257,7 +267,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
         <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana. Mock tugagach Rasch avtomatik hisoblanadi; «Rasch» tugmasi bilan hoziroq oraliq natijani ko‘rasiz, «Asl holiga» — bekor qiladi.{!user.is_admin && ` Siz faqat «${user.subject}» fan mocklarini boshqarasiz.`}</p>
         <button className="primary" onClick={() => setShowForm(!showForm)}><Plus size={15} /> {showForm ? 'Yopish' : 'Yangi mock'}</button>
       </div>
-      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
+      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} dtmSubjects={fmt.dtm.single_subjects || []} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
       <div className="panel">
         {mocks?.length ? (
           <div className="tablewrap">
@@ -469,12 +479,12 @@ export function QuestionBank({ notify, user }) {
               <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
             </div>
             <div className="qactions">
-              {user.is_admin && (
+              {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
                 <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
                   <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option><option value="archive">Arxiv</option>
                 </select>
-              )}
               <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
+              </> : <Badge color="gray">Platforma</Badge>}
             </div>
           </div>
         )) : <Empty>Bu bo‘limda savol yo‘q.</Empty>}
