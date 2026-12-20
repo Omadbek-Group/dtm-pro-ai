@@ -30,6 +30,7 @@ import english
 import exams
 import importer
 import rasch
+import security
 import telegram
 import threading
 from collections import Counter
@@ -61,9 +62,10 @@ def parse_ts(s: str) -> datetime:
 # ───────────────────────────── DB ─────────────────────────────
 @contextmanager
 def db() -> Iterator[sqlite3.Connection]:
-    conn = sqlite3.connect(DB)
+    conn = sqlite3.connect(DB, timeout=15)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
+    conn.execute("PRAGMA busy_timeout=15000")      # parallel yozuvda darhol xato bermay, navbat kutadi
     try:
         yield conn
         conn.commit()
@@ -134,6 +136,18 @@ CREATE TABLE IF NOT EXISTS centers(
     id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, city TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS question_stats(
     qid INTEGER PRIMARY KEY, n INTEGER DEFAULT 0, ok INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS login_log(
+    id INTEGER PRIMARY KEY, username TEXT, user_id INTEGER, ip TEXT, ok INTEGER, reason TEXT DEFAULT '',
+    created_at TEXT);
+CREATE TABLE IF NOT EXISTS audit_log(
+    id INTEGER PRIMARY KEY, user_id INTEGER, center_id INTEGER, action TEXT NOT NULL, target TEXT DEFAULT '',
+    detail TEXT DEFAULT '', ip TEXT DEFAULT '', created_at TEXT);
+CREATE TABLE IF NOT EXISTS attempt_events(
+    id INTEGER PRIMARY KEY, attempt_id INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT DEFAULT '',
+    created_at TEXT);
+CREATE INDEX IF NOT EXISTS idx_attempt_events ON attempt_events(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_login_log ON login_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_log ON audit_log(created_at);
 CREATE TABLE IF NOT EXISTS plans(
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, period TEXT,
     features TEXT, highlight INTEGER DEFAULT 0, sort INTEGER DEFAULT 0);
@@ -163,7 +177,7 @@ SECTION_PRICES = {
 
 def seed(c: sqlite3.Connection) -> None:
     t = ts(now())
-    if not c.execute("SELECT 1 FROM users LIMIT 1").fetchone():
+    if not c.execute("SELECT 1 FROM users LIMIT 1").fetchone() and demo_enabled():
         c.executemany(
             "INSERT INTO users(username,password_hash,name,role,group_name,created_at) VALUES(?,?,?,?,?,?)",
             [
@@ -236,9 +250,20 @@ def add_passage(c, subject: str, section: str, title: str, body: str, audio: str
 DEMO_PASSWORDS = (("student", "student123"), ("teacher", "teacher123"))
 
 
+def is_production() -> bool:
+    return bool(os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("RAILWAY_ENVIRONMENT_NAME")
+                or os.environ.get("RAILWAY_PUBLIC_DOMAIN")
+                or os.environ.get("DTM_ENV", "").lower() == "production")
+
+
 def demo_enabled() -> bool:
-    """DEMO_ACCOUNTS=0 bo‘lsa, README’dagi ochiq demo parollar ishlamaydi."""
-    return os.environ.get("DEMO_ACCOUNTS", "1").strip() not in ("0", "false", "no")
+    """Demo akkauntlar (student/student123, teacher/teacher123).
+    DEMO_ACCOUNTS aniq berilsa — shunga amal qilinadi. Berilmasa: lokal muhitda yoqiq; productionda
+    ADMIN_PASSWORD o‘rnatilgan bo‘lsa — o‘chiq (admin bloklanib qolmasligi uchun ADMIN_PASSWORD yo‘q bo‘lsa yoqiq qoladi)."""
+    v = os.environ.get("DEMO_ACCOUNTS")
+    if v is not None and v.strip():
+        return v.strip().lower() not in ("0", "false", "no", "off")
+    return not (is_production() and os.environ.get("ADMIN_PASSWORD"))
 
 
 def seed_centers(c: sqlite3.Connection) -> None:
@@ -333,7 +358,9 @@ MIGRATIONS = [
     ("centers", "pay_card", "TEXT DEFAULT ''"),         # markaz to‘lov kartasi (o‘quvchi shu kartaga o‘tkazadi)
     ("centers", "pay_holder", "TEXT DEFAULT ''"),
     ("centers", "pay_note", "TEXT DEFAULT ''"),
+    ("tokens", "expires_at", "TEXT"),                   # sessiya muddati (sirpanuvchi)
 ]
+TOKEN_DAYS = int(os.environ.get("TOKEN_DAYS", "30"))
 
 FIRST_CENTER = "Saminov school"
 
@@ -412,6 +439,26 @@ def migrate_multilevel(c) -> None:
     c.execute("INSERT INTO meta(key,value) VALUES('multilevel_v3', ?)", (ts(now()),))
 
 
+def migrate_security(c) -> None:
+    """Bir martalik: ochiq saqlangan sessiya tokenlarini xeshga o‘tkazadi (sessiyalar uzilmaydi) va
+    admin bergan vaqtinchalik parollarni bazadan o‘chiradi (faqat «hali o‘zgartirilmagan» belgisi qoladi)."""
+    if c.execute("SELECT 1 FROM meta WHERE key='security_v1'").fetchone():
+        return
+    exp = ts(now() + timedelta(days=TOKEN_DAYS))
+    for (tok,) in c.execute("SELECT token FROM tokens WHERE token NOT LIKE 'h1$%'").fetchall():
+        c.execute("UPDATE OR IGNORE tokens SET token=?, expires_at=? WHERE token=?", (security.token_hash(tok), exp, tok))
+    c.execute("DELETE FROM tokens WHERE token NOT LIKE 'h1$%'")
+    c.execute("UPDATE users SET issued_password='1' WHERE IFNULL(issued_password,'') NOT IN ('', '1')")
+    c.execute("INSERT INTO meta(key,value) VALUES('security_v1', ?)", (ts(now()),))
+
+
+def audit(c, u: Optional[dict], action: str, target: str = "", detail: str = "", ip: str = "") -> None:
+    """Muhim harakatlar tarixi (to‘lov, xodim, markaz, parol, zaxira nusxa). Parol va token yozilmaydi."""
+    c.execute("INSERT INTO audit_log(user_id,center_id,action,target,detail,ip,created_at) VALUES(?,?,?,?,?,?,?)",
+              (u["id"] if u else None, (u or {}).get("center_id"), action, str(target)[:200], str(detail)[:500],
+               ip[:64], ts(now())))
+
+
 def section_prices(c) -> dict:
     r = c.execute("SELECT value FROM meta WHERE key='section_prices'").fetchone()
     saved = json.loads(r["value"]) if r else {}
@@ -459,7 +506,13 @@ def fmt_som(n) -> str:
 
 def init_db() -> None:
     os.makedirs(os.path.dirname(os.path.abspath(DB)), exist_ok=True)
+    if os.path.exists(DB) and os.path.getsize(DB) > 0:
+        try:
+            backup_db("startup")          # migratsiyadan oldin har safar zaxira nusxa (oxirgi 10 tasi saqlanadi)
+        except Exception as e:            # zaxira bo‘lmasa ham server ishga tushadi, lekin logda ko‘rinadi
+            print("Zaxira nusxa olinmadi:", e)
     with db() as c:
+        c.execute("PRAGMA journal_mode=WAL")
         c.executescript(SCHEMA)
         migrate(c)
         seed(c)
@@ -468,12 +521,61 @@ def init_db() -> None:
         migrate_multilevel(c)
         migrate_bank(c)
         migrate_cert_bank(c)
+        migrate_security(c)
         apply_account_policy(c)
+        c.execute("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (ts(now()),))
+        c.execute("DELETE FROM login_log WHERE created_at < ?", (ts(now() - timedelta(days=90)),))
+
+
+# ───────────────────────────── Zaxira nusxa (backup) ─────────────────────────────
+BACKUP_KEEP = int(os.environ.get("BACKUP_KEEP", "10"))
+
+
+def backup_dir() -> str:
+    d = os.environ.get("BACKUP_DIR") or os.path.join(os.path.dirname(os.path.abspath(DB)), "backups")
+    os.makedirs(d, exist_ok=True)
+    return d
+
+
+def backup_db(tag: str = "manual") -> str:
+    """SQLite online backup API: ishlab turgan bazadan izchil nusxa (yozuvlar to‘xtatilmaydi)."""
+    name = f"dtm_{now().strftime('%Y%m%d_%H%M%S')}_{re.sub(r'[^a-z0-9]', '', tag.lower())[:12] or 'x'}.db"
+    path = os.path.join(backup_dir(), name)
+    src = sqlite3.connect(DB, timeout=30)
+    dst = sqlite3.connect(path)
+    try:
+        src.backup(dst)
+    finally:
+        dst.close()
+        src.close()
+    files = sorted(f for f in os.listdir(backup_dir()) if f.startswith("dtm_") and f.endswith(".db"))
+    for old in files[:-BACKUP_KEEP]:
+        try:
+            os.remove(os.path.join(backup_dir(), old))
+        except OSError:
+            pass
+    return path
+
+
+def _daily_backup_loop():
+    import time as _t
+    while True:
+        _t.sleep(24 * 3600)
+        try:
+            backup_db("daily")
+        except Exception as e:
+            print("Kunlik zaxira nusxa olinmadi:", e)
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    for lim in (LOGIN_FAIL_USER, LOGIN_FAIL_IP, REGISTER_IP):
+        lim.clear()
     init_db()
+    if is_production():
+        threading.Thread(target=_daily_backup_loop, daemon=True).start()
+        if demo_enabled():
+            print("OGOHLANTIRISH: productionda demo akkauntlar yoqiq. ADMIN_PASSWORD va DEMO_ACCOUNTS=0 ni o‘rnating.")
     # Telegram bot webhook (Railway domeni avtomatik olinadi); ishga tushishni kutib turmaydi
     domain = os.environ.get("PUBLIC_URL") or (
         "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"] if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")
@@ -508,14 +610,26 @@ USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.cen
 def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(401, "Iltimos, tizimga kiring")
-    tok = authorization[7:].strip()
+    th = security.token_hash(authorization[7:].strip())
     with db() as c:
         u = c.execute(
-            f"SELECT {USER_COLS} FROM tokens t JOIN users u ON u.id=t.user_id WHERE t.token=?", (tok,)
+            f"SELECT {USER_COLS}, t.expires_at AS _exp, IFNULL(u.issued_password,'') AS _tmp "
+            "FROM tokens t JOIN users u ON u.id=t.user_id WHERE t.token=?", (th,)
         ).fetchone()
-    if not u:
-        raise HTTPException(401, "Sessiya tugagan, qayta kiring")
-    return user_out(u)
+        if not u:
+            raise HTTPException(401, "Sessiya tugagan, qayta kiring")
+        n = now()
+        if u["_exp"] and parse_ts(u["_exp"]) < n:
+            c.execute("DELETE FROM tokens WHERE token=?", (th,))
+            c.commit()
+            raise HTTPException(401, "Sessiya muddati tugagan, qayta kiring")
+        # sirpanuvchi muddat: faol foydalanuvchi chiqarib yuborilmaydi
+        if not u["_exp"] or parse_ts(u["_exp"]) < n + timedelta(days=TOKEN_DAYS / 2):
+            c.execute("UPDATE tokens SET expires_at=? WHERE token=?", (ts(n + timedelta(days=TOKEN_DAYS)), th))
+    d = dict(u)
+    d.pop("_exp", None)
+    d["must_change_password"] = d.pop("_tmp") == "1"
+    return user_out(d)
 
 
 def user_out(row) -> dict:
@@ -525,6 +639,7 @@ def user_out(row) -> dict:
     d["is_dev"] = d["is_admin"] and not d.get("center_id")       # dasturchi — barcha markazlar
     d["study_subject"] = d.get("study_subject") or ""
     d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not d.get("center_id"))
+    d.setdefault("must_change_password", False)
     return d
 
 
@@ -592,9 +707,25 @@ def student_only(u: dict = Depends(current_user)) -> dict:
 
 
 def issue_token(c: sqlite3.Connection, user_id: int) -> str:
-    tok = secrets.token_urlsafe(32)
-    c.execute("INSERT INTO tokens(token,user_id,created_at) VALUES(?,?,?)", (tok, user_id, ts(now())))
+    """Yangi sessiya. Mijozga token beriladi, bazaga faqat xeshi yoziladi."""
+    tok = security.new_token()
+    c.execute("INSERT INTO tokens(token,user_id,created_at,expires_at) VALUES(?,?,?,?)",
+              (security.token_hash(tok), user_id, ts(now()), ts(now() + timedelta(days=TOKEN_DAYS))))
     return tok
+
+
+LOGIN_FAIL_USER = security.RateLimiter(limit=8, window=15 * 60)     # bitta login + IP: 15 daqiqada 8 xato
+LOGIN_FAIL_IP = security.RateLimiter(limit=40, window=15 * 60)      # bitta IP: 15 daqiqada 40 xato
+REGISTER_IP = security.RateLimiter(limit=20, window=60 * 60)        # bitta IP: soatiga 20 ro‘yxat
+
+
+def client_ip(request: Optional[Request]) -> str:
+    return (request.client.host if request and request.client else "") or ""
+
+
+def too_many(wait: int):
+    mins = max(1, round(wait / 60))
+    raise HTTPException(429, f"Juda ko‘p urinish. {mins} daqiqadan keyin qayta urinib ko‘ring")
 
 
 class Login(BaseModel):
@@ -647,19 +778,41 @@ def health():
 
 
 @app.post("/api/auth/login")
-def login(x: Login):
+def login(x: Login, request: Request):
+    uname, ip = norm_login(x.username), client_ip(request)
+    key = f"{ip}|{uname}"
+    wait = LOGIN_FAIL_USER.blocked(key) or LOGIN_FAIL_IP.blocked(ip)
     with db() as c:
-        row = c.execute("SELECT * FROM users WHERE username=?", (norm_login(x.username),)).fetchone()
+        if wait:
+            c.execute("INSERT INTO login_log(username,ip,ok,reason,created_at) VALUES(?,?,0,'limit',?)",
+                      (uname[:64], ip, ts(now())))
+    if wait:
+        too_many(wait)
+    with db() as c:
+        row = c.execute("SELECT * FROM users WHERE username=?", (uname,)).fetchone()
         if not row or not check_pw(x.password, row["password_hash"]):
+            LOGIN_FAIL_USER.hit(key)
+            LOGIN_FAIL_IP.hit(ip)
+            c.execute("INSERT INTO login_log(username,user_id,ip,ok,reason,created_at) VALUES(?,?,?,0,?,?)",
+                      (uname[:64], row["id"] if row else None, ip, "password" if row else "no_user", ts(now())))
+            c.commit()
             raise HTTPException(401, "Login yoki parol noto‘g‘ri")
+        LOGIN_FAIL_USER.reset(key)
+        c.execute("INSERT INTO login_log(username,user_id,ip,ok,created_at) VALUES(?,?,?,1,?)",
+                  (uname[:64], row["id"], ip, ts(now())))
         tok = issue_token(c, row["id"])
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
     return {"token": tok, "user": user_out(user)}
 
 
 @app.post("/api/auth/register")
-def register(x: Register):
+def register(x: Register, request: Request):
+    ip = client_ip(request)
+    if (wait := REGISTER_IP.blocked(ip)):
+        too_many(wait)
     username = norm_login(x.username)
+    if (bad := security.password_problem(x.password, username)):
+        raise HTTPException(422, bad)
     if " " in username:
         raise HTTPException(422, "Loginda bo‘sh joy bo‘lmasin (masalan: ali_valiyev)")
     if not re.fullmatch(r"[a-z0-9_.@+\-]{3,64}", username):
@@ -673,6 +826,7 @@ def register(x: Register):
         )
         tok = issue_token(c, cur.lastrowid)
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (cur.lastrowid,)).fetchone()
+    REGISTER_IP.hit(ip)
     return {"token": tok, "user": user_out(user)}
 
 
@@ -738,8 +892,17 @@ def me(u: dict = Depends(current_user)):
 @app.post("/api/auth/logout")
 def logout(authorization: Optional[str] = Header(default=None), u: dict = Depends(current_user)):
     with db() as c:
-        c.execute("DELETE FROM tokens WHERE token=?", (authorization[7:].strip(),))
+        c.execute("DELETE FROM tokens WHERE token=?", (security.token_hash(authorization[7:].strip()),))
     return {"ok": True}
+
+
+@app.post("/api/auth/logout_all")
+def logout_all(authorization: Optional[str] = Header(default=None), u: dict = Depends(current_user)):
+    """Boshqa barcha qurilmalardagi sessiyalarni yopadi (joriy sessiya qoladi)."""
+    with db() as c:
+        n = c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?",
+                      (u["id"], security.token_hash(authorization[7:].strip()))).rowcount
+    return {"ok": True, "closed": n, "message": f"{n} ta boshqa sessiya yopildi"}
 
 
 class PasswordIn(BaseModel):
@@ -752,13 +915,16 @@ def change_password(x: PasswordIn, authorization: Optional[str] = Header(default
                     u: dict = Depends(current_user)):
     if any(x.new_password == pw for _, pw in DEMO_PASSWORDS):
         raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
+    if (bad := security.password_problem(x.new_password, u["username"])):
+        raise HTTPException(422, bad)
     with db() as c:
         row = c.execute("SELECT password_hash FROM users WHERE id=?", (u["id"],)).fetchone()
         if not check_pw(x.old_password, row["password_hash"]):
             raise HTTPException(400, "Joriy parol noto‘g‘ri")
         c.execute("UPDATE users SET password_hash=?, issued_password='' WHERE id=?", (hash_pw(x.new_password), u["id"]))
         # boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
-        c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?", (u["id"], authorization[7:].strip()))
+        c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?",
+                  (u["id"], security.token_hash(authorization[7:].strip())))
     return {"ok": True, "message": "Parol o‘zgartirildi"}
 
 
@@ -1119,6 +1285,7 @@ def attempt_writings(c, a) -> list[dict]:
 def writing_out(w) -> dict:
     d = dict(w)
     d["files"] = json.loads(d.get("files") or "[]")
+    d["file_urls"] = [private_url(f) for f in d["files"]]
     d["auto"] = json.loads(d["auto"]) if d.get("auto") else None
     return d
 
@@ -1207,9 +1374,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         finalize_expired(c)
         kind, pair, subject, mock_id, title, source, part = x.kind, x.pair, x.subject, None, None, None, x.part
         if x.mock_id:
-            m = c.execute("SELECT * FROM mocks WHERE id=?", (x.mock_id,)).fetchone()
-            if not m:
-                raise HTTPException(404, "Mock topilmadi")
+            m = get_mock_for(c, x.mock_id, u)
             n = now()
             if n < parse_ts(m["starts_at"]):
                 raise HTTPException(400, f"Mock hali boshlanmagan. Boshlanish vaqti: {m['starts_at'].replace('T', ' ')}")
@@ -1304,6 +1469,24 @@ def new_writing_tasks(kind: str, module: Optional[str]) -> list[dict]:
     return []
 
 
+def mock_allowed(u: dict, m) -> bool:
+    """Markazlararo himoya: o‘quvchi — faqat umumiy yoki o‘z markazi mocki; markaz xodimi — xuddi shunday;
+    dasturchi — hammasi."""
+    if m["center_id"] is None:
+        return True
+    if u["role"] == "student":
+        return u.get("center_id") == m["center_id"]
+    cid = center_of(u)
+    return cid is None or cid == m["center_id"]
+
+
+def get_mock_for(c, mock_id: int, u: dict):
+    m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+    if not m or not mock_allowed(u, m):
+        raise HTTPException(404, "Mock topilmadi")
+    return m
+
+
 def own_attempt(c, attempt_id: int, u: dict):
     a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
     if not a or not can_see_attempt(u, a):
@@ -1339,6 +1522,41 @@ def save_answers(attempt_id: int, x: AnswersIn, u: dict = Depends(student_only))
         c.execute("UPDATE attempts SET answers=?, leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?",
                   (json.dumps({k: v[:200] for k, v in x.answers.items()}), x.leaves or 0, attempt_id))
     return {"ok": True, "saved_at": ts(now())}
+
+
+MAX_LEAVES = 3          # shuncha marta imtihon oynasidan chiqilsa, server imtihonni o‘zi yakunlaydi
+
+
+class EventIn(BaseModel):
+    kind: Literal["leave"] = "leave"
+    detail: str = Field(default="", max_length=40)      # tab | blur | fullscreen
+
+
+@app.post("/api/attempts/{attempt_id}/event")
+def attempt_event(attempt_id: int, x: EventIn, u: dict = Depends(student_only)):
+    """Anti-cheat: chiqishlarni server o‘zi sanaydi (mijoz yuborgan son faqat oshirishi mumkin, kamaytira olmaydi).
+    MAX_LEAVES ga yetganda imtihon serverda oxirgi saqlangan javoblar bilan yakunlanadi."""
+    with db() as c:
+        a = own_attempt(c, attempt_id, u)
+        if a["status"] != "in_progress":
+            return {"leaves": a["leaves"] or 0, "finished": True}
+        last = c.execute("SELECT created_at FROM attempt_events WHERE attempt_id=? AND kind='leave' "
+                         "ORDER BY id DESC LIMIT 1", (attempt_id,)).fetchone()
+        n = now()
+        if not last or (n - parse_ts(last["created_at"])).total_seconds() >= 1:
+            c.execute("INSERT INTO attempt_events(attempt_id,kind,detail,created_at) VALUES(?,?,?,?)",
+                      (attempt_id, "leave", x.detail, ts(n)))
+        cnt = c.execute("SELECT COUNT(*) FROM attempt_events WHERE attempt_id=? AND kind='leave'",
+                        (attempt_id,)).fetchone()[0]
+        c.execute("UPDATE attempts SET leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?", (cnt, attempt_id))
+        leaves = max(cnt, a["leaves"] or 0)
+        finished = leaves >= MAX_LEAVES
+        if finished:
+            c.execute("INSERT INTO attempt_events(attempt_id,kind,detail,created_at) VALUES(?,?,?,?)",
+                      (attempt_id, "auto_finish", f"leaves={leaves}", ts(n)))
+            late = n > parse_ts(a["deadline"])
+            _finish(c, a, json.loads(a["answers"] or "{}"), submitted_at=a["deadline"] if late else None)
+    return {"leaves": leaves, "finished": finished}
 
 
 @app.post("/api/attempts/{attempt_id}/submit")
@@ -1430,9 +1648,7 @@ def list_mocks(u: dict = Depends(current_user)):
 def pay_mock(mock_id: int, u: dict = Depends(student_only)):
     """Mock to‘lovi hamyondan — darhol tasdiqlanadi."""
     with db() as c:
-        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
-        if not m:
-            raise HTTPException(404, "Mock topilmadi")
+        m = get_mock_for(c, mock_id, u)
         reg = c.execute("SELECT * FROM registrations WHERE mock_id=? AND user_id=?", (mock_id, u["id"])).fetchone()
         if not reg:
             raise HTTPException(400, "Avval mockka ro‘yxatdan o‘ting")
@@ -1448,9 +1664,7 @@ def pay_mock(mock_id: int, u: dict = Depends(student_only)):
 @app.post("/api/mocks/{mock_id}/register")
 def register_mock(mock_id: int, u: dict = Depends(student_only)):
     with db() as c:
-        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
-        if not m:
-            raise HTTPException(404, "Mock topilmadi")
+        m = get_mock_for(c, mock_id, u)
         if now() > parse_ts(m["ends_at"]):
             raise HTTPException(400, "Ro‘yxatdan o‘tish muddati tugagan")
         c.execute("INSERT OR IGNORE INTO registrations(mock_id,user_id,paid,created_at) VALUES(?,?,?,?)",
@@ -1462,9 +1676,7 @@ def register_mock(mock_id: int, u: dict = Depends(student_only)):
 def ranking(mock_id: int, u: dict = Depends(current_user)):
     with db() as c:
         finalize_expired(c)
-        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
-        if not m:
-            raise HTTPException(404, "Mock topilmadi")
+        m = get_mock_for(c, mock_id, u)
         if u["role"] != "teacher" and parse_ts(m["results_at"]) > now():
             raise HTTPException(403, f"Reyting {m['results_at'].replace('T', ' ')} da e’lon qilinadi")
         refresh_rasch(c)
@@ -1474,14 +1686,20 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
                  else "a.percent DESC, a.score DESC" if m["kind"] in ("cefr", "ielts")
                  else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
-            f"""SELECT a.id, a.user_id, u.name, u.group_name, a.score, a.max_score, a.percent, a.level, a.breakdown,
+            f"""SELECT a.id, a.user_id, u.name, u.group_name, u.center_id, a.score, a.max_score, a.percent, a.level, a.breakdown,
                        a.submitted_at, a.rasch_ball, a.rasch_grade, a.diff_ball
                FROM attempts a JOIN users u ON u.id=a.user_id
                WHERE a.mock_id=? AND a.status='submitted' ORDER BY {order}, a.submitted_at""", (mock_id,)).fetchall()
         out = []
+        mine = u.get("center_id") if u["role"] == "student" else center_of(u)
+        hide = u["role"] == "student" or mine is not None
         for i, r in enumerate(rows, 1):
             d = dict(r)
             d["rank"] = i
+            # umumiy mockda boshqa markaz o‘quvchilarining ismi ko‘rsatilmaydi
+            if hide and d["user_id"] != u["id"] and d.pop("center_id") != mine:
+                d.update(name="Boshqa markaz o‘quvchisi", group_name="", user_id=None)
+            d.pop("center_id", None)
             d["breakdown"] = json.loads(d["breakdown"] or "[]")
             d["me"] = d["user_id"] == u["id"]
             out.append(d)
@@ -2122,13 +2340,50 @@ def save_media(blob: bytes, ext: str) -> Optional[str]:
     return name
 
 
+_MEDIA_SECRET: dict = {}
+
+
+def media_secret() -> str:
+    """Maxfiy fayl havolalarini imzolash kaliti: MEDIA_SECRET yoki bazada bir marta yaratilgan tasodifiy kalit."""
+    env = os.environ.get("MEDIA_SECRET", "").strip()
+    if env:
+        return env
+    if DB not in _MEDIA_SECRET:
+        with db() as c:
+            r = c.execute("SELECT value FROM meta WHERE key='media_secret'").fetchone()
+            if not r:
+                c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('media_secret', ?)", (secrets.token_hex(32),))
+                r = c.execute("SELECT value FROM meta WHERE key='media_secret'").fetchone()
+        _MEDIA_SECRET[DB] = r["value"]
+    return _MEDIA_SECRET[DB]
+
+
+def private_url(name: str, ttl: int = 3600) -> str:
+    """To‘lov cheki yoki yozma ish surati uchun vaqtinchalik (1 soat) imzolangan havola."""
+    return f"/api/media/{name}?{security.signed_query(media_secret(), name, ttl)}" if name else ""
+
+
+def is_private_media(c, name: str) -> bool:
+    return bool(c.execute(
+        "SELECT 1 FROM topups WHERE receipt=? UNION ALL SELECT 1 FROM writings WHERE files LIKE ? LIMIT 1",
+        (name, f'%"{name}"%')).fetchone())
+
+
 @app.get("/api/media/{name}")
-def get_media(name: str):
+def get_media(name: str, exp: Optional[int] = None, sig: Optional[str] = None):
+    """Savol rasmlari va audio — ochiq. To‘lov cheklari va o‘quvchi yuklagan suratlar — faqat imzolangan havola bilan
+    (havolani faqat ruxsati bor foydalanuvchi oladi). Nom qat’iy shablonda — yo‘l bilan chiqib ketish mumkin emas."""
     if not MEDIA_RE.match(name):
         raise HTTPException(404, "Topilmadi")
     path = os.path.join(media_dir(), name)
     if not os.path.isfile(path):
         raise HTTPException(404, "Topilmadi")
+    with db() as c:
+        private = is_private_media(c, name)
+    if private:
+        if not security.check_signature(media_secret(), name, exp, sig):
+            raise HTTPException(403, "Bu faylni ko‘rish uchun ruxsat yo‘q yoki havola muddati tugagan")
+        return FileResponse(path, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
     return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable",
                                        "X-Content-Type-Options": "nosniff"})
 
@@ -2587,8 +2842,8 @@ def _new_staff(c, name: str, username: str, password: str, subject: str, phone: 
     password = password or gen_password()
     if not re.fullmatch(r"[a-z0-9_.]{3,32}", username):
         raise HTTPException(422, "Login 3–32 belgi: faqat lotin harflari, raqam, '_' va '.'")
-    if len(password) < 8:
-        raise HTTPException(422, "Parol kamida 8 ta belgidan iborat bo‘lsin")
+    if (bad := security.password_problem(password, username)):
+        raise HTTPException(422, bad)
     if any(password == pw for _, pw in DEMO_PASSWORDS):
         raise HTTPException(422, "Bu demo parol — boshqasini tanlang")
     if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
@@ -2597,7 +2852,7 @@ def _new_staff(c, name: str, username: str, password: str, subject: str, phone: 
         "INSERT INTO users(username,password_hash,name,role,phone,subject,created_at,center_id,issued_password) "
         "VALUES(?,?,?,?,?,?,?,?,?)",
         (username, hash_pw(password), name.strip(), "teacher", phone.strip(), subject, ts(now()), center_id,
-         password)).lastrowid
+         "1")).lastrowid     # parol o‘zi saqlanmaydi — faqat «vaqtinchalik, hali o‘zgartirilmagan» belgisi
     return uid, username, password
 
 
@@ -2625,12 +2880,13 @@ def list_teachers(u: dict = Depends(admin_only)):
             d["is_admin"] = not d["subject"]
             d["role_label"] = ("Dasturchi" if not d["center_id"] else "Markaz admini") if d["is_admin"] else d["subject"]
             d["me"] = d["id"] == u["id"]
-            # admin bergan parol xodim o‘zi o‘zgartirguncha ko‘rinadi; dasturchi va o‘zining paroli ko‘rsatilmaydi
+            # parol bazada ochiq saqlanmaydi: faqat bir marta (yaratilganda / yangilanganda) ko‘rsatiladi
             dev_acc = d["is_admin"] and not d["center_id"]
             hidden = d["me"] or dev_acc or (d["is_admin"] and not u["is_dev"])
-            d["password"] = None if hidden else (d.pop("issued_password") or None)
-            d.pop("issued_password", None)
-            d["password_changed"] = not hidden and d["password"] is None
+            temp = d.pop("issued_password", "") != ""
+            d["password"] = None
+            d["temp_password"] = not hidden and temp
+            d["password_changed"] = not hidden and not temp
             if d["subject"]:
                 d["questions"] = c.execute("SELECT COUNT(*) FROM questions WHERE subject=?", (d["subject"],)).fetchone()[0]
                 d["results"] = c.execute(
@@ -2657,6 +2913,7 @@ def create_teacher(x: TeacherIn, u: dict = Depends(admin_only)):
         if x.subject.strip() not in all_subjects(c):
             raise HTTPException(422, "Bunday fan yo‘q. Avval «Fanlar» bo‘limida fanni qo‘shing")
         tid, login, pw = _new_staff(c, x.name, x.username, x.password, x.subject.strip(), x.phone, center_id)
+        audit(c, u, "staff.create", tid, f"login={login} subject={x.subject.strip()} center={center_id}")
     return {"id": tid, "username": login, "password": pw,
             "message": f"«{x.subject.strip()}» o‘qituvchisi qo‘shildi. Login: {login}, parol: {pw}"}
 
@@ -2682,19 +2939,21 @@ def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
     with db() as c:
         _managed_staff(c, u, tid)
         pw = x.password or gen_password()
-        if len(pw) < 8:
-            raise HTTPException(422, "Parol kamida 8 ta belgidan iborat bo‘lsin")
-        c.execute("UPDATE users SET password_hash=?, issued_password=? WHERE id=?", (hash_pw(pw), pw, tid))
+        if (bad := security.password_problem(pw)):
+            raise HTTPException(422, bad)
+        c.execute("UPDATE users SET password_hash=?, issued_password='1' WHERE id=?", (hash_pw(pw), tid))
         c.execute("DELETE FROM tokens WHERE user_id=?", (tid,))
+        audit(c, u, "staff.password_reset", tid)
     return {"ok": True, "password": pw, "message": f"Yangi parol: {pw}"}
 
 
 @app.delete("/api/admin/teachers/{tid}")
 def delete_teacher(tid: int, u: dict = Depends(admin_only)):
     with db() as c:
-        _managed_staff(c, u, tid)
+        t = _managed_staff(c, u, tid)
         c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
         c.execute("DELETE FROM users WHERE id=?", (tid,))
+        audit(c, u, "staff.delete", tid, f"login={t['username']}")
     return {"ok": True}
 
 
@@ -2824,6 +3083,7 @@ def create_center(x: CenterIn, u: dict = Depends(dev_only)):
         cid = c.execute("INSERT INTO centers(name,city,created_at) VALUES(?,?,?)",
                         (x.name.strip(), x.city.strip(), ts(now()))).lastrowid
         _, login, pw = _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+        audit(c, u, "center.create", cid, f"name={x.name.strip()} admin={login}")
     return {"id": cid, "username": login, "password": pw,
             "message": f"«{x.name.strip()}» ochildi. Admin logini: {login}, parol: {pw}"}
 
@@ -2850,6 +3110,7 @@ def delete_center(cid: int, u: dict = Depends(dev_only)):
             c.execute("DELETE FROM users WHERE id=?", (tid,))
         c.execute("UPDATE mocks SET center_id=NULL WHERE center_id=?", (cid,))
         c.execute("DELETE FROM centers WHERE id=?", (cid,))
+        audit(c, u, "center.delete", cid, f"staff={len(staff)}")
     return {"ok": True}
 
 
@@ -3127,7 +3388,7 @@ def card_for(c, center_id) -> dict:
 
 def topup_out(r) -> dict:
     d = dict(r)
-    d["receipt_url"] = f"/api/media/{d['receipt']}" if d.get("receipt") else ""
+    d["receipt_url"] = private_url(d.get("receipt") or "")
     return d
 
 
@@ -3233,8 +3494,14 @@ def decide_topup(tid: int, x: DecideIn, u: dict = Depends(admin_only)):
         if not x.approve and not x.reason.strip():
             raise HTTPException(422, "Rad etish sababini yozing (o‘quvchiga ko‘rinadi)")
         amount = x.amount or t["amount"]
-        c.execute("UPDATE topups SET status=?, amount=?, reason=?, decided_at=?, decided_by=? WHERE id=?",
-                  ("approved" if x.approve else "rejected", amount, x.reason.strip(), ts(now()), u["id"], tid))
+        # atomar: faqat hali «pending» bo‘lsa o‘zgaradi — ikki marta bosilsa ham pul bir marta tushadi
+        cur = c.execute("UPDATE topups SET status=?, amount=?, reason=?, decided_at=?, decided_by=? "
+                        "WHERE id=? AND status='pending'",
+                        ("approved" if x.approve else "rejected", amount, x.reason.strip(), ts(now()), u["id"], tid))
+        if not cur.rowcount:
+            raise HTTPException(409, "Bu to‘lov allaqachon ko‘rib chiqilgan")
+        audit(c, u, "topup.approve" if x.approve else "topup.reject", tid,
+              f"user={t['user_id']} amount={amount}" + ("" if x.approve else f" reason={x.reason.strip()}"))
         if x.approve:
             bal = wallet_move(c, t["user_id"], amount, "topup", "Hamyon to‘ldirildi (chek)", ref=tid, by=u["id"])
             msg = f"{st['name']} hamyoniga {fmt_som(amount)} tushdi. Qoldiq: {fmt_som(bal)}"
@@ -3257,6 +3524,7 @@ def adjust_balance(sid: int, x: BalanceIn, u: dict = Depends(admin_only)):
         st = _student_in_scope(c, u, sid)
         bal = wallet_move(c, sid, x.amount, "admin", x.note.strip() or ("Naqd to‘lov" if x.amount > 0 else "Tuzatish"),
                           by=u["id"])
+        audit(c, u, "wallet.adjust", sid, f"amount={x.amount} note={x.note.strip()}")
     return {"ok": True, "balance": bal, "message": f"{st['name']}: hamyon qoldig‘i {fmt_som(bal)}"}
 
 
@@ -3284,6 +3552,7 @@ def set_pay_settings(x: PaySettingsIn, u: dict = Depends(dev_only)):
     with db() as c:
         c.execute("INSERT INTO meta(key,value) VALUES('pay_settings',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                   (json.dumps(x.model_dump(), ensure_ascii=False),))
+        audit(c, u, "pay.settings", "platform", f"practice_paid={x.practice_paid} free_trials={x.free_trials}")
         return {"platform": pay_settings(c), "message": "To‘lov sozlamalari saqlandi"}
 
 
@@ -3302,7 +3571,69 @@ def set_center_card(cid: int, x: CenterCardIn, u: dict = Depends(admin_only)):
                         (x.card.strip(), x.holder.strip(), x.note.strip(), cid))
         if not cur.rowcount:
             raise HTTPException(404, "Markaz topilmadi")
+        audit(c, u, "pay.center_card", cid)
     return {"ok": True, "message": "Markaz to‘lov kartasi saqlandi"}
+
+
+# ───────────────────────────── Tizim holati, zaxira nusxa, audit ─────────────────────────────
+@app.get("/api/admin/system")
+def system_status(u: dict = Depends(dev_only)):
+    """Qaysi baza fayli ishlatilayotgani, volume, zaxira nusxalar va xavfsizlik sozlamalari (sirlarsiz)."""
+    with db() as c:
+        jm = c.execute("PRAGMA journal_mode").fetchone()[0]
+        counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                  for t in ("users", "questions", "attempts", "mocks", "centers", "topups")}
+        tok = c.execute("SELECT COUNT(*) FROM tokens").fetchone()[0]
+    db_abs = os.path.abspath(DB)
+    backups = sorted((f for f in os.listdir(backup_dir()) if f.endswith(".db")), reverse=True)
+    return {
+        "db_path": db_abs, "db_env": bool(os.environ.get("DTM_DB")),
+        "db_size": os.path.getsize(db_abs) if os.path.exists(db_abs) else 0,
+        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "sessions": tok,
+        "media_dir": media_dir(), "backup_dir": backup_dir(),
+        "backups": [{"name": f, "size": os.path.getsize(os.path.join(backup_dir(), f))} for f in backups],
+        "production": is_production(), "demo_accounts": demo_enabled(),
+        "admin_password_env": bool(os.environ.get("ADMIN_PASSWORD")),
+        "media_secret_env": bool(os.environ.get("MEDIA_SECRET")), "token_days": TOKEN_DAYS,
+        "railway": {k: bool(os.environ.get(k)) for k in ("RAILWAY_ENVIRONMENT", "RAILWAY_VOLUME_MOUNT_PATH",
+                                                          "TELEGRAM_BOT_TOKEN", "GOOGLE_CLIENT_ID")},
+    }
+
+
+@app.post("/api/admin/backup")
+def make_backup(request: Request, u: dict = Depends(dev_only)):
+    path = backup_db("manual")
+    with db() as c:
+        audit(c, u, "db.backup", os.path.basename(path), ip=client_ip(request))
+    return {"ok": True, "name": os.path.basename(path), "size": os.path.getsize(path),
+            "message": "Zaxira nusxa olindi: " + os.path.basename(path)}
+
+
+@app.get("/api/admin/backup/{name}")
+def download_backup(name: str, request: Request, u: dict = Depends(dev_only)):
+    if not re.fullmatch(r"dtm_\d{8}_\d{6}_[a-z0-9]{1,12}\.db", name):
+        raise HTTPException(404, "Topilmadi")
+    path = os.path.join(backup_dir(), name)
+    if not os.path.isfile(path):
+        raise HTTPException(404, "Topilmadi")
+    with db() as c:
+        audit(c, u, "db.download", name, ip=client_ip(request))
+    return FileResponse(path, filename=name, media_type="application/octet-stream",
+                        headers={"Cache-Control": "no-store"})
+
+
+@app.get("/api/admin/audit")
+def audit_list(limit: int = 200, u: dict = Depends(admin_only)):
+    """Audit jurnali: dasturchi — hammasi; markaz admini — o‘z markazidagi xodimlar harakatlari."""
+    cid = center_of(u)
+    with db() as c:
+        rows = c.execute(
+            "SELECT a.*, us.name AS user_name, us.username FROM audit_log a LEFT JOIN users us ON us.id=a.user_id"
+            + ("" if cid is None else " WHERE a.center_id=?") + " ORDER BY a.id DESC LIMIT ?",
+            ([] if cid is None else [cid]) + [max(1, min(limit, 1000))]).fetchall()
+        logins = [] if cid is not None else [dict(r) for r in c.execute(
+            "SELECT username, ip, ok, reason, created_at FROM login_log ORDER BY id DESC LIMIT 100")]
+    return {"rows": [dict(r) for r in rows], "logins": logins}
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────

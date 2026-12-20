@@ -340,7 +340,7 @@ export function TeacherWritings({ notify }) {
               <div>{w.kind === 'cefr' && <Badge color="teal">Multilevel {w.task === 't11' ? 'Task 1.1' : w.task === 't12' ? 'Task 1.2' : w.task === 't2' ? 'Task 2' : 'Writing'}</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
             </div>
             {w.body && <div className="workbody">{w.body}</div>}
-            <WritingFiles files={w.files} />
+            <WritingFiles files={w.file_urls || w.files} />
             <AutoEstimate auto={w.auto} kind={w.kind} />
             {w.status !== 'checked' ? (
               <>

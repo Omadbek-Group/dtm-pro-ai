@@ -108,9 +108,11 @@ export function AutoEstimate({ auto, kind }) {
 
 export function WritingFiles({ files }) {
   if (!files?.length) return null;
+  // maxfiy suratlar imzolangan havola bilan keladi (/api/media/…?exp=…&sig=…)
+  const url = (f) => (f.startsWith('/api/') ? API.replace(/\/api$/, '') + f : `${API}/media/${f}`);
   return (
     <div className="wfiles">
-      {files.map((f) => <a key={f} href={`${API}/media/${f}`} target="_blank" rel="noreferrer"><img src={`${API}/media/${f}`} alt="yozma ish surati" /></a>)}
+      {files.map((f) => <a key={f} href={url(f)} target="_blank" rel="noreferrer"><img src={url(f)} alt="yozma ish surati" /></a>)}
     </div>
   );
 }

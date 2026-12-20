@@ -585,7 +585,7 @@ export function StudentWritings({ notify, user }) {
               <p>{w.status === 'checked' ? 'Izoh: ' + (w.feedback || 'izoh berilmagan')
                 : w.auto ? `Taxminiy (avtomatik): ${w.kind === 'ielts' ? 'Band ' + String(w.auto.band).replace('.', ',') : w.auto.score + '/100'} · o‘qituvchi tekshiruvi kutilmoqda`
                   : 'O‘qituvchi tekshiruvi kutilmoqda'}</p>
-              <WritingFiles files={w.files} />
+              <WritingFiles files={w.file_urls || w.files} />
             </div>
             <div className="grade">{w.status === 'checked'
               ? (w.band != null ? `Band ${String(w.band).replace('.', ',')}` : `${w.score}/100`)

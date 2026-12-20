@@ -127,22 +127,26 @@ export default function ExamRunner({ attempt, onFinish }) {
   useEffect(() => {
     let lastLeave = 0;
     let blurAt = 0;
-    const leave = () => {
+    const leave = (why) => {
       if (submitted.current || Date.now() - lastLeave < 1500) return;
       lastLeave = Date.now();
       setAway(true);
+      // server chiqishlarni o‘zi sanaydi va chegaraga yetganda imtihonni o‘zi yakunlaydi
+      post(`/attempts/${attempt.id}/event`, { kind: 'leave', detail: why })
+        .then((r) => { if (r?.finished) submitRef.current?.(); else if (r?.leaves) setLeaves((n) => Math.max(n, r.leaves)); })
+        .catch(() => {});
       setLeaves((n) => {
         const k = n + 1;
         if (k >= MAX_LEAVES) setTimeout(() => submitRef.current?.(), 0);
         return k;
       });
     };
-    const onVis = () => { if (document.visibilityState === 'hidden') leave(); };
+    const onVis = () => { if (document.visibilityState === 'hidden') leave('tab'); };
     const onBlur = () => { blurAt = Date.now(); };
-    const onFocus = () => { if (blurAt && Date.now() - blurAt > 1500) leave(); blurAt = 0; };
+    const onFocus = () => { if (blurAt && Date.now() - blurAt > 1500) leave('blur'); blurAt = 0; };
     const onFs = () => {
       const fs = !!document.fullscreenElement;
-      setFullscreen((was) => { if (was && !fs) leave(); return fs; });
+      setFullscreen((was) => { if (was && !fs) leave('fullscreen'); return fs; });
     };
     window.addEventListener('focus', onFocus);
     const block = (e) => e.preventDefault();
