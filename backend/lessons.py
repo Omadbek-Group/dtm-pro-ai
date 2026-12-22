@@ -85,8 +85,13 @@ def _read(raw: bytes, build):
         raise speaking.GapirError("Ustoz javobini o‘qib bo‘lmadi, qayta urinib ko‘ring")
 
 
+def notes(lesson: dict, steps: int | None = None) -> str:
+    """Doskaga yozilganlar, matn ko‘rinishida."""
+    return "\n".join(f"- {b['text']} {b['uz']}".strip() for s in lesson["steps"][:steps] for b in s["board"])
+
+
 def ask(lesson: dict, step: int, text: str, mime: str, audio: str) -> dict:
-    board = "\n".join(f"- {b['text']} {b['uz']}".strip() for s in lesson["steps"][:step + 1] for b in s["board"])
+    board = notes(lesson, step + 1)
     body = {**speaking.course(course(lesson["subject"])), "title": lesson["title"], "level": "DTM", "board": board[-6000:],
             **({"mime": mime, "audio": audio} if audio else {"text": text})}
     return _read(speaking.api("/api/ask", body, timeout=65), lambda r: {

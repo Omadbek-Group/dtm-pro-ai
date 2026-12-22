@@ -238,8 +238,9 @@ function SpeakingResult({ item, langs, onBack }) {
   );
 }
 
-export function LiveTalk({ lang }) {
-  const [data, , err] = useLoad(() => call('/speaking/live?lang=' + lang));
+/* lesson: { code, n } — shu dars bo‘yicha; bo‘lmasa tanlangan fan bo‘yicha */
+export function LiveTalk({ lesson }) {
+  const [data, , err] = useLoad(() => call('/speaking/live' + (lesson ? `?code=${lesson.code}&n=${lesson.n}` : '')));
   if (err) return <p className="error">{err}</p>;
   if (!data) return <Empty>Yuklanmoqda…</Empty>;
   const { url } = data;

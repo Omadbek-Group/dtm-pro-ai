@@ -2954,11 +2954,14 @@ def my_speakings(u: dict = Depends(student_only)):
 
 
 @app.get("/api/speaking/live")
-def speaking_live(lang: Literal["en", "de", "zh"] = "en", u: dict = Depends(student_only)):
-    """Jonli suhbat: Gapir sahifasiga vaqtinchalik chiptali havola."""
+def speaking_live(code: str = "", n: int = 0, u: dict = Depends(student_only)):
+    """Xarakterli ustoz bilan jonli suhbat: o‘quvchining fani yoki (code, n) dars mavzusi bo‘yicha."""
     with db() as c:
         speaking_ready(c, u)
-    return {"url": speaking.live_url(u["id"], lang)}
+        lesson = open_lesson(c, u, code, n) if code else None
+    if lesson:
+        return {"url": speaking.live_url(u["id"], lessons.course(lesson["subject"]), lesson["title"], lessons.notes(lesson)[:1500])}
+    return {"url": speaking.live_url(u["id"], lessons.course(u["study_subject"]))}
 
 
 @app.post("/api/speaking/start")

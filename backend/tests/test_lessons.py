@@ -166,3 +166,23 @@ def test_mistakes_become_topics(client, S, gapir):
     before = client.get("/api/me/summary", headers=S).json()["attempts"]
     _study(client, S, "Fizika")
     assert before >= 1 and client.get("/api/me/summary", headers=S).json()["attempts"] < before
+
+
+def test_live_teacher_for_every_subject_and_lesson(client, S, gapir):
+    import base64
+    import hashlib
+    import hmac
+    from urllib.parse import parse_qs, urlsplit
+
+    def course(path):
+        q = {k: v[0] for k, v in parse_qs(urlsplit(client.get(path, headers=S).json()["url"]).query).items()}
+        assert q["s"] == hmac.new(b"test-secret", f"{q['t']}|{q['c']}".encode(), hashlib.sha256).hexdigest()   # Gapir ham shunday tekshiradi
+        return q.get("lang"), json.loads(base64.urlsafe_b64decode(q["c"] + "=" * (-len(q["c"]) % 4)))
+
+    _study(client, S, "Biologiya")
+    assert course("/api/speaking/live") == (None, {"subject": "Biologiya", "topic": "", "notes": ""})
+    lang, x = course("/api/speaking/live?code=bio&n=1")
+    assert lang is None and x["topic"] == lessons.get("bio", 1)["title"] and lessons.get("bio", 1)["steps"][0]["board"][0]["text"] in x["notes"]
+    assert client.get("/api/speaking/live?code=bio&n=2", headers=S).status_code == 403   # yopiq dars
+    lang, x = course("/api/speaking/live?code=en&n=1")
+    assert lang == "en" and x["subject"] is None and x["topic"] == lessons.get("en", 1)["title"]

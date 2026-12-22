@@ -216,7 +216,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 ## AI ustoz (Gapir bilan ulangan)
 
-Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **Gaplashish** (jonli suhbat) va **Speaking imtihoni** ochiladi.
+Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **Speaking imtihoni** ochiladi.
 
 - **Fan** — sahifa tepasidagi «Fanim» tanlagichi (`PUT /api/me/subject`) butun saytni o‘sha fanga o‘tkazadi: DTM test, AI ustoz, mocklar va natijalar. Har bir fanning o‘qituvchisi eslab qolinadi.
 - **AI doska** — ustoz doskaga yozib, ovoz bilan tushuntiradi; o‘quvchi to‘xtatib yozma yoki ovozli savol beradi (kuniga 20 ta, `lessons.py`, `DAILY_ASKS`). Dars oxirida kartochkalar va test; keyingi dars 70% dan ochiladi.
@@ -227,7 +227,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **G
 - **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob). Ingliz, nemis, xitoy.
   Savollarni AI ovozi o‘qiydi (bir marta yaratiladi, keyin `media` papkasidan beriladi). Javoblarni AI tinglab baholaydi: xom ball (21) → 75 ballik **taxminiy** ball, xatolar, maslahatlar.
   Audio saqlanmaydi. Bitta o‘quvchiga kuniga 3 ta imtihon (`speaking.py`, `DAILY_LIMIT`). Hozircha hamyondan pul yechilmaydi.
-- **Jonli suhbat** — Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
+- **Ovozli ustozlar** (Qattiqqo‘l, Talabchan, Hazilkash, Tezkor, Erinchoq, Shijoatli) — har bir fanda va har bir darsda. Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
 - Savollar: `backend/speaking_bank.py`. Rasm o‘rnida belgi va o‘zbekcha izoh turadi.
 - O‘zgaruvchilar:
 

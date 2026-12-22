@@ -2,6 +2,7 @@
 
 GAPIR_SECRET ikkala serverda bir xil bo‘lishi shart; o‘rnatilmasa Speaking bo‘limi yopiq turadi.
 """
+import base64
 import hashlib
 import hmac
 import json
@@ -37,8 +38,14 @@ def ticket(user_id: int, exp: int | None = None) -> str:
     return body + "." + hmac.new(SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
 
 
-def live_url(user_id: int, lang: str) -> str:
-    return f"{URL}/?lang={lang}&t={ticket(user_id)}"
+def live_url(user_id: int, name: str, topic: str = "", notes: str = "") -> str:
+    """Jonli suhbat havolasi. name — til kodi yoki fan nomi. Fan va mavzu AI ko‘rsatmasiga kiradi, shuning uchun
+    imzolanadi: o‘quvchi havolani o‘zgartirib AI ni boshqa ishga ishlata olmasin (Gapir: ticket.js readCourse)."""
+    t, who = ticket(user_id), course(name)
+    c = base64.urlsafe_b64encode(json.dumps({"subject": who.get("subject"), "topic": topic, "notes": notes},
+                                            ensure_ascii=False).encode()).decode().rstrip("=")
+    sig = hmac.new(SECRET.encode(), f"{t}|{c}".encode(), hashlib.sha256).hexdigest()
+    return f"{URL}/?lang={who.get('lang', '')}&t={t}&c={c}&s={sig}"
 
 
 def api(path: str, payload: dict, timeout: int) -> bytes:

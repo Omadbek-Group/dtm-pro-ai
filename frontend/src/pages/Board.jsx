@@ -146,7 +146,7 @@ function AskBar({ onAsk, onOpen, busy }) {
   );
 }
 
-export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework }) {
+export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, onTalk }) {
   const { steps } = lesson;
   const url = `/lessons/${code}/${n}`;
   const [i, setI] = useState(0);
@@ -216,6 +216,7 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework }
             <Owl size={104} />
             <p>{lesson.goal}</p>
             <button className="primary big" onClick={begin}><Play size={18} /> Darsni boshlash</button>
+            <button className="ghost" onClick={onTalk}><Mic size={16} /> Ovozli ustoz bilan gaplashib o‘rganish</button>
             <small className="muted">{steps.length} qadam, ovozli tushuntirish. Xohlagan joyda to‘xtatib savol bering.</small>
             {byAi && <small className="warn small">Bu darsni sun’iy intellekt tuzgan, xato bo‘lishi mumkin. Sana va nomlarni darslikdan tekshirib oling.</small>}
           </div>
