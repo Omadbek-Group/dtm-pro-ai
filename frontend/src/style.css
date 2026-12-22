@@ -912,3 +912,11 @@ tr.lowrow td { background: #fff7f8; }
 }
 .notice button.primary { font-size: 13px; line-height: 1.3; white-space: nowrap; }
 .panel code { overflow-wrap: anywhere; }
+/* guruhlar tahlili va savol manbasi */
+.origin { display: block; margin-top: 6px; color: var(--mute); font-size: 11px; }
+.programs summary { cursor: pointer; font-weight: 600; } .programs .twocol { margin: 12px 0; }
+.groupinput { width: 120px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 13px; }
+.groupshead { margin-top: 26px; } .groupshead h2 { margin: 0; font-size: 22px; }
+.chg { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; } .chg.up { color: var(--green); } .chg.down { color: var(--red); }
+.hardq { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; } .hardq b { color: var(--red); } .hardq p { margin: 0 0 4px; }
+.twocol .kindrow { grid-template-columns: minmax(0, 1.6fr) minmax(50px, 1fr) 54px; } .twocol > * { min-width: 0; }

@@ -17,7 +17,7 @@ import sqlite3
 import urllib.parse
 import urllib.request
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,11 +33,13 @@ import rasch
 import lessons
 import security
 import speaking
+import spets
 import telegram
 import threading
 from collections import Counter
 from bank import CEFR_WRITING_TASKS, QUESTIONS
 import bank_dtm
+import guruh
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB = os.environ.get("DTM_DB", os.path.join(BASE_DIR, "dtm_pro_v2.db"))
@@ -441,6 +443,19 @@ def migrate_cert_bank(c) -> None:
     c.execute("INSERT INTO meta(key,value) VALUES('bank_cert_v1','1')")
 
 
+def migrate_spets_bank(c) -> None:
+    """Bir martalik: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
+    if c.execute("SELECT 1 FROM meta WHERE key='bank_spets_v1'").fetchone():
+        return
+    have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
+    c.executemany(
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
+        "VALUES(?,?,?,?,?,?,?,?,?)",
+        [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.SPETS_SOURCE, "")
+         for s, t, p, o, a, d in bank_dtm.rows(bank_dtm.SPETS_BY_SUBJECT) if (s, p) not in have])
+    c.execute("INSERT INTO meta(key,value) VALUES('bank_spets_v1','1')")
+
+
 def migrate_multilevel(c) -> None:
     """Bir marta: «CEFR mock» / «Multilevel mock» nomlari shunchaki «Multilevel»ga almashtiriladi."""
     if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v3'").fetchone():
@@ -538,6 +553,7 @@ def init_db() -> None:
         migrate_multilevel(c)
         migrate_bank(c)
         migrate_cert_bank(c)
+        migrate_spets_bank(c)
         migrate_security(c)
         apply_account_policy(c)
         c.execute("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (ts(now()),))
@@ -1323,6 +1339,7 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
             if with_answers:
                 q["answer"] = (r["answer"].replace("|", " / ") if q["qtype"] == "text"
                                else exams.to_display(r["answer"], order))
+                q["origin"] = spets.origin(r)
             qs.append(q)
         out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs,
                     "section": b.get("section")})
@@ -1412,7 +1429,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "rasch": rasch_info(a),
+        "rasch": rasch_info(a), "sources": [spets.SOURCES["dtm"], spets.SOURCES["bmba"]],
     })
     return base
 
@@ -2001,7 +2018,8 @@ def scope_sql(u: dict, alias: str = "a") -> tuple[str, list]:
 
 def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str], sort: str = "date"):
     sc, args = scope_sql(u)
-    sql = """SELECT a.*, u.name AS student_name, u.username, u.group_name FROM attempts a
+    sql = """SELECT a.*, u.name AS student_name, u.username, u.group_name,
+                    (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name FROM attempts a
              JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc
     if kind:
         sql += " AND a.kind=?"
@@ -2061,9 +2079,11 @@ def _ranks(keys: list) -> list[int]:
 EXPORT_HEAD = ["№", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Foiz", "Daraja", "To‘g‘ri", "Bloklar", "Sana"]
 
 
-def _export_rows(c, u, kind, mock_id, q, sort) -> list[list]:
+def _export_rows(c, u, kind, mock_id, q, sort, group=None) -> list[list]:
     out = []
     rows = _results_query(c, u, kind, mock_id, q, sort)
+    if group:
+        rows = [a for a in rows if guruh.key(a, u) == group]
     ranks = _ranks([(a["percent"], a["score"]) for a in rows]) if sort == "rank" else list(range(1, len(rows) + 1))
     for i, a in zip(ranks, rows):
         blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']}" for b in json.loads(a["breakdown"] or "[]"))
@@ -2190,14 +2210,15 @@ EXPORT_TYPES = {
 
 @app.get("/api/teacher/results/export")
 def teacher_results_export(fmt: str = "xlsx", kind: Optional[str] = None, mock_id: Optional[int] = None,
-                           q: Optional[str] = None, sort: str = "rank", u: dict = Depends(teacher_only)):
+                           q: Optional[str] = None, sort: str = "rank", group: Optional[str] = None,
+                           u: dict = Depends(teacher_only)):
     if fmt not in EXPORT_TYPES:
         raise HTTPException(422, "Fayl turi: pdf, xlsx yoki docx")
     with db() as c:
         finalize_expired(c)
         refresh_rasch(c)
-        rows = _export_rows(c, u, kind, mock_id, q, sort)
-        title = _export_title(c, u, kind, mock_id)
+        rows = _export_rows(c, u, kind, mock_id, q, sort, group)
+        title = _export_title(c, u, kind, mock_id) + (f" — {group}" if group else "")
     make, mime = EXPORT_TYPES[fmt]
     return Response(make(title, rows), media_type=mime,
                     headers={"Content-Disposition": f'attachment; filename="natijalar.{fmt}"'})
@@ -2243,6 +2264,8 @@ def teacher_stats(u: dict = Depends(teacher_only)):
         for r in c.execute("SELECT breakdown FROM attempts a WHERE status='submitted'" + sc, sa):
             for b in json.loads(r["breakdown"] or "[]"):
                 if not u["is_admin"] and b["subject"] != u["subject"]:
+                    continue
+                if b.get("total") is None:      # Writing: to‘g‘ri/xato soni yo‘q
                     continue
                 s_ = sums.setdefault(b["subject"], [0, 0])
                 s_[0] += b["correct"]
@@ -2296,6 +2319,42 @@ def teacher_students(u: dict = Depends(teacher_only)):
                GROUP BY u.id ORDER BY mine DESC, u.name""",
             [u["id"], like, u["id"], like, u["subject"] + "%"] + ca).fetchall()
         return [{**dict(r), "mine": bool(r["mine"])} for r in rows]
+
+
+class GroupIn(BaseModel):
+    group_name: str = Field(default="", max_length=40)
+
+
+@app.put("/api/teacher/students/{sid}/group")
+def set_student_group(sid: int, x: GroupIn, u: dict = Depends(teacher_only)):
+    """Admin — markazidagi istalgan o‘quvchini, fan o‘qituvchisi — o‘zini tanlagan o‘quvchini guruhga qo‘shadi."""
+    with db() as c:
+        st = c.execute("SELECT id, center_id, teacher_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
+        ok = st and (u["is_dev"] or st["center_id"] == u["center_id"]) and (u["is_admin"] or st["teacher_id"] == u["id"])
+        if not ok:
+            raise HTTPException(404, "O‘quvchi topilmadi yoki u sizning o‘quvchingiz emas")
+        name = guruh.clean(x.group_name)
+        c.execute("UPDATE users SET group_name=? WHERE id=?", (name, sid))
+    return {"ok": True, "group_name": name}
+
+
+@app.get("/api/teacher/groups")
+def teacher_groups(group: Optional[str] = None, kind: Optional[str] = None, mock_id: Optional[int] = None,
+                   days: int = Query(default=90, ge=0, le=3650), u: dict = Depends(teacher_only)):
+    """Guruhlar jadvali; group berilsa — shu guruhning fan, mavzu, savol va o‘quvchilar kesimidagi tahlili."""
+    students = teacher_students(u)
+    with db() as c:
+        finalize_expired(c)
+        sc, args = scope_sql(u)
+        sql = "SELECT a.id, a.user_id, a.kind, a.percent, a.breakdown, a.leaves, a.submitted_at FROM attempts a WHERE a.status='submitted'" + sc
+        if days:
+            sql, args = sql + " AND a.submitted_at>=?", args + [ts(now() - timedelta(days=days))]
+        if kind:
+            sql, args = sql + " AND a.kind=?", args + [kind]
+        if mock_id:
+            sql, args = sql + " AND a.mock_id=?", args + [mock_id]
+        rows = c.execute(sql + " ORDER BY a.submitted_at, a.id", args).fetchall()
+        return guruh.report(c, students, rows, u, group)
 
 
 # ───────────────────────────── Questions ─────────────────────────────
@@ -2358,7 +2417,8 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             pools = {k: v for k, v in pools.items() if k == u["subject"]}
         return {"subjects": counts, "sources": sources, "pools": pools,
                 "subject_list": all_subjects(c) if u["is_admin"] else [u["subject"]],
-                "questions": [{**dict(r), "options": json.loads(r["options"])} for r in rows]}
+                "programs": spets.programs(subject or ""), "format_source": spets.SOURCES["format"],
+                "questions": [{**dict(r), "options": json.loads(r["options"]), "origin": spets.origin(r)} for r in rows]}
 
 
 def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,

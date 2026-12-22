@@ -435,6 +435,22 @@ export function QuestionBank({ notify, user }) {
         </div>
       )}
       <p className="muted small">DTM mockiga «DTM» va «Umumiy» savollar, Milliy sertifikat uslubidagi fan mockiga «Sertifikat» va «Umumiy» savollar tushadi. «Arxiv»dagi savollar imtihonga tushmaydi. To‘liq DTM uchun fanda kamida 30 ta, fan yo‘nalishda ham, majburiy blokda ham bo‘lsa 40 ta savol kerak.</p>
+      {d?.programs?.length > 0 && (
+        <details className="panel programs">
+          <summary>Savollar manbasi va imtihon dasturi</summary>
+          <p className="muted small">Platforma savollarini DTM PRO tuzgan. Ular rasmiy variantlardan ko‘chirilmagan, lekin imtihonda har bo‘limdan rasmiy dasturdagi ulushda tushadi.</p>
+          <div className="twocol">
+            {d.programs.map((p) => (
+              <div key={p.title}>
+                <b>{p.title}</b>
+                {p.sections.map((s) => <div className="kindrow" key={s.name}><span>{s.name}</span><Bar value={s.percent} tone="good" /><b>{s.percent}%</b></div>)}
+                <small className="muted">Manba: <a href={p.source.url} target="_blank" rel="noopener noreferrer">{p.source.title}</a>. {p.source.note}</small>
+              </div>
+            ))}
+          </div>
+          <p className="muted small">Savollar soni va ballar: <a href={d.format_source.url} target="_blank" rel="noopener noreferrer">{d.format_source.title}</a>. {d.format_source.note}</p>
+        </details>
+      )}
       {f && (
         <form className="form panel" onSubmit={save}>
           <div className="row3">
@@ -476,7 +492,8 @@ export function QuestionBank({ notify, user }) {
             <div>
               <RichText as="p" text={q.prompt} />
               <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
-              <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.source && ' · to‘plam: ' + q.source} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
+              <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
+              <small className="origin">{q.origin}</small>
             </div>
             <div className="qactions">
               {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
@@ -568,6 +585,16 @@ export function PlansEditor({ notify }) {
   );
 }
 
+function GroupCell({ student, notify, onDone }) {
+  const [v, setV] = useState(student.group_name || '');
+  const save = async () => {
+    if (v.trim() === (student.group_name || '')) return;
+    try { const r = await put(`/teacher/students/${student.id}/group`, { group_name: v }); setV(r.group_name); notify?.(`${student.name}: guruh saqlandi.`); onDone(); } catch (e) { notify?.(e.message, true); }
+  };
+  return <input className="groupinput" list="guruhlar" value={v} maxLength={40} placeholder="Guruh yozing" aria-label={`${student.name} guruhi`}
+    onChange={(e) => setV(e.target.value)} onBlur={save} onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }} />;
+}
+
 export function StudentsList({ user, notify }) {
   const [rows, reload] = useLoad(() => call('/teacher/students'));
   const remove = async (r) => {
@@ -577,6 +604,7 @@ export function StudentsList({ user, notify }) {
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
   return (
     <div className="panel">
+      <datalist id="guruhlar">{[...new Set(rows.map((r) => r.group_name).filter(Boolean))].map((g) => <option key={g} value={g} />)}</datalist>
       {rows.length ? (
         <div className="tablewrap">
           <table className="table">
@@ -587,7 +615,7 @@ export function StudentsList({ user, notify }) {
                   <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted">{r.username}</small></td>
                   <td>{r.study_subject || <span className="muted">tanlanmagan</span>}{r.teacher_name && <><br /><small className="muted">{r.teacher_name}</small></>}</td>
                   <td>{r.center_name || '—'}</td>
-                  <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{r.attempts}</td>
+                  <td>{r.phone || '—'}</td><td>{user?.is_admin || r.mine ? <GroupCell student={r} notify={notify} onDone={reload} /> : r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
                   <td>{r.last ? fmtDate(r.last) : <span className="muted"><Activity size={13} /> hali yo‘q</span>}</td>
                   {user?.is_admin && <><td><BalanceButton student={r} notify={notify} onDone={reload} /></td><td><button className="iconbtn" title="O‘quvchini o‘chirish" onClick={() => remove(r)}><Trash2 size={15} /></button></td></>}

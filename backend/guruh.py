@@ -1,0 +1,111 @@
+"""Guruh bo‘yicha tahlil: qaysi guruh qanday o‘zlashtiryapti, qaysi mavzu va savolda qiynalyapti, kimga yordam kerak."""
+import json
+import re
+
+import exams
+import spets
+
+NO_GROUP = "Guruhsiz"
+MIN_ANSWERS = 3          # bundan kam javob bo‘lsa mavzu/savol foizi tasodifiy bo‘ladi, ko‘rsatilmaydi
+LOW = 50                 # o‘rtachasi shundan past o‘quvchi — «yordam kerak»
+
+
+def clean(name: str | None) -> str:
+    """«11-a », «11 - A» va «11-A» — bitta guruh."""
+    return re.sub(r"\s*-\s*", "-", " ".join((name or "").split())).upper()
+
+
+def key(student, u: dict) -> str:
+    """Guruh nomi. Dasturchi hamma markazni ko‘radi: «11-A» har markazda alohida guruh bo‘lib qolishi kerak."""
+    name = clean(student["group_name"]) or NO_GROUP
+    return f"{name} ({student['center_name']})" if u["is_dev"] and student["center_name"] else name
+
+
+def _pct(ok: int, total: int) -> float:
+    return round(ok / total * 100, 1)
+
+
+def _avg(xs: list) -> float | None:
+    return round(sum(xs) / len(xs), 1) if xs else None
+
+
+def _percent(a, subject: str | None) -> float | None:
+    """Admin uchun — umumiy foiz, fan o‘qituvchisi uchun — faqat o‘z fani bloklari foizi."""
+    if not subject:
+        return a["percent"]
+    bs = [b for b in json.loads(a["breakdown"] or "[]") if b["subject"] == subject and b.get("total")]
+    return _pct(sum(b["correct"] for b in bs), sum(b["total"] for b in bs)) if bs else None
+
+
+def report(c, students: list[dict], attempts: list, u: dict, group: str | None) -> dict:
+    """attempts — vaqt bo‘yicha o‘sish tartibida. Fan o‘qituvchisi faqat o‘z fani natijasini ko‘radi."""
+    subject = None if u["is_admin"] else u["subject"]
+    people = {s["id"]: {"id": s["id"], "name": s["name"], "username": s["username"], "scores": [], "leaves": 0, "last": None}
+              for s in students}
+    members: dict[str, list[dict]] = {}
+    for s in students:
+        members.setdefault(key(s, u), []).append(people[s["id"]])
+    for a in attempts:
+        p = people.get(a["user_id"])
+        percent = _percent(a, subject) if p else None
+        if percent is None:
+            continue
+        p["scores"].append((a["kind"], percent))
+        p["leaves"] += a["leaves"] or 0
+        p["last"] = a["submitted_at"]
+    for p in people.values():
+        scores = p.pop("scores")
+        p["attempts"], p["avg"] = len(scores), _avg([x for _, x in scores])
+        same = [x for k, x in scores if k == scores[-1][0]]      # o‘sish faqat bir xil turdagi imtihonlar orasida
+        p["change"] = round(same[-1] - same[-2], 1) if len(same) > 1 else None
+    groups = []
+    for name, ps in members.items():
+        done = [p for p in ps if p["attempts"]]
+        groups.append({"name": name, "students": len(ps), "active": len(done), "attempts": sum(p["attempts"] for p in done),
+                       "avg": _avg([p["avg"] for p in done]), "change": _avg([p["change"] for p in done if p["change"] is not None]),
+                       "low": sum(p["avg"] < LOW for p in done)})
+    groups.sort(key=lambda g: (g["name"].startswith(NO_GROUP), -(g["avg"] if g["avg"] is not None else -1), g["name"]))
+    out = {"groups": groups, "low_limit": LOW, "selected": None}
+    if group is not None and group in members:
+        ids = {p["id"] for p in members[group]}
+        out["selected"] = {"name": group, **_details(c, [a["id"] for a in attempts if a["user_id"] in ids], subject),
+                           "students": sorted(members[group], key=lambda p: (p["avg"] is None, -(p["avg"] or 0), p["name"]))}
+    return out
+
+
+def _details(c, attempt_ids: list[int], subject: str | None) -> dict:
+    """Har bir savolga berilgan javoblardan fan, dastur bo‘limi va mavzu bo‘yicha o‘zlashtirish."""
+    stat: dict[int, list] = {}
+    for i in attempt_ids:
+        row = c.execute("SELECT detail FROM attempts WHERE id=?", (i,)).fetchone()
+        for qid, d in json.loads(row["detail"] or "{}").items():
+            s = stat.setdefault(int(qid), [0, 0])
+            s[0] += bool(d.get("is_correct"))
+            s[1] += 1
+    qids, info = list(stat), {}
+    for k in range(0, len(qids), 500):
+        part = qids[k:k + 500]
+        info.update({r["id"]: r for r in c.execute(
+            f"SELECT id, subject, IFNULL(topic,'') AS topic, prompt FROM questions WHERE id IN ({','.join('?' * len(part))})", part)})
+    subjects: dict = {}
+    topics: dict = {}
+    hard = []
+    for qid, (ok, n) in stat.items():
+        q = info.get(qid)
+        if not q or (subject and q["subject"] != subject):
+            continue
+        for box, key in ((subjects, q["subject"]), (topics, (q["subject"], q["topic"] or "Mavzusiz"))):
+            t = box.setdefault(key, [0, 0])
+            t[0] += ok
+            t[1] += n
+        if n >= MIN_ANSWERS and ok < n:
+            hard.append({"id": qid, "prompt": q["prompt"], "subject": exams.label(q["subject"]), "topic": q["topic"],
+                         "percent": _pct(ok, n), "answers": n})
+    return {
+        "subjects": sorted(({"subject": exams.label(s), "percent": _pct(ok, n), "answers": n}
+                            for s, (ok, n) in subjects.items()), key=lambda x: x["percent"]),
+        "topics": sorted(({"subject": exams.label(s), "topic": t, "percent": _pct(ok, n), "answers": n,
+                           "section": spets.section("cert", s, t) or spets.section("dtm", s, t)}
+                          for (s, t), (ok, n) in topics.items() if n >= MIN_ANSWERS), key=lambda x: (x["percent"], -x["answers"])),
+        "hard": sorted(hard, key=lambda x: (x["percent"], -x["answers"]))[:8],
+    }

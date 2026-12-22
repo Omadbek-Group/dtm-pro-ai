@@ -19,6 +19,8 @@ import math
 import random
 import sqlite3
 
+import spets
+
 MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
 # Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani)
@@ -259,15 +261,16 @@ def formats(c: sqlite3.Connection) -> dict:
 
 
 def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: str | None = None,
-            pool: str | None = None) -> list[int]:
-    """Fan bo‘yicha tasodifiy savollar. source berilsa — avval shu yuklangan to‘plamdan, yetmasa bazadan to‘ldiradi."""
-    rows = c.execute(f"SELECT id, IFNULL(source,'') FROM questions WHERE subject=? AND passage_id IS NULL "
+            pool: str | None = None, profile: str | None = None) -> list[int]:
+    """Fan bo‘yicha savollar, rasmiy dastur (spets.PROFILES) bo‘limlari ulushida. source berilsa — avval shu yuklangan
+    to‘plamdan, yetmasa bazadan to‘ldiradi."""
+    rows = c.execute(f"SELECT id, IFNULL(source,''), IFNULL(topic,'') FROM questions WHERE subject=? AND passage_id IS NULL "
                      f"AND {pool_sql(pool)} AND {center_sql()} ORDER BY id", (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
-    rest = [r[0] for r in rows if r[0] not in exclude and r[0] not in set(pool)]
+    rest = [(r[0], r[2]) for r in rows if r[0] not in exclude and r[0] not in set(pool)]
     picked = random.sample(pool, min(n, len(pool)))
     if len(picked) < n:
-        picked += random.sample(rest, min(n - len(picked), len(rest)))
+        picked += spets.pick(rest, n - len(picked), profile, subject)
     random.shuffle(picked)
     exclude.update(picked)
     return picked
@@ -340,7 +343,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     if part == "writing":        # faqat Writing — test savollari yo‘q
         return []
     if kind == "dtm" and part == "majburiy":
-        blocks = [{"name": label(subj), "subject": subj, "weight": w, "question_ids": _sample(c, subj, n, used, source, "dtm")}
+        blocks = [{"name": label(subj), "subject": subj, "weight": w, "question_ids": _sample(c, subj, n, used, source, "dtm", "majburiy")}
                   for subj, n, w in MANDATORY]
     elif kind == "dtm" and part == "fan":
         counts = subject_counts(c, "dtm")
@@ -348,7 +351,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
             raise ValueError("Bu fan bo‘yicha DTM savollari yetarli emas (kamida 10 ta kerak)")
         n, w = DTM_SINGLE
         blocks = [{"name": label(subject), "subject": subject, "weight": w,
-                   "question_ids": _sample(c, subject, n, used, source, "dtm")}]
+                   "question_ids": _sample(c, subject, n, used, source, "dtm", "dtm")}]
     elif kind == "dtm":
         if not pair or "|" not in pair:
             raise ValueError("Fan juftligini tanlang")
@@ -358,10 +361,10 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         blocks = []
         for subj, n, w in MANDATORY:
             blocks.append({"name": label(subj), "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used, source, "dtm")})
+                           "question_ids": _sample(c, subj, n, used, source, "dtm", "majburiy")})
         for (n, w), subj, title in zip(SPEC_BLOCKS, (s1, s2), ("1-mutaxassislik", "2-mutaxassislik")):
             blocks.append({"name": f"{label(subj)} ({title})", "subject": subj, "weight": w,
-                           "question_ids": _sample(c, subj, n, used, source, "dtm")})
+                           "question_ids": _sample(c, subj, n, used, source, "dtm", "dtm")})
     elif kind == "ielts":
         L = _sample_passages(c, CEFR_SUBJECT, "listening", IELTS_FULL, source) if part in ("full", "listening") else []
         R = _sample_passages(c, CEFR_SUBJECT, "reading", IELTS_FULL, source) if part in ("full", "reading") else []
@@ -401,7 +404,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         if subject not in subject_mock_subjects(c):
             raise ValueError("Bu fan bo‘yicha mock uchun savollar yetarli emas")
         blocks = [{"name": label(subject), "subject": subject, "weight": 1.0,
-                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source, "cert")}]
+                   "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source, "cert", "cert")}]
     else:
         raise ValueError("Noma’lum imtihon turi")
     if not any(b["question_ids"] for b in blocks):

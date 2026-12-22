@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -11,6 +11,7 @@ import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch, subjLabel } from './pages/Student';
+import { GroupsPage } from './pages/Groups';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
@@ -28,6 +29,7 @@ const TEACHER_NAV = [
   ['t_home', 'Boshqaruv paneli', LayoutDashboard],
   ['t_live', 'Jonli kuzatuv', Activity],
   ['t_results', 'Natijalar', Trophy],
+  ['t_groups', 'Guruhlar tahlili', BarChart3],
   ['t_mocks', 'Mock va to‘lovlar', CalendarClock],
   ['t_payments', 'To‘lovlar', Banknote],
   ['t_writings', 'Yozma ishlar', PenLine],
@@ -279,6 +281,7 @@ function App() {
             {page === 't_home' && <TeacherHome nav={nav} user={user} />}
             {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
             {page === 't_results' && <TeacherResults openAttempt={openAttempt} notify={notify} />}
+            {page === 't_groups' && <GroupsPage nav={nav} notify={notify} />}
             {page === 't_mocks' && <TeacherMocks notify={notify} openAttempt={openAttempt} user={user} />}
             {page === 't_teachers' && user.is_admin && <TeachersAdmin notify={notify} />}
             {page === 't_writings' && <TeacherWritings notify={notify} />}

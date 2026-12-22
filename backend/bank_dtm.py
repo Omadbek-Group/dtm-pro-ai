@@ -12,10 +12,12 @@ from bank_dtm_majburiy import MATEMATIKA, ONA_TILI, TARIX
 import bank_cert_aniq
 import bank_cert_gum
 import bank_cert_tabiiy
+import bank_spets
 
 SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
-PLATFORM_SOURCES = (SOURCE, CERT_SOURCE)
+SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
+PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE)
 POOLS = ("", "dtm", "cert")
 POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "archive": "Arxiv"}
 
@@ -37,6 +39,13 @@ CERT_BY_SUBJECT = {
     "Kimyo": bank_cert_tabiiy.KIMYO, "Biologiya": bank_cert_tabiiy.BIOLOGIYA,
     "Matematika": bank_cert_aniq.MATEMATIKA, "Fizika": bank_cert_aniq.FIZIKA,
     "Tarix": bank_cert_gum.TARIX, "Ona tili": bank_cert_gum.ONA_TILI,
+}
+
+
+SPETS_BY_SUBJECT = {
+    "Ona tili": bank_spets.ONA_TILI, "Matematika": bank_spets.MATEMATIKA, "Tarix": bank_spets.TARIX,
+    "Kimyo": bank_spets.KIMYO, "Biologiya": bank_spets.BIOLOGIYA, "Fizika": bank_spets.FIZIKA,
+    "Ingliz tili": bank_spets.INGLIZ_TILI,
 }
 
 

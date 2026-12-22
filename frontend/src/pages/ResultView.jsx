@@ -205,10 +205,13 @@ export default function ResultView({ result, onBack, onLearn }) {
                 </div>
               )}
               {!q.chosen && <small className="muted">Javob berilmagan</small>}
+              {q.origin && <small className="origin">{q.origin}</small>}
             </div>
             </React.Fragment>
           ))}
         </div>
+        {all.length > 0 && <p className="muted small">Savollarni DTM PRO tuzgan, ular rasmiy variant emas. Bo‘limlar va ulushlar manbasi: {(result.sources || []).map((s, i) => (
+          <React.Fragment key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></React.Fragment>))}.</p>}
       </div>
     </div>
   );
