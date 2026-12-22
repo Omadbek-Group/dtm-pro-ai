@@ -54,7 +54,11 @@ const TITLES = { writing: 'Yozma ishlar', pricing: 'Narxlar' };
 // Bot ichida ochilganda Telegram imzolangan ma’lumotni manzilga (#tgWebAppData) qo‘yadi
 const tgInitData = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
 // bot tugmasi kerakli bo‘limni ochadi: /?page=speaking
-const askedPage = new URLSearchParams(window.location.search).get('page');
+const query = new URLSearchParams(window.location.search);
+const askedPage = query.get('page');
+// Telegram ilovasi to‘liq balandlikda ochiladi; sahifani pastga sudrash uni yopib qo‘ymaydi
+const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
+if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
 const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
 const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData }).then((r) => { setToken(r.token); return r.user; });
 
@@ -104,7 +108,7 @@ function App() {
   const [result, setResult] = useState(null); // ko‘rilayotgan natija
   const [notice, setNotice] = useState(null);
   const [menu, setMenu] = useState(false);
-  const [learn, setLearn] = useState(null); // AI ustoz darhol ochadigan mavzu: { subject, topic }
+  const [learn, setLearn] = useState(query.has('talk') ? { talk: true } : null); // AI ustoz darhol ochadigan mavzu: { subject, topic } yoki ovozli ustozlar: { talk }
 
   const notify = useCallback((text, error = false) => setNotice({ text, error }), []);
 
@@ -276,7 +280,7 @@ function App() {
             {page === 'exams' && <ExamsPage key={user.study_subject} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults key={user.study_subject} openAttempt={openAttempt} resume={openAttempt} user={user} />}
             {page === 'writing' && <StudentWritings key={user.study_subject} notify={notify} user={user} />}
-            {page === 'speaking' && <TutorPage key={user.study_subject} notify={notify} nav={nav} start={learn} onStarted={() => setLearn(null)} />}
+            {page === 'speaking' && <TutorPage key={user.study_subject} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 

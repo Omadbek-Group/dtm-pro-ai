@@ -237,7 +237,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 | `GAPIR_URL` | DTM | Gapir manzili (standart: `https://gapir-production.up.railway.app`) |
 
 ## Telegram bot ilovasi
-- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «AI ustoz», «Testlar», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
+- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «Ovozli ustozlar», «AI ustoz: darslar», «DTM test», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
 - Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.
 
 ## Xavfsizlik va zaxira nusxa

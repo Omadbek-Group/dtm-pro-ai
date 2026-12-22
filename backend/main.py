@@ -3784,9 +3784,7 @@ async def telegram_webhook(request: Request):
                                  "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
                       telegram.app_menu(public_url()))
     else:
-        telegram.send(frm["id"], "Assalomu alaykum! DTM PRO AI botiga xush kelibsiz.\n\n"
-                                 "👨‍🏫 AI ustoz: doskada yozib, ovozda tushuntiradigan darslar, jonli suhbat va Speaking imtihoni\n"
-                                 "📝 Testlar — DTM, IELTS, Multilevel va fan mocklari\n\n"
+        telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + "\n\n"
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.",
                       telegram.app_menu(public_url()))

@@ -150,7 +150,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
   };
   useEffect(() => {
     live.current = true;
-    if (start) { onStarted(); learn(start); }
+    if (start) { onStarted(); if (start.talk) show('talk'); else learn(start); }
     return () => { live.current = false; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

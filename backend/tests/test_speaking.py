@@ -151,4 +151,13 @@ def test_bot_menu_opens_app(client, monkeypatch):
     upd = {"message": {"text": "/start", "chat": {"type": "private", "id": 5}, "from": {"id": 5}}}
     assert client.post("/api/telegram/webhook", json=upd, headers=hook).status_code == 200
     rows = sent[-1][1]["reply_markup"]["inline_keyboard"]
-    assert rows[0][0]["web_app"]["url"] == "https://dtm.example/?page=speaking"
+    assert [r[0]["web_app"]["url"] for r in rows[:2]] == ["https://dtm.example/?page=speaking&talk=1", "https://dtm.example/?page=speaking"]
+
+
+def test_bot_profile_within_telegram_limits(monkeypatch):
+    sent = {}
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", lambda m, **p: sent.update({m: p}) or {})
+    telegram.set_webhook("https://dtm.example")
+    assert len(sent["setMyDescription"]["description"]) <= 512 and len(sent["setMyShortDescription"]["short_description"]) <= 120
+    assert sent["setMyCommands"]["commands"][0]["command"] == "start"

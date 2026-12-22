@@ -96,6 +96,13 @@ def channel_status(channel: str) -> dict:
     return {"ok": True, "message": f"Tayyor: «{chat.get('title', channel)}» — obuna avtomatik tekshiriladi", "title": chat.get("title")}
 
 
+ABOUT = """DTM PRO AI: fanni tanlang, hamma narsa shu fanga moslashadi.
+
+🎙 Ovozli ustozlar: Qattiqqo‘l, Hazilkash, Tezkor va boshqalar. Mikrofonda savol beradi, xatoni darrov tuzatadi
+👨‍🏫 AI ustoz: istalgan mavzuni doskada yozib, ovoz bilan tushuntiradi
+📝 DTM test: testlar va xato qilgan mavzularingiz"""
+
+
 def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
@@ -103,6 +110,9 @@ def set_webhook(public_url: str) -> Optional[str]:
         allowed_updates=["message"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
+    api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"}])
+    api("setMyDescription", description=ABOUT)
+    api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
     return public_url
 
 
@@ -130,7 +140,8 @@ def app_menu(public_url: str) -> Optional[dict]:
     if not public_url.startswith("https://"):
         return None
     return {"inline_keyboard": [[{"text": text, "web_app": {"url": f"{public_url}/?page={page}"}}] for text, page in (
-        ("👨‍🏫 AI ustoz", "speaking"), ("📝 Testlar", "exams"), ("🏆 Natijalarim", "results"))]}
+        ("🎙 Ovozli ustozlar", "speaking&talk=1"), ("👨‍🏫 AI ustoz: darslar", "speaking"),
+        ("📝 DTM test", "exams"), ("🏆 Natijalarim", "results"))]}
 
 
 def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:
