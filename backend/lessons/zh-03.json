@@ -1,0 +1,280 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Ismingiz nima? 你叫什么名字",
+ "goal": "Bu darsdan keyin siz xitoycha ismingizni aytasiz va suhbatdoshingiznikini so‘raysiz.",
+ "steps": [
+  {
+   "say": "Pekinda yangi kursdoshingiz yoningizga o‘tirdi. Tanishish uchun bitta fe’l yetadi: 叫, atalmoq. 我叫安娜, mening ismim Anna. 我 men degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni aytish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "我**叫**安娜。 Wǒ jiào Ānnà.",
+     "uz": "Ismim Anna."
+    },
+    {
+     "kind": "text",
+     "text": "我 wǒ = men",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi so‘raymiz: 你叫什么名字? Sen, atalmoq, nima, ism. 什么 nima, 名字 esa ism degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni so‘rash",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "你叫**什么名字**? Nǐ jiào shénme míngzi?",
+     "uz": "Isming nima?"
+    },
+    {
+     "kind": "text",
+     "text": "什么 shénme = nima",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "名字 míngzi = ism",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bir ajoyib narsaga qarang: xitoychada savolda so‘zlar o‘rnini almashtirmaydi. Javob qayerda tursa, so‘roq so‘zi ham o‘sha yerda turadi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "你叫 **什么名字**?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "我叫 **安娜**。",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "So‘roq so‘zi gap boshiga chiqmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Rasmiy joyda avval familiyani so‘rashadi: 您贵姓? Hurmatli familiyangiz? Javob: 我姓王, familiyam Van. Xitoylarda familiya ismdan oldin keladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "您**贵姓**? Nín guìxìng?",
+     "uz": "Familiyangiz nima? (hurmat bilan)"
+    },
+    {
+     "kind": "example",
+     "text": "我**姓**王。 Wǒ xìng Wáng.",
+     "uz": "Familiyam Van."
+    },
+    {
+     "kind": "tip",
+     "text": "王小明 → 王 familiya, 小明 ism",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Savolni qaytarish juda oson: 你呢? Senchi? Kichkina 呢 so‘zi bizdagi chi qo‘shimchasiga teng.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "我叫安娜，你**呢**? Wǒ jiào Ānnà, nǐ ne?",
+     "uz": "Ismim Anna, senchi?"
+    }
+   ]
+  },
+  {
+   "say": "Tanishganimizdan xursandmiz: 很高兴认识你. 很高兴 juda xursand, 认识 tanimoq, tanishmoq, 你 sen.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**很高兴**认识你! Hěn gāoxìng rènshi nǐ!",
+     "uz": "Tanishganimdan xursandman!"
+    }
+   ]
+  },
+  {
+   "say": "To‘liq suhbat. 你好! 你叫什么名字? 我叫安娜, 你呢? 我叫王明. 很高兴认识你! Endi Anna o‘rniga o‘z ismingizni qo‘yib takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "你好! 你叫什么名字?",
+     "uz": "Salom! Isming nima?"
+    },
+    {
+     "kind": "example",
+     "text": "我叫安娜，你呢?",
+     "uz": "Ismim Anna, senchi?"
+    },
+    {
+     "kind": "example",
+     "text": "我叫王明。很高兴认识你!",
+     "uz": "Ismim Van Min. Tanishganimdan xursandman!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "我",
+   "read": "wǒ",
+   "uz": "men"
+  },
+  {
+   "word": "叫",
+   "read": "jiào",
+   "uz": "atalmoq"
+  },
+  {
+   "word": "什么",
+   "read": "shénme",
+   "uz": "nima"
+  },
+  {
+   "word": "名字",
+   "read": "míngzi",
+   "uz": "ism"
+  },
+  {
+   "word": "姓",
+   "read": "xìng",
+   "uz": "familiyasi ... bo‘lmoq"
+  },
+  {
+   "word": "贵姓",
+   "read": "guìxìng",
+   "uz": "familiyangiz (hurmat bilan)"
+  },
+  {
+   "word": "呢",
+   "read": "ne",
+   "uz": "-chi?"
+  },
+  {
+   "word": "很",
+   "read": "hěn",
+   "uz": "juda"
+  },
+  {
+   "word": "高兴",
+   "read": "gāoxìng",
+   "uz": "xursand"
+  },
+  {
+   "word": "认识",
+   "read": "rènshi",
+   "uz": "tanimoq, tanishmoq"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Ismim Anna» qaysi?",
+   "options": [
+    "你叫安娜。",
+    "我叫安娜。",
+    "我什么安娜。",
+    "叫我名字安娜。"
+   ],
+   "answer": 1,
+   "why": "我 men, 叫 atalmoq."
+  },
+  {
+   "q": "什么 nima degani?",
+   "options": [
+    "kim",
+    "ism",
+    "nima",
+    "men"
+   ],
+   "answer": 2,
+   "why": "什么 shénme nima degani."
+  },
+  {
+   "q": "«Isming nima?» qaysi?",
+   "options": [
+    "你叫什么名字?",
+    "什么你叫名字?",
+    "我叫什么名字?",
+    "你好名字?"
+   ],
+   "answer": 0,
+   "why": "So‘roq so‘zi javob o‘rnida turadi."
+  },
+  {
+   "q": "王小明 da familiya qaysi?",
+   "options": [
+    "小明",
+    "明",
+    "小",
+    "王"
+   ],
+   "answer": 3,
+   "why": "Xitoychada familiya oldinda."
+  },
+  {
+   "q": "«Senchi?» qanday aytiladi?",
+   "options": [
+    "你好?",
+    "你呢?",
+    "你叫?",
+    "你什么?"
+   ],
+   "answer": 1,
+   "why": "呢 -chi ma’nosini beradi."
+  },
+  {
+   "q": "Hurmat bilan familiya so‘rash:",
+   "options": [
+    "你叫什么?",
+    "你呢?",
+    "您贵姓?",
+    "我姓什么?"
+   ],
+   "answer": 2,
+   "why": "贵姓 hurmatli familiya degani."
+  },
+  {
+   "q": "很高兴认识你 qachon aytiladi?",
+   "options": [
+    "Xayrlashganda",
+    "Ovqat oldidan",
+    "Uxlashdan oldin",
+    "Tanishganda"
+   ],
+   "answer": 3,
+   "why": "Tanishganimdan xursandman degani."
+  },
+  {
+   "q": "我姓王 nimani bildiradi?",
+   "options": [
+    "Familiyam Van",
+    "Ismim Van",
+    "Senga Van kerak",
+    "Van qayerda"
+   ],
+   "answer": 0,
+   "why": "姓 familiyani aytishda ishlatiladi."
+  }
+ ]
+}

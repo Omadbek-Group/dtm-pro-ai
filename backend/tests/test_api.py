@@ -73,7 +73,7 @@ def test_passwords_are_hashed(client, main):
 
 
 def test_register_and_duplicate(client):
-    body = {"name": "Ali Valiyev", "username": "ali_01", "password": "secret1", "group_name": "11-B"}
+    body = {"name": "Ali Valiyev", "username": "ali_01", "password": "secret123", "group_name": "11-B"}
     r = client.post("/api/auth/register", json=body)
     assert r.status_code == 200 and r.json()["user"]["role"] == "student"
     assert client.post("/api/auth/register", json=body).status_code == 409

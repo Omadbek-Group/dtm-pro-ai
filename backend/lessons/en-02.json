@@ -1,0 +1,305 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "«To be»: am, is, are",
+ "goal": "Bu darsdan keyin siz o‘zingiz va boshqalar kimligini, qandayligini inglizcha ayta olasiz.",
+ "steps": [
+  {
+   "say": "O‘zbekchada men o‘quvchiman deymiz va gap tugaydi. Inglizchada esa men va o‘quvchi orasiga bitta kichik so‘z qo‘yiladi: I am a student. Bugun shu kichik so‘zni o‘rganamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Kichik, lekin muhim so‘z",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "I **am** a student.",
+     "uz": "Men o‘quvchiman."
+    },
+    {
+     "kind": "tip",
+     "text": "Inglizcha gapda fe’l doim bo‘ladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bu so‘zning uch xil ko‘rinishi bor: am, is va are. Qaysi biri kelishi gap kim haqida ekaniga bog‘liq. I bilan faqat am keladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "am / is / are",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "I → **am**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "I am happy.",
+     "uz": "Men xursandman."
+    }
+   ]
+  },
+  {
+   "say": "Bitta odam yoki bitta narsa haqida gapirsak, is keladi. He erkak kishi, she ayol kishi, it esa narsa yoki hayvon. O‘zbekchada uchalasi ham bitta so‘z: u.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "he, she, it → **is**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "He is a doctor.",
+     "uz": "U shifokor. (erkak)"
+    },
+    {
+     "kind": "example",
+     "text": "She is a teacher.",
+     "uz": "U o‘qituvchi. (ayol)"
+    },
+    {
+     "kind": "example",
+     "text": "It is a cat.",
+     "uz": "Bu mushuk."
+    }
+   ]
+  },
+  {
+   "say": "You, we va they bilan are keladi. You are, siz yoki sen. We are, biz. They are, ular. You bitta odamga aytilsa ham, baribir are bo‘ladi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "you, we, they → **are**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "You are my friend.",
+     "uz": "Siz mening do‘stimsiz."
+    },
+    {
+     "kind": "example",
+     "text": "We are students.",
+     "uz": "Biz o‘quvchimiz."
+    },
+    {
+     "kind": "example",
+     "text": "They are at home.",
+     "uz": "Ular uyda."
+    }
+   ]
+  },
+  {
+   "say": "Ism kelsa nima qilamiz? Uni olmoshga almashtirib ko‘ring. Laylo bu she, demak Laylo is. Laylo va Anvar bu they, demak Laylo and Anvar are.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Laylo **is** happy.",
+     "uz": "Laylo xursand."
+    },
+    {
+     "kind": "example",
+     "text": "Laylo and Anvar **are** happy.",
+     "uz": "Laylo va Anvar xursand."
+    },
+    {
+     "kind": "tip",
+     "text": "Ismni he, she yoki they ga almashtirib tekshiring",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Suhbatda bu so‘zlar qisqaradi. I’m, you’re, he’s, she’s, it’s, we’re, they’re. Eshitganda tanib olish uchun ularni ham yodlab qo‘ying.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qisqa shakllar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "I’m, you’re, we’re, they’re",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "he’s, she’s, it’s",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Xulosa qilamiz. I am, he she it is, you we they are. Endi ko‘zingizni yumib, uchta gap ayting: o‘zingiz, do‘stingiz va oilangiz haqida.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "I **am**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "he, she, it **is**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "you, we, they **are**",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "he",
+   "read": "hi",
+   "uz": "u (erkak)"
+  },
+  {
+   "word": "she",
+   "read": "shi",
+   "uz": "u (ayol)"
+  },
+  {
+   "word": "it",
+   "read": "it",
+   "uz": "u (narsa, hayvon)"
+  },
+  {
+   "word": "we",
+   "read": "ui",
+   "uz": "biz"
+  },
+  {
+   "word": "they",
+   "read": "dey",
+   "uz": "ular"
+  },
+  {
+   "word": "student",
+   "read": "stúdent",
+   "uz": "o‘quvchi, talaba"
+  },
+  {
+   "word": "teacher",
+   "read": "tícher",
+   "uz": "o‘qituvchi"
+  },
+  {
+   "word": "doctor",
+   "read": "dókter",
+   "uz": "shifokor"
+  },
+  {
+   "word": "friend",
+   "read": "frend",
+   "uz": "do‘st"
+  },
+  {
+   "word": "happy",
+   "read": "héppi",
+   "uz": "xursand"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "I ___ a student.",
+   "options": [
+    "is",
+    "are",
+    "am",
+    "be"
+   ],
+   "answer": 2,
+   "why": "I bilan faqat am keladi."
+  },
+  {
+   "q": "She ___ a doctor.",
+   "options": [
+    "is",
+    "am",
+    "are",
+    "be"
+   ],
+   "answer": 0,
+   "why": "He, she, it bilan is keladi."
+  },
+  {
+   "q": "They ___ at home.",
+   "options": [
+    "am",
+    "is",
+    "be",
+    "are"
+   ],
+   "answer": 3,
+   "why": "They ko‘plik, shuning uchun are."
+  },
+  {
+   "q": "Anvar and Laylo ___ friends.",
+   "options": [
+    "is",
+    "are",
+    "am",
+    "be"
+   ],
+   "answer": 1,
+   "why": "Ikki kishi they bo‘ladi, demak are."
+  },
+  {
+   "q": "«U o‘qituvchi» (ayol kishi haqida) qaysi?",
+   "options": [
+    "He is a teacher.",
+    "It is a teacher.",
+    "She is a teacher.",
+    "She are a teacher."
+   ],
+   "answer": 2,
+   "why": "Ayol kishi uchun she, u bilan is keladi."
+  },
+  {
+   "q": "«We’re» nimaning qisqa shakli?",
+   "options": [
+    "we is",
+    "we am",
+    "were",
+    "we are"
+   ],
+   "answer": 3,
+   "why": "We bilan are keladi: we’re."
+  },
+  {
+   "q": "Bitta do‘stingizga aytyapsiz. Qaysi biri to‘g‘ri?",
+   "options": [
+    "You are my friend.",
+    "You is my friend.",
+    "You am my friend.",
+    "You my friend."
+   ],
+   "answer": 0,
+   "why": "You bitta odam bo‘lsa ham are oladi."
+  },
+  {
+   "q": "Qaysi gapda xato bor?",
+   "options": [
+    "It is a cat.",
+    "He are happy.",
+    "I am happy.",
+    "We are students."
+   ],
+   "answer": 1,
+   "why": "He is happy bo‘lishi kerak."
+  }
+ ]
+}

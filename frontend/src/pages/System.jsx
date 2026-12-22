@@ -1,0 +1,88 @@
+import React, { useEffect, useState } from 'react';
+import { Database, HardDrive, ShieldCheck, Users, Download, AlertTriangle } from 'lucide-react';
+import { call, post, download } from '../api';
+import { Badge, Empty, Stat, fmtDate } from '../ui';
+
+const ACTIONS = {
+  'topup.approve': 'To‘lov tasdiqlandi', 'topup.reject': 'To‘lov rad etildi', 'wallet.adjust': 'Hamyon o‘zgartirildi',
+  'staff.create': 'Xodim qo‘shildi', 'staff.delete': 'Xodim o‘chirildi', 'staff.password_reset': 'Xodimga yangi parol berildi',
+  'center.create': 'Markaz ochildi', 'center.delete': 'Markaz o‘chirildi', 'pay.settings': 'To‘lov sozlamalari o‘zgardi',
+  'pay.center_card': 'Markaz kartasi o‘zgardi', 'db.backup': 'Zaxira nusxa olindi', 'db.download': 'Zaxira nusxa yuklab olindi',
+};
+const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
+const backupDate = (name) => name.replace(/^dtm_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d).*$/, '$3.$2.$1 $4:$5');
+
+function DevStatus({ notify }) {
+  const [s, setS] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => call('/admin/system').then(setS).catch((e) => notify(e.message, true));
+  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!s) return <p className="muted">Yuklanmoqda…</p>;
+  const backup = async () => {
+    setBusy(true);
+    try { const r = await post('/admin/backup'); notify(r.message); await load(); } catch (e) { notify(e.message, true); }
+    setBusy(false);
+  };
+  const warnings = [
+    s.production && !s.on_volume && 'Baza doimiy diskda (/data) emas: serverni yangilaganda ma’lumotlar yo‘qolishi mumkin. Railway’da volume va DTM_DB ni tekshiring.',
+    s.production && s.demo_accounts && 'Demo akkauntlar yoqiq. Railway’da ADMIN_PASSWORD o‘rnating, so‘ng DEMO_ACCOUNTS=0 qiling.',
+    s.production && !s.admin_password_env && 'ADMIN_PASSWORD o‘rnatilmagan: bosh admin paroli bazadagi parolga bog‘liq.',
+  ].filter(Boolean);
+  return (
+    <>
+      {warnings.map((w) => <div className="notice err" key={w}><span><AlertTriangle size={15} /> {w}</span></div>)}
+      <div className="stats">
+        <Stat icon={Database} label="Baza hajmi" value={size(s.db_size)} hint={s.on_volume ? 'doimiy diskda' : 'lokal disk'} />
+        <Stat icon={HardDrive} tone="green" label="Zaxira nusxalar" value={s.backups.length} hint={s.backups[0] ? 'oxirgisi ' + backupDate(s.backups[0].name) : 'hali yo‘q'} />
+        <Stat icon={Users} tone="amber" label="Foydalanuvchilar" value={s.counts.users} hint={`${s.sessions} ta ochiq sessiya`} />
+        <Stat icon={ShieldCheck} tone="green" label="Demo akkauntlar" value={s.demo_accounts ? 'Yoqiq' : 'O‘chiq'} />
+      </div>
+      <div className="panel">
+        <div className="panelhead"><h3>Zaxira nusxalar</h3><button className="primary sm" disabled={busy} onClick={backup}>{busy ? 'Olinmoqda…' : 'Hozir nusxa olish'}</button></div>
+        <p className="muted">Baza fayli: <code>{s.db_path}</code>. Server har ishga tushganda va har kuni o‘zi nusxa oladi. Nusxada barcha o‘quvchilar ma’lumoti bor, uni begona odamga bermang.</p>
+        {s.backups.length ? (
+          <div className="tablewrap"><table className="table compact"><tbody>
+            {s.backups.map((b) => (
+              <tr key={b.name}><td>{backupDate(b.name)}</td><td>{size(b.size)}</td>
+                <td className="nowrap"><button className="ghost sm" onClick={() => download('/admin/backup/' + b.name, b.name).catch((e) => notify(e.message, true))}><Download size={14} /> Yuklab olish</button></td></tr>
+            ))}
+          </tbody></table></div>
+        ) : <Empty>Hali zaxira nusxa yo‘q.</Empty>}
+      </div>
+    </>
+  );
+}
+
+export function SystemPage({ user, notify }) {
+  const [a, setA] = useState(null);
+  useEffect(() => { call('/admin/audit').then(setA).catch((e) => notify(e.message, true)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <>
+      {user.is_dev && <DevStatus notify={notify} />}
+      <div className="panel">
+        <h3>Muhim harakatlar tarixi</h3>
+        {!a ? <p className="muted">Yuklanmoqda…</p> : a.rows.length ? (
+          <div className="tablewrap"><table className="table">
+            <thead><tr><th>Vaqt</th><th>Kim</th><th>Harakat</th><th>Tafsilot</th></tr></thead>
+            <tbody>{a.rows.map((r) => (
+              <tr key={r.id}><td className="nowrap">{fmtDate(r.created_at)}</td><td>{r.user_name || 'o‘chirilgan xodim'}</td>
+                <td>{ACTIONS[r.action] || r.action}</td><td><small className="muted">{r.detail || r.target}</small></td></tr>
+            ))}</tbody>
+          </table></div>
+        ) : <Empty>Hali yozuv yo‘q. To‘lov tasdiqlash, xodim qo‘shish kabi harakatlar shu yerda ko‘rinadi.</Empty>}
+      </div>
+      {user.is_dev && a?.logins?.length > 0 && (
+        <div className="panel">
+          <h3>Oxirgi kirish urinishlari</h3>
+          <div className="tablewrap"><table className="table compact">
+            <thead><tr><th>Vaqt</th><th>Login</th><th>IP manzil</th><th>Holat</th></tr></thead>
+            <tbody>{a.logins.map((l, i) => (
+              <tr key={i}><td className="nowrap">{fmtDate(l.created_at)}</td><td>{l.username}</td><td>{l.ip}</td>
+                <td>{l.ok ? <Badge color="green">Kirdi</Badge> : <Badge color="red">{l.reason === 'limit' ? 'Vaqtincha bloklandi' : l.reason === 'no_user' ? 'Bunday login yo‘q' : 'Parol xato'}</Badge>}</td></tr>
+            ))}</tbody>
+          </table></div>
+        </div>
+      )}
+    </>
+  );
+}

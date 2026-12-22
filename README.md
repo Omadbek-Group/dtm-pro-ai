@@ -213,3 +213,39 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - **Mocklar**: ro‘yxatdan o‘tgach «Hamyondan to‘lash» — to‘lov darhol tasdiqlanadi (admin qo‘lda tasdiqlashi ham ishlaydi).
 - **Sozlamalar** («To‘lovlar» sahifasi): amaliy testlar pullik/bepul, bepul sinovlar soni, platforma kartasi; har bir markaz o‘z kartasini kiritadi — o‘sha markaz o‘quvchilari markaz kartasini ko‘radi.
 - Har bir harakat `wallet_tx` jurnaliga yoziladi (kirim, chiqim, qoldiq), cheklar `topups` jadvalida.
+
+## AI ustoz (Gapir bilan ulangan)
+
+Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **Gaplashish** (jonli suhbat) va **Speaking imtihoni** ochiladi.
+
+- **Fan** — sahifa tepasidagi «Fanim» tanlagichi (`PUT /api/me/subject`) butun saytni o‘sha fanga o‘tkazadi: DTM test, AI ustoz, mocklar va natijalar. Har bir fanning o‘qituvchisi eslab qolinadi.
+- **AI doska** — ustoz doskaga yozib, ovoz bilan tushuntiradi; o‘quvchi to‘xtatib yozma yoki ovozli savol beradi (kuniga 20 ta, `lessons.py`, `DAILY_ASKS`). Dars oxirida kartochkalar va test; keyingi dars 70% dan ochiladi.
+- **Istalgan mavzu** — o‘quvchi mavzuni yozadi yoki testda xato qilgan mavzusini bosadi. Darsni Gapir (`/api/lesson`) bir marta tuzadi, u `topic_lessons` jadvalida hammaga saqlanadi (bitta o‘quvchiga kuniga 5 ta yangi mavzu, `DAILY_TOPICS`). Bu darslarni o‘qituvchi tekshirmagan, o‘quvchiga shu haqda ogohlantirish chiqadi.
+- Tayyor darslar: `backend/lessons/<kod>-<nn>.json` (kodlar `lessons.py`, `CODES`). Qo‘lda tuzatsa bo‘ladi, matn o‘zgarsa ovozi o‘zi qayta yaratiladi.
+- Har bir gap ovozi bir marta yaratilib, serverda saqlanadi.
+
+- **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob). Ingliz, nemis, xitoy.
+  Savollarni AI ovozi o‘qiydi (bir marta yaratiladi, keyin `media` papkasidan beriladi). Javoblarni AI tinglab baholaydi: xom ball (21) → 75 ballik **taxminiy** ball, xatolar, maslahatlar.
+  Audio saqlanmaydi. Bitta o‘quvchiga kuniga 3 ta imtihon (`speaking.py`, `DAILY_LIMIT`). Hozircha hamyondan pul yechilmaydi.
+- **Jonli suhbat** — Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
+- Savollar: `backend/speaking_bank.py`. Rasm o‘rnida belgi va o‘zbekcha izoh turadi.
+- O‘zgaruvchilar:
+
+| O‘zgaruvchi | Qayerda | Ma’nosi |
+|---|---|---|
+| `GAPIR_SECRET` | DTM **va** Gapir serverida bir xil | Uzun tasodifiy matn. Yo‘q bo‘lsa AI ustoz yopiq turadi. |
+| `GAPIR_URL` | DTM | Gapir manzili (standart: `https://gapir-production.up.railway.app`) |
+
+## Telegram bot ilovasi
+- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «AI ustoz», «Testlar», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
+- Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.
+
+## Xavfsizlik va zaxira nusxa
+- **Maxfiy fayllar** (to‘lov cheki, yozma ish surati) faqat 1 soatlik imzolangan havola bilan ochiladi; havolani API faqat ruxsati bor foydalanuvchiga beradi. Savol rasmlari va audio ochiq.
+- **Sessiyalar**: bazada tokenning faqat xeshi. Muddati 30 kun (`TOKEN_DAYS`), faol foydalanuvchida o‘zi uzayadi.
+- **Parollar**: xodimga berilgan parol faqat bir marta ko‘rsatiladi. Yangi parol — kamida 8 belgi, harf va raqam.
+- **Kirish cheklovi**: bitta login 15 daqiqada 8 xato urinishdan keyin vaqtincha yopiladi (`main.py`, `LOGIN_FAIL_*`).
+- **Demo akkauntlar**: `DEMO_ACCOUNTS` berilmagan bo‘lsa, serverda `ADMIN_PASSWORD` o‘rnatilganda o‘zi o‘chadi.
+- **Imtihondan chiqish**: server sanaydi, 3-chiqishda ishni o‘zi yakunlaydi. Cheklov: o‘quvchi ikkinchi telefondan foydalansa, sayt buni bila olmaydi.
+- **Zaxira nusxa**: har ishga tushishda (migratsiyadan oldin) va har kuni `/data/backups` ga, oxirgi 10 tasi (`BACKUP_KEEP`). «Tizim va audit» sahifasidan yuklab olinadi. Nusxa serverning o‘zida turadi, shuning uchun vaqti-vaqti bilan kompyuterga ham yuklab oling. Rasm va audio (`/data/media`) nusxaga kirmaydi.
+- **Tiklash**: serverni to‘xtating, `dtm_pro.db`, `dtm_pro.db-wal`, `dtm_pro.db-shm` fayllarini boshqa joyga ko‘chiring, kerakli nusxani `dtm_pro.db` nomi bilan qo‘ying va serverni yoqing.

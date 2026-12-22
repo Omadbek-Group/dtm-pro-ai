@@ -30,6 +30,7 @@ const FEATURES = [
 ];
 
 const FAQ = [
+  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat va Multilevel formatidagi og‘zaki imtihon ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
   ['Multilevel darajasi qanday aniqlanadi?', 'Listening, Reading va Writing (Task 1.1, 1.2, 2) teng ulushda, 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
@@ -122,7 +123,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
           )}
           <label>Login {mode === 'register' && <span className="hint2">— lotin harflari, email yoki telefon raqam (bo‘sh joysiz)</span>}
             <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev yoki ali@gmail.com' : 'login, email yoki telefon'} /></label>
-          <label>Parol {mode === 'register' && <span className="hint2">— kamida 6 belgi</span>}<input required type="password" minLength={mode === 'register' ? 6 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
+          <label>Parol {mode === 'register' && <span className="hint2">— kamida 8 belgi, harf va raqam</span>}<input required type="password" minLength={mode === 'register' ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
           {mode === 'register' && (
             <div className="row2">
               <label>Telefon<input value={f.phone} onChange={set('phone')} placeholder="+998 90 123 45 67" /></label>

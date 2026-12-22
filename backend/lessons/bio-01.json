@@ -1,0 +1,290 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Hujayra tuzilishi",
+ "goal": "Bu darsdan keyin siz hujayra organoidlarini va ularning vazifasini DTM darajasida ajrata olasiz.",
+ "steps": [
+  {
+   "say": "Hujayrani kichkina shaharga o‘xshating. Unda hokimiyat ham, elektr stansiya ham, zavod ham bor. Bu qismlar organoidlar deyiladi. Bugun shu shaharni aylanib chiqamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hujayra — tirik shahar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Organoid** — aniq vazifali doimiy qism",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Shaharning hokimiyati — yadro. Unda irsiy axborot, ya’ni DNK saqlanadi. Yadrosi bor hujayra eukariot, yadrosi shakllanmagani prokariot deyiladi. Bakteriyalar prokariotdir.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Yadro**",
+     "uz": "DNK saqlanadi, hujayrani boshqaradi"
+    },
+    {
+     "kind": "text",
+     "text": "Eukariot: hayvon, o‘simlik, zamburug‘",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Prokariot**: bakteriya",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Elektr stansiya — mitoxondriya. U yerda organik moddalar kislorod yordamida parchalanib, ATF hosil bo‘ladi. ATF hujayraning energiya puli. Mitoxondriya ikki membranali.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Mitoxondriya**",
+     "uz": "ATF sintezi, nafas olish"
+    },
+    {
+     "kind": "tip",
+     "text": "Ko‘p ishlaydigan muskul hujayrasida mitoxondriya ko‘p",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Zavod — ribosoma. U oqsil yig‘adi. Ribosoma membranasiz organoid va u prokariotlarda ham bor. DTMda shu ikki belgi ko‘p so‘raladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Ribosoma**",
+     "uz": "oqsil sintezi"
+    },
+    {
+     "kind": "text",
+     "text": "Membranasi **yo‘q**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Ribosoma bakteriyada ham bor",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi yo‘llar va pochta. Endoplazmatik to‘r moddalarni tashiydi. Golji apparati ularni to‘plab, qadoqlab jo‘natadi. Lizosoma esa fermentlari bilan keraksiz narsani parchalaydi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Endoplazmatik to‘r**",
+     "uz": "tashish, sintez"
+    },
+    {
+     "kind": "example",
+     "text": "**Golji apparati**",
+     "uz": "to‘plash va qadoqlash"
+    },
+    {
+     "kind": "example",
+     "text": "**Lizosoma**",
+     "uz": "parchalash, hazm qilish"
+    }
+   ]
+  },
+  {
+   "say": "O‘simlik hujayrasida uchta qo‘shimcha bor: sellyulozali qobiq, xloroplast va yirik markaziy vakuola. Xloroplastda fotosintez boradi, u ham ikki membranali. Hayvon hujayrasida bular yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘simlik hujayrasi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "+ **sellyuloza** qobiq",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "+ **xloroplast** → fotosintez",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "+ yirik vakuola",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz. Yadro boshqaradi, mitoxondriya energiya beradi, ribosoma oqsil yig‘adi, lizosoma parchalaydi. Ikki membranalilar: yadro, mitoxondriya, xloroplast. Endi o‘zingiz ovoz chiqarib ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Ikki** membrana: yadro, mitoxondriya, plastida",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Bir** membrana: EPT, Golji, lizosoma, vakuola",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Membranasiz**: ribosoma, sentriola",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Organoid",
+   "read": "",
+   "uz": "hujayraning aniq vazifali doimiy qismi"
+  },
+  {
+   "word": "Eukariot",
+   "read": "",
+   "uz": "shakllangan yadroga ega organizm"
+  },
+  {
+   "word": "Prokariot",
+   "read": "",
+   "uz": "yadrosi shakllanmagan organizm"
+  },
+  {
+   "word": "ATF",
+   "read": "",
+   "uz": "hujayraning energiya manbayi"
+  },
+  {
+   "word": "Mitoxondriya",
+   "read": "",
+   "uz": "ATF sintezlaydigan organoid"
+  },
+  {
+   "word": "Ribosoma",
+   "read": "",
+   "uz": "oqsil sintezlaydigan organoid"
+  },
+  {
+   "word": "Lizosoma",
+   "read": "",
+   "uz": "moddalarni fermentlar bilan parchalaydi"
+  },
+  {
+   "word": "Golji apparati",
+   "read": "",
+   "uz": "moddalarni to‘plab, qadoqlaydi"
+  },
+  {
+   "word": "Xloroplast",
+   "read": "",
+   "uz": "fotosintez boradigan plastida"
+  },
+  {
+   "word": "Sellyuloza",
+   "read": "",
+   "uz": "o‘simlik hujayra qobig‘i moddasi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Oqsil sintezi qaysi organoidda boradi?",
+   "options": [
+    "Lizosoma",
+    "Ribosoma",
+    "Golji apparati",
+    "Vakuola"
+   ],
+   "answer": 1,
+   "why": "Ribosoma aminokislotalardan oqsil yig‘adi."
+  },
+  {
+   "q": "Qaysi organoid membranasiz?",
+   "options": [
+    "Mitoxondriya",
+    "Lizosoma",
+    "Xloroplast",
+    "Ribosoma"
+   ],
+   "answer": 3,
+   "why": "Ribosoma va sentriolada membrana yo‘q."
+  },
+  {
+   "q": "Qaysi qatorda faqat ikki membranali tuzilmalar berilgan?",
+   "options": [
+    "Yadro, mitoxondriya, xloroplast",
+    "Lizosoma, vakuola, yadro",
+    "Ribosoma, mitoxondriya, Golji",
+    "EPT, lizosoma, xloroplast"
+   ],
+   "answer": 0,
+   "why": "Bu uchtasining qobig‘i ikki membranadan iborat."
+  },
+  {
+   "q": "Qaysi organizm prokariot?",
+   "options": [
+    "Zamburug‘",
+    "Amyoba",
+    "Ichak tayoqchasi",
+    "Yashil evglena"
+   ],
+   "answer": 2,
+   "why": "Ichak tayoqchasi bakteriya, uning yadrosi shakllanmagan."
+  },
+  {
+   "q": "ATF asosan qayerda sintezlanadi?",
+   "options": [
+    "Lizosomada",
+    "Golji apparatida",
+    "Yadrochada",
+    "Mitoxondriyada"
+   ],
+   "answer": 3,
+   "why": "Mitoxondriya hujayraning energiya stansiyasi."
+  },
+  {
+   "q": "Hayvon hujayrasida uchramaydigan tuzilma qaysi?",
+   "options": [
+    "Mitoxondriya",
+    "Sellyulozali qobiq",
+    "Ribosoma",
+    "Yadro"
+   ],
+   "answer": 1,
+   "why": "Sellyulozali qobiq o‘simlik hujayrasiga xos."
+  },
+  {
+   "q": "Lizosomaning vazifasi nima?",
+   "options": [
+    "Moddalarni parchalash",
+    "Fotosintez",
+    "Irsiy axborotni saqlash",
+    "ATF sintezi"
+   ],
+   "answer": 0,
+   "why": "Lizosomada parchalovchi fermentlar bo‘ladi."
+  },
+  {
+   "q": "Bakteriyada qaysi organoid bor?",
+   "options": [
+    "Mitoxondriya",
+    "Golji apparati",
+    "Ribosoma",
+    "Xloroplast"
+   ],
+   "answer": 2,
+   "why": "Ribosoma prokariotlarda ham mavjud."
+  }
+ ]
+}

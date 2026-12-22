@@ -1,0 +1,315 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Pinyin: qiyin tovushlar",
+ "goal": "Bu darsdan keyin siz pinyindagi eng chalkash harflarni to‘g‘ri o‘qiysiz.",
+ "steps": [
+  {
+   "say": "Pinyin lotin harflari bilan yoziladi, lekin ba’zilari biz kutgandek o‘qilmaydi. Masalan q harfi q emas. Bugun shu tuzoqlarni birma-bir ochamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Harf tanish, tovush boshqa",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**q**ī 七",
+     "uz": "yetti (chi ga o‘xshash)"
+    }
+   ]
+  },
+  {
+   "say": "Birinchi guruh: b va p, d va t, g va k. Farqi kuchda emas, nafasda. P, t, k aytganda og‘izdan havo portlab chiqadi. Kaftingizni og‘zingizga tuting va sinang: bà, pà.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nafas bor yoki yo‘q",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "b, d, g — nafassiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**p, t, k** — kuchli nafas bilan",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "爸 bà / 怕 pà",
+     "uz": "dada / qo‘rqmoq"
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi guruh: j, q, x. Til uchi pastki tishda, lab jilmaygan holatda. J yumshoq ji, q nafasli chi, x esa yumshoq shi ga o‘xshaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "j q x — jilmayib",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**j** → jiǔ 九 (to‘qqiz)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**q** → qī 七 (yetti)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**x** → xiè 谢 (rahmat)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi guruh: zh, ch, sh, r. Endi til uchini orqaga, tanglayga qayiring. Zhōng, chī, shū, rén. Tovush yo‘g‘onroq chiqadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "zh ch sh r — til orqaga",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**zh** → zhōng 中 (o‘rta)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ch** → chī 吃 (yemoq)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**sh** → shū 书 (kitob)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**r** → rén 人 (odam)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "To‘rtinchi guruh: z, c, s. Til tekis, tishlar orqasida. Z dz ga, c esa nafasli ts ga o‘xshaydi. C hech qachon k yoki s bo‘lmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "z c s — til tekis",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**z** → zài 在 (bor, turibdi)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**c** → cài 菜 (taom)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**s** → sān 三 (uch)",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "c = ts, k emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Va maxsus unli ü. Labni u qilib, i deng. 女, ayol. J, q, x dan keyin nuqtalari yozilmaydi, lekin baribir ü o‘qiladi: 去, bormoq.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**ü** → nǚ 女 (ayol)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "j, q, x + u = **ü** → qù 去 (bormoq)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mashq qilamiz. 吃, yemoq. 书, kitob. 人, odam. 去, bormoq. 菜, taom. Har birini sekin, tonini saqlab uch marta ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Takrorlaymiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "j q x — jilmayib",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "zh ch sh r — til orqaga",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "z c s — til tekis",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "爸爸",
+   "read": "bàba",
+   "uz": "dada"
+  },
+  {
+   "word": "七",
+   "read": "qī",
+   "uz": "yetti"
+  },
+  {
+   "word": "九",
+   "read": "jiǔ",
+   "uz": "to‘qqiz"
+  },
+  {
+   "word": "三",
+   "read": "sān",
+   "uz": "uch"
+  },
+  {
+   "word": "书",
+   "read": "shū",
+   "uz": "kitob"
+  },
+  {
+   "word": "人",
+   "read": "rén",
+   "uz": "odam"
+  },
+  {
+   "word": "吃",
+   "read": "chī",
+   "uz": "yemoq"
+  },
+  {
+   "word": "去",
+   "read": "qù",
+   "uz": "bormoq"
+  },
+  {
+   "word": "菜",
+   "read": "cài",
+   "uz": "taom, sabzavot"
+  },
+  {
+   "word": "女",
+   "read": "nǚ",
+   "uz": "ayol"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«p» va «b» ning asosiy farqi nimada?",
+   "options": [
+    "Ton",
+    "Kuchli nafas",
+    "Uzunlik",
+    "Farqi yo‘q"
+   ],
+   "answer": 1,
+   "why": "P nafas bilan, b nafassiz aytiladi."
+  },
+  {
+   "q": "«c» harfi qaysi tovushga yaqin?",
+   "options": [
+    "k",
+    "s",
+    "nafasli ts",
+    "j"
+   ],
+   "answer": 2,
+   "why": "Cài so‘zi tsay ga yaqin."
+  },
+  {
+   "q": "«zh, ch, sh» da til qayerda?",
+   "options": [
+    "Orqaga qayrilgan",
+    "Tishlar orasida",
+    "Pastki tishda",
+    "Labda"
+   ],
+   "answer": 0,
+   "why": "Til uchi tanglayga qayriladi."
+  },
+  {
+   "q": "«j, q, x» ni aytishda lab qanday?",
+   "options": [
+    "Dumaloq",
+    "Yopiq",
+    "Oldinga cho‘zilgan",
+    "Jilmaygan"
+   ],
+   "answer": 3,
+   "why": "Lab yoyilgan, til uchi pastki tishda."
+  },
+  {
+   "q": "去 (qù) dagi u qanday o‘qiladi?",
+   "options": [
+    "oddiy u",
+    "ü",
+    "o",
+    "a"
+   ],
+   "answer": 1,
+   "why": "J, q, x dan keyin u doim ü."
+  },
+  {
+   "q": "书 nima degani?",
+   "options": [
+    "odam",
+    "taom",
+    "kitob",
+    "bormoq"
+   ],
+   "answer": 2,
+   "why": "书 shū kitob."
+  },
+  {
+   "q": "«yemoq» qaysi?",
+   "options": [
+    "吃 chī",
+    "去 qù",
+    "人 rén",
+    "三 sān"
+   ],
+   "answer": 0,
+   "why": "吃 chī yemoq degani."
+  },
+  {
+   "q": "«七» qanday o‘qiladi?",
+   "options": [
+    "jī",
+    "xī",
+    "zhī",
+    "qī"
+   ],
+   "answer": 3,
+   "why": "Yetti qī, nafasli tovush bilan."
+  }
+ ]
+}

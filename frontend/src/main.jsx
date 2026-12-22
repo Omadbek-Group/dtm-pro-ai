@@ -1,8 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send, Tag, Banknote,
+  Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -10,19 +10,19 @@ import { Logo } from './ui';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
-import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate } from './pages/Student';
+import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch, subjLabel } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
+import { TutorPage } from './pages/Tutor';
+import { SystemPage } from './pages/System';
 import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
-  ['home', 'Bosh sahifa', BarChart3],
-  ['exams', 'Imtihon topshirish', ClipboardList],
-  ['mocks', 'Mock imtihonlar', CalendarClock],
+  ['home', 'Bosh sahifa', Home],
+  ['exams', 'DTM test', ClipboardList],
+  ['speaking', 'AI ustoz', GraduationCap],
   ['results', 'Natijalarim', Trophy],
-  ['writing', 'Yozma ishlar', PenLine],
   ['wallet', 'Hamyon', Wallet],
-  ['pricing', 'Narxlar', Tag],
 ];
 const TEACHER_NAV = [
   ['t_home', 'Boshqaruv paneli', LayoutDashboard],
@@ -36,16 +36,25 @@ const TEACHER_NAV = [
   ['t_teachers', 'O‘qituvchilar', UserCog],
   ['t_telegram', 'Telegram kanal', Send],
   ['t_plans', 'Narxlar', Wallet],
+  ['t_system', 'Tizim va audit', ShieldCheck],
 ];
-const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments']);
+const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments', 't_system']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
   .map(([id, t, I]) => (id === 't_mocks' && !u.is_admin ? [id, 'Fan mocklari', I]
+    : id === 't_system' && !u.is_dev ? [id, 'Harakatlar tarixi', I]
     : id === 't_teachers' && u.is_dev ? [id, 'Markazlar va xodimlar', I] : [id, t, I]));
-const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
-TITLES.home = 'Umumiy ko‘rinish';
+// menyuda yo‘q, boshqa sahifadan ochiladigan bo‘limlar
+const TITLES = { writing: 'Yozma ishlar', pricing: 'Narxlar' };
 
-function PasswordModal({ onClose, notify }) {
+// Bot ichida ochilganda Telegram imzolangan ma’lumotni manzilga (#tgWebAppData) qo‘yadi
+const tgInitData = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
+// bot tugmasi kerakli bo‘limni ochadi: /?page=speaking
+const askedPage = new URLSearchParams(window.location.search).get('page');
+const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData }).then((r) => { setToken(r.token); return r.user; });
+
+function PasswordModal({ onClose, notify, onChanged }) {
   const [f, setF] = useState({ old_password: '', new_password: '', repeat: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -57,6 +66,7 @@ function PasswordModal({ onClose, notify }) {
     try {
       const r = await post('/auth/password', { old_password: f.old_password, new_password: f.new_password });
       notify(r.message + '. Boshqa qurilmalardagi sessiyalar yopildi.');
+      onChanged?.();
       onClose();
     } catch (e2) {
       setErr(e2.message);
@@ -68,7 +78,7 @@ function PasswordModal({ onClose, notify }) {
       <form className="modal form" onSubmit={save}>
         <h2>Parolni o‘zgartirish</h2>
         <label>Joriy parol<input type="password" required autoComplete="current-password" value={f.old_password} onChange={set('old_password')} /></label>
-        <label>Yangi parol (kamida 8 belgi)<input type="password" required minLength={8} autoComplete="new-password" value={f.new_password} onChange={set('new_password')} /></label>
+        <label>Yangi parol (kamida 8 belgi, harf va raqam)<input type="password" required minLength={8} autoComplete="new-password" value={f.new_password} onChange={set('new_password')} /></label>
         <label>Yangi parolni takrorlang<input type="password" required minLength={8} autoComplete="new-password" value={f.repeat} onChange={set('repeat')} /></label>
         {err && <p className="error">{err}</p>}
         <div className="modalbtns">
@@ -84,12 +94,13 @@ function App() {
   const [pwOpen, setPwOpen] = useState(false);
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [booting, setBooting] = useState(!!getToken());
+  const [booting, setBooting] = useState(!!(getToken() || tgInitData));
   const [page, setPage] = useState('home');
   const [attempt, setAttempt] = useState(null); // davom etayotgan imtihon
   const [result, setResult] = useState(null); // ko‘rilayotgan natija
   const [notice, setNotice] = useState(null);
   const [menu, setMenu] = useState(false);
+  const [learn, setLearn] = useState(null); // AI ustoz darhol ochadigan mavzu: { subject, topic }
 
   const notify = useCallback((text, error = false) => setNotice({ text, error }), []);
 
@@ -103,10 +114,15 @@ function App() {
   };
 
   useEffect(() => {
-    if (!getToken()) return;
-    call('/auth/me')
-      .then((u) => { setUser(u); setPage(u.role === 'teacher' ? 't_home' : 'home'); resumeOpen(u); })
-      .catch(() => setToken(null))
+    if (!getToken() && !tgInitData) return;
+    (getToken() ? call('/auth/me') : telegramAuth())
+      .catch((e) => {
+        setToken(null);
+        if (!tgInitData) throw e;
+        return telegramAuth(); // eski sessiya tugagan bo‘lsa
+      })
+      .then((u) => { setUser(u); setPage(startPage(u)); resumeOpen(u); })
+      .catch(() => {})
       .finally(() => setBooting(false));
   }, []);
 
@@ -117,9 +133,11 @@ function App() {
   }, [notice]);
 
   const onAuth = (u) => {
+    // bot ichida parol bilan kirildi: keyingi safar bot shu akkauntni ochadi
+    if (tgInitData && u.role === 'student') post('/me/telegram/app', { init_data: tgInitData }).catch(() => {});
     setUser(u);
     resumeOpen(u);
-    setPage(u.role === 'teacher' ? 't_home' : 'home');
+    setPage(startPage(u));
     window.scrollTo(0, 0);
   };
 
@@ -141,6 +159,7 @@ function App() {
     window.scrollTo(0, 0);
   };
 
+  const learnTopic = (t) => { setLearn(t); nav('speaking'); };
   const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
   const startExam = (body) => new Promise((resolve) => setRules({ body, resolve }));
   const refreshUser = () => call('/auth/me').then(setUser).catch(() => {});
@@ -195,7 +214,7 @@ function App() {
         <Logo sub="DTM, IELTS, Multilevel" />
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
-          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + (user.study_subject === 'Tarix' ? 'O‘zbekiston tarixi' : user.study_subject) : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
+          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + subjLabel(user.study_subject) : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
         </div>
         {NAV.map(([id, label, Icon]) => (
           <button key={id} onClick={() => nav(id)} className={'navitem ' + (page === id && !result ? 'active' : '')}>
@@ -203,13 +222,13 @@ function App() {
           </button>
         ))}
         <div className="sidebottom">
-          {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><BookOpen size={18} />Fan va o‘qituvchi</button>}
+          {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><UserCheck size={18} />O‘qituvchi va markaz</button>}
           <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
         </div>
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
-      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} />}
+      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} onChanged={refreshUser} />}
       {user.role === 'student' && (user.needs_setup || choiceOpen) && (
         <ChoiceModal user={user} onClose={() => setChoiceOpen(false)}
           onSaved={(u, msg) => { setUser(u); setChoiceOpen(false); notify(msg); }} />
@@ -225,6 +244,7 @@ function App() {
               <h2>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
             </div>
           </div>
+          {user.role === 'student' && user.study_subject && <SubjectSwitch user={user} notify={notify} onSaved={setUser} />}
           <div className="headeruser">
             {user.role === 'student' ? <BalanceChip user={user} onClick={() => nav('wallet')} /> : <><span className="live" /> Tizim faol</>}
             <div className="avatar small">{user.name[0]}</div>
@@ -239,17 +259,22 @@ function App() {
           </div>
         )}
 
+        {user.must_change_password && (
+          <div className="notice"><span>Siz admin bergan vaqtinchalik parol bilan kirdingiz. Uni o‘zingiz biladigan parolga almashtiring.</span>
+            <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
+        )}
         {result ? (
-          <ResultView result={result} onBack={() => { setResult(null); if (user.role === 'student') setPage('results'); }} />
+          <ResultView result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => { setResult(null); if (user.role === 'student') setPage('results'); }} />
         ) : (
           <>
-            {page === 'home' && <StudentHome user={user} nav={nav} onChoose={() => setChoiceOpen(true)} />}
-            {page === 'exams' && <ExamsPage startExam={startExam} user={user} nav={nav} />}
-            {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
-            {page === 'results' && <MyResults openAttempt={openAttempt} resume={openAttempt} />}
-            {page === 'writing' && <StudentWritings notify={notify} user={user} />}
+            {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
+            {page === 'home' && <StudentHome key={user.study_subject} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
+            {page === 'exams' && <ExamsPage key={user.study_subject} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
+            {page === 'results' && <MyResults key={user.study_subject} openAttempt={openAttempt} resume={openAttempt} user={user} />}
+            {page === 'writing' && <StudentWritings key={user.study_subject} notify={notify} user={user} />}
+            {page === 'speaking' && <TutorPage key={user.study_subject} notify={notify} nav={nav} start={learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}
-            {page === 'wallet' && <WalletPage key={page} notify={notify} />}
+            {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 
             {page === 't_home' && <TeacherHome nav={nav} user={user} />}
             {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
@@ -261,6 +286,7 @@ function App() {
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
             {page === 't_payments' && user.is_admin && <PaymentsAdmin user={user} notify={notify} />}
+            {page === 't_system' && user.is_admin && <SystemPage user={user} notify={notify} />}
             {page === 't_telegram' && <TelegramSettings notify={notify} />}
           </>
         )}

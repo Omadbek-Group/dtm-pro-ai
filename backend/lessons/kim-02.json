@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Atom tuzilishi",
+ "goal": "Bu darsdan keyin siz elementdagi proton, neytron va elektronlar sonini topib, elektron qavatlarini yozasiz.",
+ "steps": [
+  {
+   "say": "Atomni stadionga o‘xshating. Markazda no‘xatdek yadro, tribunalar atrofida esa elektronlar aylanadi. Atomning deyarli butun massasi shu mayda yadroda jamlangan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Atom = yadro + elektronlar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Massa deyarli hammasi **yadroda**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yadroda ikki xil zarracha bor. Proton musbat zaryadli, neytron esa zaryadsiz. Ularning massasi deyarli teng. Elektron manfiy zaryadli va juda yengil.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "p⁺ **proton** — musbat",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "n⁰ **neytron** — zaryadsiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "e⁻ **elektron** — manfiy, juda yengil",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Davriy jadvaldagi tartib raqami proton soniga teng. Neytral atomda elektronlar ham shuncha. Natriyning raqami 11, demak 11 proton va 11 elektron.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tartib raqami Z",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Z = protonlar = **elektronlar**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Na, Z = 11",
+     "uz": "11 p⁺ va 11 e⁻"
+    }
+   ]
+  },
+  {
+   "say": "Massa soni proton va neytronlar yig‘indisi. Neytronni topish uchun massa sonidan tartib raqamini ayiramiz. Natriyda 23 dan 11 ni ayirsak, 12 neytron.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Massa soni A",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "N = **A − Z**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Na: 23 − 11",
+     "uz": "12 neytron"
+    }
+   ]
+  },
+  {
+   "say": "Bir element atomlarida neytronlar soni har xil bo‘lishi mumkin. Bular izotoplar. Vodorodning uchta izotopi bor: protiy, deyteriy va tritiy. Protonlar soni esa hammasida bitta.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Izotoplar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "proton **bir xil**, neytron har xil",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "¹H, ²H, ³H",
+     "uz": "protiy, deyteriy, tritiy"
+    }
+   ]
+  },
+  {
+   "say": "Elektronlar qavatlarda joylashadi. Qavatga ko‘pi bilan ikki en kvadrat elektron sig‘adi: birinchisiga 2, ikkinchisiga 8, uchinchisiga 18. Natriyda 2, 8, 1.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Elektron qavatlar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Eng ko‘pi: **2n²** → 2, 8, 18",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Na (11)",
+     "uz": "2, 8, 1"
+    },
+    {
+     "kind": "tip",
+     "text": "Tashqi qavatda 8 tadan ortiq bo‘lmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bosh guruh elementlarida tashqi qavatdagi elektronlar soni guruh raqamiga teng, qavatlar soni esa davr raqamiga. Natriy uchinchi davr, birinchi guruh. Xlor uchun o‘zingiz tekshiring: 2, 8, 7.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qavatlar soni = **davr**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "tashqi elektronlar = **guruh** (bosh guruh)",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Cl (17): 2, 8, 7",
+     "uz": "3-davr, VII guruh"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Proton",
+   "read": "",
+   "uz": "yadrodagi musbat zarracha"
+  },
+  {
+   "word": "Neytron",
+   "read": "",
+   "uz": "yadrodagi zaryadsiz zarracha"
+  },
+  {
+   "word": "Elektron",
+   "read": "",
+   "uz": "yadro atrofidagi manfiy zarracha"
+  },
+  {
+   "word": "Tartib raqami (Z)",
+   "read": "",
+   "uz": "protonlar soni"
+  },
+  {
+   "word": "Massa soni (A)",
+   "read": "",
+   "uz": "proton va neytronlar yig‘indisi"
+  },
+  {
+   "word": "Izotop",
+   "read": "",
+   "uz": "protoni bir xil, neytroni har xil atomlar"
+  },
+  {
+   "word": "2n²",
+   "read": "",
+   "uz": "qavatdagi eng ko‘p elektronlar soni"
+  },
+  {
+   "word": "Davr",
+   "read": "",
+   "uz": "elektron qavatlar sonini bildiradi"
+  },
+  {
+   "word": "Bosh guruh raqami",
+   "read": "",
+   "uz": "tashqi elektronlar soni"
+  },
+  {
+   "word": "Deyteriy",
+   "read": "",
+   "uz": "massa soni 2 bo‘lgan vodorod"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "²⁷Al (Z = 13) atomida nechta neytron bor?",
+   "options": [
+    "13",
+    "27",
+    "14",
+    "40"
+   ],
+   "answer": 2,
+   "why": "27 − 13 = 14."
+  },
+  {
+   "q": "Neytral atomda elektronlar soni nimaga teng?",
+   "options": [
+    "Protonlar soniga",
+    "Neytronlar soniga",
+    "Massa soniga",
+    "Davr raqamiga"
+   ],
+   "answer": 0,
+   "why": "Zaryadlar tenglashishi kerak."
+  },
+  {
+   "q": "Izotoplar nimasi bilan farq qiladi?",
+   "options": [
+    "Proton soni",
+    "Elektron soni",
+    "Tartib raqami",
+    "Neytron soni"
+   ],
+   "answer": 3,
+   "why": "Protonlari bir xil, neytronlari har xil."
+  },
+  {
+   "q": "Uchinchi qavatga ko‘pi bilan nechta elektron sig‘adi?",
+   "options": [
+    "8",
+    "18",
+    "32",
+    "3"
+   ],
+   "answer": 1,
+   "why": "2 · 3² = 18."
+  },
+  {
+   "q": "Elektron tuzilishi 2, 8, 6 bo‘lgan element qaysi?",
+   "options": [
+    "Kislorod (8)",
+    "Xlor (17)",
+    "Oltingugurt (16)",
+    "Fosfor (15)"
+   ],
+   "answer": 2,
+   "why": "2 + 8 + 6 = 16, bu oltingugurt."
+  },
+  {
+   "q": "Magniy (Z = 12) nechanchi davrda joylashgan?",
+   "options": [
+    "3",
+    "2",
+    "12",
+    "1"
+   ],
+   "answer": 0,
+   "why": "2, 8, 2 — uchta qavat, 3-davr."
+  },
+  {
+   "q": "Na⁺ ionida nechta elektron bor? (Z = 11)",
+   "options": [
+    "11",
+    "12",
+    "23",
+    "10"
+   ],
+   "answer": 3,
+   "why": "Bitta elektron berilgan: 11 − 1 = 10."
+  },
+  {
+   "q": "Atom massasining asosiy qismi qayerda?",
+   "options": [
+    "Elektron qavatlarda",
+    "Yadroda",
+    "Tashqi qavatda",
+    "Elektronlar orasida"
+   ],
+   "answer": 1,
+   "why": "Proton va neytron elektrondan ancha og‘ir."
+  }
+ ]
+}

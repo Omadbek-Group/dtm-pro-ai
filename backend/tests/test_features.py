@@ -131,8 +131,8 @@ def test_import_docx_highlight_and_save(client, T):
 def test_each_student_gets_own_variant(client, main):
     heads = []
     for n in ("ali_v", "vali_v"):
-        client.post("/api/auth/register", json={"name": n, "username": n, "password": "secret1"})
-        heads.append(login(client, n, "secret1"))
+        client.post("/api/auth/register", json={"name": n, "username": n, "password": "secret123"})
+        heads.append(login(client, n, "secret123"))
     atts = [client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=h).json()
             for h in heads]
     assert atts[0]["variant_code"] and all(a["variant_code"].startswith("V-") for a in atts)
@@ -217,8 +217,8 @@ def test_mock_rasch_ranking(client, main, T, monkeypatch):
     attempts = []
     for k, right in enumerate((30, 20, 10)):
         u = f"rasch_{k}"
-        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret1"})
-        h = login(client, u, "secret1")
+        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret123"})
+        h = login(client, u, "secret123")
         assert client.post(f"/api/mocks/{m['id']}/register", headers=h).status_code == 200
         a = client.post("/api/attempts/start", json={"mock_id": m["id"]}, headers=h).json()
         key = answer_key(main, a)
@@ -265,8 +265,8 @@ def test_hidden_result_shows_estimate_and_rasch_reset(client, main, T, monkeypat
     heads = []
     for k in range(6):
         u = f"taxmin_{k}"
-        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret1"})
-        h = login(client, u, "secret1")
+        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret123"})
+        h = login(client, u, "secret123")
         client.post(f"/api/mocks/{m['id']}/register", headers=h)
         a = client.post("/api/attempts/start", json={"mock_id": m["id"]}, headers=h).json()
         key = answer_key(main, a)
@@ -363,8 +363,8 @@ def test_hard_questions_weigh_more(client, main):
     heads = []
     for k in range(6):
         u = f"vazn_{k}"
-        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret1"})
-        heads.append(login(client, u, "secret1"))
+        client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret123"})
+        heads.append(login(client, u, "secret123"))
     with main.db() as c:  # bitta savolni "qiyin" (1/6 topgan), boshqasini "oson" (6/6 topgan) qilamiz
         qs = [r[0] for r in c.execute("SELECT id FROM questions WHERE subject='Kimyo' ORDER BY id LIMIT 2")]
         c.execute("INSERT INTO question_stats(qid,n,ok) VALUES(?,6,1),(?,6,6)", (qs[0], qs[1]))

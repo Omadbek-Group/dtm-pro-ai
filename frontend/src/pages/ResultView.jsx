@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
 import { Badge, Bar, fmtDate, levelTone, RichText, ml75 } from '../ui';
 import { AutoEstimate, IeltsBands } from './English';
+import { TopicChips } from './Student';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
@@ -10,7 +11,14 @@ const LEVEL_NOTE = {
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
 
-export default function ResultView({ result, onBack }) {
+/* Eng ko‘p xato qilingan mavzular */
+function weakTopics(blocks) {
+  const wrong = blocks.filter((b) => !b.section).flatMap((b) => b.questions.filter((q) => !q.is_correct && q.topic).map((q) => `${b.subject}|${q.topic}`));
+  return [...new Set(wrong)].map((k) => ({ subject: k.split('|')[0], topic: k.slice(k.indexOf('|') + 1), wrong: wrong.filter((x) => x === k).length }))
+    .sort((a, b) => b.wrong - a.wrong).slice(0, 6);
+}
+
+export default function ResultView({ result, onBack, onLearn }) {
   const [filter, setFilter] = useState('all');
 
   if (result.status === 'in_progress') {
@@ -43,6 +51,7 @@ export default function ResultView({ result, onBack }) {
   const all = result.blocks.flatMap((b) => b.questions.map((q) => ({ ...q, blockName: b.name })));
   const shown = all.filter((q) => filter === 'all' || (filter === 'wrong' ? !q.is_correct : q.is_correct));
   const num = (n) => String(n).replace('.', ',');
+  const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
     <div className="resultpage">
@@ -92,6 +101,14 @@ export default function ResultView({ result, onBack }) {
       )}
 
       {result.kind === 'ielts' && <IeltsBands breakdown={result.breakdown} overall={result.score} />}
+
+      {weak.length > 0 && (
+        <div className="panel noprint">
+          <h3>Xatolarni AI ustoz bilan tuzating</h3>
+          <p className="muted">Mavzuni bosing, ustoz uni doskada tushuntiradi.</p>
+          <TopicChips topics={weak} onPick={onLearn} />
+        </div>
+      )}
 
       <div className="panel">
         <h3>Bo‘limlar bo‘yicha natija</h3>

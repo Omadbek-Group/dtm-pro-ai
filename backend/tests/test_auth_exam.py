@@ -6,18 +6,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
 
 
-def reg(client, username, password="parol123", name="Yangi O‘quvchi"):
+def reg(client, username, password="parol2026", name="Yangi O‘quvchi"):
     return client.post("/api/auth/register", json={"name": name, "username": username, "password": password})
 
 
 def test_register_with_email_phone_and_clear_errors(client):
     r = reg(client, "Ali.Valiyev@Gmail.com")
     assert r.status_code == 200, r.text and r.json()["user"]["username"] == "ali.valiyev@gmail.com"
-    login(client, "ali.valiyev@gmail.com", "parol123")
-    login(client, "  ALI.VALIYEV@gmail.com ", "parol123")
+    login(client, "ali.valiyev@gmail.com", "parol2026")
+    login(client, "  ALI.VALIYEV@gmail.com ", "parol2026")
     r = reg(client, "+998 (90) 123-45-67")
     assert r.status_code == 200 and r.json()["user"]["username"] == "998901234567"
-    login(client, "+998901234567", "parol123")                     # telefon har xil yozilsa ham kiradi
+    login(client, "+998901234567", "parol2026")                     # telefon har xil yozilsa ham kiradi
     bad = reg(client, "ali valiyev")
     assert bad.status_code == 422 and "bo‘sh joy" in bad.json()["detail"]
     short = reg(client, "al", "123", "A")

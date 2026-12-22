@@ -130,7 +130,8 @@ def test_free_writing_with_files_and_auto_estimate(client, main, S, T):
     assert r.json()["auto"]["score"] > 50 and "Taxminiy ball" in r.json()["message"]
     mine = client.get("/api/writings", headers=S).json()[0]
     assert "university" in mine["body"] and len(mine["files"]) == 1 and mine["auto"]["band"] > 0
-    assert client.get("/api/media/" + mine["files"][0]).status_code == 200
+    assert client.get("/api/media/" + mine["files"][0]).status_code == 403     # ochiq havola bilan ko‘rinmaydi
+    assert client.get(mine["file_urls"][0]).status_code == 200
     # faqat rasm — taxmin yo‘q, o‘qituvchi tekshiradi
     r2 = client.post("/api/writings", json={"subject": "Ona tili", "title": "Insho", "files": files[1:]}, headers=S).json()
     assert r2["auto"] is None and "o‘qituvchi" in r2["message"]
@@ -142,8 +143,8 @@ def test_free_writing_with_files_and_auto_estimate(client, main, S, T):
 
 def test_subject_teacher_sees_only_own_students(client, main, S, T):
     K = teacher(client, T, "kim2", "Kimyo")
-    client.post("/api/auth/register", json={"name": "Boshqa O‘quvchi", "username": "boshqa", "password": "parol123"})
-    S2 = login(client, "boshqa", "parol123")
+    client.post("/api/auth/register", json={"name": "Boshqa O‘quvchi", "username": "boshqa", "password": "parol2026"})
+    S2 = login(client, "boshqa", "parol2026")
     a = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=S).json()
     client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S)
     b = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Biologiya"}, headers=S2).json()

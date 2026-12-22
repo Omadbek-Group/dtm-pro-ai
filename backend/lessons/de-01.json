@@ -1,0 +1,295 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Hallo! Salomlashish va tanishtirish",
+ "goal": "Bu darsdan keyin siz nemischa salomlashib, ismingizni aytasiz va so‘raysiz.",
+ "steps": [
+  {
+   "say": "Berlindagi kichkina novvoyxonaga kirdingiz. Sotuvchi jilmayib, Guten Morgen deydi. Bu xayrli tong. Endi siz ham javob berishni o‘rganasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Salomlashish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Guten **Morgen**!",
+     "uz": "Xayrli tong!"
+    },
+    {
+     "kind": "example",
+     "text": "Guten **Tag**!",
+     "uz": "Xayrli kun!"
+    },
+    {
+     "kind": "example",
+     "text": "Guten **Abend**!",
+     "uz": "Xayrli kech!"
+    }
+   ]
+  },
+  {
+   "say": "Do‘stlar orasida oddiyroq: Hallo! Xayrlashganda esa Tschüs deymiz. Rasmiy joyda, masalan bankda, Auf Wiedersehen, ya’ni ko‘rishguncha.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Hallo!**",
+     "uz": "Salom!"
+    },
+    {
+     "kind": "example",
+     "text": "**Tschüs!**",
+     "uz": "Xayr!"
+    },
+    {
+     "kind": "example",
+     "text": "Auf Wiedersehen!",
+     "uz": "Ko‘rishguncha! (rasmiy)"
+    }
+   ]
+  },
+  {
+   "say": "Ismni aytamiz: Ich heiße Malika. Ich men degani, heiße esa atalaman. Ya’ni mening ismim Malika. Heiße so‘zidagi g‘alati harf ß, u oddiy s kabi o‘qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni aytish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich **heiße** Malika.",
+     "uz": "Mening ismim Malika."
+    },
+    {
+     "kind": "tip",
+     "text": "ß = cho‘zilmagan, aniq «ss»",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yana bir yo‘li: Ich bin Malika, men Malikaman. Yoki Mein Name ist Malika, mening ismim Malika. Uchalasi ham to‘g‘ri.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Ich **bin** Malika.",
+     "uz": "Men Malikaman."
+    },
+    {
+     "kind": "example",
+     "text": "Mein Name **ist** Malika.",
+     "uz": "Mening ismim Malika."
+    }
+   ]
+  },
+  {
+   "say": "Nemislarda ham o‘zbekchadagi kabi sen va siz bor. Du sen, Sie siz. Do‘stga: Wie heißt du? Notanish kattaga: Wie heißen Sie? Wie qanday degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "du = sen, Sie = siz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Wie heißt **du**?",
+     "uz": "Isming nima?"
+    },
+    {
+     "kind": "example",
+     "text": "Wie heißen **Sie**?",
+     "uz": "Ismingiz nima?"
+    },
+    {
+     "kind": "tip",
+     "text": "Siz ma’nosidagi Sie doim katta harf bilan",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Tanishganda Freut mich deymiz, tanishganimdan xursandman. Va savolni qaytarish uchun: Und du? Senchi? Rasmiy holatda: Und Sie? Sizchi?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Freut mich!**",
+     "uz": "Tanishganimdan xursandman!"
+    },
+    {
+     "kind": "example",
+     "text": "Und du? / Und Sie?",
+     "uz": "Senchi? / Sizchi?"
+    }
+   ]
+  },
+  {
+   "say": "Hammasini birlashtiramiz. Hallo! Wie heißt du? Ich heiße Malika. Und du? Ich bin Thomas. Freut mich! Endi shu suhbatni o‘z ismingiz bilan takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Hallo! Wie heißt du?",
+     "uz": "Salom! Isming nima?"
+    },
+    {
+     "kind": "example",
+     "text": "Ich heiße Malika. **Und du?**",
+     "uz": "Ismim Malika. Senchi?"
+    },
+    {
+     "kind": "example",
+     "text": "Ich bin Thomas. Freut mich!",
+     "uz": "Men Tomasman. Xursandman!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Hallo",
+   "read": "hallo",
+   "uz": "salom"
+  },
+  {
+   "word": "Guten Tag",
+   "read": "guten taak",
+   "uz": "xayrli kun"
+  },
+  {
+   "word": "Tschüs",
+   "read": "chyuus",
+   "uz": "xayr"
+  },
+  {
+   "word": "ich",
+   "read": "ix (yumshoq x)",
+   "uz": "men"
+  },
+  {
+   "word": "du",
+   "read": "duu",
+   "uz": "sen"
+  },
+  {
+   "word": "Sie",
+   "read": "zii",
+   "uz": "siz"
+  },
+  {
+   "word": "heißen",
+   "read": "haysen",
+   "uz": "ismi bo‘lmoq, atalmoq"
+  },
+  {
+   "word": "wie",
+   "read": "vii",
+   "uz": "qanday"
+  },
+  {
+   "word": "und",
+   "read": "unt",
+   "uz": "va"
+  },
+  {
+   "word": "der Name",
+   "read": "naame",
+   "uz": "ism"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Ertalab novvoyxonada nima deysiz?",
+   "options": [
+    "Guten Abend!",
+    "Tschüs!",
+    "Guten Morgen!",
+    "Und du?"
+   ],
+   "answer": 2,
+   "why": "Morgen tong degani."
+  },
+  {
+   "q": "«Mening ismim Malika» qaysi?",
+   "options": [
+    "Ich heiße Malika.",
+    "Du heißt Malika.",
+    "Wie heißt Malika?",
+    "Ich Malika heiße Name."
+   ],
+   "answer": 0,
+   "why": "Ich heiße mening ismim degani."
+  },
+  {
+   "q": "Notanish katta kishidan ismini so‘raysiz:",
+   "options": [
+    "Wie heißt du?",
+    "Und du?",
+    "Ich heiße Sie?",
+    "Wie heißen Sie?"
+   ],
+   "answer": 3,
+   "why": "Hurmat bilan Sie ishlatiladi."
+  },
+  {
+   "q": "Do‘stingiz bilan xayrlashyapsiz:",
+   "options": [
+    "Guten Tag!",
+    "Tschüs!",
+    "Hallo!",
+    "Freut mich!"
+   ],
+   "answer": 1,
+   "why": "Tschüs do‘stona xayrlashuv."
+  },
+  {
+   "q": "ß harfi qanday o‘qiladi?",
+   "options": [
+    "b kabi",
+    "sh kabi",
+    "s kabi",
+    "z kabi"
+   ],
+   "answer": 2,
+   "why": "ß aniq, jarangsiz s beradi."
+  },
+  {
+   "q": "«Du» nimani bildiradi?",
+   "options": [
+    "siz (rasmiy)",
+    "men",
+    "u",
+    "sen"
+   ],
+   "answer": 3,
+   "why": "Du sen, Sie esa siz."
+  },
+  {
+   "q": "Ich ___ Thomas.",
+   "options": [
+    "heißt",
+    "bin",
+    "bist",
+    "heißen"
+   ],
+   "answer": 1,
+   "why": "Ich bilan bin yoki heiße keladi."
+  },
+  {
+   "q": "«Freut mich!» qachon aytiladi?",
+   "options": [
+    "Tanishganda",
+    "Uxlashdan oldin",
+    "Xayrlashganda",
+    "Kechirim so‘raganda"
+   ],
+   "answer": 0,
+   "why": "Tanishganimdan xursandman degani."
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Brain, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, SlidersHorizontal, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark,
+  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Play, Check, Globe2, Paperclip, X,
+  Building2, BookOpen, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -10,7 +10,7 @@ const SUBJECT_ICON = {
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, AnswerSheet } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75 } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -26,7 +26,7 @@ export function PairSelect({ pairs, value, onChange }) {
 }
 
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
-const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
+export const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
 
 /* O‘quvchi: o‘quv markazi → fan → o‘qituvchi tanlovi */
 export function ChoiceModal({ user, onSaved, onClose }) {
@@ -92,18 +92,39 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   );
 }
 
-/* «Mening fanim» / «Hammasi» filtri */
-function SubjectFilter({ user, all, setAll }) {
-  if (!user?.study_subject) return null;
+/* Butun sayt shu fanga moslashadi */
+export function SubjectSwitch({ user, onSaved, notify }) {
+  const [d] = useLoad(() => call('/choices'));
+  const [busy, setBusy] = useState(false);
+  const change = async (e) => {
+    setBusy(true);
+    try { onSaved(await put('/me/subject', { subject: e.target.value })); } catch (er) { notify(er.message, true); }
+    setBusy(false);
+  };
   return (
-    <div className="subjfilter">
-      <SlidersHorizontal size={15} />
-      <button className={!all ? 'on' : ''} onClick={() => setAll(false)}>{subjLabel(user.study_subject)} bo‘yicha</button>
-      <button className={all ? 'on' : ''} onClick={() => setAll(true)}>Hammasi</button>
+    <label className="subjswitch">
+      <BookOpen size={17} /><span>Fanim</span>
+      <select value={user.study_subject} disabled={busy || !d} onChange={change}>
+        {(d?.subjects || [{ value: user.study_subject, label: subjLabel(user.study_subject) }]).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+      </select>
+    </label>
+  );
+}
+
+/* Mavzu tugmalari: bosilsa AI ustoz shu mavzuni doskada tushuntiradi */
+export function TopicChips({ topics, disabled, onPick }) {
+  return (
+    <div className="topics">
+      {topics.map((t) => (
+        <button key={`${t.subject}-${t.topic}`} className={t.wrong ? 'bad' : ''} disabled={disabled} onClick={() => onPick(t)}>
+          {t.topic}{t.wrong > 0 && <small>{t.wrong} ta xato</small>}
+        </button>
+      ))}
     </div>
   );
 }
-const mockMatches = (m, subj) => !subj || (m.subjects || []).includes(subj);
+
+const mockMatches = (m, subj) => m.registered || (m.subjects || []).includes(subj); // yozilgan mocki fan almashsa ham ko‘rinib tursin
 
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
@@ -114,44 +135,49 @@ export function useLoad(fn, deps = []) {
   return [data, reload, err];
 }
 
-export function StudentHome({ user, nav, onChoose }) {
+export function StudentHome({ user, nav, onChoose, onLearn }) {
+  const subj = user.study_subject;
   const [sum] = useLoad(() => call('/me/summary'));
   const [mocks] = useLoad(() => call('/mocks'));
-  const [rasch] = useLoad(() => call('/rasch/me'));
-  const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user.study_subject)).slice(0, 3);
+  const [tutor] = useLoad(() => call('/lessons'));
+  const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, subj)).slice(0, 3);
+  const next = tutor?.lessons.find((l) => l.open && (l.percent ?? 0) < tutor.pass_percent);
 
   return (
     <>
-      <section className="hero">
-        <div>
-          <h1>Bugun bir qadam oldinga</h1>
-          <p>{user.study_subject
-            ? `${subjLabel(user.study_subject)} bo‘yicha imtihonlar va mocklar siz uchun tanlab ko‘rsatiladi. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.`
-            : 'DTM mock, IELTS, Multilevel yoki fan mockini tanlang. Amaliy rejimda natija darhol, rejalashtirilgan mockda — e’lon qilingan kuni.'}</p>
-          <button className="lightbtn" onClick={() => nav('exams')}>Imtihon tanlash</button>
-        </div>
-        <div className="heroart">
-          <AnswerSheet rows={6} cols={2} filled={9} mini animate={false} />
-        </div>
-      </section>
-
-      <div className="mysetup">
-        <div><BookOpen size={18} /><span>Fanim</span><b>{user.study_subject ? subjLabel(user.study_subject) : 'tanlanmagan'}</b></div>
-        <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || '—'}</b></div>
-        <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || '—'}</b></div>
-        <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
+      <div className="duo">
+        <section className="duotest">
+          <ClipboardList size={30} />
+          <h3>DTM test</h3>
+          <p>{subjLabel(subj)} bo‘yicha test yeching. Natija va xatolar tahlili darrov chiqadi.</p>
+          <button className="lightbtn" onClick={() => nav('exams')}>Test tanlash</button>
+        </section>
+        <section className="duoai">
+          <GraduationCap size={30} />
+          <h3>AI ustoz</h3>
+          <p>{tutor && !tutor.enabled ? 'Ustoz tez orada ishga tushadi.'
+            : next ? `Keyingi dars: ${next.title}` : `${subjLabel(subj)} bo‘yicha istalgan mavzuni doskada tushuntiradi.`}</p>
+          <button className="primary" onClick={() => nav('speaking')}>O‘rganish</button>
+        </section>
       </div>
 
-      <div className="stats">
-        <Stat icon={ClipboardList} label="Topshirilgan imtihonlar" value={sum?.attempts ?? '…'} />
+      {tutor?.enabled && tutor.weak.length > 0 && (
+        <div className="panel">
+          <h3>Testda xato qilgan mavzularingiz</h3>
+          <p className="muted">Mavzuni bosing, AI ustoz uni boshidan tushuntiradi.</p>
+          <TopicChips topics={tutor.weak.map((t) => ({ ...t, subject: subj }))} onPick={onLearn} />
+        </div>
+      )}
+
+      <div className="stats three">
+        <Stat icon={ClipboardList} label={`${subjLabel(subj)}: topshirilgan testlar`} value={sum?.attempts ?? '…'} />
         <Stat icon={Target} tone="green" label="O‘rtacha natija" value={sum?.average != null ? sum.average + '%' : '—'} />
-        <Stat icon={Hourglass} tone="amber" label="Natija kutilmoqda" value={sum?.awaiting_results ?? '…'} hint="rejalashtirilgan mocklar" />
-        <Stat icon={PenLine} tone="orange" label="Tekshiruvdagi yozma ishlar" value={sum?.pending_writings ?? '…'} />
+        <Stat icon={Hourglass} tone="amber" label="Natija kutilmoqda" value={sum?.awaiting_results ?? '…'} />
       </div>
 
       <div className="twocol">
         <div className="panel">
-          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('mocks')}>Barchasi</button></div>
+          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('exams')}>Barchasi</button></div>
           {open.length ? open.map((m) => (
             <div className="minirow" key={m.id}>
               <div>
@@ -173,22 +199,21 @@ export function StudentHome({ user, nav, onChoose }) {
                 </div>
               ))}
             </div>
-          ) : <Empty>Birinchi imtihonni topshiring — natijalar shu yerda grafikda ko‘rinadi.</Empty>}
+          ) : <Empty>Birinchi testni yeching, natijalar shu yerda grafikda ko‘rinadi.</Empty>}
         </div>
       </div>
 
-      <div className="info">
-        <div>
-          <h3>Rasch modeli bo‘yicha ball</h3>
-          <p>{rasch?.available ? `Oxirgi imtihon (${rasch.attempt_title}): ${String(rasch.ball).replace('.', ',')} / 75 ball — ${rasch.grade} (θ = ${rasch.theta}). ${rasch.note}` : rasch?.message || 'Ma’lumot yig‘ilmoqda…'}</p>
-        </div>
-        <Brain size={34} />
+      <div className="mysetup">
+        <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || 'tanlanmagan'}</b></div>
+        <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || '—'}</b></div>
+        <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
       </div>
     </>
   );
 }
 
-export function ExamsPage({ startExam, user, nav }) {
+export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
+  const subj = user.study_subject;
   const [f] = useLoad(() => call('/formats'));
   const [w, reloadW] = useLoad(() => call('/wallet'));
   // narx yorlig‘i: bepul / bepul sinov / X so‘m
@@ -201,90 +226,93 @@ export function ExamsPage({ startExam, user, nav }) {
     if (w.free_left > 0) return { label: 'bepul sinov', price: 0, free: true };
     return { label: fmtMoney(price), price, short: w.balance < price };
   };
-  const btn = (key, kind, part) => {
-    const c = cost(kind, part);
-    return <>{busy === key ? 'Tayyorlanmoqda…' : 'Boshlash'}{c && busy !== key && <small className={'btnprice' + (c.short ? ' short' : '')}> · {c.label}</small>}</>;
-  };
-  const [pair, setPair] = useState('Kimyo|Biologiya');
-  const [all, setAll] = useState(false);
-  const subj = all ? '' : (user?.study_subject || '');
-  useEffect(() => {
-    if (!f || !user?.study_subject) return;
-    const s = user.study_subject;
-    const best = f.dtm.pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === s)
-      || f.dtm.pairs.find((p) => p.available && p.value.split('|').includes(s));
-    if (best) setPair(best.value);
-  }, [f, user?.study_subject]);
-  const [dtmPart, setDtmPart] = useState('full');
-  const [dtmSubj, setDtmSubj] = useState('');
+  const [pick, setPick] = useState('');
   const [module, setModule] = useState('academic');
   const [ieltsPart, setIeltsPart] = useState('full');
   const [cefrPart, setCefrPart] = useState('full');
   const [busy, setBusy] = useState('');
   const go = async (body, key) => { setBusy(key); await startExam({ ...body, cost: cost(body.kind, body.part) }); setBusy(''); reloadW(); };
+  const start = (key, body, disabled = false) => {
+    const c = cost(body.kind, body.part);
+    return (
+      <button className="primary" disabled={!!busy || disabled} onClick={() => go(body, key)}>
+        <Play size={15} /> {busy === key ? 'Tayyorlanmoqda…' : 'Boshlash'}{c && busy !== key && <small className={'btnprice' + (c.short ? ' short' : '')}> · {c.label}</small>}
+      </button>
+    );
+  };
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
-  const isEng = !subj || subj === 'Ingliz tili';
-  const showDtm = !subj || MANDATORY.includes(subj) || f.dtm.pairs.some((p) => p.value.split('|').includes(subj));
-  const subjMocks = f.subject.subjects.filter((s) => !subj || s.value === subj);
+  const isEng = subj === 'Ingliz tili';
+  const part = (v) => f.dtm.parts.find((x) => x.value === v);
+  const size = (p) => `${p.questions} savol · ${p.duration >= 120 ? p.duration / 60 + ' soat' : p.duration + ' daqiqa'} · maksimal ${String(p.max_score).replace('.', ',')} ball`;
+  const single = f.dtm.single_subjects.some((s) => s.value === subj);
+  // to‘liq DTM: tanlangan fan qatnashgan yo‘nalishlar; majburiy fan har qanday yo‘nalishda bor
+  const mine = f.dtm.pairs.filter((p) => p.value.split('|').includes(subj));
+  const pairs = mine.some((p) => p.available) ? mine : MANDATORY.includes(subj) ? f.dtm.pairs : [];
+  const pair = pick || (pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
+  const cert = f.subject.subjects.find((s) => s.value === subj);
+  const [Ic, tone] = SUBJECT_ICON[subj] || [ClipboardList, 'purple'];
   return (
     <>
-      <SubjectFilter user={user} all={all} setAll={setAll} />
-      {w && w.practice_paid ? (
+      {w?.practice_paid && (
         <div className="walletstrip">
           <span><Wallet size={16} /> Hamyon: <b>{Number(w.balance).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m</b></span>
           {w.free_left > 0 && <span className="freechip"><Gift size={14} /> {w.free_left} ta bepul sinov</span>}
-          <span className="muted">Har bir imtihon narxi boshlanganda hamyondan yechiladi. Natija va xatolar tahlili darhol ko‘rinadi.</span>
-          <button className="primary sm" onClick={() => nav?.('wallet')}>Hamyonni to‘ldirish</button>
+          <span className="muted">Test narxi boshlanganda hamyondan yechiladi.</span>
+          <button className="primary sm" onClick={() => nav('wallet')}>Hamyonni to‘ldirish</button>
         </div>
-      ) : <p className="muted">Amaliy rejim — natija va xatolar tahlili darhol ko‘rinadi. Rejalashtirilgan (reytingli) mocklar “Mock imtihonlar” bo‘limida.</p>}
-      {subj && !isEng && !subjMocks.length && (
-        <div className="info slim"><div><b>{subjLabel(subj)} bo‘yicha alohida fan mocki hali tayyor emas</b><p>Hozircha DTM mockda shu fan qatnashgan yo‘nalishni tanlang. O‘qituvchingiz savollarni yuklashi bilan fan mocki shu yerda paydo bo‘ladi.</p></div></div>
       )}
       <div className="examgrid">
-        {showDtm && <div className="examcard wide2">
-          <div className="featureicon purple"><ClipboardList /></div>
-          <div className="ecbody">
-            <h3>DTM test</h3>
-            {(() => {
-              const parts = f.dtm.parts || [{ value: 'full', label: 'To‘liq DTM', questions: f.dtm.questions, duration: f.dtm.duration, max_score: f.dtm.max_score }];
-              const cur = parts.find((x) => x.value === dtmPart) || parts[0];
-              const singles = f.dtm.single_subjects || [];
-              const one = dtmSubj || (singles.find((x) => x.value === subj) || singles[0])?.value || '';
-              return <>
-                <div className="partpick">
-                  {parts.map((x) => <button type="button" key={x.value} className={dtmPart === x.value ? 'on' : ''} onClick={() => setDtmPart(x.value)}>{x.label}</button>)}
-                </div>
-                <p>{cur.questions} savol · {cur.duration >= 120 ? cur.duration / 60 + ' soat' : cur.duration + ' daqiqa'} · maksimal {cur.max_score} ball</p>
-                {dtmPart === 'full' && <>
-                  <div className="blockchips">
-                    {f.dtm.blocks.map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
-                  </div>
-                  <label className="inline">Yo‘nalish (1-fan + 2-fan):
-                    <PairSelect pairs={f.dtm.pairs} value={pair} onChange={setPair} />
-                  </label>
-                  <small className="muted">Yo‘nalishni tanlang — imtihon shu yo‘nalishning ikki mutaxassislik fani bo‘yicha tuziladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa fan juftliklari»dan tanlang.</small>
-                </>}
-                {dtmPart === 'majburiy' && <div className="blockchips">
-                  {f.dtm.blocks.slice(0, 3).map((b) => <span key={b.name}>{b.name}: {b.count} × {String(b.weight).replace('.', ',')}</span>)}
-                </div>}
-                {dtmPart === 'fan' && <label className="inline">Fan:
-                  <select value={one} onChange={(e) => setDtmSubj(e.target.value)}>
-                    {singles.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
-                  </select>
-                </label>}
-                {dtmPart === 'fan' && <small className="muted">Tanlangan fandan DTM uslubidagi 30 ta savol, har biri 3,1 ball.</small>}
-              </>;
-            })()}
+        {single ? (
+          <div className="examcard wide2 lead">
+            <div className={'featureicon ' + tone}><Ic /></div>
+            <div className="ecbody">
+              <h3>{subjLabel(subj)} testi</h3>
+              <p>{size(part('fan'))}</p>
+            </div>
+            {start('fan', { kind: 'dtm', part: 'fan', subject: subj })}
           </div>
-          <button className="primary" disabled={!!busy || (dtmPart === 'fan' && !(f.dtm.single_subjects || []).length)}
-            onClick={() => go(dtmPart === 'full' ? { kind: 'dtm', pair, part: 'full' }
-              : dtmPart === 'majburiy' ? { kind: 'dtm', part: 'majburiy' }
-              : { kind: 'dtm', part: 'fan', subject: dtmSubj || ((f.dtm.single_subjects || []).find((x) => x.value === subj) || (f.dtm.single_subjects || [])[0])?.value }, 'dtm')}>
-            <Play size={15} /> {btn('dtm', 'dtm', dtmPart)}</button>
-        </div>}
+        ) : (
+          <div className="info slim wide2"><div><b>{subjLabel(subj)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
+        )}
 
-        {f.ielts && isEng && (
+        {pair && (
+          <div className="examcard">
+            <div className="featureicon purple"><ClipboardList /></div>
+            <div className="ecbody">
+              <h3>To‘liq DTM</h3>
+              <p>{size(part('full'))}</p>
+              <label className="inline">Yo‘nalish:
+                <PairSelect pairs={pairs} value={pair} onChange={setPick} />
+              </label>
+            </div>
+            {start('full', { kind: 'dtm', pair, part: 'full' })}
+          </div>
+        )}
+
+        <div className="examcard">
+          <div className="featureicon teal"><BookOpen /></div>
+          <div className="ecbody">
+            <h3>Majburiy fanlar</h3>
+            <p>{size(part('majburiy'))}</p>
+            <div className="levels">{MANDATORY.map((m) => <span key={m}>{subjLabel(m)}</span>)}</div>
+          </div>
+          {start('majburiy', { kind: 'dtm', part: 'majburiy' })}
+        </div>
+
+        {cert && (
+          <div className="examcard">
+            <div className={'featureicon ' + tone}><Trophy /></div>
+            <div className="ecbody">
+              <h3>{cert.label}: milliy sertifikat</h3>
+              <p>{f.subject.questions} savol · {f.subject.duration} daqiqa</p>
+              <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
+            </div>
+            {start('cert', { kind: 'subject', subject: subj }, !cert.available)}
+          </div>
+        )}
+
+        {isEng && f.ielts && (
           <div className="examcard">
             <div className="featureicon purple"><Globe2 /></div>
             <div className="ecbody">
@@ -297,35 +325,34 @@ export function ExamsPage({ startExam, user, nav }) {
                   {f.ielts.modules.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
                 </select>
               </label>
-              <div className="levels">{f.ielts.sections.map((l) => <span key={l}>{l}</span>)}<span>Band 0–9</span></div>
             </div>
-            <button className="primary" disabled={!!busy || (ieltsPart === 'full' && !f.ielts.available)} onClick={() => go({ kind: 'ielts', subject: module, part: ieltsPart }, 'ielts')}><Play size={15} /> {btn('ielts', 'ielts', ieltsPart)}</button>
+            {start('ielts', { kind: 'ielts', subject: module, part: ieltsPart }, ieltsPart === 'full' && !f.ielts.available)}
           </div>
         )}
 
-        {isEng && <div className="examcard">
-          <div className="featureicon teal"><Languages /></div>
-          <div className="ecbody">
-            <h3>Multilevel · Ingliz tili</h3>
-            <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Writing']).join(' · ')} · ${f.cefr.duration} daqiqa · 75 ballik shkala` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
-            <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
-            <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
-          </div>
-          <button className="primary" disabled={!!busy || (cefrPart !== 'writing' && !f.cefr.available)} onClick={() => go({ kind: 'cefr', part: cefrPart }, 'cefr')}><Play size={15} /> {btn('cefr', 'cefr', cefrPart)}</button>
-        </div>}
-
-        {subjMocks.map((s) => (
-          <div className="examcard" key={s.value}>
-            {(() => { const [Ic, tone] = SUBJECT_ICON[s.value] || [ClipboardList, 'purple']; return <div className={'featureicon ' + tone}><Ic /></div>; })()}
+        {isEng && (
+          <div className="examcard">
+            <div className="featureicon teal"><Languages /></div>
             <div className="ecbody">
-              <h3>{s.label} fan mocki</h3>
-              <p>{f.subject.questions} savol · {f.subject.duration} daqiqa · Milliy sertifikat uslubi</p>
-              <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
+              <h3>Multilevel</h3>
+              <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Writing']).join(' · ')} · ${f.cefr.duration} daqiqa · 75 ballik shkala` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
+              <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
+              <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
             </div>
-            <button className="primary" disabled={!!busy || !s.available} onClick={() => go({ kind: 'subject', subject: s.value }, s.value)}><Play size={15} /> {btn(s.value, 'subject')}</button>
+            {start('cefr', { kind: 'cefr', part: cefrPart }, cefrPart !== 'writing' && !f.cefr.available)}
           </div>
-        ))}
+        )}
+
+        <div className="examcard">
+          <div className="featureicon orange"><PenLine /></div>
+          <div className="ecbody">
+            <h3>Yozma ish</h3>
+            <p>{isEng ? 'Writing mashqi, insho va esselar.' : 'Insho, esse yoki masala yechimi.'} Taxminiy baho darrov chiqadi, keyin o‘qituvchi tekshiradi.</p>
+          </div>
+          <button className="ghost" onClick={() => nav('writing')}>Ochish</button>
+        </div>
       </div>
+      <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
   );
 }
@@ -366,10 +393,9 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
   );
 }
 
-export function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
+function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
   const [mocks, reload] = useLoad(() => call('/mocks'));
   const [rank, setRank] = useState(null);
-  const [all, setAll] = useState(false);
   const register = async (m) => {
     try { notify((await post(`/mocks/${m.id}/register`)).message); reload(); } catch (e) { notify(e.message, true); }
   };
@@ -377,14 +403,15 @@ export function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
     if (!window.confirm(`«${m.title}» uchun hamyondan ${fmtMoney(m.price)} yechilsinmi?`)) return;
     try { notify((await post(`/mocks/${m.id}/pay`)).message); reload(); } catch (e) { notify(e.message, true); if (e.status === 402) nav?.('wallet'); }
   };
-  if (!mocks) return <p className="muted">Yuklanmoqda…</p>;
+  if (!mocks) return null;
+  const shown = mocks.filter((m) => mockMatches(m, user.study_subject));
   return (
-    <>
-      <SubjectFilter user={user} all={all} setAll={setAll} />
+    <section className="mocksec">
+      <h3>Rejalashtirilgan mocklar</h3>
       <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
-      {!mocks.some((m) => all || mockMatches(m, user?.study_subject)) && <Empty>Faningiz bo‘yicha rejalashtirilgan mock hozircha yo‘q. «Hammasi» tugmasi bilan barcha mocklarni ko‘ring.</Empty>}
+      {!shown.length && <Empty>{subjLabel(user.study_subject)} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
       <div className="mocklist">
-        {mocks.filter((m) => all || mockMatches(m, user?.study_subject)).map((m) => {
+        {shown.map((m) => {
           const done = m.attempt?.status === 'submitted';
           const inprog = m.attempt?.status === 'in_progress';
           return (
@@ -428,17 +455,24 @@ export function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
         })}
       </div>
       {rank && <RankingModal mockId={rank} onClose={() => setRank(null)} />}
-    </>
+    </section>
   );
 }
 
-export function MyResults({ openAttempt, resume }) {
-  const [rows] = useLoad(() => call('/me/attempts'));
+export function MyResults({ openAttempt, resume, user }) {
+  const [every] = useLoad(() => call('/me/attempts'));
+  const [all, setAll] = useState(false);
+  const mine = every?.filter((r) => r.subjects.includes(user.study_subject));
+  const rows = all ? every : mine;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
-  if (!rows.length) return <Empty>Hali imtihon topshirmagansiz.</Empty>;
   return (
     <div className="panel">
-      <div className="tablewrap">
+      <div className="panelhead">
+        <h3>{all ? 'Hamma fanlar' : subjLabel(user.study_subject)}</h3>
+        {every.length > mine.length && <button className="link" onClick={() => setAll(!all)}>{all ? 'Faqat fanim bo‘yicha' : `Boshqa fanlardan yana ${every.length - mine.length} ta`}</button>}
+      </div>
+      {!rows.length && <Empty>Bu fandan hali test yechmagansiz.</Empty>}
+      {rows.length > 0 && <div className="tablewrap">
         <table className="table">
           <thead><tr><th>Imtihon</th><th>Sana</th><th>Natija</th><th>Daraja</th><th></th></tr></thead>
           <tbody>
@@ -461,7 +495,7 @@ export function MyResults({ openAttempt, resume }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
     </div>
   );
 }
@@ -551,7 +585,7 @@ export function StudentWritings({ notify, user }) {
   };
   return (
     <>
-      {(!user?.study_subject || user.study_subject === 'Ingliz tili') && <WritingPractice notify={notify} onSent={reload} />}
+      {user.study_subject === 'Ingliz tili' && <WritingPractice notify={notify} onSent={reload} />}
       <div className="panel">
         <h3>Yozma ish topshirish (istalgan fan)</h3>
         <p className="muted">Insho, esse yoki masala yechimini shu yerga yozing <b>yoki</b> fayl yuklang: Word (.docx), PDF, .txt yoki qo‘lda yozilgan ishning surati (JPG/PNG). Yozilgan matn darhol avtomatik baholanadi (taxminiy), so‘ng o‘qituvchi tekshirib yakuniy ball qo‘yadi.</p>

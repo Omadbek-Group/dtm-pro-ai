@@ -1,0 +1,310 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Sonlar va yosh",
+ "goal": "Bu darsdan keyin siz 100 gacha sanaysiz va yoshingizni nemischa aytasiz.",
+ "steps": [
+  {
+   "say": "Bozorda narx, vokzalda platforma, tanishuvda yosh. Hammasi son. Boshlaymiz: null, eins, zwei, drei, vier, fünf.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "0 – 5",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "0 **null**   1 **eins**   2 **zwei**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "3 **drei**   4 **vier**   5 **fünf**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Davomi: sechs, sieben, acht, neun, zehn. Sechs so‘zida chs harflari ks deb o‘qiladi, sieben esa z tovushi bilan boshlanadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "6 – 10",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "6 **sechs**   7 **sieben**   8 **acht**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "9 **neun**   10 **zehn**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "sechs = zeks",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘n bir elf, o‘n ikki zwölf. Keyin songa zehn qo‘shamiz: dreizehn, vierzehn, fünfzehn. O‘n oltida s, o‘n yettida en tushib qoladi: sechzehn, siebzehn.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "11 – 19",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "11 **elf**   12 **zwölf**   13 dreizehn",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "14 vierzehn   15 fünfzehn   16 **sech**zehn",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "17 **sieb**zehn   18 achtzehn   19 neunzehn",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘nliklar zig bilan tugaydi: zwanzig, vierzig, fünfzig. Faqat o‘ttiz boshqacha: dreißig. Yuz esa hundert.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘nliklar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "20 zwanzig   30 drei**ß**ig   40 vierzig   50 fünfzig",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "60 sechzig   70 siebzig   80 achtzig   90 neunzig",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "100 hundert",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi eng qizig‘i. Yigirma birni nemislar teskari aytadi: bir va yigirma, einundzwanzig. O‘ttiz besh esa fünfunddreißig, besh va o‘ttiz. Avval birlik, keyin o‘nlik!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Teskari tartib",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "21 = **ein** + und + zwanzig",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "35 = **fünf** + und + dreißig",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Telefon raqamni yozayotganda ehtiyot bo‘ling",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yoshni so‘raymiz: Wie alt bist du? Yoshing nechada? Javob: Ich bin sechzehn Jahre alt. Hurmat bilan: Wie alt sind Sie? Bu yerda ham bin, haben emas.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Wie alt **bist** du?",
+     "uz": "Yoshing nechada?"
+    },
+    {
+     "kind": "example",
+     "text": "Ich **bin** sechzehn Jahre alt.",
+     "uz": "Men 16 yoshdaman."
+    },
+    {
+     "kind": "tip",
+     "text": "Ich habe 16 Jahre ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz. Yettidan o‘ngacha sanang, keyin yigirma uch deng: dreiundzwanzig. Endi o‘z yoshingizni to‘liq gap bilan ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich bin **dreiundzwanzig**.",
+     "uz": "Men 23 yoshdaman."
+    },
+    {
+     "kind": "example",
+     "text": "Er ist vierzig Jahre alt.",
+     "uz": "U 40 yoshda."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "eins",
+   "read": "ayns",
+   "uz": "bir"
+  },
+  {
+   "word": "zwei",
+   "read": "tsvay",
+   "uz": "ikki"
+  },
+  {
+   "word": "sechs",
+   "read": "zeks",
+   "uz": "olti"
+  },
+  {
+   "word": "elf",
+   "read": "elf",
+   "uz": "o‘n bir"
+  },
+  {
+   "word": "zwölf",
+   "read": "tsvyolf",
+   "uz": "o‘n ikki"
+  },
+  {
+   "word": "zwanzig",
+   "read": "tsvantsix (yumshoq x)",
+   "uz": "yigirma"
+  },
+  {
+   "word": "dreißig",
+   "read": "draysix (yumshoq x)",
+   "uz": "o‘ttiz"
+  },
+  {
+   "word": "hundert",
+   "read": "hundert",
+   "uz": "yuz"
+  },
+  {
+   "word": "das Jahr",
+   "read": "yaar",
+   "uz": "yil"
+  },
+  {
+   "word": "alt",
+   "read": "alt",
+   "uz": "qari, yoshda"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«12» nemischa qanday?",
+   "options": [
+    "elf",
+    "zwanzig",
+    "zwölf",
+    "zwei"
+   ],
+   "answer": 2,
+   "why": "O‘n ikki alohida so‘z: zwölf."
+  },
+  {
+   "q": "«21» qanday aytiladi?",
+   "options": [
+    "zwanzigeins",
+    "einundzwanzig",
+    "zwanzigundein",
+    "einszwanzig"
+   ],
+   "answer": 1,
+   "why": "Avval birlik, keyin und, keyin o‘nlik."
+  },
+  {
+   "q": "«fünfunddreißig» bu nechchi?",
+   "options": [
+    "53",
+    "30",
+    "15",
+    "35"
+   ],
+   "answer": 3,
+   "why": "Fünf besh, dreißig o‘ttiz: 35."
+  },
+  {
+   "q": "«16» ning to‘g‘ri shakli:",
+   "options": [
+    "sechzehn",
+    "sechszehn",
+    "sechsteen",
+    "zehnsechs"
+   ],
+   "answer": 0,
+   "why": "Sechs dagi s tushib qoladi."
+  },
+  {
+   "q": "«Men 16 yoshdaman» qaysi?",
+   "options": [
+    "Ich habe 16 Jahre.",
+    "Ich 16 Jahre.",
+    "Ich bin 16 Jahre alt.",
+    "Ich ist 16 alt."
+   ],
+   "answer": 2,
+   "why": "Yosh sein fe’li bilan aytiladi."
+  },
+  {
+   "q": "Do‘stingizdan yoshini so‘raysiz:",
+   "options": [
+    "Wie heißt du?",
+    "Wie alt bist du?",
+    "Wie bist du alt Jahre?",
+    "Wo bist du?"
+   ],
+   "answer": 1,
+   "why": "Wie alt yoshi nechada degani."
+  },
+  {
+   "q": "«30» qaysi?",
+   "options": [
+    "dreizehn",
+    "dreizig",
+    "drei",
+    "dreißig"
+   ],
+   "answer": 3,
+   "why": "30 da zig emas, ßig yoziladi."
+  },
+  {
+   "q": "«sechs» qanday o‘qiladi?",
+   "options": [
+    "sechs",
+    "zeks",
+    "shesh",
+    "tseks"
+   ],
+   "answer": 1,
+   "why": "Chs bu yerda ks, boshidagi s esa z."
+  }
+ ]
+}

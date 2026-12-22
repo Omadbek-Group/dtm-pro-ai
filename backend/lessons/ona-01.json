@@ -1,0 +1,300 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "So‘z turkumlari",
+ "goal": "Bu darsdan keyin siz har qanday so‘zning turkumini so‘roq berib aniqlaysiz.",
+ "steps": [
+  {
+   "say": "Sinfda har bir o‘quvchining o‘z o‘rni bor. So‘zlar ham shunday guruhlarga bo‘lingan, bular so‘z turkumlari. Guruhni topish uchun bitta kalit yetadi: so‘roq.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "So‘z turkumlari",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Kalit — **so‘roq** berish",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uch katta guruh bor. Mustaqil so‘zlar so‘roqqa javob beradi va gap bo‘lagi bo‘ladi. Yordamchi so‘zlar ularni bog‘laydi. Alohida so‘zlar esa his-tuyg‘u, taqlid va munosabat bildiradi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "1) **Mustaqil** — 6 ta",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "2) **Yordamchi** — 3 ta",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "3) **Alohida** — 3 ta",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mustaqil so‘zlardan boshlaymiz. Ot: kim, nima, qayer? Kitob, Toshkent. Sifat: qanday, qanaqa? Chiroyli, katta. Son: necha, nechanchi? Besh, beshinchi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Ot** — kim? nima?",
+     "uz": "kitob, Toshkent"
+    },
+    {
+     "kind": "example",
+     "text": "**Sifat** — qanday?",
+     "uz": "chiroyli, katta"
+    },
+    {
+     "kind": "example",
+     "text": "**Son** — necha? nechanchi?",
+     "uz": "besh, beshinchi"
+    }
+   ]
+  },
+  {
+   "say": "Davomi. Fe’l: nima qildi, nima qilyapti? O‘qidi, yozyapti. Ravish: qanday, qachon, qayerda, qancha? Tez, bugun, uzoqda. Olmosh esa boshqa so‘z o‘rnida keladi: men, shu, kim.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Fe’l** — nima qildi?",
+     "uz": "o‘qidi, yozyapti"
+    },
+    {
+     "kind": "example",
+     "text": "**Ravish** — harakat belgisi",
+     "uz": "tez, bugun"
+    },
+    {
+     "kind": "example",
+     "text": "**Olmosh** — so‘z o‘rnida",
+     "uz": "men, shu, kim"
+    }
+   ]
+  },
+  {
+   "say": "Eng ko‘p chalkashadigan joy: sifatmi yoki ravish? Yonidagi so‘zga qarang. Belgisi otga tegishli bo‘lsa sifat, fe’lga tegishli bo‘lsa, odatda ravish. Tez yurdi, bu ravish.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sifat yoki ravish?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**chiroyli** gul",
+     "uz": "belgi otga — sifat"
+    },
+    {
+     "kind": "example",
+     "text": "**tez** yurdi",
+     "uz": "belgi fe’lga — ravish"
+    }
+   ]
+  },
+  {
+   "say": "Yordamchi so‘zlar: ko‘makchi, bog‘lovchi, yuklama. Uchun, bilan ko‘makchi. Va, lekin bog‘lovchi. Faqat, hatto yuklama. Ular so‘roqqa javob bermaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yordamchi so‘zlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Ko‘makchi**",
+     "uz": "uchun, kabi, sari"
+    },
+    {
+     "kind": "example",
+     "text": "**Bog‘lovchi**",
+     "uz": "va, lekin, chunki"
+    },
+    {
+     "kind": "example",
+     "text": "**Yuklama**",
+     "uz": "faqat, hatto, axir"
+    }
+   ]
+  },
+  {
+   "say": "Alohida guruhda modal, undov va taqlid so‘zlar bor. Albatta modal, eh undov, taq-tuq taqlid. Takrorlaymiz: mustaqil olti, yordamchi uch, alohida uch. Jami o‘n ikki turkum.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Modal**",
+     "uz": "albatta, ehtimol"
+    },
+    {
+     "kind": "example",
+     "text": "**Undov**",
+     "uz": "eh, voy"
+    },
+    {
+     "kind": "example",
+     "text": "**Taqlid**",
+     "uz": "taq-tuq, yalt"
+    },
+    {
+     "kind": "text",
+     "text": "6 + 3 + 3 = **12**",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Ot",
+   "read": "",
+   "uz": "kim? nima? qayer?"
+  },
+  {
+   "word": "Sifat",
+   "read": "",
+   "uz": "qanday? qanaqa? — belgi bildiradi"
+  },
+  {
+   "word": "Son",
+   "read": "",
+   "uz": "necha? nechanchi?"
+  },
+  {
+   "word": "Fe’l",
+   "read": "",
+   "uz": "nima qildi? — harakat, holat"
+  },
+  {
+   "word": "Ravish",
+   "read": "",
+   "uz": "harakatning belgisi, payti, o‘rni"
+  },
+  {
+   "word": "Olmosh",
+   "read": "",
+   "uz": "boshqa so‘z o‘rnida qo‘llanadi"
+  },
+  {
+   "word": "Ko‘makchi",
+   "read": "",
+   "uz": "uchun, kabi, sari"
+  },
+  {
+   "word": "Bog‘lovchi",
+   "read": "",
+   "uz": "va, lekin, chunki"
+  },
+  {
+   "word": "Yuklama",
+   "read": "",
+   "uz": "faqat, hatto, axir"
+  },
+  {
+   "word": "Modal so‘z",
+   "read": "",
+   "uz": "albatta, ehtimol"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Beshinchi» so‘zi qaysi turkumga kiradi?",
+   "options": [
+    "Sifat",
+    "Son",
+    "Olmosh",
+    "Ravish"
+   ],
+   "answer": 1,
+   "why": "Nechanchi? so‘rog‘iga javob beradi — tartib son."
+  },
+  {
+   "q": "Qaysi so‘z ko‘makchi?",
+   "options": [
+    "lekin",
+    "faqat",
+    "uchun",
+    "albatta"
+   ],
+   "answer": 2,
+   "why": "Uchun ko‘makchi, lekin bog‘lovchi, faqat yuklama."
+  },
+  {
+   "q": "«U tez gapirdi» gapida «tez» qaysi turkum?",
+   "options": [
+    "Ravish",
+    "Sifat",
+    "Fe’l",
+    "Ot"
+   ],
+   "answer": 0,
+   "why": "Harakatning belgisini bildiryapti."
+  },
+  {
+   "q": "Mustaqil so‘z turkumlari nechta?",
+   "options": [
+    "3",
+    "12",
+    "5",
+    "6"
+   ],
+   "answer": 3,
+   "why": "Ot, sifat, son, olmosh, fe’l, ravish."
+  },
+  {
+   "q": "Qaysi qatorda faqat olmoshlar berilgan?",
+   "options": [
+    "men, tez, shu",
+    "shu, kim, o‘zi",
+    "bugun, kim, u",
+    "bir, ikki, hamma"
+   ],
+   "answer": 1,
+   "why": "Shu — ko‘rsatish, kim — so‘roq, o‘zi — o‘zlik olmoshi."
+  },
+  {
+   "q": "«Hatto» so‘zi qaysi turkumga kiradi?",
+   "options": [
+    "Bog‘lovchi",
+    "Undov",
+    "Yuklama",
+    "Modal"
+   ],
+   "answer": 2,
+   "why": "Hatto kuchaytiruvchi yuklama."
+  },
+  {
+   "q": "Alohida so‘zlar guruhiga nima kirmaydi?",
+   "options": [
+    "Undov",
+    "Modal",
+    "Taqlid",
+    "Bog‘lovchi"
+   ],
+   "answer": 3,
+   "why": "Bog‘lovchi yordamchi so‘z."
+  },
+  {
+   "q": "«Yalt etdi» birikmasida «yalt» nima?",
+   "options": [
+    "Taqlid so‘z",
+    "Ravish",
+    "Undov",
+    "Ot"
+   ],
+   "answer": 0,
+   "why": "Holatga taqlid bildiradi."
+  }
+ ]
+}

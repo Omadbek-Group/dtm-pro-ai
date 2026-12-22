@@ -87,7 +87,7 @@ function CredCard({ cred, onClose }) {
       <div>
         <b>{cred.title}</b>
         <p>Login: <code>{cred.username}</code> · Parol: <code>{cred.password}</code></p>
-        <small className="muted">Shu ma’lumotni xodimga bering. Parol u o‘zi o‘zgartirguncha jadvalda ko‘rinib turadi.</small>
+        <small className="muted">Hozir nusxa olib, xodimga bering: xavfsizlik uchun parol faqat bir marta ko‘rsatiladi. Yo‘qolsa, jadvaldagi kalit tugmasi bilan yangisini berasiz.</small>
       </div>
       <div className="nowrap">
         <button className="ghost sm" onClick={() => navigator.clipboard?.writeText(text)}>Nusxa olish</button>
@@ -238,7 +238,6 @@ export function TeachersAdmin({ notify }) {
   const blank = { name: '', username: '', password: '', subject: 'Kimyo', phone: '', center_id: '' };
   const [f, setF] = useState(blank);
   const [cred, setCred] = useState(null);
-  const [shown, setShown] = useState({});
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   useSuggest(f.name, f.subject, (username, password) => setF((x) => ({ ...x, username, password })));
   const create = async (e) => {
@@ -254,7 +253,7 @@ export function TeachersAdmin({ notify }) {
     try {
       const r = await post(`/admin/teachers/${t.id}/password`, {});
       setCred({ title: `${t.name} — yangi parol`, username: t.username, password: r.password });
-      setShown({ ...shown, [t.id]: true }); reload();
+      reload(); window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (er) { notify(er.message, true); }
   };
   const remove = async (t) => {
@@ -306,9 +305,7 @@ export function TeachersAdmin({ notify }) {
                       <td><b>{t.name}</b>{t.me && ' (siz)'}<br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
                       <td>{t.is_admin ? <Badge color={dev ? 'indigo' : 'amber'}>{t.role_label}</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
                       <td className="credcell"><code>{t.username}</code><br />
-                        {t.password ? (shown[t.id]
-                          ? <><code>{t.password}</code> <button className="link" onClick={() => navigator.clipboard?.writeText(`Login: ${t.username}\nParol: ${t.password}`)}>nusxa</button></>
-                          : <button className="link" onClick={() => setShown({ ...shown, [t.id]: true })}>parolni ko‘rsatish</button>)
+                        {t.temp_password ? <small className="muted">vaqtinchalik parol, hali o‘zgartirilmagan</small>
                           : t.password_changed ? <small className="muted">o‘zi o‘zgartirgan</small> : null}</td>
                       <td>{dev ? 'hammasi' : d.is_dev && !t.is_admin ? (
                         <select className="smallselect" value={t.center_id || ''} onChange={(e) => setCenter(t, e.target.value)}>

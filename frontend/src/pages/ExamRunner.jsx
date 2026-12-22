@@ -104,7 +104,9 @@ export default function ExamRunner({ attempt, onFinish }) {
   const [fsDenied, setFsDenied] = useState(false);   // brauzer to‘liq ekranga ruxsat bermasa — oddiy oynada davom etadi
   const backToExam = () => { setAway(false); enterFullscreen().then((ok) => { if (!ok) setFsDenied(true); }); };
   const [flags, setFlags] = useState(stored.flags || {});
-  const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : {}));
+  const [writings, setWritings] = useState(stored.writings || (stored.writing ? { w1: stored.writing } : attempt.writings_draft || {}));
+  const latest = useRef({});      // hodisa ishlovchilari uchun eng so‘nggi javoblar
+  latest.current = { answers, writings };
   const [idx, setIdx] = useState(0);
   const [onWriting, setOnWriting] = useState(flat.length ? false : (tasks[0]?.key || false));   // false yoki topshiriq kaliti; faqat Writing — darhol
   const [saveState, setSaveState] = useState('saved');
@@ -132,7 +134,7 @@ export default function ExamRunner({ attempt, onFinish }) {
       lastLeave = Date.now();
       setAway(true);
       // server chiqishlarni o‘zi sanaydi va chegaraga yetganda imtihonni o‘zi yakunlaydi
-      post(`/attempts/${attempt.id}/event`, { kind: 'leave', detail: why })
+      post(`/attempts/${attempt.id}/event`, { kind: 'leave', detail: why, ...latest.current })
         .then((r) => { if (r?.finished) submitRef.current?.(); else if (r?.leaves) setLeaves((n) => Math.max(n, r.leaves)); })
         .catch(() => {});
       setLeaves((n) => {
@@ -174,12 +176,12 @@ export default function ExamRunner({ attempt, onFinish }) {
     if (first.current) { first.current = false; return; }
     setSaveState('saving');
     const t = setTimeout(() => {
-      put(`/attempts/${attempt.id}/answers`, { answers, leaves })
+      put(`/attempts/${attempt.id}/answers`, { answers, leaves, ...(hasWriting ? { writings } : {}) })
         .then(() => setSaveState('saved'))
         .catch(() => setSaveState('error'));
     }, 1200);
     return () => clearTimeout(t);
-  }, [answers, leaves, attempt.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [answers, writings, leaves, attempt.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = useCallback(async () => {
     if (submitted.current) return;

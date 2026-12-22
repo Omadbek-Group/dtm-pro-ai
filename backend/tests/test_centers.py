@@ -99,7 +99,7 @@ def test_developer_centers_admins_and_isolation(client, S, T):
     assert client.delete(f"/api/admin/centers/{ilm}", headers=T).status_code == 200
 
 
-def test_auto_login_password_visible_to_admin_and_writing_grading(client, S, T):
+def test_auto_login_password_shown_once_and_writing_grading(client, S, T):
     saminov = client.get("/api/choices", headers=S).json()["centers"][0]["id"]
     # login va parol bo‘sh — avtomatik beriladi, admin ko‘radi
     sug = client.get("/api/admin/suggest_login?name=Nodira%20Karimova&subject=Kimyo", headers=T).json()
@@ -110,18 +110,20 @@ def test_auto_login_password_visible_to_admin_and_writing_grading(client, S, T):
     assert login_ == "kimyo_nodira" and pw in r.json()["message"]
     K = login(client, login_, pw)
     row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
-    assert row["password"] == pw and row["password_changed"] is False
+    assert row["password"] is None and row["temp_password"] is True and row["password_changed"] is False   # faqat bir marta ko‘rsatiladi
+    assert client.get("/api/auth/me", headers=K).json()["must_change_password"] is True
     assert client.get("/api/admin/teachers", headers=K).status_code == 403      # o‘qituvchi parollarni ko‘rmaydi
 
     # o‘qituvchi parolini o‘zi o‘zgartirsa — admin endi ko‘rmaydi
     assert client.post("/api/auth/password", json={"old_password": pw, "new_password": "ozim-tanladim-9"}, headers=K).status_code == 200
     row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
-    assert row["password"] is None and row["password_changed"] is True
-    # admin parolni tiklasa — yangisi avtomatik va yana ko‘rinadi
+    assert row["temp_password"] is False and row["password_changed"] is True
+    assert client.get("/api/auth/me", headers=K).json()["must_change_password"] is False
+    # admin parolni tiklasa — yangisi avtomatik va bir marta ko‘rsatiladi
     r = client.post(f"/api/admin/teachers/{row['id']}/password", json={}, headers=T)
     newpw = r.json()["password"]
     row = next(t for t in client.get("/api/admin/teachers", headers=T).json()["teachers"] if t["username"] == login_)
-    assert row["password"] == newpw
+    assert row["password"] is None and row["temp_password"] is True
     K = login(client, login_, newpw)
 
     # markaz admini ham avtomatik login-parol bilan ochiladi

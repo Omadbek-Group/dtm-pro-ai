@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Foizlar",
+ "goal": "Bu darsdan keyin siz sonning foizini, foizga ko‘ra sonni va chegirma masalalarini yechasiz.",
+ "steps": [
+  {
+   "say": "Do‘konda yozuv: 20 foiz chegirma! Kurtka 300 ming so‘m edi. Endi qancha? Foiz degani yuzdan bir qism. Bugun shuni miyangizda hisoblashni o‘rganasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Foiz = yuzdan bir",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1 % = 1/100 = **0,01**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Sonning foizini topish uchun uni foizga ko‘paytirib, yuzga bo‘lamiz. 300 mingning 20 foizi 60 ming. Demak, kurtka 240 ming bo‘ladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sonning foizi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "300 · 20 / 100",
+     "uz": "60"
+    },
+    {
+     "kind": "text",
+     "text": "300 − 60 = **240** ming so‘m",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Tezroq yo‘li: chegirmada birdan ayiramiz, qimmatlashda birga qo‘shamiz. 20 foiz arzonlashsa 0,8 ga, 20 foiz qimmatlashsa 1,2 ga ko‘paytiramiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Koeffitsiyent",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "−20 % → **· 0,8**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "+20 % → **· 1,2**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "300 · 0,8",
+     "uz": "240"
+    }
+   ]
+  },
+  {
+   "say": "Teskari masala: sonning 30 foizi 60 bo‘lsa, son nechchi? 60 ni 0,3 ga bo‘lamiz, 200 chiqadi. Tekshiramiz: 200 ning 30 foizi 60, to‘g‘ri.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Foiziga ko‘ra son",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "son = qism **: foiz**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "60 : 0,3",
+     "uz": "200"
+    }
+   ]
+  },
+  {
+   "say": "Bir son ikkinchisining necha foizi? Bo‘lib, yuzga ko‘paytiramiz. 40 talik testdan 30 tasini topdingiz: 30 ni 40 ga bo‘lib, yuzga ko‘paytirsak, 75 foiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Necha foizi?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "(qism / butun) **· 100 %**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "30 / 40 · 100 %",
+     "uz": "75 %"
+    }
+   ]
+  },
+  {
+   "say": "Endi DTMning sevimli tuzog‘i. Narx avval 10 foiz oshdi, keyin 10 foiz tushdi. Joyiga qaytadimi? Yo‘q! 1,1 ni 0,9 ga ko‘paytirsak 0,99. Narx 1 foiz kamayadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tuzoq: ketma-ket foiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1,1 · 0,9",
+     "uz": "0,99"
+    },
+    {
+     "kind": "tip",
+     "text": "+10 % va −10 % bir-birini yo‘qotmaydi: **−1 %**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Xulosa. Foizni o‘nli songa aylantiring, ketma-ket o‘zgarishda koeffitsiyentlarni ko‘paytiring, hech qachon foizlarni to‘g‘ridan to‘g‘ri qo‘shmang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "foizi: son **·** 0,p",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "son: qism **:** 0,p",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ketma-ket: koeffitsiyentlar **ko‘paytiriladi**",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "1 %",
+   "read": "",
+   "uz": "sonning yuzdan bir qismi"
+  },
+  {
+   "word": "25 %",
+   "read": "",
+   "uz": "chorak, 0,25"
+  },
+  {
+   "word": "50 %",
+   "read": "",
+   "uz": "yarmi, 0,5"
+  },
+  {
+   "word": "+15 %",
+   "read": "",
+   "uz": "1,15 ga ko‘paytirish"
+  },
+  {
+   "word": "−15 %",
+   "read": "",
+   "uz": "0,85 ga ko‘paytirish"
+  },
+  {
+   "word": "Sonning foizi",
+   "read": "",
+   "uz": "son · p / 100"
+  },
+  {
+   "word": "Foiziga ko‘ra son",
+   "read": "",
+   "uz": "qism · 100 / p"
+  },
+  {
+   "word": "Foiz nisbati",
+   "read": "",
+   "uz": "qism / butun · 100 %"
+  },
+  {
+   "word": "Ketma-ket o‘zgarish",
+   "read": "",
+   "uz": "koeffitsiyentlar ko‘paytmasi"
+  },
+  {
+   "word": "Chegirma",
+   "read": "",
+   "uz": "narxning foizga kamayishi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "250 ning 12 foizi?",
+   "options": [
+    "25",
+    "30",
+    "12",
+    "300"
+   ],
+   "answer": 1,
+   "why": "250 · 0,12 = 30."
+  },
+  {
+   "q": "Sonning 40 foizi 80. Son nechchi?",
+   "options": [
+    "32",
+    "120",
+    "200",
+    "320"
+   ],
+   "answer": 2,
+   "why": "80 : 0,4 = 200."
+  },
+  {
+   "q": "80 ta savoldan 60 tasi to‘g‘ri. Necha foiz?",
+   "options": [
+    "60 %",
+    "70 %",
+    "80 %",
+    "75 %"
+   ],
+   "answer": 3,
+   "why": "60 / 80 · 100 = 75."
+  },
+  {
+   "q": "Narx 20 % oshdi, keyin 20 % tushdi. Natija?",
+   "options": [
+    "4 % kamaydi",
+    "o‘zgarmadi",
+    "4 % oshdi",
+    "2 % kamaydi"
+   ],
+   "answer": 0,
+   "why": "1,2 · 0,8 = 0,96."
+  },
+  {
+   "q": "500 ming so‘mlik telefonga 15 % chegirma. Yangi narx?",
+   "options": [
+    "485 ming",
+    "425 ming",
+    "450 ming",
+    "75 ming"
+   ],
+   "answer": 1,
+   "why": "500 · 0,85 = 425."
+  },
+  {
+   "q": "Son 2 marta oshdi. Necha foizga oshgan?",
+   "options": [
+    "200 %",
+    "50 %",
+    "100 %",
+    "2 %"
+   ],
+   "answer": 2,
+   "why": "Yangi son 200 %, o‘sish 100 %."
+  },
+  {
+   "q": "18 soni 24 ning necha foizi?",
+   "options": [
+    "75 %",
+    "80 %",
+    "60 %",
+    "42 %"
+   ],
+   "answer": 0,
+   "why": "18 / 24 · 100 = 75."
+  },
+  {
+   "q": "Ikki marta ketma-ket 10 % oshsa, jami necha foiz?",
+   "options": [
+    "20 %",
+    "11 %",
+    "10 %",
+    "21 %"
+   ],
+   "answer": 3,
+   "why": "1,1 · 1,1 = 1,21."
+  }
+ ]
+}

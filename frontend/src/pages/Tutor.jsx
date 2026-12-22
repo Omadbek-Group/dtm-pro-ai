@@ -1,0 +1,208 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Lock, Mic, MessagesSquare, ClipboardList, Play } from 'lucide-react';
+import { call, post } from '../api';
+import { Empty } from '../ui';
+import { useLoad, subjLabel, TopicChips } from './Student';
+import { BoardLesson, Owl } from './Board';
+import { LiveTalk, SpeakingExam } from './Speaking';
+
+const TOPIC = 't'; // AI tayyorlagan mavzu darsi (backend: /api/lessons/t/<id>)
+const LANGS = ['en', 'de', 'zh'];
+
+/* Uy vazifasi: so‘z kartochkalari, keyin test */
+function Homework({ code, n, lesson, pass, hasNext, onExit, onNext, onReplay, onTest }) {
+  const [card, setCard] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [answers, setAnswers] = useState([]);
+  const [result, setResult] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const { words, quiz } = lesson;
+  const q = answers.length;
+
+  const finish = async (all) => {
+    setBusy(true);
+    setErr('');
+    try { setResult(await post(`/lessons/${code}/${n}/finish`, { answers: all })); window.scrollTo(0, 0); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  const pick = (k) => {
+    const all = [...answers, k];
+    setAnswers(all);
+    if (all.length === quiz.length) finish(all);
+  };
+
+  const head = <button className="ghost" onClick={onExit}><ArrowLeft size={15} /> AI ustoz</button>;
+  if (result) {
+    return (
+      <>
+        {head}
+        <div className="panel hwresult">
+          <Owl size={84} />
+          <h3>{result.passed ? 'Zo‘r! Dars o‘zlashtirildi' : 'Yana bir oz qoldi'}</h3>
+          <b>{result.percent}%</b>
+          <p className="muted">{result.passed ? (hasNext ? 'Keyingi dars ochildi.' : 'Endi bilimingizni DTM testda sinab ko‘ring.') : `Dars ${pass}% dan o‘zlashtirilgan hisoblanadi. Uni qayta ko‘ring yoki testni yana yeching.`}</p>
+          <div className="hwbtns">
+            {result.passed && hasNext && <button className="primary" onClick={onNext}>Keyingi dars <ArrowRight size={15} /></button>}
+            {result.passed && !hasNext && <button className="primary" onClick={onTest}><ClipboardList size={15} /> DTM test</button>}
+            <button className="ghost" onClick={() => { setAnswers([]); setResult(null); }}>Testni qayta yechish</button>
+            <button className="ghost" onClick={onReplay}>Darsni qayta ko‘rish</button>
+          </div>
+        </div>
+        <div className="panel">
+          <h3>Javoblar</h3>
+          {quiz.map((x, k) => {
+            const r = result.items[k];
+            return (
+              <div className="spkfix" key={x.q}><span>{x.q}</span>{!r.ok && <s>{x.options[answers[k]]}</s>}<b>{x.options[r.correct]}</b><small className="muted">{r.why}</small></div>
+            );
+          })}
+        </div>
+      </>
+    );
+  }
+  if (card < words.length) {
+    const w = words[card];
+    return (
+      <>
+        {head}
+        <div className="hw">
+          <small className="muted">Yodda saqlang · {card + 1} / {words.length}</small>
+          <button className={'flash' + (open ? ' open' : '')} onClick={() => setOpen(!open)} aria-expanded={open}>
+            <b className={w.word.length > 14 ? 'long' : ''} lang={LANGS.includes(code) ? code : undefined}>{w.word}</b>{w.read && <span>{w.read}</span>}
+            {open ? <em>{w.uz}</em> : <small className="muted">Ma’nosini eslang, keyin bosing</small>}
+          </button>
+          <div className="hwbtns">
+            <button className="ghost" onClick={() => setCard(words.length)}>Testga o‘tish</button>
+            <button className="primary" onClick={() => { setOpen(false); setCard(card + 1); }}>{card + 1 < words.length ? 'Keyingi so‘z' : 'Testni boshlash'} <ArrowRight size={15} /></button>
+          </div>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      {head}
+      <div className="hw">
+        {q < quiz.length ? (
+          <>
+            <small className="muted">Test · {q + 1} / {quiz.length}</small>
+            <div className="panel hwq"><h3>{quiz[q].q}</h3>
+              {quiz[q].options.map((o, k) => <button className="hwopt" key={`${q}-${o}`} onClick={() => pick(k)}>{o}</button>)}
+            </div>
+          </>
+        ) : <Empty>{busy ? 'Tekshirilyapti…' : <><p className="error">{err}</p><button className="primary" onClick={() => finish(answers)}>Qayta yuborish</button></>}</Empty>}
+      </div>
+    </>
+  );
+}
+
+/* Ketma-ket ochiladigan tayyor darslar */
+function Course({ lessons, pass, next, onOpen }) {
+  return (
+    <section className="unit">
+      <h3>Boshlang‘ich darslar</h3>
+      {lessons.map((l) => {
+        const ok = (l.percent ?? 0) >= pass;
+        return (
+          <button className={'lrow' + (ok ? ' ok' : '') + (l === next ? ' now' : '')} key={l.n} disabled={!l.open} onClick={() => onOpen(l.n)}>
+            <i>{ok ? <Check size={17} /> : l.open ? l.n : <Lock size={15} />}</i>
+            <span><b>{l.title}</b><small>{l.open ? l.goal : 'Oldingi dars topshirilgach ochiladi'}</small></span>
+            {l.percent != null && <em>{l.percent}%</em>}
+            {l === next && <Play size={18} />}
+          </button>
+        );
+      })}
+    </section>
+  );
+}
+
+export function TutorPage({ notify, nav, start, onStarted }) {
+  const [data, reload, loadErr] = useLoad(() => call('/lessons'));
+  const [view, setView] = useState('home'); // home | board | homework | talk | exam
+  const [cur, setCur] = useState(null); // { code, n, lesson }
+  const [topic, setTopic] = useState('');
+  const [making, setMaking] = useState(''); // ustoz tayyorlayotgan mavzu
+  const [busy, setBusy] = useState(false);
+  const live = useRef(true);
+
+  const show = (v) => { setView(v); window.scrollTo(0, 0); };
+  const open = async (code, n) => {
+    setBusy(true);
+    try {
+      const lesson = await call(`/lessons/${code}/${n}`);
+      if (live.current) { setCur({ code, n, lesson }); show('board'); }
+    } catch (e) { notify(e.message, true); }
+    setBusy(false);
+  };
+  const learn = async (t) => {
+    setMaking(t.topic);
+    window.scrollTo(0, 0);
+    try { await open(TOPIC, (await post('/lessons/topic', { subject: t.subject, topic: t.topic })).id); } catch (e) { notify(e.message, true); }
+    setMaking('');
+  };
+  useEffect(() => {
+    live.current = true;
+    if (start) { onStarted(); learn(start); }
+    return () => { live.current = false; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (loadErr) return <p className="error">{loadErr}</p>;
+  if (!data) return <p className="muted">Yuklanmoqda…</p>;
+  if (!data.enabled) return <Empty>AI ustoz tez orada ishga tushadi. Hozircha DTM testlarni yeching.</Empty>;
+
+  const { subject, code, lessons, pass_percent: pass } = data;
+  const name = subjLabel(subject);
+  const next = lessons.find((l) => l.open && (l.percent ?? 0) < pass);
+  const leave = () => { reload(); show('home'); };
+  const back = <button className="ghost" onClick={() => show('home')}><ArrowLeft size={15} /> AI ustoz</button>;
+
+  if (making) {
+    return (
+      <div className="panel hwresult" role="status">
+        <Owl size={96} />
+        <h3>«{making}» darsini tayyorlayapman</h3>
+        <p className="muted">Yangi mavzu bir daqiqagacha vaqt oladi. Keyingi safar darrov ochiladi.</p>
+      </div>
+    );
+  }
+  if (view === 'board') {
+    return <BoardLesson key={`${cur.code}-${cur.n}`} code={cur.code} n={cur.n} byAi={cur.code === TOPIC} lesson={cur.lesson} onExit={leave} onHomework={() => show('homework')}
+      label={subjLabel(cur.lesson.subject) + (cur.code === TOPIC ? '' : ` · ${cur.n}-dars`)} />;
+  }
+  if (view === 'homework') {
+    return <Homework key={`${cur.code}-${cur.n}`} code={cur.code} n={cur.n} lesson={cur.lesson} pass={pass} hasNext={cur.code !== TOPIC && cur.n < lessons.length}
+      onExit={leave} onNext={() => { reload(); open(cur.code, cur.n + 1); }} onReplay={() => show('board')} onTest={() => nav('exams')} />;
+  }
+  if (view === 'talk') return <>{back}<LiveTalk lang={code} /></>;
+  if (view === 'exam') return <>{back}<SpeakingExam notify={notify} lang={code} /></>;
+
+  const weak = data.weak.map((t) => ({ ...t, subject }));
+  const rest = data.topics.filter((t) => !weak.some((x) => x.topic === t)).map((t) => ({ subject, topic: t }));
+  return (
+    <div className="tutor">
+      <section className="tcard tlearn">
+        <div className="ttop"><Owl size={76} /><div><h3>{name}</h3><p>Mavzuni ayting. Ustoz uni doskaga yozib, ovoz bilan tushuntiradi. Tushunmasangiz, to‘xtatib so‘rang.</p></div></div>
+        <form className="topicask" onSubmit={(e) => { e.preventDefault(); learn({ subject, topic: topic.trim() }); }}>
+          <input value={topic} onChange={(e) => setTopic(e.target.value)} minLength={3} maxLength={120} required aria-label="Mavzu"
+            placeholder={rest.length ? `Masalan: ${rest[0].topic}` : 'Qaysi mavzuni o‘rganamiz?'} />
+          <button className="primary" disabled={busy}><Play size={17} /> Tushuntir</button>
+        </form>
+        {weak.length > 0 && <div><b className="tlabel">Testda xato qilganlaringiz</b><TopicChips topics={weak} disabled={busy} onPick={learn} /></div>}
+        {rest.length > 0 && <div><b className="tlabel">DTM mavzulari</b><TopicChips topics={rest} disabled={busy} onPick={learn} /></div>}
+      </section>
+
+      {lessons.length > 0 && <Course lessons={lessons} pass={pass} next={next} onOpen={(n) => !busy && open(code, n)} />}
+
+      {data.talk && (
+        <section className="tcard ttalk">
+          <div className="faces" aria-hidden="true"><span>😠</span><span>🧑‍🏫</span><span>😄</span><span>🤗</span></div>
+          <h3>Gaplashish</h3>
+          <p>Personajni tanlang va mikrofonda jonli gaplashing. Xatolaringizni darrov to‘g‘rilaydi.</p>
+          <button className="big" onClick={() => show('talk')}><MessagesSquare size={18} /> Personajni tanlash</button>
+          <button className="big dim" onClick={() => show('exam')}><Mic size={18} /> Speaking imtihoni · 12 daqiqa</button>
+        </section>
+      )}
+    </div>
+  );
+}

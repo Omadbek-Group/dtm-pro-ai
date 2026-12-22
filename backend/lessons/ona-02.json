@@ -1,0 +1,310 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Gap bo‘laklari",
+ "goal": "Bu darsdan keyin siz gapning bosh va ikkinchi darajali bo‘laklarini xatosiz topasiz.",
+ "steps": [
+  {
+   "say": "Gapni uyga o‘xshating. Poydevor va devorlarsiz uy bo‘lmaydi, mebel esa uni to‘ldiradi. Gapda ham bosh bo‘laklar va ikkinchi darajali bo‘laklar bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Gap — bir uy",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Bosh bo‘laklar: **ega, kesim**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Ikkinchi darajali: to‘ldiruvchi, aniqlovchi, hol",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Avval kesimni toping. O‘zbekchada u ko‘pincha gap oxirida turadi va gapning markazi bo‘ladi. O‘quvchi kitobni o‘qidi. Nima qildi? O‘qidi, bu kesim.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1-qadam: kesim",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "O‘quvchi kitobni **o‘qidi**.",
+     "uz": "nima qildi? — kesim"
+    },
+    {
+     "kind": "tip",
+     "text": "Kesim — gapning markazi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Keyin egani: kim, nima, bosh kelishikda. Kim o‘qidi? O‘quvchi, bu ega. Ega tushib qolishi mumkin: Bugun keldim. Men degani fe’l qo‘shimchasidan bilinadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "2-qadam: ega",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**O‘quvchi** o‘qidi.",
+     "uz": "kim? — ega (bosh kelishik)"
+    },
+    {
+     "kind": "example",
+     "text": "Bugun keldim.",
+     "uz": "ega yashirin: men"
+    }
+   ]
+  },
+  {
+   "say": "To‘ldiruvchi: kimni, nimani, kimga, nimadan? Vositasiz to‘ldiruvchi tushum kelishigida keladi: kitobni o‘qidi. Boshqalari vositali: do‘stiga berdi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "To‘ldiruvchi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**kitobni** o‘qidi",
+     "uz": "vositasiz (tushum kelishigi)"
+    },
+    {
+     "kind": "example",
+     "text": "**do‘stiga** berdi",
+     "uz": "vositali"
+    }
+   ]
+  },
+  {
+   "say": "Aniqlovchi otga bog‘lanadi: qanday, qaysi, kimning, necha? Qizil olma, bu sifatlovchi. Bolaning kitobi, bu qaratqich. Qaratqich doim qaralmish bilan juft keladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Aniqlovchi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**qizil** olma",
+     "uz": "sifatlovchi aniqlovchi"
+    },
+    {
+     "kind": "example",
+     "text": "**bolaning** kitobi",
+     "uz": "qaratqich aniqlovchi"
+    }
+   ]
+  },
+  {
+   "say": "Hol fe’lga bog‘lanadi va qachon, qayerda, qanday, nima uchun so‘rog‘iga javob beradi. Kecha keldi, payt holi. Maktabda o‘qiydi, o‘rin holi. Sekin yurdi, ravish holi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hol",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Kecha** keldi",
+     "uz": "payt holi"
+    },
+    {
+     "kind": "example",
+     "text": "**Maktabda** o‘qiydi",
+     "uz": "o‘rin holi"
+    },
+    {
+     "kind": "example",
+     "text": "**Sekin** yurdi",
+     "uz": "ravish (tarz) holi"
+    }
+   ]
+  },
+  {
+   "say": "Hammasini bitta gapda ko‘ramiz. Kecha Anvar qiziq kitobni kutubxonada o‘qidi. Kecha hol, Anvar ega, qiziq aniqlovchi, kitobni to‘ldiruvchi, kutubxonada hol, o‘qidi kesim.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Kecha",
+     "uz": "hol"
+    },
+    {
+     "kind": "example",
+     "text": "**Anvar**",
+     "uz": "ega"
+    },
+    {
+     "kind": "example",
+     "text": "qiziq → kitobni",
+     "uz": "aniqlovchi → to‘ldiruvchi"
+    },
+    {
+     "kind": "example",
+     "text": "**o‘qidi**",
+     "uz": "kesim"
+    },
+    {
+     "kind": "tip",
+     "text": "Kiritma va undalma gap bo‘lagi emas",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Ega",
+   "read": "",
+   "uz": "kim? nima? — bosh kelishikda"
+  },
+  {
+   "word": "Kesim",
+   "read": "",
+   "uz": "gapning markazi, nima qildi? kim? nima?"
+  },
+  {
+   "word": "To‘ldiruvchi",
+   "read": "",
+   "uz": "kimni? nimani? kimga? nimadan?"
+  },
+  {
+   "word": "Vositasiz to‘ldiruvchi",
+   "read": "",
+   "uz": "tushum kelishigidagi to‘ldiruvchi"
+  },
+  {
+   "word": "Aniqlovchi",
+   "read": "",
+   "uz": "qanday? qaysi? kimning?"
+  },
+  {
+   "word": "Qaratqich aniqlovchi",
+   "read": "",
+   "uz": "kimning? nimaning?"
+  },
+  {
+   "word": "Sifatlovchi aniqlovchi",
+   "read": "",
+   "uz": "qanday? qaysi? necha?"
+  },
+  {
+   "word": "Hol",
+   "read": "",
+   "uz": "qachon? qayerda? qanday?"
+  },
+  {
+   "word": "Bosh bo‘laklar",
+   "read": "",
+   "uz": "ega va kesim"
+  },
+  {
+   "word": "Undalma",
+   "read": "",
+   "uz": "murojaat, gap bo‘lagi emas"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Bola daftarni oldi» gapida «daftarni» qaysi bo‘lak?",
+   "options": [
+    "Ega",
+    "Vositasiz to‘ldiruvchi",
+    "Hol",
+    "Aniqlovchi"
+   ],
+   "answer": 1,
+   "why": "Tushum kelishigida, nimani? so‘rog‘iga javob beradi."
+  },
+  {
+   "q": "Bosh bo‘laklar qaysi qatorda?",
+   "options": [
+    "Ega va hol",
+    "Kesim va aniqlovchi",
+    "To‘ldiruvchi va hol",
+    "Ega va kesim"
+   ],
+   "answer": 3,
+   "why": "Gap asosini ega va kesim tashkil qiladi."
+  },
+  {
+   "q": "«Ertaga boramiz» gapida ega qanday?",
+   "options": [
+    "Yashirin: biz",
+    "Ertaga",
+    "Boramiz",
+    "Umuman bo‘lmaydi"
+   ],
+   "answer": 0,
+   "why": "Shaxs qo‘shimchasi -miz egani ko‘rsatadi."
+  },
+  {
+   "q": "«Anorning suvi shirin» gapida «anorning» nima?",
+   "options": [
+    "Ega",
+    "To‘ldiruvchi",
+    "Qaratqich aniqlovchi",
+    "Hol"
+   ],
+   "answer": 2,
+   "why": "Nimaning? so‘rog‘i, qaratqich kelishigi."
+  },
+  {
+   "q": "«U shaharda yashaydi» gapida «shaharda» nima?",
+   "options": [
+    "To‘ldiruvchi",
+    "O‘rin holi",
+    "Ega",
+    "Kesim"
+   ],
+   "answer": 1,
+   "why": "Qayerda? so‘rog‘iga javob beradi."
+  },
+  {
+   "q": "Qaysi biri gap bo‘lagi hisoblanmaydi?",
+   "options": [
+    "Hol",
+    "Aniqlovchi",
+    "To‘ldiruvchi",
+    "Undalma"
+   ],
+   "answer": 3,
+   "why": "Undalma gap bo‘laklari bilan grammatik bog‘lanmaydi."
+  },
+  {
+   "q": "«Kitob do‘stga sovg‘a qilindi» gapida ega qaysi?",
+   "options": [
+    "do‘stga",
+    "sovg‘a",
+    "Kitob",
+    "qilindi"
+   ],
+   "answer": 2,
+   "why": "Nima sovg‘a qilindi? Kitob — bosh kelishikda."
+  },
+  {
+   "q": "Aniqlovchi ko‘pincha qaysi so‘zga bog‘lanadi?",
+   "options": [
+    "Otga",
+    "Fe’lga",
+    "Bog‘lovchiga",
+    "Undovga"
+   ],
+   "answer": 0,
+   "why": "U predmet belgisini bildiradi."
+  }
+ ]
+}

@@ -1,0 +1,275 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Amir Temur davlati",
+ "goal": "Bu darsdan keyin siz Amir Temur hayoti va yurishlarining asosiy sanalarini ketma-ket aytib bera olasiz.",
+ "steps": [
+  {
+   "say": "1336-yil 9-aprel. Kesh yaqinidagi Xo‘ja Ilg‘or qishlog‘ida barlos bekining oilasida o‘g‘il tug‘ildi. Otasi Tarag‘ay Bahodir, onasi Takina xotun edi. Ismini Temur qo‘yishdi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tug‘ilishi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**1336-yil 9-aprel**",
+     "uz": "Xo‘ja Ilg‘or, Kesh (Shahrisabz) yaqini"
+    },
+    {
+     "kind": "text",
+     "text": "Otasi — **Tarag‘ay**, barlos urug‘idan",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘sha paytda Movarounnahr parchalangan, mo‘g‘ul xonlari bosib turardi. 1365-yili Temur va amir Husayn Ilyosxo‘jaga qarshi jang qildi, bu Loy jangi. Jangda ular yengildi, Samarqandni esa sarbadorlar himoya qildi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1365 — Loy jangi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Temur va **Husayn** ↔ Ilyosxo‘ja",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Samarqandni sarbadorlar himoya qilgan",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "1370-yili Balx qal’asi olindi, amir Husayn halok bo‘ldi. Temur Movarounnahr hukmdori bo‘ldi va poytaxtni Samarqandga ko‘chirdi. Chingiziy bo‘lmagani uchun u xon emas, amir unvonini oldi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**1370-yil**",
+     "uz": "hokimiyatga keldi, poytaxt Samarqand"
+    },
+    {
+     "kind": "tip",
+     "text": "Xon emas, **amir**: chingiziylardan emas edi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Keyin tarqoq yerlarni birlashtirdi. Xorazmga bir necha marta yurish qildi va 1388-yili uni uzil-kesil bo‘ysundirdi. Eronga esa uch yillik, besh yillik va yetti yillik yurishlar uyushtirdi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**1388-yil**",
+     "uz": "Xorazm uzil-kesil bo‘ysundirildi"
+    },
+    {
+     "kind": "text",
+     "text": "Eronga: 3, 5 va **7 yillik** yurishlar",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Shimoldagi asosiy raqibi Oltin O‘rda xoni To‘xtamish edi. Ikki katta jang bo‘ldi: 1391-yilda Qunduzchada va 1395-yilda Terek daryosi bo‘yida. Ikkalasida ham Temur g‘olib chiqdi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "To‘xtamishga qarshi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**1391**",
+     "uz": "Qunduzcha jangi"
+    },
+    {
+     "kind": "example",
+     "text": "**1395**",
+     "uz": "Terek jangi"
+    }
+   ]
+  },
+  {
+   "say": "1398-yili Hindistonga, Dehliga yurish qildi. 1402-yilda esa Anqara yonida Usmonli sultoni Boyazid Yildirimni yengib, asir oldi. Bu g‘alaba Yevropani ham hayratga soldi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**1398**",
+     "uz": "Hindiston, Dehli"
+    },
+    {
+     "kind": "example",
+     "text": "**1402**",
+     "uz": "Anqara jangi, Boyazid Yildirim asir olindi"
+    }
+   ]
+  },
+  {
+   "say": "1405-yil 18-fevralda Xitoyga yurish paytida O‘trorda vafot etdi. Samarqandda, Go‘ri Amirda dafn etilgan. Endi sanalarni takrorlang: 1336, 1370, 1395, 1402, 1405.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1336 → **1370** → 1391 → 1395 → **1402** → 1405",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**1405-yil 18-fevral**",
+     "uz": "O‘trorda vafot etdi"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "1336-yil 9-aprel",
+   "read": "",
+   "uz": "Amir Temur tug‘ilgan kun"
+  },
+  {
+   "word": "Barlos",
+   "read": "",
+   "uz": "Temur mansub urug‘"
+  },
+  {
+   "word": "Loy jangi",
+   "read": "",
+   "uz": "1365-yil, Ilyosxo‘jaga qarshi"
+  },
+  {
+   "word": "1370-yil",
+   "read": "",
+   "uz": "Temur hokimiyatga kelgan yil"
+  },
+  {
+   "word": "Samarqand",
+   "read": "",
+   "uz": "Temur davlati poytaxti"
+  },
+  {
+   "word": "To‘xtamish",
+   "read": "",
+   "uz": "Oltin O‘rda xoni"
+  },
+  {
+   "word": "Terek jangi",
+   "read": "",
+   "uz": "1395-yil, To‘xtamish yengildi"
+  },
+  {
+   "word": "Anqara jangi",
+   "read": "",
+   "uz": "1402-yil, Boyazid yengildi"
+  },
+  {
+   "word": "O‘tror",
+   "read": "",
+   "uz": "Temur vafot etgan joy"
+  },
+  {
+   "word": "Go‘ri Amir",
+   "read": "",
+   "uz": "Temur maqbarasi, Samarqand"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Amir Temur qachon Movarounnahr hukmdori bo‘ldi?",
+   "options": [
+    "1336",
+    "1365",
+    "1370",
+    "1388"
+   ],
+   "answer": 2,
+   "why": "Balx olingach, 1370-yili hokimiyatga keldi."
+  },
+  {
+   "q": "Terek jangi qachon bo‘lgan?",
+   "options": [
+    "1391",
+    "1395",
+    "1398",
+    "1402"
+   ],
+   "answer": 1,
+   "why": "1395-yili To‘xtamish uzil-kesil yengildi."
+  },
+  {
+   "q": "Anqara jangida Temur kimni yengdi?",
+   "options": [
+    "To‘xtamishni",
+    "Husaynni",
+    "Ilyosxo‘jani",
+    "Boyazid Yildirimni"
+   ],
+   "answer": 3,
+   "why": "1402-yili Usmonli sultoni asir olindi."
+  },
+  {
+   "q": "Nega Temur xon unvonini olmagan?",
+   "options": [
+    "Chingiziy bo‘lmagani uchun",
+    "Yosh bo‘lgani uchun",
+    "Husayn taqiqlagani uchun",
+    "Poytaxti bo‘lmagani uchun"
+   ],
+   "answer": 0,
+   "why": "Xon unvoni chingiziylarga berilardi."
+  },
+  {
+   "q": "Loy jangi qaysi yili bo‘lgan?",
+   "options": [
+    "1360",
+    "1370",
+    "1365",
+    "1380"
+   ],
+   "answer": 2,
+   "why": "1365-yili Ilyosxo‘jaga qarshi jang bo‘ldi."
+  },
+  {
+   "q": "Amir Temur qayerda vafot etgan?",
+   "options": [
+    "Samarqandda",
+    "O‘trorda",
+    "Keshda",
+    "Hirotda"
+   ],
+   "answer": 1,
+   "why": "Xitoyga yurish paytida, 1405-yilda."
+  },
+  {
+   "q": "Qaysi ketma-ketlik to‘g‘ri?",
+   "options": [
+    "Anqara, Terek, Qunduzcha",
+    "Terek, Qunduzcha, Anqara",
+    "Qunduzcha, Anqara, Terek",
+    "Qunduzcha, Terek, Anqara"
+   ],
+   "answer": 3,
+   "why": "1391, 1395, 1402."
+  },
+  {
+   "q": "Temur davlatining poytaxti qaysi shahar edi?",
+   "options": [
+    "Samarqand",
+    "Buxoro",
+    "Hirot",
+    "Kesh"
+   ],
+   "answer": 0,
+   "why": "1370-yildan poytaxt Samarqand."
+  }
+ ]
+}

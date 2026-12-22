@@ -1,0 +1,310 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Sonlar va yosh",
+ "goal": "Bu darsdan keyin siz 1 dan 100 gacha sanaysiz va yoshingizni aytasiz.",
+ "steps": [
+  {
+   "say": "Do‘konda narxni, telefonda raqamni, tanishuvda yoshni so‘rashadi. Hammasiga sonlar kerak. Boshlaymiz: one, two, three, four, five.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1 – 5",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1 **one**   2 **two**   3 **three**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "4 **four**   5 **five**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "two da w o‘qilmaydi: tu",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Davom etamiz: six, seven, eight, nine, ten. Three so‘zidagi th tovushida til uchi tishlar orasiga chiqadi. O‘zbekchada bunday tovush yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "6 – 10",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "6 **six**   7 **seven**   8 **eight**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "9 **nine**   10 **ten**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘n bir va o‘n ikkini alohida yodlaymiz: eleven, twelve. Keyin osonlashadi, songa teen qo‘shiladi: thirteen, fourteen, fifteen. Three thirteen ga, five esa fifteen ga o‘zgaradi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "11 – 15",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "11 **eleven**   12 **twelve**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "13 **thir**teen   14 fourteen   15 **fif**teen",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qolganlari qoidaga to‘liq bo‘ysunadi: sixteen, seventeen, eighteen, nineteen. Va nihoyat, twenty, yigirma.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "16 – 20",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "16 six**teen**   17 seven**teen**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "18 eigh**teen**   19 nine**teen**   20 **twenty**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘nliklar ty bilan tugaydi: thirty, forty, fifty, sixty, seventy, eighty, ninety. Yuz esa one hundred. Yigirma bir demoqchi bo‘lsangiz: twenty-one.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘nliklar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "30 thirty   40 **forty**   50 fifty   60 sixty",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "70 seventy   80 eighty   90 ninety   100 a hundred",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "21 = twenty-**one**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "forty da u harfi yo‘q (four, lekin forty)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi yosh. How old are you? Yoshingiz nechada? Javob: I am sixteen. Diqqat, o‘zbekchada yoshim bor desak ham, inglizchada have emas, am ishlatamiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "How old **are** you?",
+     "uz": "Yoshingiz nechada?"
+    },
+    {
+     "kind": "example",
+     "text": "I **am** sixteen.",
+     "uz": "Men 16 yoshdaman."
+    },
+    {
+     "kind": "example",
+     "text": "She **is** thirty years old.",
+     "uz": "U 30 yoshda."
+    },
+    {
+     "kind": "tip",
+     "text": "I have 16 years ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bir narsaga quloq soling: thirteen va thirty. Teen da urg‘u oxirida, ty da esa boshida. Endi o‘z yoshingizni va telefon raqamingizni inglizcha ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Adashtirmang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "13 thir**teen**   —   30 **thir**ty",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "15 fif**teen**   —   50 **fif**ty",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "one",
+   "read": "uan",
+   "uz": "bir"
+  },
+  {
+   "word": "three",
+   "read": "srii (til uchi tishda)",
+   "uz": "uch"
+  },
+  {
+   "word": "eight",
+   "read": "eyt",
+   "uz": "sakkiz"
+  },
+  {
+   "word": "eleven",
+   "read": "iléven",
+   "uz": "o‘n bir"
+  },
+  {
+   "word": "twelve",
+   "read": "tuelv",
+   "uz": "o‘n ikki"
+  },
+  {
+   "word": "fifteen",
+   "read": "fiftín",
+   "uz": "o‘n besh"
+  },
+  {
+   "word": "twenty",
+   "read": "tuénti",
+   "uz": "yigirma"
+  },
+  {
+   "word": "forty",
+   "read": "fóti",
+   "uz": "qirq"
+  },
+  {
+   "word": "hundred",
+   "read": "hándred",
+   "uz": "yuz"
+  },
+  {
+   "word": "old",
+   "read": "ould",
+   "uz": "yoshli, eski"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«12» qanday aytiladi?",
+   "options": [
+    "eleven",
+    "twenty",
+    "twelve",
+    "two"
+   ],
+   "answer": 2,
+   "why": "12 alohida yodlanadi: twelve."
+  },
+  {
+   "q": "«40» ning to‘g‘ri yozilishi qaysi?",
+   "options": [
+    "fourty",
+    "forty",
+    "fourteen",
+    "foorty"
+   ],
+   "answer": 1,
+   "why": "Forty so‘zida u harfi yo‘q."
+  },
+  {
+   "q": "«Men 16 yoshdaman» qaysi?",
+   "options": [
+    "I have 16 years.",
+    "I have 16.",
+    "My 16 years.",
+    "I am sixteen."
+   ],
+   "answer": 3,
+   "why": "Yosh to be bilan aytiladi."
+  },
+  {
+   "q": "Yoshini so‘ramoqchisiz:",
+   "options": [
+    "How old are you?",
+    "How are you?",
+    "What old are you?",
+    "How many old?"
+   ],
+   "answer": 0,
+   "why": "How old are you? yoshingiz nechada degani."
+  },
+  {
+   "q": "«Fifteen» bu nechchi?",
+   "options": [
+    "50",
+    "5",
+    "15",
+    "55"
+   ],
+   "answer": 2,
+   "why": "Teen 13 dan 19 gacha bo‘lgan sonlarda keladi."
+  },
+  {
+   "q": "«21» qanday aytiladi?",
+   "options": [
+    "one-twenty",
+    "twenty-one",
+    "twenty and one",
+    "two-one"
+   ],
+   "answer": 1,
+   "why": "Avval o‘nlik, keyin birlik."
+  },
+  {
+   "q": "«Thirty» va «thirteen» farqi nimada?",
+   "options": [
+    "Farqi yo‘q",
+    "Ikkalasi 30",
+    "Thirty 13, thirteen 30",
+    "Thirty 30, thirteen 13"
+   ],
+   "answer": 3,
+   "why": "Ty o‘nlik, teen esa 13–19."
+  },
+  {
+   "q": "She ___ ten years old.",
+   "options": [
+    "has",
+    "is",
+    "have",
+    "are"
+   ],
+   "answer": 1,
+   "why": "She bilan is keladi."
+  }
+ ]
+}

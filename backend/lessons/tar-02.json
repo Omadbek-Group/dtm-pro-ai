@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Shohruh va Ulug‘bek",
+ "goal": "Bu darsdan keyin siz Temuriylar davrining eng ko‘p so‘raladigan shaxslari va sanalarini bilib olasiz.",
+ "steps": [
+  {
+   "say": "Amir Temur vafot etgach, taxt uchun kurash boshlandi. U nabirasi Pirmuhammadni voris qilgan edi, lekin Samarqandni boshqa nabirasi Xalil Sulton egalladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1405 — taxt uchun kurash",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Voris: **Pirmuhammad**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Samarqandda: **Xalil Sulton** (1405–1409)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "1409-yili Temurning kenja o‘g‘li Shohruh g‘olib chiqdi. U poytaxtni Hirotga ko‘chirdi, Movarounnahrni esa o‘g‘li Ulug‘bekka topshirdi. Shohruh 1447-yilgacha hukm surdi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Shohruh** (1409–1447)",
+     "uz": "poytaxti Hirot"
+    },
+    {
+     "kind": "example",
+     "text": "**Ulug‘bek**",
+     "uz": "Movarounnahr hokimi, markazi Samarqand"
+    },
+    {
+     "kind": "tip",
+     "text": "Ikki markaz: Hirot va Samarqand",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ulug‘bekning asl ismi Muhammad Tarag‘ay. U 1394-yili Sultoniyada, bobosining yurishi paytida tug‘ilgan. U hukmdor bo‘lsa ham, tarixda olim bo‘lib qoldi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mirzo Ulug‘bek",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**1394-yil**",
+     "uz": "Sultoniyada tug‘ilgan"
+    },
+    {
+     "kind": "text",
+     "text": "Asl ismi — **Muhammad Tarag‘ay**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "U madrasalar qurdirdi: Buxoroda, Samarqandda va G‘ijduvonda. Buxorodagi madrasa peshtoqida ilm olish har bir muslim va muslima uchun farz degan hadis yozilgan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Madrasalari",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Buxoro**, 1417",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Samarqand**, 1417–1420",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**G‘ijduvon**, 1433",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Samarqandda ulkan rasadxona qurildi. Unda Qozizoda Rumiy, G‘iyosiddin Jamshid Koshiy va Ali Qushchi ishladi. Ali Qushchini zamonasining Ptolemeyi deb atashgan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Rasadxona olimlari",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Qozizoda Rumiy**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**G‘iyosiddin Jamshid** Koshiy",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Ali Qushchi**",
+     "uz": "«o‘z davrining Ptolemeyi»"
+    }
+   ]
+  },
+  {
+   "say": "Kuzatishlar natijasi — «Ziji jadidi Ko‘ragoniy» asari. Unda 1018 ta yulduzning o‘rni berilgan. Yil uzunligi ham juda aniq hisoblangan, bugungi hisobdan farqi bir daqiqacha.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**«Ziji jadidi Ko‘ragoniy»**",
+     "uz": "1018 ta yulduz jadvali"
+    },
+    {
+     "kind": "tip",
+     "text": "1018 soni DTMda ko‘p so‘raladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "1449-yili Ulug‘bek o‘g‘li Abdullatifning buyrug‘i bilan o‘ldirildi. Bir yildan keyin Abdullatifning o‘zi ham halok bo‘ldi. Takrorlang: 1394, 1409, 1447, 1449.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1394 → **1409** → 1447 → **1449**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**1449-yil**",
+     "uz": "Ulug‘bek fojiali halok bo‘ldi"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Pirmuhammad",
+   "read": "",
+   "uz": "Temur tayinlagan voris"
+  },
+  {
+   "word": "Xalil Sulton",
+   "read": "",
+   "uz": "1405–1409-yillarda Samarqand hokimi"
+  },
+  {
+   "word": "Shohruh",
+   "read": "",
+   "uz": "Temurning kenja o‘g‘li, 1409–1447"
+  },
+  {
+   "word": "Hirot",
+   "read": "",
+   "uz": "Shohruh davlati poytaxti"
+  },
+  {
+   "word": "Muhammad Tarag‘ay",
+   "read": "",
+   "uz": "Ulug‘bekning asl ismi"
+  },
+  {
+   "word": "1394-yil",
+   "read": "",
+   "uz": "Ulug‘bek tug‘ilgan yil"
+  },
+  {
+   "word": "«Ziji jadidi Ko‘ragoniy»",
+   "read": "",
+   "uz": "Ulug‘bekning yulduzlar jadvali"
+  },
+  {
+   "word": "1018",
+   "read": "",
+   "uz": "jadvaldagi yulduzlar soni"
+  },
+  {
+   "word": "Ali Qushchi",
+   "read": "",
+   "uz": "rasadxona olimi, «o‘z davrining Ptolemeyi»"
+  },
+  {
+   "word": "Abdullatif",
+   "read": "",
+   "uz": "otasi Ulug‘bekni o‘ldirtirgan"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Shohruh davlatining poytaxti qaysi shahar edi?",
+   "options": [
+    "Samarqand",
+    "Hirot",
+    "Buxoro",
+    "Balx"
+   ],
+   "answer": 1,
+   "why": "Shohruh poytaxtni Hirotga ko‘chirgan."
+  },
+  {
+   "q": "«Ziji jadidi Ko‘ragoniy»da nechta yulduz o‘rni berilgan?",
+   "options": [
+    "1080",
+    "1118",
+    "1018",
+    "1810"
+   ],
+   "answer": 2,
+   "why": "Asarda 1018 ta yulduz bor."
+  },
+  {
+   "q": "Amir Temur taxt vorisi qilib kimni tayinlagan?",
+   "options": [
+    "Shohruhni",
+    "Xalil Sultonni",
+    "Ulug‘bekni",
+    "Pirmuhammadni"
+   ],
+   "answer": 3,
+   "why": "Nabirasi Pirmuhammad voris etilgan edi."
+  },
+  {
+   "q": "Ulug‘bekning asl ismi nima?",
+   "options": [
+    "Muhammad Tarag‘ay",
+    "Muhammad Sulton",
+    "Umarshayx",
+    "Abdullatif"
+   ],
+   "answer": 0,
+   "why": "Bobosi otasining ismi qo‘yilgan."
+  },
+  {
+   "q": "«O‘z davrining Ptolemeyi» deb kim atalgan?",
+   "options": [
+    "Qozizoda Rumiy",
+    "Ali Qushchi",
+    "Jamshid Koshiy",
+    "Shohruh"
+   ],
+   "answer": 1,
+   "why": "Ali Qushchi Ulug‘bekning shogirdi edi."
+  },
+  {
+   "q": "1405–1409-yillarda Samarqandda kim hukm surdi?",
+   "options": [
+    "Shohruh",
+    "Ulug‘bek",
+    "Xalil Sulton",
+    "Abdullatif"
+   ],
+   "answer": 2,
+   "why": "Keyin Samarqandni Shohruh egalladi."
+  },
+  {
+   "q": "Ulug‘bek qaysi yili o‘ldirilgan?",
+   "options": [
+    "1447",
+    "1409",
+    "1452",
+    "1449"
+   ],
+   "answer": 3,
+   "why": "1449-yili o‘g‘li buyrug‘i bilan."
+  },
+  {
+   "q": "Ulug‘bek madrasa qurdirmagan shahar qaysi?",
+   "options": [
+    "Hirot",
+    "Buxoro",
+    "Samarqand",
+    "G‘ijduvon"
+   ],
+   "answer": 0,
+   "why": "Uning uch madrasasi Buxoro, Samarqand va G‘ijduvonda."
+  }
+ ]
+}

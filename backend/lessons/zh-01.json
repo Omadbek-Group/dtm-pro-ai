@@ -1,0 +1,290 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Tonlar va 你好",
+ "goal": "Bu darsdan keyin siz to‘rt tonni ajratasiz va xitoycha salomlashasiz.",
+ "steps": [
+  {
+   "say": "Xitoychada bitta bo‘g‘in ovoz ohangiga qarab boshqa so‘zga aylanadi. Masalan ma: ona ham, ot ham bo‘lishi mumkin. Shu ohang ton deyiladi. Qo‘rqmang, ular bor-yo‘g‘i to‘rtta.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ohang ma’noni o‘zgartiradi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**mā** 妈",
+     "uz": "ona"
+    },
+    {
+     "kind": "example",
+     "text": "**mǎ** 马",
+     "uz": "ot"
+    }
+   ]
+  },
+  {
+   "say": "Birinchi ton baland va tekis, xuddi bir notani cho‘zgandek: mā. Ikkinchisi pastdan tepaga, hayron bo‘lib «a?» degandek: má.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1- va 2-ton",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ā** baland, tekis → mā 妈",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**á** tepaga → má 麻",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi ton past tushib, keyin sal ko‘tariladi: mǎ. To‘rtinchisi keskin pastga, buyruq bergandek: mà. Tonsiz, yengil bo‘g‘in ham bor: ma.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "3- va 4-ton",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ǎ** past, keyin ko‘tariladi → mǎ 马",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**à** keskin pastga → mà 骂",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "a yengil, tonsiz → ma 吗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Biz ko‘rayotgan lotincha yozuv pinyin deyiladi, u faqat o‘qilishini ko‘rsatadi. Xitoylarning o‘zi esa iyeroglif bilan yozadi. Shuning uchun ikkalasini birga o‘rganamiz.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**pinyin** = o‘qilishi → nǐ hǎo",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**iyeroglif** = yozuvi → 你好",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Birinchi so‘zimiz: 你好! Sen va yaxshi, ya’ni salom. Ikkala bo‘g‘in ham uchinchi ton. Bunday paytda birinchisi ikkinchi tonga aylanadi, shuning uchun ní hǎo deb aytamiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**你好!** nǐ hǎo",
+     "uz": "Salom!"
+    },
+    {
+     "kind": "text",
+     "text": "你 nǐ = sen,  好 hǎo = yaxshi",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Ikkita 3-ton yonma-yon → birinchisi 2-ton bo‘lib aytiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Katta yoshli yoki hurmatli odamga 您好 deymiz. 您 bu siz. Xayrlashganda 再见, yana ko‘rishamiz degani. Rahmat esa 谢谢.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**您**好! nín hǎo",
+     "uz": "Assalomu alaykum! (hurmat bilan)"
+    },
+    {
+     "kind": "example",
+     "text": "**再见**! zàijiàn",
+     "uz": "Xayr!"
+    },
+    {
+     "kind": "example",
+     "text": "**谢谢**! xièxie",
+     "uz": "Rahmat!"
+    }
+   ]
+  },
+  {
+   "say": "Endi takrorlang: 妈, 麻, 马, 骂. Keyin salomlashamiz: 你好! Va xayrlashamiz: 再见! Tonlarni qo‘lingiz bilan havoda chizib ayting, tez yodlanadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Takrorlaymiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "mā  má  mǎ  mà",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "你好! 再见!",
+     "uz": "Salom! Xayr!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "你好",
+   "read": "nǐ hǎo",
+   "uz": "salom"
+  },
+  {
+   "word": "您好",
+   "read": "nín hǎo",
+   "uz": "salom (hurmat bilan)"
+  },
+  {
+   "word": "再见",
+   "read": "zàijiàn",
+   "uz": "xayr"
+  },
+  {
+   "word": "谢谢",
+   "read": "xièxie",
+   "uz": "rahmat"
+  },
+  {
+   "word": "你",
+   "read": "nǐ",
+   "uz": "sen"
+  },
+  {
+   "word": "您",
+   "read": "nín",
+   "uz": "siz"
+  },
+  {
+   "word": "好",
+   "read": "hǎo",
+   "uz": "yaxshi"
+  },
+  {
+   "word": "妈妈",
+   "read": "māma",
+   "uz": "oyi"
+  },
+  {
+   "word": "马",
+   "read": "mǎ",
+   "uz": "ot"
+  },
+  {
+   "word": "不客气",
+   "read": "bú kèqi",
+   "uz": "arzimaydi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Xitoychada nechta asosiy ton bor?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "6"
+   ],
+   "answer": 2,
+   "why": "To‘rtta asosiy ton va yengil, tonsiz bo‘g‘in bor."
+  },
+  {
+   "q": "«mā» qaysi ton?",
+   "options": [
+    "Baland, tekis",
+    "Tepaga ko‘tariladi",
+    "Past, keyin ko‘tariladi",
+    "Keskin pastga"
+   ],
+   "answer": 0,
+   "why": "Ustidagi to‘g‘ri chiziq 1-tonni bildiradi."
+  },
+  {
+   "q": "你好 qanday o‘qiladi?",
+   "options": [
+    "zàijiàn",
+    "xièxie",
+    "nín hǎo",
+    "nǐ hǎo"
+   ],
+   "answer": 3,
+   "why": "你 nǐ, 好 hǎo."
+  },
+  {
+   "q": "Ustozingizga hurmat bilan salom:",
+   "options": [
+    "你好",
+    "您好",
+    "再见",
+    "谢谢"
+   ],
+   "answer": 1,
+   "why": "您 hurmatli siz."
+  },
+  {
+   "q": "Pinyin nima?",
+   "options": [
+    "Xitoy iyeroglifi",
+    "Xitoy shahri",
+    "Lotincha o‘qilish yozuvi",
+    "Ton nomi"
+   ],
+   "answer": 2,
+   "why": "Pinyin so‘zning o‘qilishini ko‘rsatadi."
+  },
+  {
+   "q": "再见 qachon aytiladi?",
+   "options": [
+    "Salomlashganda",
+    "Ovqatlanganda",
+    "Tanishganda",
+    "Xayrlashganda"
+   ],
+   "answer": 3,
+   "why": "Yana ko‘rishguncha degani."
+  },
+  {
+   "q": "Ikkita 3-ton yonma-yon kelsa:",
+   "options": [
+    "birinchisi 2-ton bo‘lib aytiladi",
+    "ikkalasi 4-ton bo‘ladi",
+    "ikkinchisi tushib qoladi",
+    "hech narsa o‘zgarmaydi"
+   ],
+   "answer": 0,
+   "why": "Shuning uchun ní hǎo eshitiladi."
+  },
+  {
+   "q": "«Rahmat» qaysi?",
+   "options": [
+    "你好",
+    "谢谢",
+    "再见",
+    "好"
+   ],
+   "answer": 1,
+   "why": "谢谢 xièxie rahmat degani."
+  }
+ ]
+}

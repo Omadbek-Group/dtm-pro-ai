@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Kvadrat tenglama",
+ "goal": "Bu darsdan keyin siz kvadrat tenglamani diskriminant va Viyet teoremasi bilan yechasiz.",
+ "steps": [
+  {
+   "say": "To‘rtburchak hovlining bo‘yi enidan 2 metr uzun, yuzi 15 kvadrat metr. Enini iks desak, iks ko‘paytirilgan iks plyus 2 teng 15. Mana sizga kvadrat tenglama.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "x(x + 2) = 15",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "x² + 2x − 15 = 0",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Umumiy: **ax² + bx + c = 0**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bu yerda a birga, b ikkiga, c esa minus o‘n beshga teng. Ishoralarga ehtiyot bo‘ling, xatolarning ko‘pi shu yerda ketadi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "a = 1,  b = 2,  c = **−15**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "c ning ishorasini ham yozing",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Diskriminantni hisoblaymiz: b kvadrat minus to‘rt a c. Ikki kvadrat to‘rt, minus to‘rt ko‘paytirilgan minus o‘n besh plyus oltmish. Jami oltmish to‘rt.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Diskriminant",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "D = **b² − 4ac**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "D = 4 + 60",
+     "uz": "64"
+    }
+   ]
+  },
+  {
+   "say": "Ildizlar formulasi: minus b plyus minus ildiz D, bo‘lingan ikki a. Minus 2 plyus 8 bo‘lingan 2, uch. Minus 2 minus 8 bo‘lingan 2, minus besh. Hovli eni manfiy bo‘lmaydi, demak 3 metr.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "x = **(−b ± √D) / 2a**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "x₁ = (−2 + 8) / 2",
+     "uz": "3"
+    },
+    {
+     "kind": "example",
+     "text": "x₂ = (−2 − 8) / 2",
+     "uz": "−5"
+    }
+   ]
+  },
+  {
+   "say": "Diskriminant ildizlar sonini aytib beradi. Musbat bo‘lsa ikkita, nol bo‘lsa bitta, manfiy bo‘lsa haqiqiy ildiz yo‘q. DTMda parametrli savollar shunga tayanadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "D nimani aytadi?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "D > 0 → **2 ta** ildiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "D = 0 → **1 ta** ildiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "D < 0 → haqiqiy ildiz **yo‘q**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi tezkor usul, Viyet teoremasi. a birga teng bo‘lsa, ildizlar yig‘indisi minus b, ko‘paytmasi c. x kvadrat minus 5x plyus 6: yig‘indisi 5, ko‘paytmasi 6. Bular 2 va 3.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Viyet teoremasi (a = 1)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "x₁ + x₂ = **−b**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "x₁ · x₂ = **c**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "x² − 5x + 6 = 0",
+     "uz": "2 va 3"
+    }
+   ]
+  },
+  {
+   "say": "Xulosa. Avval Viyet bilan urinib ko‘ring, topilmasa diskriminantga o‘ting. Javobni o‘rniga qo‘yib tekshiring: 3 kvadrat plyus 6 minus 15, nol. To‘g‘ri!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1) Viyet  2) Diskriminant",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "3² + 2 · 3 − 15",
+     "uz": "0 ✓"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "ax² + bx + c = 0",
+   "read": "",
+   "uz": "kvadrat tenglama"
+  },
+  {
+   "word": "D = b² − 4ac",
+   "read": "",
+   "uz": "diskriminant"
+  },
+  {
+   "word": "D > 0",
+   "read": "",
+   "uz": "ikkita har xil ildiz"
+  },
+  {
+   "word": "D = 0",
+   "read": "",
+   "uz": "bitta ildiz"
+  },
+  {
+   "word": "D < 0",
+   "read": "",
+   "uz": "haqiqiy ildiz yo‘q"
+  },
+  {
+   "word": "x₁ + x₂",
+   "read": "",
+   "uz": "−b/a ga teng"
+  },
+  {
+   "word": "x₁ · x₂",
+   "read": "",
+   "uz": "c/a ga teng"
+  },
+  {
+   "word": "Keltirilgan tenglama",
+   "read": "",
+   "uz": "a = 1 bo‘lgan tenglama"
+  },
+  {
+   "word": "Koeffitsiyent",
+   "read": "",
+   "uz": "noma’lum oldidagi son"
+  },
+  {
+   "word": "Ozod had",
+   "read": "",
+   "uz": "c, noma’lumsiz son"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "x² − 7x + 12 = 0 ning ildizlari?",
+   "options": [
+    "2 va 6",
+    "3 va 4",
+    "−3 va −4",
+    "1 va 12"
+   ],
+   "answer": 1,
+   "why": "Yig‘indisi 7, ko‘paytmasi 12."
+  },
+  {
+   "q": "x² + 4x + 5 = 0 nechta haqiqiy ildizga ega?",
+   "options": [
+    "2",
+    "1",
+    "4",
+    "0"
+   ],
+   "answer": 3,
+   "why": "D = 16 − 20 = −4, manfiy."
+  },
+  {
+   "q": "2x² − 3x − 2 = 0 ning diskriminanti?",
+   "options": [
+    "25",
+    "−7",
+    "17",
+    "9"
+   ],
+   "answer": 0,
+   "why": "9 + 16 = 25."
+  },
+  {
+   "q": "x² + 6x + 9 = 0 ning ildizi?",
+   "options": [
+    "3",
+    "9",
+    "−3",
+    "−9"
+   ],
+   "answer": 2,
+   "why": "(x + 3)² = 0."
+  },
+  {
+   "q": "x² − 9x + 14 = 0 ildizlari yig‘indisi?",
+   "options": [
+    "14",
+    "9",
+    "−9",
+    "5"
+   ],
+   "answer": 1,
+   "why": "Viyet: x₁ + x₂ = 9."
+  },
+  {
+   "q": "x² + 2x − 8 = 0 ildizlari ko‘paytmasi?",
+   "options": [
+    "8",
+    "2",
+    "−2",
+    "−8"
+   ],
+   "answer": 3,
+   "why": "Viyet: x₁ · x₂ = c = −8."
+  },
+  {
+   "q": "x² − 6x + k = 0 bitta ildizga ega. k = ?",
+   "options": [
+    "9",
+    "6",
+    "36",
+    "3"
+   ],
+   "answer": 0,
+   "why": "D = 36 − 4k = 0, k = 9."
+  },
+  {
+   "q": "x² − 16 = 0 ning ildizlari?",
+   "options": [
+    "faqat 4",
+    "8 va −8",
+    "4 va −4",
+    "16 va −16"
+   ],
+   "answer": 2,
+   "why": "x² = 16, x = ±4."
+  }
+ ]
+}

@@ -1,0 +1,295 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "«Sein» fe’li: ich bin, du bist",
+ "goal": "Bu darsdan keyin siz kim ekaningizni, qandayligingizni va qayerdaligingizni nemischa aytasiz.",
+ "steps": [
+  {
+   "say": "O‘zbekchada men talabaman deymiz, nemischada esa men bilan talaba orasida albatta fe’l turadi: Ich bin Student. Shu bin so‘zi sein, ya’ni bo‘lmoq fe’lidan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "sein = bo‘lmoq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich **bin** Student.",
+     "uz": "Men talabaman."
+    }
+   ]
+  },
+  {
+   "say": "Do‘stingizga du bist deysiz. Du bist nett, sen yoqimtoysan. Bir kishi haqida esa ist: er ist, u erkak. sie ist, u ayol. es ist, u narsa yoki bola.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "ich **bin**   du **bist**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "er / sie / es **ist**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Er ist Lehrer.",
+     "uz": "U o‘qituvchi. (erkak)"
+    }
+   ]
+  },
+  {
+   "say": "Ko‘plikda: wir sind, bizmiz. ihr seid, sizlarsiz, ya’ni do‘stlar guruhiga. sie sind, ulardir. Hurmatli Sie ham sind oladi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "wir **sind**   ihr **seid**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "sie / Sie **sind**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Wir sind Freunde.",
+     "uz": "Biz do‘stmiz."
+    },
+    {
+     "kind": "example",
+     "text": "Sind Sie Frau Karimova?",
+     "uz": "Siz Karimova xonimmisiz?"
+    }
+   ]
+  },
+  {
+   "say": "E’tibor bering, sie so‘zi uch xil ma’noda. Sie ist, u ayol. Sie sind, ular. Katta harf bilan Sie sind, siz. Fe’lga va harfga qarab ajratamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "sie, sie, Sie",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "sie **ist** müde",
+     "uz": "u (ayol) charchagan"
+    },
+    {
+     "kind": "example",
+     "text": "sie **sind** müde",
+     "uz": "ular charchagan"
+    },
+    {
+     "kind": "example",
+     "text": "**Sie** sind müde",
+     "uz": "siz charchagansiz"
+    }
+   ]
+  },
+  {
+   "say": "Kasb aytganda nemislar ein qo‘shmaydi. Ich bin Arzt, men shifokorman. Ayol kishi uchun ko‘pincha in qo‘shiladi: Ärztin, Lehrerin, Studentin.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Ich bin **Arzt**.",
+     "uz": "Men shifokorman. (erkak)"
+    },
+    {
+     "kind": "example",
+     "text": "Ich bin **Ärztin**.",
+     "uz": "Men shifokorman. (ayol)"
+    },
+    {
+     "kind": "tip",
+     "text": "Kasb oldidan ein qo‘yilmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Emas deyish uchun nicht ishlatamiz. Ich bin nicht müde, men charchamaganman. Savol uchun fe’l oldinga chiqadi: Bist du müde? Charchadingmi?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Ich bin **nicht** müde.",
+     "uz": "Men charchamaganman."
+    },
+    {
+     "kind": "example",
+     "text": "**Bist du** müde?",
+     "uz": "Charchadingmi?"
+    },
+    {
+     "kind": "example",
+     "text": "Ja. / Nein.",
+     "uz": "Ha. / Yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz: ich bin, du bist, er ist, wir sind, ihr seid, sie sind. Buni qo‘shiq kabi besh marta ayting. Bu nemis tilidagi eng kerakli fe’l.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ich bin, du bist, er ist",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "wir sind, ihr seid, sie sind",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "sein",
+   "read": "zayn",
+   "uz": "bo‘lmoq"
+  },
+  {
+   "word": "der Student",
+   "read": "shtudent",
+   "uz": "talaba"
+  },
+  {
+   "word": "der Lehrer",
+   "read": "leerer",
+   "uz": "o‘qituvchi (erkak)"
+  },
+  {
+   "word": "der Arzt",
+   "read": "aartst",
+   "uz": "shifokor (erkak)"
+  },
+  {
+   "word": "der Freund",
+   "read": "froynt",
+   "uz": "do‘st"
+  },
+  {
+   "word": "müde",
+   "read": "myuude",
+   "uz": "charchagan"
+  },
+  {
+   "word": "nett",
+   "read": "net",
+   "uz": "yoqimtoy"
+  },
+  {
+   "word": "nicht",
+   "read": "nixt (yumshoq x)",
+   "uz": "emas"
+  },
+  {
+   "word": "ja",
+   "read": "yaa",
+   "uz": "ha"
+  },
+  {
+   "word": "nein",
+   "read": "nayn",
+   "uz": "yo‘q"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Ich ___ Student.",
+   "options": [
+    "bist",
+    "ist",
+    "bin",
+    "sind"
+   ],
+   "answer": 2,
+   "why": "Ich bilan bin keladi."
+  },
+  {
+   "q": "Du ___ nett.",
+   "options": [
+    "bist",
+    "bin",
+    "seid",
+    "ist"
+   ],
+   "answer": 0,
+   "why": "Du bilan bist keladi."
+  },
+  {
+   "q": "Wir ___ Freunde.",
+   "options": [
+    "seid",
+    "ist",
+    "bin",
+    "sind"
+   ],
+   "answer": 3,
+   "why": "Wir bilan sind keladi."
+  },
+  {
+   "q": "«U (ayol) charchagan» qaysi?",
+   "options": [
+    "Sie sind müde.",
+    "Sie ist müde.",
+    "Er ist müde.",
+    "Sie bist müde."
+   ],
+   "answer": 1,
+   "why": "Bitta ayol: sie ist."
+  },
+  {
+   "q": "«Men shifokorman» (erkak) to‘g‘ri shakli:",
+   "options": [
+    "Ich bin ein Arzt sein.",
+    "Ich ist Arzt.",
+    "Ich bin Arzt.",
+    "Ich Arzt bin."
+   ],
+   "answer": 2,
+   "why": "Kasb ein siz aytiladi, fe’l ikkinchi o‘rinda."
+  },
+  {
+   "q": "«Men charchamaganman» qaysi?",
+   "options": [
+    "Ich nicht müde.",
+    "Ich nein müde.",
+    "Ich bin nein müde.",
+    "Ich bin nicht müde."
+   ],
+   "answer": 3,
+   "why": "Emas nicht bo‘ladi."
+  },
+  {
+   "q": "Do‘stlaringiz guruhiga: Ihr ___ nett.",
+   "options": [
+    "sind",
+    "seid",
+    "bist",
+    "ist"
+   ],
+   "answer": 1,
+   "why": "Ihr bilan seid keladi."
+  },
+  {
+   "q": "«Charchadingmi?» qaysi?",
+   "options": [
+    "Bist du müde?",
+    "Du müde bist?",
+    "Bin du müde?",
+    "Müde du?"
+   ],
+   "answer": 0,
+   "why": "Savolda fe’l birinchi keladi."
+  }
+ ]
+}
