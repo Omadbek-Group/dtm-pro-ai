@@ -1,0 +1,290 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Tekis tezlanuvchan harakat",
+ "goal": "Bu darsdan keyin siz tezlanish, tezlik va yo‘l masalalarini formulalar bilan yechasiz.",
+ "steps": [
+  {
+   "say": "Svetoforda yashil chiroq yondi. Mashina joyidan qo‘zg‘alib, tezligi sekund sayin ortyapti. Tezlikning qanchalik tez o‘zgarishini tezlanish ko‘rsatadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tezlanish",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**a** — tezlikning 1 sekunddagi o‘zgarishi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Formulasi: oxirgi tezlikdan boshlang‘ich tezlikni ayirib, vaqtga bo‘lamiz. Mashina 5 sekundda noldan 20 metr sekundga chiqsa, tezlanish 4 metr taqsim sekund kvadrat.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "a = **(v − v₀) / t**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "a = (20 − 0) / 5",
+     "uz": "4 m/s²"
+    }
+   ]
+  },
+  {
+   "say": "Shundan tezlik formulasi chiqadi: v teng v nol plyus a t. Boshlang‘ich tezlik 10, tezlanish 2, vaqt 3 sekund bo‘lsa, oxirgi tezlik 16 metr sekund.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "v = **v₀ + a · t**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "v = 10 + 2 · 3",
+     "uz": "16 m/s"
+    }
+   ]
+  },
+  {
+   "say": "Yo‘l uchun: v nol t plyus a t kvadrat bo‘lingan ikki. Joyidan 4 tezlanish bilan 5 sekund yursa: 4 ko‘paytirilgan 25 bo‘lingan 2, ya’ni 50 metr.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yo‘l",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "s = v₀t + **at² / 2**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "s = 4 · 5² / 2",
+     "uz": "50 m"
+    }
+   ]
+  },
+  {
+   "say": "Vaqt berilmagan masalalar ham bor. Unda vaqtsiz formula yordam beradi: v kvadrat minus v nol kvadrat teng ikki a s.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Vaqt berilmasa",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "v² − v₀² = **2as**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "20² − 0 = 2 · 4 · s",
+     "uz": "s = 50 m"
+    },
+    {
+     "kind": "tip",
+     "text": "Yuqoridagi javob bilan bir xil chiqdi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Tormozlashda tezlik kamayadi, tezlanish manfiy bo‘ladi. Mashina 20 metr sekund tezlikdan 4 sekundda to‘xtasa, tezlanish minus 5. Yo‘l esa 20 kvadrat bo‘lingan 10, 40 metr.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tormozlanish: a < 0",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "a = (0 − 20) / 4",
+     "uz": "−5 m/s²"
+    },
+    {
+     "kind": "example",
+     "text": "s = 20² / (2 · 5)",
+     "uz": "40 m"
+    },
+    {
+     "kind": "tip",
+     "text": "km/soat ni 3,6 ga bo‘lib m/s ga o‘tkazing",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz. Avval berilganlarni yozing, birliklarni metr va sekundga o‘tkazing, keyin vaqt bormi yo‘qmi, shunga qarab formula tanlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "v = v₀ + at",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "s = v₀t + at²/2",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "v² − v₀² = 2as",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "a",
+   "read": "",
+   "uz": "tezlanish, m/s²"
+  },
+  {
+   "word": "v₀",
+   "read": "",
+   "uz": "boshlang‘ich tezlik"
+  },
+  {
+   "word": "v",
+   "read": "",
+   "uz": "oxirgi tezlik"
+  },
+  {
+   "word": "s",
+   "read": "",
+   "uz": "bosib o‘tilgan yo‘l"
+  },
+  {
+   "word": "v = v₀ + at",
+   "read": "",
+   "uz": "tezlik formulasi"
+  },
+  {
+   "word": "s = v₀t + at²/2",
+   "read": "",
+   "uz": "yo‘l formulasi"
+  },
+  {
+   "word": "v² − v₀² = 2as",
+   "read": "",
+   "uz": "vaqt berilmaganda ishlatiladi"
+  },
+  {
+   "word": "a < 0",
+   "read": "",
+   "uz": "tezlik kamayadi (tormozlanish)"
+  },
+  {
+   "word": "72 km/soat",
+   "read": "",
+   "uz": "20 m/s"
+  },
+  {
+   "word": "g",
+   "read": "",
+   "uz": "erkin tushish tezlanishi, taxminan 10 m/s²"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Tezlik 4 s da 6 dan 18 m/s ga ortdi. Tezlanish qancha?",
+   "options": [
+    "2 m/s²",
+    "3 m/s²",
+    "4,5 m/s²",
+    "6 m/s²"
+   ],
+   "answer": 1,
+   "why": "(18 − 6) / 4 = 3."
+  },
+  {
+   "q": "72 km/soat necha m/s?",
+   "options": [
+    "36",
+    "10",
+    "20",
+    "7,2"
+   ],
+   "answer": 2,
+   "why": "72 / 3,6 = 20."
+  },
+  {
+   "q": "Jism joyidan 2 m/s² bilan 6 s harakatlandi. Yo‘li qancha?",
+   "options": [
+    "12 m",
+    "72 m",
+    "24 m",
+    "36 m"
+   ],
+   "answer": 3,
+   "why": "2 · 6² / 2 = 36."
+  },
+  {
+   "q": "v₀ = 5 m/s, a = 2 m/s², t = 4 s. Oxirgi tezlik?",
+   "options": [
+    "13 m/s",
+    "10 m/s",
+    "8 m/s",
+    "40 m/s"
+   ],
+   "answer": 0,
+   "why": "5 + 2 · 4 = 13."
+  },
+  {
+   "q": "Vaqt berilmagan masalada qaysi formula qulay?",
+   "options": [
+    "v = v₀ + at",
+    "s = vt",
+    "v² − v₀² = 2as",
+    "a = F / m"
+   ],
+   "answer": 2,
+   "why": "Bu formulada vaqt qatnashmaydi."
+  },
+  {
+   "q": "10 m/s tezlikdagi mashina 5 m/s² bilan tormozlandi. Tormoz yo‘li?",
+   "options": [
+    "20 m",
+    "10 m",
+    "5 m",
+    "50 m"
+   ],
+   "answer": 1,
+   "why": "10² / (2 · 5) = 10."
+  },
+  {
+   "q": "Tezlanish birligi qaysi?",
+   "options": [
+    "m/s",
+    "m · s",
+    "N/s",
+    "m/s²"
+   ],
+   "answer": 3,
+   "why": "Tezlik o‘zgarishi vaqtga bo‘linadi."
+  },
+  {
+   "q": "Tezlanish nolga teng bo‘lsa, jism qanday harakatlanadi?",
+   "options": [
+    "Tekis yoki tinch turadi",
+    "Tezlashadi",
+    "Sekinlashadi",
+    "Aylanadi"
+   ],
+   "answer": 0,
+   "why": "Tezlik o‘zgarmaydi."
+  }
+ ]
+}

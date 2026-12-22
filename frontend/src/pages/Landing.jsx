@@ -30,7 +30,7 @@ const FEATURES = [
 ];
 
 const FAQ = [
-  ['AI ustoz nima qiladi?', 'Ingliz, nemis va xitoy tilini noldan o‘rgatadi: doskaga yozib, ovoz bilan tushuntiradi, savolingizga darrov javob beradi. Shu bo‘limda Multilevel formatidagi og‘zaki imtihonni (Part 1.1, 1.2, 2, 3) ham topshirasiz: savollarni AI ovoz chiqarib beradi, javobingizni tinglab 75 ballik taxminiy baho va xatolar tahlilini chiqaradi. AI bilan jonli suhbat ham qilish mumkin.'],
+  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat va Multilevel formatidagi og‘zaki imtihon ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
   ['Multilevel darajasi qanday aniqlanadi?', 'Listening, Reading va Writing (Task 1.1, 1.2, 2) teng ulushda, 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],

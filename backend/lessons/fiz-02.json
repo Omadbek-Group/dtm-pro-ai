@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Nyuton qonunlari",
+ "goal": "Bu darsdan keyin siz Nyutonning uch qonunini tushunib, kuch va tezlanish masalalarini yechasiz.",
+ "steps": [
+  {
+   "say": "Avtobus keskin tormoz berdi, siz oldinga engashib ketdingiz. Sizni kim itardi? Hech kim. Tanangiz avvalgi harakatini saqlamoqchi bo‘ldi. Bu inersiya.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Inersiya",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Jism tezligini **saqlashga** intiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Birinchi qonun: jismga kuch ta’sir qilmasa yoki kuchlar bir-birini muvozanatlasa, u tinch turadi yoki to‘g‘ri chiziqli tekis harakatlanadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1-qonun",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ΣF = 0 → v = **o‘zgarmas**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Tekis harakat uchun kuch shart emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi qonun: kuch massa bilan tezlanish ko‘paytmasiga teng. 2 kilogramm jismga 10 nyuton kuch ta’sir qilsa, tezlanish 5 metr taqsim sekund kvadrat.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "2-qonun",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "F = **m · a**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "a = F / m = 10 / 2",
+     "uz": "5 m/s²"
+    }
+   ]
+  },
+  {
+   "say": "Bir nechta kuch bo‘lsa, avval teng ta’sir etuvchini topamiz. O‘ngga 30, chapga ishqalanish 10 nyuton bo‘lsa, natija 20 nyuton. Massa 4 bo‘lsa, tezlanish 5.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Teng ta’sir etuvchi kuch",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "F = 30 − 10 = **20 N**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "a = 20 / 4",
+     "uz": "5 m/s²"
+    },
+    {
+     "kind": "tip",
+     "text": "Qarama-qarshi kuchlar ayiriladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi qonun: ta’sir aks ta’sirga teng va qarama-qarshi yo‘nalgan. Siz devorni itarsangiz, devor ham sizni xuddi shunday kuch bilan itaradi. Lekin bu kuchlar turli jismlarga qo‘yilgan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "3-qonun",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "F₁ = **−F₂**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Kuchlar turli jismlarga qo‘yilgan, bir-birini yo‘qotmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Og‘irlik kuchi ham shu qonundan: massani erkin tushish tezlanishiga ko‘paytiramiz. 50 kilogrammli odam uchun 500 nyuton. Massa Oyda ham o‘zgarmaydi, og‘irlik esa kamayadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Og‘irlik kuchi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "F = **m · g**,   g ≈ 10 m/s²",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "F = 50 · 10",
+     "uz": "500 N"
+    }
+   ]
+  },
+  {
+   "say": "Xulosa. Birinchi qonun kuchsiz holat, ikkinchisi kuch va tezlanish, uchinchisi juft kuchlar haqida. Masalada doim chizma chizing va kuchlarni strelka bilan belgilang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1: ΣF = 0 → tezlik o‘zgarmas",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "2: F = ma",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "3: F₁ = −F₂",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Inersiya",
+   "read": "",
+   "uz": "tezlikni saqlash xossasi"
+  },
+  {
+   "word": "F",
+   "read": "",
+   "uz": "kuch, nyuton (N)"
+  },
+  {
+   "word": "m",
+   "read": "",
+   "uz": "massa, kilogramm"
+  },
+  {
+   "word": "F = ma",
+   "read": "",
+   "uz": "Nyutonning ikkinchi qonuni"
+  },
+  {
+   "word": "Teng ta’sir etuvchi",
+   "read": "",
+   "uz": "barcha kuchlarning yig‘indisi"
+  },
+  {
+   "word": "1 N",
+   "read": "",
+   "uz": "1 kg jismga 1 m/s² tezlanish beruvchi kuch"
+  },
+  {
+   "word": "Aks ta’sir",
+   "read": "",
+   "uz": "teng va qarama-qarshi kuch"
+  },
+  {
+   "word": "F = mg",
+   "read": "",
+   "uz": "og‘irlik kuchi"
+  },
+  {
+   "word": "g",
+   "read": "",
+   "uz": "taxminan 10 m/s²"
+  },
+  {
+   "word": "Muvozanat",
+   "read": "",
+   "uz": "kuchlar yig‘indisi nolga teng holat"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "3 kg jismga 12 N kuch ta’sir qilyapti. Tezlanish?",
+   "options": [
+    "36 m/s²",
+    "4 m/s²",
+    "9 m/s²",
+    "0,25 m/s²"
+   ],
+   "answer": 1,
+   "why": "12 / 3 = 4."
+  },
+  {
+   "q": "Jism tekis va to‘g‘ri harakatlanyapti. Kuchlar yig‘indisi?",
+   "options": [
+    "Harakat tomonga",
+    "mg ga teng",
+    "Nolga teng",
+    "Doim ortadi"
+   ],
+   "answer": 2,
+   "why": "1-qonun: tezlik o‘zgarmasa, ΣF = 0."
+  },
+  {
+   "q": "O‘ngga 50 N, chapga 20 N, m = 6 kg. Tezlanish?",
+   "options": [
+    "5 m/s²",
+    "11,7 m/s²",
+    "8,3 m/s²",
+    "3,3 m/s²"
+   ],
+   "answer": 0,
+   "why": "(50 − 20) / 6 = 5."
+  },
+  {
+   "q": "Ta’sir va aks ta’sir kuchlari qayerga qo‘yilgan?",
+   "options": [
+    "Bitta jismga",
+    "Og‘irlik markaziga",
+    "Faqat Yerga",
+    "Turli jismlarga"
+   ],
+   "answer": 3,
+   "why": "Shuning uchun ular bir-birini muvozanatlamaydi."
+  },
+  {
+   "q": "5 kg jismning og‘irlik kuchi (g = 10 m/s²)?",
+   "options": [
+    "5 N",
+    "0,5 N",
+    "50 N",
+    "500 N"
+   ],
+   "answer": 2,
+   "why": "5 · 10 = 50 N."
+  },
+  {
+   "q": "Kuch 2 marta ortsa, massa o‘zgarmasa, tezlanish:",
+   "options": [
+    "2 marta ortadi",
+    "2 marta kamayadi",
+    "4 marta ortadi",
+    "o‘zgarmaydi"
+   ],
+   "answer": 0,
+   "why": "a = F / m, kuchga to‘g‘ri proporsional."
+  },
+  {
+   "q": "Oyda jismning nimasi o‘zgarmaydi?",
+   "options": [
+    "Og‘irligi",
+    "Massasi",
+    "Og‘irlik kuchi",
+    "Tushish tezlanishi"
+   ],
+   "answer": 1,
+   "why": "Massa joyga bog‘liq emas."
+  },
+  {
+   "q": "Avtobus keskin yursa, yo‘lovchi qayoqqa og‘adi?",
+   "options": [
+    "Oldinga",
+    "Yuqoriga",
+    "O‘ngga",
+    "Orqaga"
+   ],
+   "answer": 3,
+   "why": "Tana tinch holatini saqlashga intiladi."
+  }
+ ]
+}

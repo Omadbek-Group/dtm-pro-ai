@@ -57,7 +57,7 @@ def test_closed_without_secret(client, S, monkeypatch):
 
 
 def test_exam_flow_and_daily_limit(client, S, T, gapir):
-    assert client.get("/api/speaking/live", headers=S).json()["url"].startswith(speaking.URL + "/?t=")
+    assert client.get("/api/speaking/live", headers=S).json()["url"].startswith(speaking.URL + "/?lang=en&t=")
     assert client.post("/api/speaking/start", json={"lang": "en"}, headers=T).status_code == 403
     ex = client.post("/api/speaking/start", json={"lang": "en"}, headers=S).json()
     # ovoz bir marta yaratiladi va ochiq media sifatida beriladi

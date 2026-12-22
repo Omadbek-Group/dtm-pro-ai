@@ -128,6 +128,8 @@ CREATE TABLE IF NOT EXISTS speakings(
 CREATE TABLE IF NOT EXISTS lesson_done(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lang TEXT NOT NULL, n INTEGER NOT NULL,
     percent REAL NOT NULL, done_at TEXT, PRIMARY KEY(user_id, lang, n));
+CREATE TABLE IF NOT EXISTS topic_lessons(
+    id INTEGER PRIMARY KEY, subject TEXT NOT NULL, key TEXT NOT NULL, lesson TEXT NOT NULL, created_at TEXT, UNIQUE(subject, key));
 CREATE TABLE IF NOT EXISTS lesson_asks(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL,
     PRIMARY KEY(user_id, day));
@@ -335,6 +337,7 @@ MIGRATIONS = [
     ("users", "tg_id", "INTEGER"),                     # o‘quvchining ulangan Telegram akkaunti
     ("users", "tg_username", "TEXT DEFAULT ''"),
     ("users", "tg_login", "INTEGER"),                  # shu Telegram akkaunt bot ilovasidan parolsiz kira oladi
+    ("users", "teachers", "TEXT DEFAULT '{}'"),         # {fan: o‘qituvchi id} — fan almashganda o‘sha fan o‘qituvchisi qaytadi
     ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
     ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
     ("attempts", "part", "TEXT DEFAULT 'full'"),        # IELTS/CEFR: full | listening | reading | writing
@@ -1424,11 +1427,17 @@ def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)
         return attempt_payload(c, a, u)
 
 
+def student_subjects(a) -> list[str]:
+    """Natija o‘quvchining qaysi fanlariga tegishli."""
+    return [exams.CEFR_SUBJECT] if a["kind"] in ("ielts", "cefr") else sorted(attempt_subjects(a))
+
+
 def attempt_row(c, a, viewer) -> dict:
     visible, results_at = results_visible(c, a, viewer)
     d = {k: a[k] for k in ("id", "kind", "title", "status", "started_at", "submitted_at", "mock_id")}
     d["hidden"] = not visible
     d["results_at"] = results_at
+    d["subjects"] = student_subjects(a)
     if not visible and a["status"] == "submitted":
         d["estimate"] = estimate_info(a)
     if visible and a["status"] == "submitted":
@@ -1450,7 +1459,8 @@ def my_attempts(u: dict = Depends(student_only)):
 def my_summary(u: dict = Depends(student_only)):
     with db() as c:
         finalize_expired(c)
-        rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id", (u["id"],)).fetchall()
+        rows = [a for a in c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id", (u["id"],))
+                if not u["study_subject"] or u["study_subject"] in student_subjects(a)]
         visible = [a for a in rows if results_visible(c, a, u)[0]]
         best = {}
         for a in visible:
@@ -2668,11 +2678,11 @@ def my_speakings(u: dict = Depends(student_only)):
 
 
 @app.get("/api/speaking/live")
-def speaking_live(u: dict = Depends(student_only)):
+def speaking_live(lang: Literal["en", "de", "zh"] = "en", u: dict = Depends(student_only)):
     """Jonli suhbat: Gapir sahifasiga vaqtinchalik chiptali havola."""
     with db() as c:
         speaking_ready(c, u)
-    return {"url": speaking.live_url(u["id"])}
+    return {"url": speaking.live_url(u["id"], lang)}
 
 
 @app.post("/api/speaking/start")
@@ -2732,6 +2742,9 @@ def speaking_submit(sid: int, x: SpeakingSubmit, u: dict = Depends(student_only)
 
 
 # ───────────────────────────── AI ustoz (doska darslari) ─────────────────────────────
+TOPIC = "t"   # /api/lessons/t/<id> — AI tayyorlagan mavzu darsi; boshqa kodlar — tayyor kurslar
+
+
 class LessonAsk(BaseModel):
     step: int = Field(ge=0, le=50)
     text: str = Field(default="", max_length=500)
@@ -2740,62 +2753,138 @@ class LessonAsk(BaseModel):
 
 
 class LessonSay(BaseModel):
-    lang: Literal["en", "de", "zh"]
+    subject: str = Field(min_length=2, max_length=60)
     text: str = Field(min_length=1, max_length=1000)
     sig: str = Field(max_length=64)
+
+
+class LessonTopic(BaseModel):
+    subject: str = Field(min_length=2, max_length=60)
+    topic: str = Field(min_length=3, max_length=120)
 
 
 class LessonFinish(BaseModel):
     answers: list[int] = Field(min_length=1, max_length=20)
 
 
-def lessons_done(c, uid: int, lang: str) -> dict[int, float]:
-    return {r["n"]: r["percent"] for r in c.execute("SELECT n, percent FROM lesson_done WHERE user_id=? AND lang=?", (uid, lang))}
+def lessons_done(c, uid: int, code: str) -> dict[int, float]:
+    return {r["n"]: r["percent"] for r in c.execute("SELECT n, percent FROM lesson_done WHERE user_id=? AND lang=?", (uid, code))}
 
 
-def open_lesson(c, u: dict, lang: str, n: int) -> dict:
+def open_lesson(c, u: dict, code: str, n: int) -> dict:
     speaking_ready(c, u)
-    lesson = lessons.get(lang, n)
+    if code == TOPIC:
+        r = c.execute("SELECT subject, lesson FROM topic_lessons WHERE id=?", (n,)).fetchone()
+        lesson = {**json.loads(r["lesson"]), "subject": r["subject"]} if r else None
+    else:
+        lesson = lessons.get(code, n)
     if not lesson:
         raise HTTPException(404, "Dars topilmadi")
-    if not lessons.path(lang, lessons_done(c, u["id"], lang))[n - 1]["open"]:
+    if code != TOPIC and not lessons.path(code, lessons_done(c, u["id"], code))[n - 1]["open"]:
         raise HTTPException(403, "Bu dars hali yopiq. Avval oldingi darsning uy vazifasini topshiring")
     return lesson
 
 
+def use_daily(c, uid: int, what: str, limit: int, message: str) -> None:
+    """AI xarajati: kunlik hisob. what — nima uchun ('' — savollar, 'topic:' — yangi mavzular)."""
+    used = c.execute("INSERT INTO lesson_asks(user_id,day,used) VALUES(?,?,1) "
+                     "ON CONFLICT(user_id,day) DO UPDATE SET used=used+1 RETURNING used",
+                     (uid, what + now().strftime("%Y-%m-%d"))).fetchone()["used"]
+    if used > limit:
+        raise HTTPException(429, message)
+
+
+def weak_topics(c, u: dict, subject: str) -> list[dict]:
+    """So‘nggi 10 ta testda shu fandan xato qilingan mavzular, eng ko‘p xatodan boshlab."""
+    rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND blocks LIKE ? ORDER BY id DESC LIMIT 10",
+                     (u["id"], subject_like(subject))).fetchall()
+    detail: dict = {}
+    for a in reversed([a for a in rows if results_visible(c, a, u)[0]]):   # yangi natija eskisini almashtiradi
+        detail.update(json.loads(a["detail"] or "{}"))
+    wrong = [int(q) for q, d in detail.items() if not d.get("is_correct")]
+    if not wrong:
+        return []
+    return [dict(r) for r in c.execute(
+        f"SELECT topic, COUNT(*) AS wrong FROM questions WHERE id IN ({','.join('?' * len(wrong))}) AND subject=? "
+        "AND IFNULL(topic,'')<>'' GROUP BY topic ORDER BY wrong DESC, topic LIMIT 6", (*wrong, subject))]
+
+
 @app.get("/api/lessons")
-def lesson_paths(u: dict = Depends(student_only)):
-    with db() as c:
-        return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT,
-                "langs": [{"id": k, "name": name, "lessons": lessons.path(k, lessons_done(c, u["id"], k))}
-                          for k, name in speaking.LANGS.items()]}
+def lesson_home(u: dict = Depends(student_only)):
+    """AI ustoz sahifasi: hammasi o‘quvchi tanlagan fan bo‘yicha."""
+    subject = u["study_subject"]
+    code = lessons.CODES.get(subject, "")
+    with db() as c, exams.center_scope(u.get("center_id")):
+        topics = [r[0] for r in c.execute(
+            f"""SELECT topic FROM questions WHERE subject=? AND passage_id IS NULL AND IFNULL(topic,'')<>''
+                AND {exams.pool_sql(None)} AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT 16""", (subject,))]
+        return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT, "subject": subject, "code": code,
+                "talk": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
+                "weak": weak_topics(c, u, subject), "topics": topics}
 
 
 @app.post("/api/lessons/say")
 def lesson_say(x: LessonSay, u: dict = Depends(student_only)):
     """Ustozning savolga javobi, ovozda."""
-    if not speaking.enabled() or not lessons.signed(x.lang, x.text, x.sig):
+    if not speaking.enabled() or not lessons.signed(x.subject, x.text, x.sig):
         raise HTTPException(403, "Ruxsat yo‘q")
-    return ai_voice(x.lang, x.text)
+    return ai_voice(lessons.course(x.subject), x.text)
 
 
-@app.get("/api/lessons/{lang}/{n}")
-def lesson_get(lang: str, n: int, u: dict = Depends(student_only)):
+@app.post("/api/lessons/topic")
+def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
+    """Istalgan mavzuga dars. Birinchi so‘raganda AI tayyorlaydi, keyin hammaga tayyor turadi."""
+    topic = " ".join(x.topic.split())
+    key = lessons.topic_key(topic)
+    with db() as c, exams.center_scope(u.get("center_id")):
+        speaking_ready(c, u)
+        if x.subject not in all_subjects(c) or not key:
+            raise HTTPException(422, "Fan yoki mavzu noto‘g‘ri")
+        saved = c.execute("SELECT id FROM topic_lessons WHERE subject=? AND key=?", (x.subject, key)).fetchone()
+        if saved:
+            return {"id": saved["id"]}
+        use_daily(c, u["id"], "topic:", lessons.DAILY_TOPICS,
+                  f"Bugungi {lessons.DAILY_TOPICS} ta yangi mavzu tugadi. Tayyor darslarni o‘qing yoki ertaga davom eting")
+        samples = []
+        # faqat umumiy bazadagi savollar: markazning o‘z savollari boshqalarga ketmasin
+        for r in c.execute("SELECT prompt, options, answer FROM questions WHERE subject=? AND topic=? AND passage_id IS NULL "
+                           "AND center_id IS NULL AND IFNULL(qtype,'mcq')='mcq' LIMIT 8", (x.subject, topic)):
+            opts = json.loads(r["options"])
+            i = ord(r["answer"][:1] or "?") - 65
+            if 0 <= i < len(opts):
+                samples.append(f"{r['prompt']} | to‘g‘ri javob: {opts[i]}")
+    try:
+        with ai_slot():
+            made = lessons.make(x.subject, topic, samples)
+    except Exception:   # bizning xatomiz uchun o‘quvchining kunlik imkoniyati kuymasin
+        with db() as c:
+            c.execute("UPDATE lesson_asks SET used=used-1 WHERE user_id=? AND day=?", (u["id"], "topic:" + now().strftime("%Y-%m-%d")))
+        raise
+    if not made:
+        raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
+    with db() as c:   # ikki kishi bir vaqtda so‘rasa, birinchisi qoladi
+        c.execute("INSERT INTO topic_lessons(subject,key,lesson,created_at) VALUES(?,?,?,?) ON CONFLICT(subject,key) DO NOTHING",
+                  (x.subject, key, json.dumps(made, ensure_ascii=False), ts(now())))
+        return {"id": c.execute("SELECT id FROM topic_lessons WHERE subject=? AND key=?", (x.subject, key)).fetchone()["id"]}
+
+
+@app.get("/api/lessons/{code}/{n}")
+def lesson_get(code: str, n: int, u: dict = Depends(student_only)):
     with db() as c:
-        return lessons.public(open_lesson(c, u, lang, n))
+        return lessons.public(open_lesson(c, u, code, n))
 
 
-@app.get("/api/lessons/{lang}/{n}/voice/{step}")
-def lesson_voice(lang: str, n: int, step: int, u: dict = Depends(student_only)):
+@app.get("/api/lessons/{code}/{n}/voice/{step}")
+def lesson_voice(code: str, n: int, step: int, u: dict = Depends(student_only)):
     with db() as c:
-        lesson = open_lesson(c, u, lang, n)
+        lesson = open_lesson(c, u, code, n)
     if not 0 <= step < len(lesson["steps"]):
         raise HTTPException(404, "Qadam topilmadi")
-    return ai_voice(lang, lesson["steps"][step]["say"])
+    return ai_voice(lessons.course(lesson["subject"]), lesson["steps"][step]["say"])
 
 
-@app.post("/api/lessons/{lang}/{n}/ask")
-def lesson_ask(lang: str, n: int, x: LessonAsk, u: dict = Depends(student_only)):
+@app.post("/api/lessons/{code}/{n}/ask")
+def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only)):
     """Dars ichidagi savol: yozma yoki ovozli. Audio saqlanmaydi."""
     text, audio, mime = x.text.strip(), x.data.split(",", 1)[-1], x.mime.split(";")[0].strip().lower()
     if not text and not audio:
@@ -2803,27 +2892,23 @@ def lesson_ask(lang: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
     if audio and mime not in speaking.AUDIO_MIMES:
         raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
     with db() as c:
-        lesson = open_lesson(c, u, lang, n)
-        used = c.execute("INSERT INTO lesson_asks(user_id,day,used) VALUES(?,?,1) "
-                         "ON CONFLICT(user_id,day) DO UPDATE SET used=used+1 RETURNING used",
-                         (u["id"], now().strftime("%Y-%m-%d"))).fetchone()["used"]
-        if used > lessons.DAILY_ASKS:
-            raise HTTPException(429, f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz")
+        lesson = open_lesson(c, u, code, n)
+        use_daily(c, u["id"], "", lessons.DAILY_ASKS, f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz")
     with ai_slot():
-        return lessons.ask(lang, lesson, x.step, text, mime, audio)
+        return lessons.ask(lesson, x.step, text, mime, audio)
 
 
-@app.post("/api/lessons/{lang}/{n}/finish")
-def lesson_finish(lang: str, n: int, x: LessonFinish, u: dict = Depends(student_only)):
+@app.post("/api/lessons/{code}/{n}/finish")
+def lesson_finish(code: str, n: int, x: LessonFinish, u: dict = Depends(student_only)):
     """Uy vazifasi testi. Eng yaxshi natija saqlanadi."""
     with db() as c:
-        lesson = open_lesson(c, u, lang, n)
+        lesson = open_lesson(c, u, code, n)
         if len(x.answers) != len(lesson["quiz"]):
             raise HTTPException(422, "Hamma savolga javob bering")
         r = lessons.grade(lesson, x.answers)
         c.execute("INSERT INTO lesson_done(user_id,lang,n,percent,done_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,lang,n) "
                   "DO UPDATE SET percent=MAX(percent,excluded.percent), done_at=excluded.done_at",
-                  (u["id"], lang, n, r["percent"], ts(now())))
+                  (u["id"], code, n, r["percent"], ts(now())))
         return r
 
 
@@ -3021,7 +3106,7 @@ def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only))
 
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
-BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili"}
+BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili"}
 
 
 def custom_subjects(c) -> list:
@@ -3197,6 +3282,25 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                   (x.subject, x.center_id, x.teacher_id or None, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
+
+
+class SubjectSwitch(BaseModel):
+    subject: str = Field(min_length=2, max_length=60)
+
+
+@app.put("/api/me/subject")
+def switch_subject(x: SubjectSwitch, u: dict = Depends(student_only)):
+    """Fanni bir bosishda almashtirish: markaz o‘zgarmaydi, har bir fanning o‘qituvchisi eslab qolinadi."""
+    with db() as c:
+        if x.subject not in all_subjects(c):
+            raise HTTPException(422, "Bunday fan yo‘q")
+        mine = json.loads(c.execute("SELECT teachers FROM users WHERE id=?", (u["id"],)).fetchone()["teachers"] or "{}")
+        mine = {**mine, u["study_subject"]: u["teacher_id"]}
+        t = c.execute("SELECT id FROM users WHERE id=? AND role='teacher' AND subject=? AND center_id=?",
+                      (mine.get(x.subject), x.subject, u.get("center_id"))).fetchone()
+        c.execute("UPDATE users SET study_subject=?, teacher_id=?, teachers=? WHERE id=?",
+                  (x.subject, t["id"] if t else None, json.dumps(mine, ensure_ascii=False), u["id"]))
+        return user_out(c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone())
 
 
 # ───────────────────────────── Telegram: majburiy obuna ─────────────────────────────

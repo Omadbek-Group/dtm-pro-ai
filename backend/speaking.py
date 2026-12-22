@@ -37,8 +37,8 @@ def ticket(user_id: int, exp: int | None = None) -> str:
     return body + "." + hmac.new(SECRET.encode(), body.encode(), hashlib.sha256).hexdigest()
 
 
-def live_url(user_id: int) -> str:
-    return f"{URL}/?t={ticket(user_id)}"
+def live_url(user_id: int, lang: str) -> str:
+    return f"{URL}/?lang={lang}&t={ticket(user_id)}"
 
 
 def api(path: str, payload: dict, timeout: int) -> bytes:
@@ -56,8 +56,13 @@ def api(path: str, payload: dict, timeout: int) -> bytes:
         raise GapirError("Speaking serveri bilan aloqa yo‘q, qayta urinib ko‘ring")
 
 
-def voice(lang: str, text: str) -> bytes:
-    return api("/api/tts", {"lang": lang, "text": text}, timeout=70)
+def course(name: str) -> dict:
+    """Gapir uchun: til kodi yoki fan nomi."""
+    return {"lang": name} if name in LANGS else {"subject": name}
+
+
+def voice(name: str, text: str) -> bytes:
+    return api("/api/tts", {**course(name), "text": text}, timeout=110)
 
 
 def build_tasks(lang: str) -> list[dict]:

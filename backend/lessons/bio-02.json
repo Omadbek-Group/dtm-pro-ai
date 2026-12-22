@@ -1,0 +1,295 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "DNK va RNK",
+ "goal": "Bu darsdan keyin siz DNK va RNKni farqlab, nukleotidlar bo‘yicha DTM masalalarini yechasiz.",
+ "steps": [
+  {
+   "say": "Sizning ko‘zingiz rangi, bo‘yingiz, hatto barmoq izingiz qayerda yozilgan? DNKda. U juda uzun kitob, lekin alifbosida atigi to‘rtta harf bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "DNK — irsiyat kitobi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "4 harf: **A, T, G, S**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bu harflar nukleotidlardagi azotli asoslar: adenin, timin, guanin, sitozin. Har bir nukleotid uch qismdan iborat: azotli asos, uglevod va fosfat kislota qoldig‘i.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nukleotid = 3 qism",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "azotli **asos** + uglevod + fosfat",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "DNK ikki zanjirli. Zanjirlar juft bo‘lib bog‘lanadi: adenin doim timin bilan, guanin doim sitozin bilan. Bu komplementarlik qoidasi. A bilan T orasida ikkita, G bilan S orasida uchta vodorod bog‘ bor.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "A **=** T   (2 ta vodorod bog‘)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "G **≡** S   (3 ta vodorod bog‘)",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "G–S jufti mustahkamroq",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Demak, DNKda adenin soni timinga, guanin soni sitozinga teng. Bu Chargaff qoidasi. Masalan, adenin 20 foiz bo‘lsa, timin ham 20 foiz. Qolgan 60 foiz guanin va sitozinga teng bo‘linadi, 30 foizdan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Chargaff qoidasi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "A = T,   G = S",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "A + G = **50 %**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "A 20 % → T 20 %, G 30 %, S 30 %",
+     "uz": "jami 100 %"
+    }
+   ]
+  },
+  {
+   "say": "RNK uch jihatdan farq qiladi. U odatda bir zanjirli. Uglevodi riboza, DNKniki dezoksiriboza. Va timin o‘rnida urasil keladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "RNK farqi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**bir** zanjir",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "uglevod: **riboza**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "T o‘rnida **U** (urasil)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi mashq. DNK zanjiri A, T, G, S, A bo‘lsin. Undan informatsion RNK ko‘chiramiz. A ga qarshi U, T ga A, G ga S, S ga G, yana A ga U. Natija: U, A, S, G, U.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Transkripsiya",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "DNK:  A T G S A",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "iRNK: **U A S G U**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "RNKda T harfi bo‘lmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchta nukleotid bitta aminokislotani belgilaydi, bu triplet. Demak, 30 ta nukleotidli iRNK 10 ta aminokislotani kodlaydi. Takrorlang: A bilan T, G bilan S, RNKda esa A bilan U.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "3 nukleotid = **1 aminokislota**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "30 nukleotid",
+     "uz": "30 : 3 = 10 aminokislota"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Nukleotid",
+   "read": "",
+   "uz": "nuklein kislotaning tuzilish birligi"
+  },
+  {
+   "word": "Komplementarlik",
+   "read": "",
+   "uz": "asoslarning juft bo‘lib mos kelishi"
+  },
+  {
+   "word": "Chargaff qoidasi",
+   "read": "",
+   "uz": "DNKda A = T va G = S"
+  },
+  {
+   "word": "Dezoksiriboza",
+   "read": "",
+   "uz": "DNK tarkibidagi uglevod"
+  },
+  {
+   "word": "Riboza",
+   "read": "",
+   "uz": "RNK tarkibidagi uglevod"
+  },
+  {
+   "word": "Urasil",
+   "read": "",
+   "uz": "RNKda timin o‘rnida keladigan asos"
+  },
+  {
+   "word": "Transkripsiya",
+   "read": "",
+   "uz": "DNKdan RNK ko‘chirilishi"
+  },
+  {
+   "word": "Translyatsiya",
+   "read": "",
+   "uz": "iRNK asosida oqsil yig‘ilishi"
+  },
+  {
+   "word": "Triplet",
+   "read": "",
+   "uz": "bitta aminokislotani belgilovchi 3 nukleotid"
+  },
+  {
+   "word": "Vodorod bog‘",
+   "read": "",
+   "uz": "DNK zanjirlarini tutib turadi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "DNKda adenin 15 % bo‘lsa, guanin necha foiz?",
+   "options": [
+    "15 %",
+    "30 %",
+    "35 %",
+    "70 %"
+   ],
+   "answer": 2,
+   "why": "A + G = 50 %, demak G = 50 − 15 = 35 %."
+  },
+  {
+   "q": "RNKda qaysi asos uchramaydi?",
+   "options": [
+    "Timin",
+    "Adenin",
+    "Guanin",
+    "Sitozin"
+   ],
+   "answer": 0,
+   "why": "RNKda timin o‘rnida urasil bo‘ladi."
+  },
+  {
+   "q": "G va S orasida nechta vodorod bog‘ bor?",
+   "options": [
+    "1",
+    "2",
+    "4",
+    "3"
+   ],
+   "answer": 3,
+   "why": "G–S jufti uchta vodorod bog‘ bilan bog‘lanadi."
+  },
+  {
+   "q": "DNK zanjiri T A G bo‘lsa, iRNK qanday bo‘ladi?",
+   "options": [
+    "A T S",
+    "A U S",
+    "U A G",
+    "A U G"
+   ],
+   "answer": 1,
+   "why": "T ga A, A ga U, G ga S mos keladi."
+  },
+  {
+   "q": "RNK tarkibidagi uglevod qaysi?",
+   "options": [
+    "Glyukoza",
+    "Dezoksiriboza",
+    "Riboza",
+    "Fruktoza"
+   ],
+   "answer": 2,
+   "why": "RNK nomi ham ribozadan olingan."
+  },
+  {
+   "q": "60 ta nukleotidli iRNK qismi nechta aminokislotani kodlaydi?",
+   "options": [
+    "20",
+    "30",
+    "60",
+    "180"
+   ],
+   "answer": 0,
+   "why": "Har 3 nukleotid bitta aminokislotani belgilaydi."
+  },
+  {
+   "q": "DNKdan RNK ko‘chirilishi nima deyiladi?",
+   "options": [
+    "Translyatsiya",
+    "Replikatsiya",
+    "Mutatsiya",
+    "Transkripsiya"
+   ],
+   "answer": 3,
+   "why": "Transkripsiya — ko‘chirib yozish degani."
+  },
+  {
+   "q": "DNKda 200 ta adenin bo‘lsa, timin nechta?",
+   "options": [
+    "100",
+    "200",
+    "300",
+    "400"
+   ],
+   "answer": 1,
+   "why": "Chargaff qoidasiga ko‘ra A = T."
+  }
+ ]
+}

@@ -238,8 +238,8 @@ function SpeakingResult({ item, langs, onBack }) {
   );
 }
 
-export function LiveTalk() {
-  const [data, , err] = useLoad(() => call('/speaking/live'));
+export function LiveTalk({ lang }) {
+  const [data, , err] = useLoad(() => call('/speaking/live?lang=' + lang));
   if (err) return <p className="error">{err}</p>;
   if (!data) return <Empty>Yuklanmoqda…</Empty>;
   const { url } = data;
@@ -251,9 +251,8 @@ export function LiveTalk() {
   );
 }
 
-export function SpeakingExam({ notify }) {
+export function SpeakingExam({ notify, lang }) {
   const [data, reload, loadErr] = useLoad(() => call('/speaking'));
-  const [lang, setLang] = useState('en');
   const [exam, setExam] = useState(null); // { exam, media }
   const [shown, setShown] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -291,11 +290,8 @@ export function SpeakingExam({ notify }) {
   return (
     <>
       <div className="panel">
-        <h3>Multilevel Speaking imtihoni</h3>
+        <h3>Multilevel Speaking imtihoni · {data.langs[lang]}</h3>
         <p className="muted">Rasmiy formatdagi 4 qism, 8 topshiriq, 12 daqiqacha. Savollarni AI ovoz chiqarib o‘qiydi, signaldan keyin gapirasiz. Oxirida 75 ballik taxminiy baho, xatolar tahlili va maslahatlar chiqadi.</p>
-        <div className="seg wrap">
-          {Object.entries(data.langs).map(([k, l]) => <button key={k} className={lang === k ? 'on' : ''} aria-pressed={lang === k} onClick={() => setLang(k)}>{l}</button>)}
-        </div>
         <div className="spkstart">
           <button className="primary" disabled={busy || !data.left} onClick={start}><Mic size={15} /> {busy ? 'Tayyorlanmoqda…' : 'Imtihonni boshlash'}</button>
           <span className="muted small">Bugun yana {data.left} ta imtihon topshirish mumkin. Audio saqlanmaydi.</span>

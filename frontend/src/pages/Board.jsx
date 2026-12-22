@@ -146,9 +146,9 @@ function AskBar({ onAsk, onOpen, busy }) {
   );
 }
 
-export function BoardLesson({ lang, n, count, lesson, onExit, onHomework }) {
+export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework }) {
   const { steps } = lesson;
-  const url = `/lessons/${lang}/${n}`;
+  const url = `/lessons/${code}/${n}`;
   const [i, setI] = useState(0);
   const [started, setStarted] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -192,7 +192,7 @@ export function BoardLesson({ lang, n, count, lesson, onExit, onHomework }) {
     setAsking(true);
     try {
       const a = await post(`${url}/ask`, { step: i, ...body });
-      const said = post('/lessons/say', { lang, text: a.say, sig: a.sig });
+      const said = post('/lessons/say', { subject: lesson.subject, text: a.say, sig: a.sig });
       said.catch(() => {});
       if (!live.current) return;
       setAnswer({ ...a, voice: () => said });
@@ -206,7 +206,7 @@ export function BoardLesson({ lang, n, count, lesson, onExit, onHomework }) {
     <dialog className="lesson" ref={box} aria-label={lesson.title} onCancel={(e) => { e.preventDefault(); onExit(); }}>
       <header className="lhead">
         <button className="iconbtn" onClick={onExit} aria-label="Darsdan chiqish"><X size={18} /></button>
-        <div><small>{lesson.level} · {n}/{count}-dars</small><b>{lesson.title}</b></div>
+        <div><small>{label}</small><b>{lesson.title}</b></div>
       </header>
 
       <main className="board">
@@ -217,6 +217,7 @@ export function BoardLesson({ lang, n, count, lesson, onExit, onHomework }) {
             <p>{lesson.goal}</p>
             <button className="primary big" onClick={begin}><Play size={18} /> Darsni boshlash</button>
             <small className="muted">{steps.length} qadam, ovozli tushuntirish. Xohlagan joyda to‘xtatib savol bering.</small>
+            {byAi && <small className="warn small">Bu darsni sun’iy intellekt tuzgan, xato bo‘lishi mumkin. Sana va nomlarni darslikdan tekshirib oling.</small>}
           </div>
         ) : (
           <>
@@ -238,7 +239,7 @@ export function BoardLesson({ lang, n, count, lesson, onExit, onHomework }) {
         <footer className="lfoot">
           <div className="lsay" aria-live="polite">
             <Owl size={46} />
-            <p>{asking ? 'Savolingizni o‘ylab ko‘ryapman…' : talk.waiting ? (answer ? answer.say : 'Bir soniya, bo‘r olyapman…') : finished ? 'Barakalla! Endi yangi so‘zlarni takrorlab, kichik testni yechamiz.' : caption(now.say, talk.part)}</p>
+            <p>{asking ? 'Savolingizni o‘ylab ko‘ryapman…' : talk.waiting ? (answer ? answer.say : 'Bir soniya, bo‘r olyapman…') : finished ? 'Barakalla! Endi asosiy so‘zlarni takrorlab, kichik testni yechamiz.' : caption(now.say, talk.part)}</p>
           </div>
           {talk.silent && !asking && <p className="muted small lsilent">Ovoz hozir chiqmadi, matnini o‘qib boring.</p>}
           <div className="lsteps" role="progressbar" aria-label="Dars qadamlari" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1}>

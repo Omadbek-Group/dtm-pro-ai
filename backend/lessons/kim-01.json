@@ -1,0 +1,280 @@
+{
+ "level": "DTM",
+ "unit": "Boshlang‘ich darslar",
+ "title": "Mol va molyar massa",
+ "goal": "Bu darsdan keyin siz massa, mol va molekulalar sonini bir-biriga o‘tkaza olasiz.",
+ "steps": [
+  {
+   "say": "Do‘konda tuxumni donalab emas, o‘ntalab sotishadi. Kimyogarlar ham atomlarni donalab sanamaydi, ular juda mayda. Shuning uchun maxsus o‘lchov bor: mol.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mol — kimyogarning «o‘ntaligi»",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "1 mol = **6,02 · 10²³** ta zarracha",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bu son Avogadro soni deyiladi. Bir mol suvda ham, bir mol temirda ham zarrachalar soni bir xil. Lekin massasi har xil, xuddi o‘nta tuxum va o‘nta tarvuz kabi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "Nₐ = **6,02 · 10²³** 1/mol",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Zarracha soni bir xil, massasi har xil",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bir molning massasi molyar massa deyiladi. Uni davriy jadvaldan topamiz: atom massalarini qo‘shamiz. Suv uchun: ikkita vodorod ikki, kislorod o‘n olti, jami o‘n sakkiz gramm.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Molyar massa M (g/mol)",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "M(H₂O) = 2 · 1 + 16",
+     "uz": "18 g/mol"
+    },
+    {
+     "kind": "example",
+     "text": "M(CO₂) = 12 + 2 · 16",
+     "uz": "44 g/mol"
+    }
+   ]
+  },
+  {
+   "say": "Endi asosiy formula. Mol soni massani molyar massaga bo‘lganga teng. Masalan, 36 gramm suv necha mol? 36 ni 18 ga bo‘lamiz, ikki mol.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Asosiy formula",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "n = **m / M**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "n(H₂O) = 36 / 18",
+     "uz": "2 mol"
+    }
+   ]
+  },
+  {
+   "say": "Molekulalar sonini topish uchun molni Avogadro soniga ko‘paytiramiz. Ikki mol suvda 12,04 ko‘paytirilgan o‘nning yigirma uchinchi darajasicha molekula bor.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "N = **n · Nₐ**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "N = 2 · 6,02 · 10²³",
+     "uz": "12,04 · 10²³ molekula"
+    }
+   ]
+  },
+  {
+   "say": "Gazlar uchun qulay qoida bor. Normal sharoitda istalgan gazning bir moli 22,4 litr joy egallaydi. Demak, 11,2 litr kislorod yarim mol.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Gazlar (normal sharoit)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "V = n · **22,4** l",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "n(O₂) = 11,2 / 22,4",
+     "uz": "0,5 mol"
+    },
+    {
+     "kind": "tip",
+     "text": "22,4 l faqat gazlar uchun, suyuqlikka emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Xulosa. Markazda doim mol turadi. Massadan molga, moldan hajmga yoki molekulalar soniga o‘tamiz. Masalani boshlashdan oldin hamma narsani molga aylantiring.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "m → **n** → V",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "m → **n** → N",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Mol",
+   "read": "",
+   "uz": "6,02 · 10²³ ta zarracha saqlagan modda miqdori"
+  },
+  {
+   "word": "Avogadro soni",
+   "read": "",
+   "uz": "6,02 · 10²³ 1/mol"
+  },
+  {
+   "word": "Molyar massa",
+   "read": "",
+   "uz": "1 mol modda massasi, g/mol"
+  },
+  {
+   "word": "n = m / M",
+   "read": "",
+   "uz": "modda miqdorini massadan topish"
+  },
+  {
+   "word": "N = n · Nₐ",
+   "read": "",
+   "uz": "zarrachalar soni"
+  },
+  {
+   "word": "V = n · 22,4",
+   "read": "",
+   "uz": "gaz hajmi, normal sharoitda"
+  },
+  {
+   "word": "Normal sharoit",
+   "read": "",
+   "uz": "0 °C va 101,3 kPa"
+  },
+  {
+   "word": "M(H₂O)",
+   "read": "",
+   "uz": "18 g/mol"
+  },
+  {
+   "word": "M(CO₂)",
+   "read": "",
+   "uz": "44 g/mol"
+  },
+  {
+   "word": "M(O₂)",
+   "read": "",
+   "uz": "32 g/mol"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "44 g CO₂ necha mol?",
+   "options": [
+    "0,5",
+    "2",
+    "1",
+    "44"
+   ],
+   "answer": 2,
+   "why": "M(CO₂) = 44 g/mol, 44 / 44 = 1."
+  },
+  {
+   "q": "2 mol suvning massasi qancha?",
+   "options": [
+    "18 g",
+    "36 g",
+    "9 g",
+    "20 g"
+   ],
+   "answer": 1,
+   "why": "m = n · M = 2 · 18 = 36 g."
+  },
+  {
+   "q": "Normal sharoitda 44,8 l azot necha mol?",
+   "options": [
+    "1",
+    "4",
+    "0,5",
+    "2"
+   ],
+   "answer": 3,
+   "why": "44,8 / 22,4 = 2 mol."
+  },
+  {
+   "q": "H₂SO₄ ning molyar massasi qancha? (H = 1, S = 32, O = 16)",
+   "options": [
+    "98",
+    "96",
+    "49",
+    "82"
+   ],
+   "answer": 0,
+   "why": "2 + 32 + 64 = 98 g/mol."
+  },
+  {
+   "q": "0,5 mol moddada nechta zarracha bor?",
+   "options": [
+    "6,02 · 10²³",
+    "12,04 · 10²³",
+    "3,01 · 10²³",
+    "0,5 · 10²³"
+   ],
+   "answer": 2,
+   "why": "0,5 · 6,02 · 10²³ = 3,01 · 10²³."
+  },
+  {
+   "q": "22,4 l qiymati nimaga tegishli?",
+   "options": [
+    "Istalgan suyuqlikka",
+    "Normal sharoitdagi gazga",
+    "Qattiq moddaga",
+    "Faqat suvga"
+   ],
+   "answer": 1,
+   "why": "Bu gazning normal sharoitdagi molyar hajmi."
+  },
+  {
+   "q": "16 g kislorod gazi (O₂) necha mol?",
+   "options": [
+    "1",
+    "2",
+    "0,25",
+    "0,5"
+   ],
+   "answer": 3,
+   "why": "M(O₂) = 32, 16 / 32 = 0,5."
+  },
+  {
+   "q": "9 g suvda nechta molekula bor?",
+   "options": [
+    "3,01 · 10²³",
+    "6,02 · 10²³",
+    "9 · 10²³",
+    "1,8 · 10²³"
+   ],
+   "answer": 0,
+   "why": "9 / 18 = 0,5 mol, bu 3,01 · 10²³ molekula."
+  }
+ ]
+}
