@@ -4,10 +4,13 @@ TELEGRAM_BOT_TOKEN o‘rnatilsa — obuna haqiqatan tekshiriladi (bot kanalda ad
 O‘rnatilmasa — o‘quvchi «Obuna bo‘ldim» tugmasi bilan o‘zi tasdiqlaydi (tekshirilmaydi).
 """
 import hashlib
+import hmac
 import json
 import os
 import re
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Optional
 
@@ -98,11 +101,40 @@ def set_webhook(public_url: str) -> Optional[str]:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
         allowed_updates=["message"])
+    if public_url.startswith("https://"):
+        api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     return public_url
 
 
-def send(chat_id: int, text: str) -> None:
+INIT_DATA_SECONDS = 24 * 3600
+
+
+def verify_init_data(init_data: str) -> Optional[dict]:
+    """Mini App initData imzosini tekshiradi; to‘g‘ri bo‘lsa Telegram foydalanuvchisini, aks holda None qaytaradi."""
     try:
-        api("sendMessage", chat_id=chat_id, text=text)
+        d = dict(urllib.parse.parse_qsl(init_data, keep_blank_values=True, strict_parsing=True))
+        given = d.pop("hash")
+        check = "\n".join(f"{k}={d[k]}" for k in sorted(d))
+        key = hmac.new(b"WebAppData", TOKEN.encode(), hashlib.sha256).digest()
+        good = hmac.new(key, check.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(good.encode(), given.encode()) or time.time() - int(d["auth_date"]) > INIT_DATA_SECONDS:
+            return None
+        user = json.loads(d["user"])
+        return user if isinstance(user["id"], int) and not user.get("is_bot") else None
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
+def app_menu(public_url: str) -> Optional[dict]:
+    """Bot xabari ostidagi tugmalar: ilova Telegram ichida ochiladi (faqat https manzilda ishlaydi)."""
+    if not public_url.startswith("https://"):
+        return None
+    return {"inline_keyboard": [[{"text": text, "web_app": {"url": f"{public_url}/?page={page}"}}] for text, page in (
+        ("👨‍🏫 AI ustoz", "speaking"), ("📝 Testlar", "exams"), ("🏆 Natijalarim", "results"))]}
+
+
+def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:
+    try:
+        api("sendMessage", chat_id=chat_id, text=text, **({"reply_markup": markup} if markup else {}))
     except TgError:
         pass

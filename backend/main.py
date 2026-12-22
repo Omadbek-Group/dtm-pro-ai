@@ -30,6 +30,8 @@ import english
 import exams
 import importer
 import rasch
+import lessons
+import speaking
 import telegram
 import threading
 from collections import Counter
@@ -119,6 +121,16 @@ CREATE TABLE IF NOT EXISTS writings(
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind TEXT DEFAULT 'free', attempt_id INTEGER, subject TEXT, title TEXT, body TEXT,
     status TEXT DEFAULT 'pending', score REAL, feedback TEXT, created_at TEXT, checked_at TEXT);
+CREATE TABLE IF NOT EXISTS speakings(
+    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    lang TEXT NOT NULL, tasks TEXT NOT NULL, status TEXT DEFAULT 'open', percent REAL, level TEXT,
+    result TEXT, created_at TEXT, submitted_at TEXT);
+CREATE TABLE IF NOT EXISTS lesson_done(
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, lang TEXT NOT NULL, n INTEGER NOT NULL,
+    percent REAL NOT NULL, done_at TEXT, PRIMARY KEY(user_id, lang, n));
+CREATE TABLE IF NOT EXISTS lesson_asks(
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL,
+    PRIMARY KEY(user_id, day));
 CREATE TABLE IF NOT EXISTS passages(
     id INTEGER PRIMARY KEY, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
@@ -322,6 +334,7 @@ MIGRATIONS = [
     ("users", "tg_channel", "TEXT DEFAULT ''"),        # o‘qituvchining majburiy Telegram kanali
     ("users", "tg_id", "INTEGER"),                     # o‘quvchining ulangan Telegram akkaunti
     ("users", "tg_username", "TEXT DEFAULT ''"),
+    ("users", "tg_login", "INTEGER"),                  # shu Telegram akkaunt bot ilovasidan parolsiz kira oladi
     ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
     ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
     ("attempts", "part", "TEXT DEFAULT 'full'"),        # IELTS/CEFR: full | listening | reading | writing
@@ -471,12 +484,17 @@ def init_db() -> None:
         apply_account_policy(c)
 
 
+def public_url() -> str:
+    """Saytning ochiq manzili (Railway domeni avtomatik olinadi)."""
+    return (os.environ.get("PUBLIC_URL") or (
+        "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"] if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")).rstrip("/")
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
-    # Telegram bot webhook (Railway domeni avtomatik olinadi); ishga tushishni kutib turmaydi
-    domain = os.environ.get("PUBLIC_URL") or (
-        "https://" + os.environ["RAILWAY_PUBLIC_DOMAIN"] if os.environ.get("RAILWAY_PUBLIC_DOMAIN") else "")
+    # Telegram bot webhook; ishga tushishni kutib turmaydi
+    domain = public_url()
     if telegram.enabled() and domain:
         def _hook():
             try:
@@ -701,6 +719,14 @@ def verify_google_token(credential: str) -> dict:
     return info
 
 
+def free_username(c, base: str) -> str:
+    username, i = base, 1
+    while c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
+        i += 1
+        username = f"{base}{i}"
+    return username
+
+
 class GoogleIn(BaseModel):
     credential: str = Field(min_length=20, max_length=5000)
 
@@ -715,11 +741,7 @@ def google_login(x: GoogleIn):
         row = c.execute("SELECT * FROM users WHERE google_sub=?", (sub,)).fetchone()
         if not row:
             # yangi o‘quvchi: login — emaildan (band bo‘lsa raqam qo‘shiladi)
-            base = re.sub(r"[^a-z0-9_.]", "", email.split("@")[0]) or "user"
-            username, i = base, 1
-            while c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
-                i += 1
-                username = f"{base}{i}"
+            username = free_username(c, re.sub(r"[^a-z0-9_.]", "", email.split("@")[0]) or "user")
             uid = c.execute(
                 "INSERT INTO users(username,password_hash,name,role,email,google_sub,created_at) VALUES(?,?,?,?,?,?,?)",
                 (username, hash_pw(secrets.token_hex(24)), (info.get("name") or username)[:80], "student", email, sub,
@@ -727,6 +749,50 @@ def google_login(x: GoogleIn):
             row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         tok = issue_token(c, row["id"])
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
+    return {"token": tok, "user": user_out(user)}
+
+
+class TelegramIn(BaseModel):
+    init_data: str = Field(min_length=10, max_length=8000)
+
+
+def telegram_user(x: TelegramIn) -> dict:
+    if not telegram.enabled():
+        raise HTTPException(503, "Telegram orqali kirish hali sozlanmagan")
+    tg = telegram.verify_init_data(x.init_data)
+    if not tg:
+        raise HTTPException(401, "Telegram ma’lumoti tasdiqlanmadi. Ilovani botdan qayta oching")
+    return tg
+
+
+@app.post("/api/me/telegram/app")
+def telegram_app_attach(x: TelegramIn, u: dict = Depends(student_only)):
+    """Ilova ichida login-parol bilan kirgan o‘quvchi: keyingi safar bot aynan shu akkauntni ochadi."""
+    tg = telegram_user(x)
+    with db() as c:
+        c.execute("UPDATE users SET tg_login=NULL WHERE tg_login=? AND id<>?", (tg["id"], u["id"]))
+        c.execute("UPDATE users SET tg_login=?, tg_id=?, tg_username=? WHERE id=?",
+                  (tg["id"], tg["id"], tg.get("username") or "", u["id"]))
+    return {"ok": True}
+
+
+@app.post("/api/auth/telegram")
+def telegram_login(x: TelegramIn):
+    """Bot ichidagi ilova (Mini App): Telegram imzolagan ma’lumot bilan parolsiz kirish."""
+    tg = telegram_user(x)
+    with db() as c:
+        # tg_id emas, tg_login: obuna uchun ulash (/start kod) parolsiz kirish huquqini bermaydi
+        row = c.execute("SELECT id FROM users WHERE tg_login=? AND role='student'", (tg["id"],)).fetchone()
+        uid = row["id"] if row else None
+        if not uid:
+            handle = tg.get("username") or ""
+            name = f"{tg.get('first_name') or ''} {tg.get('last_name') or ''}".strip() or handle or "O‘quvchi"
+            uid = c.execute(
+                "INSERT INTO users(username,password_hash,name,role,tg_id,tg_login,tg_username,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                (free_username(c, handle.lower() or f"tg{tg['id']}"), hash_pw(secrets.token_hex(24)), name[:80], "student",
+                 tg["id"], tg["id"], handle, ts(now()))).lastrowid
+        tok = issue_token(c, uid)
+        user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (uid,)).fetchone()
     return {"token": tok, "user": user_out(user)}
 
 
@@ -756,8 +822,9 @@ def change_password(x: PasswordIn, authorization: Optional[str] = Header(default
         row = c.execute("SELECT password_hash FROM users WHERE id=?", (u["id"],)).fetchone()
         if not check_pw(x.old_password, row["password_hash"]):
             raise HTTPException(400, "Joriy parol noto‘g‘ri")
-        c.execute("UPDATE users SET password_hash=?, issued_password='' WHERE id=?", (hash_pw(x.new_password), u["id"]))
-        # boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
+        c.execute("UPDATE users SET password_hash=?, issued_password='', tg_login=NULL WHERE id=?",
+                  (hash_pw(x.new_password), u["id"]))
+        # bot orqali parolsiz kirish ham bekor bo‘ladi; boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
         c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?", (u["id"], authorization[7:].strip()))
     return {"ok": True, "message": "Parol o‘zgartirildi"}
 
@@ -2520,6 +2587,246 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
                 "graded_from": w["graded_from"], "checked_by_name": u["name"]}
 
 
+# ───────────────────────────── Speaking (Gapir) ─────────────────────────────
+_scoring: set = set()   # hozir javobi baholanayotgan o‘quvchilar (bitta server jarayoni)
+_ai_slots = threading.BoundedSemaphore(10)   # AI ni kutish saytning 40 ta ishchi oqimini band qilib qo‘ymasin
+
+
+@contextmanager
+def ai_slot() -> Iterator[None]:
+    if not _ai_slots.acquire(blocking=False):
+        raise HTTPException(503, "AI hozir band, birozdan keyin qayta urinib ko‘ring")
+    try:
+        yield
+    except speaking.GapirError as e:
+        raise HTTPException(502, str(e))
+    finally:
+        _ai_slots.release()
+
+
+def ai_voice(lang: str, text: str) -> dict:
+    """Matnni AI ovozi bilan. Har bir matn bir marta yaratiladi, keyin saqlangan fayl beriladi."""
+    key = "tts:" + hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()
+    with db() as c:
+        saved = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+    if saved and os.path.isfile(os.path.join(media_dir(), saved["value"])):
+        return {"name": saved["value"]}
+    with ai_slot():
+        name = save_media(speaking.voice(lang, text), "wav")
+    if not name:
+        raise HTTPException(502, "Ovoz yaratilmadi")
+    with db() as c:
+        c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, name))
+    return {"name": name}
+
+
+class SpeakingStart(BaseModel):
+    lang: Literal["en", "de", "zh"] = "en"
+
+
+class SpokenAnswer(BaseModel):
+    mime: str = Field(default="", max_length=80)
+    data: str = Field(default="", max_length=8_000_000)   # base64; bo‘sh — javob berilmagan
+
+
+class SpeakingSubmit(BaseModel):
+    answers: list[SpokenAnswer] = Field(min_length=1, max_length=12)
+
+
+def speaking_ready(c, u: dict) -> None:
+    if not speaking.enabled():
+        raise HTTPException(503, "Speaking bo‘limi hali sozlanmagan")
+    ensure_subscribed(c, u)
+
+
+def speaking_left(c, uid: int) -> int:
+    used = c.execute("SELECT COUNT(*) FROM speakings WHERE user_id=? AND status='done' AND submitted_at>=?",
+                     (uid, now().strftime("%Y-%m-%d"))).fetchone()[0]
+    return max(0, speaking.DAILY_LIMIT - used)
+
+
+def speaking_out(r) -> dict:
+    return {"id": r["id"], "lang": r["lang"], "status": r["status"], "percent": r["percent"], "level": r["level"],
+            "created_at": r["created_at"], "tasks": json.loads(r["tasks"]),
+            "result": json.loads(r["result"]) if r["result"] else None}
+
+
+def own_speaking(c, sid: int, u: dict):
+    r = c.execute("SELECT * FROM speakings WHERE id=? AND user_id=?", (sid, u["id"])).fetchone()
+    if not r:
+        raise HTTPException(404, "Speaking imtihoni topilmadi")
+    return r
+
+
+@app.get("/api/speaking")
+def my_speakings(u: dict = Depends(student_only)):
+    with db() as c:
+        rows = c.execute("SELECT * FROM speakings WHERE user_id=? AND status='done' ORDER BY id DESC LIMIT 50",
+                         (u["id"],)).fetchall()
+        return {"enabled": speaking.enabled(), "langs": speaking.LANGS, "limit": speaking.DAILY_LIMIT,
+                "left": speaking_left(c, u["id"]), "items": [speaking_out(r) for r in rows]}
+
+
+@app.get("/api/speaking/live")
+def speaking_live(u: dict = Depends(student_only)):
+    """Jonli suhbat: Gapir sahifasiga vaqtinchalik chiptali havola."""
+    with db() as c:
+        speaking_ready(c, u)
+    return {"url": speaking.live_url(u["id"])}
+
+
+@app.post("/api/speaking/start")
+def speaking_start(x: SpeakingStart, u: dict = Depends(student_only)):
+    with db() as c:
+        speaking_ready(c, u)
+        if not speaking_left(c, u["id"]):
+            raise HTTPException(429, f"Bugungi {speaking.DAILY_LIMIT} ta imtihon tugadi. Ertaga yana urinib ko‘ring")
+        sid = c.execute("INSERT INTO speakings(user_id,lang,tasks,created_at) VALUES(?,?,?,?)",
+                        (u["id"], x.lang, json.dumps(speaking.build_tasks(x.lang), ensure_ascii=False),
+                         ts(now()))).lastrowid
+        return speaking_out(own_speaking(c, sid, u))
+
+
+@app.get("/api/speaking/{sid}/voice/{n}")
+def speaking_voice(sid: int, n: int, u: dict = Depends(student_only)):
+    """n-savolni AI ovozi bilan."""
+    with db() as c:
+        speaking_ready(c, u)
+        r = own_speaking(c, sid, u)
+    tasks = json.loads(r["tasks"])
+    if not 0 <= n < len(tasks):
+        raise HTTPException(404, "Savol topilmadi")
+    return ai_voice(r["lang"], tasks[n]["say"])
+
+
+@app.post("/api/speaking/{sid}/submit")
+def speaking_submit(sid: int, x: SpeakingSubmit, u: dict = Depends(student_only)):
+    """Javoblar AI ga yuboriladi. Audio saqlanmaydi, faqat matni va bahosi qoladi."""
+    with db() as c:
+        speaking_ready(c, u)
+        r = own_speaking(c, sid, u)
+        if r["status"] == "done":
+            return speaking_out(r)
+        if not speaking_left(c, u["id"]):
+            raise HTTPException(429, f"Bugungi {speaking.DAILY_LIMIT} ta imtihon tugadi. Ertaga yana urinib ko‘ring")
+    tasks = json.loads(r["tasks"])
+    answers = [{"mime": a.mime.split(";")[0].strip().lower(), "data": a.data.split(",", 1)[-1]} for a in x.answers]
+    if len(answers) != len(tasks) or any(a["data"] and a["mime"] not in speaking.AUDIO_MIMES for a in answers):
+        raise HTTPException(422, "Audio javoblar noto‘g‘ri")
+    if sum(len(a["data"]) for a in answers) * 3 / 4 > speaking.MAX_EXAM_AUDIO:
+        raise HTTPException(413, "Audio juda katta")
+    if not any(a["data"] for a in answers):
+        raise HTTPException(422, "Hech bir savolga javob yozilmagan. Mikrofonni tekshiring")
+    if u["id"] in _scoring:
+        raise HTTPException(409, "Javoblaringiz hozir baholanyapti, biroz kuting")
+    _scoring.add(u["id"])
+    try:
+        with ai_slot():
+            result = speaking.score(r["lang"], tasks, answers)
+    finally:
+        _scoring.discard(u["id"])
+    with db() as c:
+        c.execute("UPDATE speakings SET status='done', percent=?, level=?, result=?, submitted_at=? WHERE id=?",
+                  (result["percent"], exams.cefr_level(result["percent"]), json.dumps(result, ensure_ascii=False), ts(now()), sid))
+        return speaking_out(own_speaking(c, sid, u))
+
+
+# ───────────────────────────── AI ustoz (doska darslari) ─────────────────────────────
+class LessonAsk(BaseModel):
+    step: int = Field(ge=0, le=50)
+    text: str = Field(default="", max_length=500)
+    mime: str = Field(default="", max_length=80)
+    data: str = Field(default="", max_length=lessons.MAX_QUESTION_AUDIO)
+
+
+class LessonSay(BaseModel):
+    lang: Literal["en", "de", "zh"]
+    text: str = Field(min_length=1, max_length=1000)
+    sig: str = Field(max_length=64)
+
+
+class LessonFinish(BaseModel):
+    answers: list[int] = Field(min_length=1, max_length=20)
+
+
+def lessons_done(c, uid: int, lang: str) -> dict[int, float]:
+    return {r["n"]: r["percent"] for r in c.execute("SELECT n, percent FROM lesson_done WHERE user_id=? AND lang=?", (uid, lang))}
+
+
+def open_lesson(c, u: dict, lang: str, n: int) -> dict:
+    speaking_ready(c, u)
+    lesson = lessons.get(lang, n)
+    if not lesson:
+        raise HTTPException(404, "Dars topilmadi")
+    if not lessons.path(lang, lessons_done(c, u["id"], lang))[n - 1]["open"]:
+        raise HTTPException(403, "Bu dars hali yopiq. Avval oldingi darsning uy vazifasini topshiring")
+    return lesson
+
+
+@app.get("/api/lessons")
+def lesson_paths(u: dict = Depends(student_only)):
+    with db() as c:
+        return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT,
+                "langs": [{"id": k, "name": name, "lessons": lessons.path(k, lessons_done(c, u["id"], k))}
+                          for k, name in speaking.LANGS.items()]}
+
+
+@app.post("/api/lessons/say")
+def lesson_say(x: LessonSay, u: dict = Depends(student_only)):
+    """Ustozning savolga javobi, ovozda."""
+    if not speaking.enabled() or not lessons.signed(x.lang, x.text, x.sig):
+        raise HTTPException(403, "Ruxsat yo‘q")
+    return ai_voice(x.lang, x.text)
+
+
+@app.get("/api/lessons/{lang}/{n}")
+def lesson_get(lang: str, n: int, u: dict = Depends(student_only)):
+    with db() as c:
+        return lessons.public(open_lesson(c, u, lang, n))
+
+
+@app.get("/api/lessons/{lang}/{n}/voice/{step}")
+def lesson_voice(lang: str, n: int, step: int, u: dict = Depends(student_only)):
+    with db() as c:
+        lesson = open_lesson(c, u, lang, n)
+    if not 0 <= step < len(lesson["steps"]):
+        raise HTTPException(404, "Qadam topilmadi")
+    return ai_voice(lang, lesson["steps"][step]["say"])
+
+
+@app.post("/api/lessons/{lang}/{n}/ask")
+def lesson_ask(lang: str, n: int, x: LessonAsk, u: dict = Depends(student_only)):
+    """Dars ichidagi savol: yozma yoki ovozli. Audio saqlanmaydi."""
+    text, audio, mime = x.text.strip(), x.data.split(",", 1)[-1], x.mime.split(";")[0].strip().lower()
+    if not text and not audio:
+        raise HTTPException(422, "Savolingizni yozing yoki ayting")
+    if audio and mime not in speaking.AUDIO_MIMES:
+        raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
+    with db() as c:
+        lesson = open_lesson(c, u, lang, n)
+        used = c.execute("INSERT INTO lesson_asks(user_id,day,used) VALUES(?,?,1) "
+                         "ON CONFLICT(user_id,day) DO UPDATE SET used=used+1 RETURNING used",
+                         (u["id"], now().strftime("%Y-%m-%d"))).fetchone()["used"]
+        if used > lessons.DAILY_ASKS:
+            raise HTTPException(429, f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz")
+    with ai_slot():
+        return lessons.ask(lang, lesson, x.step, text, mime, audio)
+
+
+@app.post("/api/lessons/{lang}/{n}/finish")
+def lesson_finish(lang: str, n: int, x: LessonFinish, u: dict = Depends(student_only)):
+    """Uy vazifasi testi. Eng yaxshi natija saqlanadi."""
+    with db() as c:
+        lesson = open_lesson(c, u, lang, n)
+        if len(x.answers) != len(lesson["quiz"]):
+            raise HTTPException(422, "Hamma savolga javob bering")
+        r = lessons.grade(lesson, x.answers)
+        c.execute("INSERT INTO lesson_done(user_id,lang,n,percent,done_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,lang,n) "
+                  "DO UPDATE SET percent=MAX(percent,excluded.percent), done_at=excluded.done_at",
+                  (u["id"], lang, n, r["percent"], ts(now())))
+        return r
+
+
 # ───────────────────────────── Rasch ─────────────────────────────
 @app.get("/api/rasch/me")
 def rasch_me(u: dict = Depends(student_only)):
@@ -3025,10 +3332,15 @@ async def telegram_webhook(request: Request):
                       (frm["id"], frm.get("username") or "", row["id"]))
     if row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
-                                 "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.")
+                                 "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
+                      telegram.app_menu(public_url()))
     else:
-        telegram.send(frm["id"], "Assalomu alaykum! Bu bot DTM PRO AI saytida majburiy obunani tekshiradi.\n"
-                                 "Saytdagi «Telegram’ni ulash» tugmasini bosing.")
+        telegram.send(frm["id"], "Assalomu alaykum! DTM PRO AI botiga xush kelibsiz.\n\n"
+                                 "👨‍🏫 AI ustoz: doskada yozib, ovozda tushuntiradigan darslar, jonli suhbat va Speaking imtihoni\n"
+                                 "📝 Testlar — DTM, IELTS, Multilevel va fan mocklari\n\n"
+                                 "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
+                                 "kiring. Keyingi safar o‘sha akkaunt ochiladi.",
+                      telegram.app_menu(public_url()))
     return {"ok": True}
 
 

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   BarChart3, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send, Tag, Banknote,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, BookOpen, Send, Tag, Banknote, Mic,
 } from 'lucide-react';
 import './style.css';
 import { call, post, getToken, setToken } from './api';
@@ -13,6 +13,7 @@ import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, StudentMocks, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate } from './pages/Student';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
+import { TutorPage } from './pages/Tutor';
 import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
@@ -21,6 +22,7 @@ const STUDENT_NAV = [
   ['mocks', 'Mock imtihonlar', CalendarClock],
   ['results', 'Natijalarim', Trophy],
   ['writing', 'Yozma ishlar', PenLine],
+  ['speaking', 'AI ustoz', GraduationCap],
   ['wallet', 'Hamyon', Wallet],
   ['pricing', 'Narxlar', Tag],
 ];
@@ -44,6 +46,13 @@ const teacherNav = (u) => TEACHER_NAV
     : id === 't_teachers' && u.is_dev ? [id, 'Markazlar va xodimlar', I] : [id, t, I]));
 const TITLES = Object.fromEntries([...STUDENT_NAV, ...TEACHER_NAV].map(([id, t]) => [id, t]));
 TITLES.home = 'Umumiy ko‘rinish';
+
+// Bot ichida ochilganda Telegram imzolangan ma’lumotni manzilga (#tgWebAppData) qo‘yadi
+const tgInitData = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
+// bot tugmasi kerakli bo‘limni ochadi: /?page=speaking
+const askedPage = new URLSearchParams(window.location.search).get('page');
+const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData }).then((r) => { setToken(r.token); return r.user; });
 
 function PasswordModal({ onClose, notify }) {
   const [f, setF] = useState({ old_password: '', new_password: '', repeat: '' });
@@ -84,7 +93,7 @@ function App() {
   const [pwOpen, setPwOpen] = useState(false);
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [booting, setBooting] = useState(!!getToken());
+  const [booting, setBooting] = useState(!!(getToken() || tgInitData));
   const [page, setPage] = useState('home');
   const [attempt, setAttempt] = useState(null); // davom etayotgan imtihon
   const [result, setResult] = useState(null); // ko‘rilayotgan natija
@@ -103,10 +112,15 @@ function App() {
   };
 
   useEffect(() => {
-    if (!getToken()) return;
-    call('/auth/me')
-      .then((u) => { setUser(u); setPage(u.role === 'teacher' ? 't_home' : 'home'); resumeOpen(u); })
-      .catch(() => setToken(null))
+    if (!getToken() && !tgInitData) return;
+    (getToken() ? call('/auth/me') : telegramAuth())
+      .catch((e) => {
+        setToken(null);
+        if (!tgInitData) throw e;
+        return telegramAuth(); // eski sessiya tugagan bo‘lsa
+      })
+      .then((u) => { setUser(u); setPage(startPage(u)); resumeOpen(u); })
+      .catch(() => {})
       .finally(() => setBooting(false));
   }, []);
 
@@ -117,9 +131,11 @@ function App() {
   }, [notice]);
 
   const onAuth = (u) => {
+    // bot ichida parol bilan kirildi: keyingi safar bot shu akkauntni ochadi
+    if (tgInitData && u.role === 'student') post('/me/telegram/app', { init_data: tgInitData }).catch(() => {});
     setUser(u);
     resumeOpen(u);
-    setPage(u.role === 'teacher' ? 't_home' : 'home');
+    setPage(startPage(u));
     window.scrollTo(0, 0);
   };
 
@@ -248,6 +264,7 @@ function App() {
             {page === 'mocks' && <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults openAttempt={openAttempt} resume={openAttempt} />}
             {page === 'writing' && <StudentWritings notify={notify} user={user} />}
+            {page === 'speaking' && <TutorPage notify={notify} nav={nav} />}
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <WalletPage key={page} notify={notify} />}
 

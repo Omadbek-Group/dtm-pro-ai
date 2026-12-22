@@ -213,3 +213,27 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - **Mocklar**: ro‘yxatdan o‘tgach «Hamyondan to‘lash» — to‘lov darhol tasdiqlanadi (admin qo‘lda tasdiqlashi ham ishlaydi).
 - **Sozlamalar** («To‘lovlar» sahifasi): amaliy testlar pullik/bepul, bepul sinovlar soni, platforma kartasi; har bir markaz o‘z kartasini kiritadi — o‘sha markaz o‘quvchilari markaz kartasini ko‘radi.
 - Har bir harakat `wallet_tx` jurnaliga yoziladi (kirim, chiqim, qoldiq), cheklar `topups` jadvalida.
+
+## AI ustoz (Gapir bilan ulangan)
+
+Bo‘limda uchta yo‘l bor: **O‘rganish** (AI doska), **Gaplashish** (jonli suhbat), **Mock** (Speaking imtihoni, Writing, testlar).
+
+- **AI doska** — ustoz doskaga yozib, ovoz bilan tushuntiradi; o‘quvchi to‘xtatib yozma yoki ovozli savol beradi (kuniga 20 ta, `lessons.py`, `DAILY_ASKS`). Dars oxirida so‘z kartochkalari va test; keyingi dars 70% dan ochiladi.
+- Darslar: `backend/lessons/<til>-<nn>.json`. Qo‘lda tuzatsa bo‘ladi, matn o‘zgarsa ovozi o‘zi qayta yaratiladi. Yangi dars qoralamasini Gapir papkasidagi `make-lessons.js` yaratadi, uni o‘qituvchi tekshirishi kerak.
+- Har bir gap ovozi bir marta yaratilib, serverda saqlanadi.
+
+- **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob). Ingliz, nemis, xitoy.
+  Savollarni AI ovozi o‘qiydi (bir marta yaratiladi, keyin `media` papkasidan beriladi). Javoblarni AI tinglab baholaydi: xom ball (21) → 75 ballik **taxminiy** ball, xatolar, maslahatlar.
+  Audio saqlanmaydi. Bitta o‘quvchiga kuniga 3 ta imtihon (`speaking.py`, `DAILY_LIMIT`). Hozircha hamyondan pul yechilmaydi.
+- **Jonli suhbat** — Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
+- Savollar: `backend/speaking_bank.py`. Rasm o‘rnida belgi va o‘zbekcha izoh turadi.
+- O‘zgaruvchilar:
+
+| O‘zgaruvchi | Qayerda | Ma’nosi |
+|---|---|---|
+| `GAPIR_SECRET` | DTM **va** Gapir serverida bir xil | Uzun tasodifiy matn. Yo‘q bo‘lsa AI ustoz yopiq turadi. |
+| `GAPIR_URL` | DTM | Gapir manzili (standart: `https://gapir-production.up.railway.app`) |
+
+## Telegram bot ilovasi
+- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «AI ustoz», «Testlar», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
+- Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.

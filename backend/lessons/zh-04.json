@@ -1,0 +1,280 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "是 va 不: ha va yo‘q",
+ "goal": "Bu darsdan keyin siz xitoycha «men o‘quvchiman», «u o‘qituvchi emas» kabi gaplar tuzasiz.",
+ "steps": [
+  {
+   "say": "Xitoy tilining eng zo‘r tomoni: fe’llar umuman o‘zgarmaydi! Men, sen, ular, hammasi bilan bitta so‘z: 是. Bu dir, bo‘lmoq degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "是 shì",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "我**是**学生。 Wǒ shì xuésheng.",
+     "uz": "Men o‘quvchiman."
+    },
+    {
+     "kind": "example",
+     "text": "他**是**老师。 Tā shì lǎoshī.",
+     "uz": "U o‘qituvchi."
+    }
+   ]
+  },
+  {
+   "say": "Olmoshlar ham oson. 我 men, 你 sen, 他 u. Ko‘plik uchun 们 qo‘shamiz: 我们 biz, 你们 sizlar, 他们 ular. Ayol kishi uchun 她, o‘qilishi bir xil.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "我 wǒ → 我**们** biz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "你 nǐ → 你**们** sizlar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "他 / 她 tā → 他**们** ular",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Inkor uchun fe’l oldiga 不 qo‘yamiz: 我不是老师. Men o‘qituvchi emasman. 不 aslida to‘rtinchi ton, lekin 是 oldida ikkinchi tonga aylanadi: bú shì.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "不 = emas",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "我**不是**老师。 Wǒ bú shì lǎoshī.",
+     "uz": "Men o‘qituvchi emasman."
+    },
+    {
+     "kind": "tip",
+     "text": "不 bù 4-ton oldida bú bo‘lib aytiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Savol uchun gap oxiriga 吗 qo‘shamiz, xuddi bizdagi mi kabi. 你是学生吗? Sen o‘quvchimisan? Boshqa hech narsa o‘zgarmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "吗 = -mi?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "你是学生**吗**? Nǐ shì xuésheng ma?",
+     "uz": "Sen o‘quvchimisan?"
+    }
+   ]
+  },
+  {
+   "say": "Javobda ha deyish uchun fe’lning o‘zini qaytaramiz: 是. Yo‘q bo‘lsa: 不是. Xitoychada ha va yo‘q uchun alohida bitta so‘z yo‘q hisobi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**是**。 Shì.",
+     "uz": "Ha."
+    },
+    {
+     "kind": "example",
+     "text": "**不是**，我是老师。 Bú shì, wǒ shì lǎoshī.",
+     "uz": "Yo‘q, men o‘qituvchiman."
+    }
+   ]
+  },
+  {
+   "say": "Diqqat, tuzoq! Sifat bilan 是 ishlatilmaydi. Men bandman: 我很忙. Bu yerda 是 o‘rnida 很 turadi. Inkorda esa 我不忙, band emasman.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "我**很**忙。 Wǒ hěn máng.",
+     "uz": "Men bandman."
+    },
+    {
+     "kind": "example",
+     "text": "我**不**忙。 Wǒ bù máng.",
+     "uz": "Men band emasman."
+    },
+    {
+     "kind": "tip",
+     "text": "我是忙 ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Xulosa: 是 dir, 不是 emas, 吗 mi. Endi o‘zingiz haqingizda ikkita gap ayting: kim ekaningiz va kim emasligingiz. 我是学生, 我不是老师.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "是 → **不**是 → 是…**吗**?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "他们是学生吗? Tāmen shì xuésheng ma?",
+     "uz": "Ular o‘quvchimi?"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "是",
+   "read": "shì",
+   "uz": "bo‘lmoq, -dir"
+  },
+  {
+   "word": "不",
+   "read": "bù",
+   "uz": "emas, -ma"
+  },
+  {
+   "word": "吗",
+   "read": "ma",
+   "uz": "-mi?"
+  },
+  {
+   "word": "学生",
+   "read": "xuésheng",
+   "uz": "o‘quvchi, talaba"
+  },
+  {
+   "word": "老师",
+   "read": "lǎoshī",
+   "uz": "o‘qituvchi"
+  },
+  {
+   "word": "他",
+   "read": "tā",
+   "uz": "u (erkak)"
+  },
+  {
+   "word": "她",
+   "read": "tā",
+   "uz": "u (ayol)"
+  },
+  {
+   "word": "我们",
+   "read": "wǒmen",
+   "uz": "biz"
+  },
+  {
+   "word": "朋友",
+   "read": "péngyou",
+   "uz": "do‘st"
+  },
+  {
+   "word": "忙",
+   "read": "máng",
+   "uz": "band"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Men o‘quvchiman» qaysi?",
+   "options": [
+    "我学生是。",
+    "我是学生。",
+    "我吗学生。",
+    "是我学生。"
+   ],
+   "answer": 1,
+   "why": "Tartib: men, 是, o‘quvchi."
+  },
+  {
+   "q": "他们 nima degani?",
+   "options": [
+    "biz",
+    "sizlar",
+    "men",
+    "ular"
+   ],
+   "answer": 3,
+   "why": "他 u, 们 esa ko‘plik."
+  },
+  {
+   "q": "«Men o‘qituvchi emasman» qaysi?",
+   "options": [
+    "我不是老师。",
+    "我是不老师。",
+    "不我是老师。",
+    "我老师不是。"
+   ],
+   "answer": 0,
+   "why": "不 fe’l oldidan keladi."
+  },
+  {
+   "q": "Savol tuzish uchun gap oxiriga nima qo‘shiladi?",
+   "options": [
+    "不",
+    "是",
+    "吗",
+    "们"
+   ],
+   "answer": 2,
+   "why": "吗 -mi ma’nosini beradi."
+  },
+  {
+   "q": "不是 qanday aytiladi?",
+   "options": [
+    "bù shì",
+    "bǔ shì",
+    "bū shì",
+    "bú shì"
+   ],
+   "answer": 3,
+   "why": "4-ton oldida 不 2-tonga aylanadi."
+  },
+  {
+   "q": "«Men bandman» to‘g‘ri shakli:",
+   "options": [
+    "我是忙。",
+    "我很忙。",
+    "我忙是。",
+    "我吗忙。"
+   ],
+   "answer": 1,
+   "why": "Sifat oldida 是 emas, 很 turadi."
+  },
+  {
+   "q": "你是老师吗? Siz o‘quvchisiz. Javob?",
+   "options": [
+    "不是，我是学生。",
+    "是，我是学生。",
+    "吗，我学生。",
+    "不，你学生。"
+   ],
+   "answer": 0,
+   "why": "Yo‘q uchun 不是 deymiz."
+  },
+  {
+   "q": "是 fe’li «biz» bilan qanday o‘zgaradi?",
+   "options": [
+    "是们 bo‘ladi",
+    "是s bo‘ladi",
+    "O‘zgarmaydi",
+    "不是 bo‘ladi"
+   ],
+   "answer": 2,
+   "why": "Xitoychada fe’l shaxsga qarab o‘zgarmaydi."
+  }
+ ]
+}

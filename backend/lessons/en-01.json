@@ -1,0 +1,290 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Salomlashish va o‘zini tanishtirish",
+ "goal": "Bu darsdan keyin siz inglizcha salomlashib, o‘zingizni tanishtira olasiz.",
+ "steps": [
+  {
+   "say": "Tasavvur qiling: aeroportdasiz, yoningizga chet ellik mehmon kelib jilmaydi. Nima deysiz? Eng oddiy so‘z: Hello! Bu salom degani. Do‘stlar orasida esa qisqaroq aytishadi: Hi!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Salomlashish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Hello!**",
+     "uz": "Salom! (hamma joyda)"
+    },
+    {
+     "kind": "example",
+     "text": "**Hi!**",
+     "uz": "Salom! (do‘stlarga)"
+    }
+   ]
+  },
+  {
+   "say": "Inglizlar kunning vaqtiga qarab ham salomlashadi. Ertalab Good morning, tushdan keyin Good afternoon, kechqurun Good evening. Good so‘zi yaxshi degani.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Good **morning**",
+     "uz": "Xayrli tong"
+    },
+    {
+     "kind": "example",
+     "text": "Good **afternoon**",
+     "uz": "Xayrli kun"
+    },
+    {
+     "kind": "example",
+     "text": "Good **evening**",
+     "uz": "Xayrli kech"
+    },
+    {
+     "kind": "tip",
+     "text": "Good night faqat xayrlashganda, uxlashdan oldin aytiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi ismimizni aytamiz. My mening degani, name esa ism. My name is Anvar, ya’ni mening ismim Anvar. O‘rtadagi is so‘zini tushirib qoldirmang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni aytish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "My name **is** Anvar.",
+     "uz": "Mening ismim Anvar."
+    },
+    {
+     "kind": "tip",
+     "text": "O‘zbekchada is ning tarjimasi yo‘q, inglizchada esa shart",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bundan ham qisqa yo‘li bor: I am Anvar. Men Anvarman. Og‘zaki nutqda buni qo‘shib aytishadi: I’m Anvar.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**I am** Anvar.",
+     "uz": "Men Anvarman."
+    },
+    {
+     "kind": "example",
+     "text": "**I’m** Anvar.",
+     "uz": "Men Anvarman. (qisqa shakli)"
+    }
+   ]
+  },
+  {
+   "say": "Suhbatdoshingizning ismini so‘raymiz: What’s your name? What nima, your esa sizning degani. Javobini eshitib, siz ham o‘zingiznikini aytasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni so‘rash",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "What’s **your** name?",
+     "uz": "Ismingiz nima?"
+    },
+    {
+     "kind": "text",
+     "text": "my = mening, your = sizning",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Tanishib bo‘ldik, endi bitta iliq gap: Nice to meet you. Tanishganimdan xursandman degani. Sizga shunday deyishsa, Nice to meet you too deb javob bering. Too so‘zi ham degani.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Nice** to meet you.",
+     "uz": "Tanishganimdan xursandman."
+    },
+    {
+     "kind": "example",
+     "text": "Nice to meet you **too**.",
+     "uz": "Men ham xursandman."
+    }
+   ]
+  },
+  {
+   "say": "Keling, hammasini bitta suhbatga yig‘amiz. Hello! What’s your name? Hi! I’m Laylo. Nice to meet you, Laylo. Nice to meet you too. Shu suhbatni ovoz chiqarib uch marta takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Hello! What’s your name?",
+     "uz": "Salom! Ismingiz nima?"
+    },
+    {
+     "kind": "example",
+     "text": "Hi! **I’m Laylo.**",
+     "uz": "Salom! Men Layloman."
+    },
+    {
+     "kind": "example",
+     "text": "Nice to meet you, Laylo.",
+     "uz": "Tanishganimdan xursandman, Laylo."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "hello",
+   "read": "helóu",
+   "uz": "salom"
+  },
+  {
+   "word": "hi",
+   "read": "hay",
+   "uz": "salom (do‘stlarga)"
+  },
+  {
+   "word": "good",
+   "read": "gud",
+   "uz": "yaxshi"
+  },
+  {
+   "word": "morning",
+   "read": "móning",
+   "uz": "ertalab, tong"
+  },
+  {
+   "word": "evening",
+   "read": "ívning",
+   "uz": "kechqurun"
+  },
+  {
+   "word": "name",
+   "read": "neym",
+   "uz": "ism"
+  },
+  {
+   "word": "my",
+   "read": "may",
+   "uz": "mening"
+  },
+  {
+   "word": "your",
+   "read": "yo",
+   "uz": "sizning, sening"
+  },
+  {
+   "word": "what",
+   "read": "uot",
+   "uz": "nima"
+  },
+  {
+   "word": "too",
+   "read": "tu",
+   "uz": "ham"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Ertalab soat 8 da o‘qituvchingizga nima deysiz?",
+   "options": [
+    "Good evening",
+    "Good morning",
+    "Good night",
+    "Good afternoon"
+   ],
+   "answer": 1,
+   "why": "Morning ertalab degani."
+  },
+  {
+   "q": "Qaysi gap to‘g‘ri?",
+   "options": [
+    "My name Anvar.",
+    "I name is Anvar.",
+    "My is Anvar.",
+    "My name is Anvar."
+   ],
+   "answer": 3,
+   "why": "Ism bilan nom orasida is bo‘lishi shart."
+  },
+  {
+   "q": "«I’m» nimaning qisqa shakli?",
+   "options": [
+    "I am",
+    "I is",
+    "My name",
+    "It is"
+   ],
+   "answer": 0,
+   "why": "I’m bu I am ning qisqargan ko‘rinishi."
+  },
+  {
+   "q": "Ismini so‘ramoqchisiz. Nima deysiz?",
+   "options": [
+    "Nice to meet you.",
+    "My name is what?",
+    "What’s your name?",
+    "Hello name?"
+   ],
+   "answer": 2,
+   "why": "What’s your name? ismingiz nima degani."
+  },
+  {
+   "q": "«Your» so‘zi nimani bildiradi?",
+   "options": [
+    "mening",
+    "sizning",
+    "uning",
+    "bizning"
+   ],
+   "answer": 1,
+   "why": "My mening, your esa sizning."
+  },
+  {
+   "q": "Sizga «Nice to meet you» deyishdi. Mos javob qaysi?",
+   "options": [
+    "Good night.",
+    "What is it?",
+    "My name.",
+    "Nice to meet you too."
+   ],
+   "answer": 3,
+   "why": "Too so‘zi ham degan ma’noni qo‘shadi."
+  },
+  {
+   "q": "Uxlashdan oldin qaysi ibora aytiladi?",
+   "options": [
+    "Good night",
+    "Good evening",
+    "Good morning",
+    "Hello"
+   ],
+   "answer": 0,
+   "why": "Good night xayrlashuv, Good evening esa salomlashuv."
+  },
+  {
+   "q": "Yaqin do‘stingizga eng tabiiy salom qaysi?",
+   "options": [
+    "Good night",
+    "Hi!",
+    "Your name",
+    "Too"
+   ],
+   "answer": 1,
+   "why": "Hi do‘stlar orasidagi qisqa salom."
+  }
+ ]
+}

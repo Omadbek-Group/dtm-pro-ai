@@ -1,0 +1,290 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Inkor va savol: I’m not, Are you…?",
+ "goal": "Bu darsdan keyin siz «men unday emasman» deya olasiz va oddiy savollar berasiz.",
+ "steps": [
+  {
+   "say": "Kafedasiz. Ofitsiant sizdan so‘radi: Are you ready? Tayyormisiz? Siz hali tayyor emassiz. Buni qanday aytasiz? Bugun ha, yo‘q va savollarni o‘rganamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol va inkor",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Are you** ready?",
+     "uz": "Tayyormisiz?"
+    }
+   ]
+  },
+  {
+   "say": "Inkor juda oson: am, is, are dan keyin not qo‘yamiz. I am not ready. Men tayyor emasman. Not so‘zi bizdagi emas degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "am / is / are + **not**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "I am **not** ready.",
+     "uz": "Men tayyor emasman."
+    },
+    {
+     "kind": "example",
+     "text": "He is **not** a doctor.",
+     "uz": "U shifokor emas."
+    }
+   ]
+  },
+  {
+   "say": "Suhbatda bular qisqaradi. Is not o‘rniga isn’t, are not o‘rniga aren’t. Lekin I bilan boshqacha: I’m not deymiz.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "is not = **isn’t**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "are not = **aren’t**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "I am not = **I’m not**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "«I amn’t» degan shakl yo‘q",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Savolda esa so‘zlar o‘rin almashadi. You are ready edi, are oldinga chiqdi: Are you ready? O‘zbekchadagi mi qo‘shimchasi o‘rniga shu ish bajariladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol: joyini almashtiramiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "You are ready. → **Are you** ready?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "She is a teacher. → **Is she** a teacher?",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Javob qisqa bo‘ladi. Are you a student? Ha bo‘lsa: Yes, I am. Yo‘q bo‘lsa: No, I’m not. Faqat yes yoki no deyish biroz quruq eshitiladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Are you a student?",
+     "uz": "Siz o‘quvchimisiz?"
+    },
+    {
+     "kind": "example",
+     "text": "**Yes, I am.**",
+     "uz": "Ha."
+    },
+    {
+     "kind": "example",
+     "text": "**No, I’m not.**",
+     "uz": "Yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Boshqalar haqida ham shunday. Is he your friend? Yes, he is. Are they at home? No, they aren’t. Bitta qoida: ha javobida qisqartirmaymiz. Yes, he’s demaymiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Is he your friend? Yes, **he is**.",
+     "uz": "U do‘stingizmi? Ha."
+    },
+    {
+     "kind": "example",
+     "text": "Are they at home? No, they **aren’t**.",
+     "uz": "Ular uydami? Yo‘q."
+    },
+    {
+     "kind": "tip",
+     "text": "Yes, he is ✓   Yes, he’s ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz. Inkor uchun not qo‘shamiz, savol uchun am, is, are ni oldinga chiqaramiz. Endi o‘zingizga savol bering: Are you tired? Charchadingizmi? Va javob bering.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Inkor: am, is, are + **not**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Savol: **Am, Is, Are** + kim?",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "not",
+   "read": "not",
+   "uz": "emas"
+  },
+  {
+   "word": "yes",
+   "read": "yes",
+   "uz": "ha"
+  },
+  {
+   "word": "no",
+   "read": "nóu",
+   "uz": "yo‘q"
+  },
+  {
+   "word": "ready",
+   "read": "rédi",
+   "uz": "tayyor"
+  },
+  {
+   "word": "tired",
+   "read": "táyrd",
+   "uz": "charchagan"
+  },
+  {
+   "word": "at home",
+   "read": "et hóum",
+   "uz": "uyda"
+  },
+  {
+   "word": "hungry",
+   "read": "hángri",
+   "uz": "och (qorni)"
+  },
+  {
+   "word": "busy",
+   "read": "bízi",
+   "uz": "band"
+  },
+  {
+   "word": "married",
+   "read": "mérrid",
+   "uz": "turmush qurgan, uylangan"
+  },
+  {
+   "word": "sorry",
+   "read": "sórri",
+   "uz": "kechirasiz"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Men tayyor emasman» qaysi?",
+   "options": [
+    "I not am ready.",
+    "I no ready.",
+    "I’m not ready.",
+    "I amn’t ready."
+   ],
+   "answer": 2,
+   "why": "Not so‘zi am dan keyin keladi."
+  },
+  {
+   "q": "«She is a teacher» gapidan savol tuzing.",
+   "options": [
+    "She is a teacher is?",
+    "Is she a teacher?",
+    "Are she a teacher?",
+    "Does she is a teacher?"
+   ],
+   "answer": 1,
+   "why": "Is oldinga chiqadi: Is she...?"
+  },
+  {
+   "q": "Are you hungry? Qorningiz och. Javob?",
+   "options": [
+    "Yes, I’m.",
+    "Yes, you are.",
+    "Yes, I hungry.",
+    "Yes, I am."
+   ],
+   "answer": 3,
+   "why": "Ha javobida qisqa shakl ishlatilmaydi."
+  },
+  {
+   "q": "They ___ at home. (Ular uyda emas)",
+   "options": [
+    "isn’t",
+    "aren’t",
+    "not",
+    "am not"
+   ],
+   "answer": 1,
+   "why": "They bilan are keladi: aren’t."
+  },
+  {
+   "q": "Is Anvar busy? Yo‘q bo‘lsa javob:",
+   "options": [
+    "No, he isn’t.",
+    "No, he aren’t.",
+    "No, she isn’t.",
+    "No, he not."
+   ],
+   "answer": 0,
+   "why": "Anvar bu he, he bilan isn’t."
+  },
+  {
+   "q": "___ they your friends?",
+   "options": [
+    "Is",
+    "Am",
+    "Are",
+    "Do"
+   ],
+   "answer": 2,
+   "why": "They bilan are keladi."
+  },
+  {
+   "q": "«He is not» ning qisqa shakli qaysi?",
+   "options": [
+    "He amn’t",
+    "He aren’t",
+    "He no",
+    "He isn’t"
+   ],
+   "answer": 3,
+   "why": "Is not qisqarsa isn’t bo‘ladi."
+  },
+  {
+   "q": "«Siz charchadingizmi?» qaysi?",
+   "options": [
+    "You tired?",
+    "Are you tired?",
+    "Is you tired?",
+    "Are tired you?"
+   ],
+   "answer": 1,
+   "why": "Are oldinga, keyin you, keyin tired."
+  }
+ ]
+}

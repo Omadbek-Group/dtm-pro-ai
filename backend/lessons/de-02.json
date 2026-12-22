@@ -1,0 +1,305 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Harflar va tovushlar",
+ "goal": "Bu darsdan keyin siz nemischa so‘zlarni ko‘rib, deyarli to‘g‘ri o‘qiy olasiz.",
+ "steps": [
+  {
+   "say": "Yaxshi xabar: nemischada so‘z qanday yozilsa, deyarli shunday o‘qiladi. Bir nechta qoidani bilsangiz bas, notanish so‘zni ham o‘qiysiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yozilgani kabi o‘qiladi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Lampe, Name, Hallo",
+     "uz": "chiroq, ism, salom"
+    }
+   ]
+  },
+  {
+   "say": "Uchta maxsus unli bor. Ä harfi e ga yaqin. Ö aytganda labni o qilib, e deng. Ü aytganda labni u qilib, i deng. Schön, chiroyli. Tür, eshik.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ä ö ü",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**ä** — Mädchen",
+     "uz": "qiz bola"
+    },
+    {
+     "kind": "example",
+     "text": "**ö** — schön",
+     "uz": "chiroyli"
+    },
+    {
+     "kind": "example",
+     "text": "**ü** — Tür",
+     "uz": "eshik"
+    },
+    {
+     "kind": "tip",
+     "text": "ö bizning o‘ ga yaqin",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ikki harf birga kelsa, ovozi o‘zgaradi. Ei ay deb, ie esa cho‘ziq i deb o‘qiladi. Eins, bir. Vier, to‘rt. Eu esa oy: neun, to‘qqiz.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**ei** = ay → eins (ayns)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ie** = cho‘ziq i → vier (fiir)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**eu** = oy → neun (noyn)",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "ie da ikkinchi harf e, lekin i eshitiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Undoshlarga o‘tamiz. Sch uch harf, lekin bitta sh. Schule, maktab. Ch esa ich so‘zida yumshoq, Buch so‘zida bizning x kabi qattiq.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**sch** = sh → Schule",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ch** yumshoq → ich",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ch** qattiq x → Buch",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Eng ko‘p adashtiradigan to‘rtta harf. W harfi v, V harfi f, Z harfi ts, unlidan oldingi S esa z deb o‘qiladi. Wasser, Vater, Zeit, Sonne.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**W** = v — Wasser",
+     "uz": "suv"
+    },
+    {
+     "kind": "example",
+     "text": "**V** = f — Vater",
+     "uz": "ota"
+    },
+    {
+     "kind": "example",
+     "text": "**Z** = ts — Zeit",
+     "uz": "vaqt"
+    },
+    {
+     "kind": "example",
+     "text": "**S** + unli = z — Sonne",
+     "uz": "quyosh"
+    }
+   ]
+  },
+  {
+   "say": "So‘z boshida st va sp ham o‘zgaradi: sht va shp. Student, Sport. Yozuvda sh yo‘q, lekin aytishda bor.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**st**- = sht → Student (shtudent)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**sp**- = shp → Sport (shport)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi sinab ko‘ramiz. Zwei, ikki. Deutsch, nemis tili. Straße, ko‘cha. Har birini uch marta ovoz chiqarib ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "zwei (tsvay)",
+     "uz": "ikki"
+    },
+    {
+     "kind": "example",
+     "text": "Deutsch (doych)",
+     "uz": "nemis tili"
+    },
+    {
+     "kind": "example",
+     "text": "Straße (shtraase)",
+     "uz": "ko‘cha"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "die Schule",
+   "read": "shuule",
+   "uz": "maktab"
+  },
+  {
+   "word": "das Buch",
+   "read": "buux",
+   "uz": "kitob"
+  },
+  {
+   "word": "das Wasser",
+   "read": "vasser",
+   "uz": "suv"
+  },
+  {
+   "word": "der Vater",
+   "read": "faater",
+   "uz": "ota"
+  },
+  {
+   "word": "die Zeit",
+   "read": "tsayt",
+   "uz": "vaqt"
+  },
+  {
+   "word": "die Sonne",
+   "read": "zonne",
+   "uz": "quyosh"
+  },
+  {
+   "word": "schön",
+   "read": "shyoon",
+   "uz": "chiroyli"
+  },
+  {
+   "word": "die Tür",
+   "read": "tyuur",
+   "uz": "eshik"
+  },
+  {
+   "word": "die Straße",
+   "read": "shtraase",
+   "uz": "ko‘cha"
+  },
+  {
+   "word": "Deutsch",
+   "read": "doych",
+   "uz": "nemis tili"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«W» harfi qanday o‘qiladi?",
+   "options": [
+    "f",
+    "u",
+    "v",
+    "b"
+   ],
+   "answer": 2,
+   "why": "Wasser vasser deb o‘qiladi."
+  },
+  {
+   "q": "«Vater» so‘zi qanday boshlanadi?",
+   "options": [
+    "f tovushi bilan",
+    "v tovushi bilan",
+    "b tovushi bilan",
+    "u tovushi bilan"
+   ],
+   "answer": 0,
+   "why": "V ko‘pincha f deb o‘qiladi."
+  },
+  {
+   "q": "«ei» qanday o‘qiladi?",
+   "options": [
+    "cho‘ziq i",
+    "ey",
+    "oy",
+    "ay"
+   ],
+   "answer": 3,
+   "why": "Eins ayns deb o‘qiladi."
+  },
+  {
+   "q": "«vier» so‘zida qanday unli eshitiladi?",
+   "options": [
+    "ay",
+    "cho‘ziq i",
+    "oy",
+    "e"
+   ],
+   "answer": 1,
+   "why": "Ie cho‘ziq i beradi."
+  },
+  {
+   "q": "«Sport» qanday aytiladi?",
+   "options": [
+    "sport",
+    "zport",
+    "shport",
+    "tsport"
+   ],
+   "answer": 2,
+   "why": "So‘z boshidagi sp shp bo‘ladi."
+  },
+  {
+   "q": "«Zeit» qaysi tovush bilan boshlanadi?",
+   "options": [
+    "z",
+    "s",
+    "sh",
+    "ts"
+   ],
+   "answer": 3,
+   "why": "Z nemischada ts."
+  },
+  {
+   "q": "«ü» ni aytish uchun:",
+   "options": [
+    "labni u qilib, i deymiz",
+    "labni yoyib, a deymiz",
+    "burunda n deymiz",
+    "labni yopib, m deymiz"
+   ],
+   "answer": 0,
+   "why": "Ü lab u holatida, tovush i ga yaqin."
+  },
+  {
+   "q": "«neun» qanday o‘qiladi?",
+   "options": [
+    "neun",
+    "noyn",
+    "nayn",
+    "niin"
+   ],
+   "answer": 1,
+   "why": "Eu oy deb o‘qiladi."
+  }
+ ]
+}
