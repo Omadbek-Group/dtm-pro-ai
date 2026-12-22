@@ -1,32 +1,33 @@
-import React, { useEffect, useState } from 'react';
-import {
-  GraduationCap, ClipboardList, Languages, FlaskConical, Dna, UserPlus, CalendarClock,
-  Timer, Trophy, Check, X, ShieldCheck, BarChart3, Globe2, Headphones, PenLine, Shuffle, Brain, Scale,
-  FileUp, Activity, Maximize, Users, Smartphone, Compass,
-} from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { call, post, setToken } from '../api';
-import { Badge, fmtDate, fmtMoney, STATE, Logo, AnswerSheet } from '../ui';
+import { fmtDate, fmtMoney, STATE, Logo } from '../ui';
+import BubbleField from '../BubbleField';
+import { calm, useScrollScenes } from '../motion';
+import '../landing.css';
 
 const STEPS = [
-  [UserPlus, 'Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  [CalendarClock, 'Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
-  [Timer, 'Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
-  [Trophy, 'Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
+  ['Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
+  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
+  ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
+  ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
 
-const FEATURES = [
-  [Compass, 'Yo‘nalish bo‘yicha DTM', 'Tibbiyot, IT, iqtisodiyot, huquq va boshqa yo‘nalishlar — imtihon shu yo‘nalishning ikki mutaxassislik fanidan tuziladi. Istalgan fan juftligini ham tanlash mumkin.'],
-  [Globe2, 'IELTS', 'Listening, Reading, Writing Task 1 va 2 — Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha hisoblanadi.'],
-  [Headphones, 'Listening audio bilan', 'Audio yozuvni faqat belgilangan marta tinglash mumkin — xuddi haqiqiy imtihondagidek. Bo‘sh joyni yozib to‘ldirish savollari ham bor.'],
-  [PenLine, 'Writing — darhol taxminiy baho', 'Insho yozing yoki Word / PDF / rasm yuklang: tizim hajm, izchillik, so‘z boyligi va grammatika bo‘yicha darhol taxmin beradi, so‘ng o‘qituvchi tekshiradi.'],
-  [Shuffle, 'Har kimga alohida variant', 'Savollar va javob variantlari har bir o‘quvchiga boshqacha aralashtiriladi — ko‘chirish imkonsiz.'],
-  [Brain, 'Rasch modeli', 'Milliy sertifikat uslubidagi 75 ballik ball: natija e’lon qilinguncha taxminiy ball ko‘rinib turadi, mock yakunida barcha ishtirokchilar bilan qayta hisoblanadi.'],
-  [Scale, 'Qiyin savol — ko‘proq ball', 'Kam o‘quvchi topgan savol taxminan ikki barobar, hamma topgan savol bir barobar hisoblanadi.'],
-  [Maximize, 'Haqiqiy imtihon muhiti', 'To‘liq ekran, server taymeri, imtihon oynasidan chiqishlar qayd etiladi, matn ko‘chirib qo‘yilmaydi, vaqt tugasa ish o‘zi topshiriladi.'],
-  [FileUp, 'PDF / Word testlar', 'O‘qituvchi tayyor testini yuklaydi — savollar, rasmlar va formulalar avtomatik ajratiladi.'],
-  [Activity, 'Jonli kuzatuv', 'O‘qituvchi imtihon paytida kim nechta savol yechganini, qolgan vaqtni va oynadan chiqishlarni ko‘rib turadi.'],
-  [Users, 'Fan o‘qituvchilari', 'Kimyo o‘qituvchisi — kimyo, biologiya o‘qituvchisi — biologiya natijalari va o‘quvchilarini ko‘radi. Bosh admin hammasini boshqaradi.'],
-  [Smartphone, 'Telefon va kompyuterda', 'Brauzerda ishlaydi, o‘rnatish shart emas. Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.'],
+const FOR_STUDENTS = [
+  ['IELTS', 'Listening, Reading, Writing Task 1 va 2 — Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha hisoblanadi.'],
+  ['Listening audio bilan', 'Audio yozuvni faqat belgilangan marta tinglash mumkin — xuddi haqiqiy imtihondagidek. Bo‘sh joyni yozib to‘ldirish savollari ham bor.'],
+  ['Writing — darhol taxminiy baho', 'Insho yozing yoki Word / PDF / rasm yuklang: tizim hajm, izchillik, so‘z boyligi va grammatika bo‘yicha darhol taxmin beradi, so‘ng o‘qituvchi tekshiradi.'],
+  ['Har kimga alohida variant', 'Savollar va javob variantlari har bir o‘quvchiga boshqacha aralashtiriladi — ko‘chirish imkonsiz.'],
+  ['Rasch modeli', 'Milliy sertifikat uslubidagi 75 ballik ball: natija e’lon qilinguncha taxminiy ball ko‘rinib turadi, mock yakunida barcha ishtirokchilar bilan qayta hisoblanadi.'],
+  ['Qiyin savol — ko‘proq ball', 'Kam o‘quvchi topgan savol taxminan ikki barobar, hamma topgan savol bir barobar hisoblanadi.'],
+  ['Haqiqiy imtihon muhiti', 'To‘liq ekran, server taymeri, imtihon oynasidan chiqishlar qayd etiladi, matn ko‘chirib qo‘yilmaydi, vaqt tugasa ish o‘zi topshiriladi.'],
+  ['Telefon va kompyuterda', 'Brauzerda ishlaydi, o‘rnatish shart emas. Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.'],
+];
+
+const FOR_TEACHERS = [
+  ['PDF / Word testlar', 'O‘qituvchi tayyor testini yuklaydi — savollar, rasmlar va formulalar avtomatik ajratiladi.'],
+  ['Jonli kuzatuv', 'O‘qituvchi imtihon paytida kim nechta savol yechganini, qolgan vaqtni va oynadan chiqishlarni ko‘rib turadi.'],
+  ['Fan o‘qituvchilari', 'Kimyo o‘qituvchisi — kimyo, biologiya o‘qituvchisi — biologiya natijalari va o‘quvchilarini ko‘radi. Bosh admin hammasini boshqaradi.'],
 ];
 
 const FAQ = [
@@ -87,7 +88,14 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
   const [f, setF] = useState({ username: '', password: '', name: '', phone: '', group_name: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [closing, setClosing] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const close = () => (calm() ? onClose() : setClosing(true)); // yopilish animatsiyasi tugagach onClose
+  useEffect(() => {
+    const esc = (e) => e.key === 'Escape' && close();
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submit = async (e) => {
     e.preventDefault();
@@ -107,17 +115,23 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
   };
 
   return (
-    <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal authbox">
-        <button className="iconbtn close" onClick={onClose} aria-label="Yopish"><X size={18} /></button>
+    <div className={'modalbg authbg' + (closing ? ' closing' : '')} data-lenis-prevent onMouseDown={(e) => e.target === e.currentTarget && close()}
+      onAnimationEnd={(e) => closing && e.target === e.currentTarget && onClose()}>
+      <div className="modal authbox" role="dialog" aria-modal="true" aria-label={mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}>
+        <div className="authart">
+          <BubbleField text={mode === 'login' ? 'DTM' : 'A+'} line="#ffffff" fill="#ffffff" />
+          <p>{mode === 'login' ? 'Javoblaringiz va natijalaringiz joyida turibdi.' : 'Ro‘yxatdan o‘ting va birinchi testni bepul yeching.'}</p>
+        </div>
+        <div className="authmain">
+        <button className="iconbtn close" onClick={close} aria-label="Yopish"><X size={18} /></button>
         <div className="logo"><svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>
-        <h2>{mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
+        <h2 key={'h-' + mode}>{mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
         <div className="tabs">
           <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirish</button>
           <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Ro‘yxatdan o‘tish</button>
         </div>
         <GoogleButton onAuth={onAuth} onError={setErr} />
-        <form onSubmit={submit} className="form">
+        <form onSubmit={submit} className="form" key={mode}>
           {mode === 'register' && (
             <label>Ism-familiya<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Aziza Karimova" /></label>
           )}
@@ -138,8 +152,140 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
             Demo o‘quvchi: <b>student</b> / <b>student123</b><br />Demo o‘qituvchi: <b>teacher</b> / <b>teacher123</b>
           </div>
         )}
+        </div>
       </div>
     </div>
+  );
+}
+
+/* Bosh ekrandagi maydon navbat bilan yozadigan eng yuqori natijalar */
+const SCORES = [
+  ['DTM', '189', 'DTM mockdagi eng yuqori ball'],
+  ['IELTS', '9.0', 'IELTS’dagi eng yuqori band'],
+  ['Multilevel', 'C1', 'Multilevel’dagi eng yuqori daraja'],
+  ['Fan mocki', 'A+', 'Fan mockidagi eng yuqori daraja'],
+];
+
+const DTM_BLOCKS = [
+  { name: 'Ona tili', count: 10, weight: 1.1 },
+  { name: 'Matematika', count: 10, weight: 1.1 },
+  { name: 'O‘zbekiston tarixi', count: 10, weight: 1.1 },
+  { name: '1-mutaxassislik fani', count: 30, weight: 3.1 },
+  { name: '2-mutaxassislik fani', count: 30, weight: 2.1 },
+];
+const comma = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+
+/* Bir xil ballik fanlar (majburiy uchtasi) bitta bo‘lakka yig‘iladi */
+const dtmParts = (blocks) => [...new Set(blocks.map((b) => b.weight))].map((w) => {
+  const same = blocks.filter((b) => b.weight === w);
+  const count = same.reduce((n, b) => n + b.count, 0);
+  return [`${same.map((b) => b.name).join(', ')}: ${count} × ${comma(w)}`, count * w, comma(count * w)];
+});
+
+/* AI doska: «Hujayra tuzilishi» darsidan (backend/lessons/bio-01.json) */
+const BOARD = [
+  ['Yadro', 'DNK saqlanadi, hujayrani boshqaradi'],
+  ['Mitoxondriya', 'ATF sintezi, nafas olish'],
+  ['Ribosoma', 'oqsil sintezi, membranasi yo‘q'],
+];
+
+/* Bo‘laklari qiymatiga mutanosib chiziq: [nomi, qiymati, izohi] */
+function Split({ parts }) {
+  const max = Math.max(...parts.map((p) => p[1]));
+  return (
+    <ul className="xsplit">
+      {parts.map(([name, size, note]) => (
+        <li key={name} style={{ '--n': size, '--w': `${(size / max) * 100}%` }}><b>{note}</b><span>{name}</span></li>
+      ))}
+    </ul>
+  );
+}
+
+function Hero({ data, directions, onStart, onSchedule }) {
+  const [at, setAt] = useState(0);
+  const [auto, setAuto] = useState(() => !calm());
+  useEffect(() => {
+    if (!auto) return undefined;
+    const t = setInterval(() => setAt((i) => (i + 1) % SCORES.length), 4500);
+    return () => clearInterval(t);
+  }, [auto]);
+  const cover = useRef(null);
+  return (
+    <div className="xtrack"><section className="xhero">
+      <BubbleField text={SCORES[at][1]} cover={cover} />
+      <div className="xcover" ref={cover}>
+      <div className="xscores">
+        {SCORES.map(([name], i) => (
+          <button key={name} aria-pressed={i === at} onClick={() => { setAt(i); setAuto(false); }}><i />{name}</button>
+        ))}
+        <button className="xpause" onClick={() => setAuto(!auto)} aria-label={auto ? 'Almashishni to‘xtatish' : 'Almashishni davom ettirish'}>
+          {auto ? <Pause size={16} /> : <Play size={16} />}
+        </button>
+        <p>{SCORES[at][2]}: <b>{SCORES[at][1]}</b></p>
+      </div>
+      <div className="xintro">
+        <h1>Haqiqiy imtihonni oldindan sinab ko‘ring</h1>
+        <div>
+          <p>
+            DTM, IELTS va Multilevel bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
+            ball va har bir xato tahlili. {data ? `Bazada ${data.stats.questions} ta savol va ${directions} ta yo‘nalish bor.` : ''}
+          </p>
+          <div className="xbtns">
+            <button className="xbtn" onClick={onStart}>Bepul boshlash <ArrowUpRight size={20} /></button>
+            <button className="xbtn line" onClick={onSchedule}>Mock jadvali</button>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section></div>
+  );
+}
+
+const CREED = 'Imtihon kuni hech narsa birinchi marta bo‘lmasin. Taymerni shu yerda sezing, xatoni shu yerda qiling, sababini shu yerda bilib oling.'.split(' ');
+
+/* So‘zlar scroll bilan birma-bir bo‘yaladi */
+function Creed() {
+  return (
+    <p className="xcreed" data-scrub="view" style={{ '--n': CREED.length }}>
+      {CREED.map((w, i) => <React.Fragment key={i}><span style={{ '--i': i }}>{w}</span> </React.Fragment>)}
+    </p>
+  );
+}
+
+/* Scroll bilan ikki tomonga yuradigan qatorlar */
+function Drift({ rows }) {
+  return (
+    <div className="xdrift" data-scrub="view" aria-hidden="true">
+      {rows.map((r) => <p key={r[0]}>{[...r, ...r, ...r].map((w, i) => <span key={i}>{w}<i /></span>)}</p>)}
+    </div>
+  );
+}
+
+function Directions({ pairs, onStart }) {
+  const list = pairs.flatMap((p) => p.directions.map((name) => ({ name, ...p })));
+  const [at, setAt] = useState(0);
+  if (!list.length) return null;
+  const cur = list[at];
+  const [first, second] = cur.label.split(' + ');
+  return (
+    <section className="xband xdirs">
+      <h2>Qaysi yo‘nalishga topshirasiz?</h2>
+      <div className="xdirgrid">
+        <div className="xdirlist">
+          {list.map((d, i) => (
+            <button key={d.name} aria-pressed={i === at} className={d.available ? '' : 'off'}
+              onClick={() => setAt(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setAt(i)}><i />{d.name}</button>
+          ))}
+        </div>
+        <div className="xpair" aria-live="polite">
+          <p><span>1-fan, har savol 3,1 ball</span><b>{first}</b></p>
+          <p><span>2-fan, har savol 2,1 ball</span><b>{second}</b></p>
+          {cur.available
+            ? <button className="xbtn" onClick={onStart}>Shu yo‘nalishda sinash <ArrowUpRight size={20} /></button>
+            : <small>Bu juftlik uchun savollar hali yetarli emas.</small>}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -153,185 +299,150 @@ export default function Landing({ onAuth }) {
   }, []);
 
   const formats = data?.formats;
-  const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const root = useRef(null);
+  const go = useScrollScenes(root, !!auth);
+  const start = () => setAuth('register');
+  const pairs = (formats?.dtm.pairs || []).filter((p) => p.group === 'direction');
+  const subjects = (formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya';
 
   return (
-    <div className="landing">
-      <nav className="topnav">
+    <div className="landing" ref={root}>
+      <nav className="xnav">
         <Logo />
-        <div className="links">
+        <div className="xlinks">
           <button onClick={() => go('formats')}>Imtihonlar</button>
-          <button onClick={() => go('features')}>Imkoniyatlar</button>
+          <button onClick={() => go('ustoz')}>AI ustoz</button>
           <button onClick={() => go('how')}>Qanday ishlaydi</button>
           <button onClick={() => go('schedule')}>Mock jadvali</button>
           <button onClick={() => go('pricing')}>Narxlar</button>
           <button onClick={() => go('faq')}>Savollar</button>
         </div>
-        <div className="navcta">
-          <button className="ghost" onClick={() => setAuth('login')}>Kirish</button>
-          <button className="primary" onClick={() => setAuth('register')}>Ro‘yxatdan o‘tish</button>
+        <div className="xcta">
+          <button className="xbtn line" onClick={() => setAuth('login')}>Kirish</button>
+          <button className="xbtn" onClick={start}>Ro‘yxatdan o‘tish</button>
         </div>
       </nav>
 
-      <header className="lhero">
-        <div className="lhero-text">
-          <h1>Haqiqiy imtihonni oldindan sinab ko‘ring</h1>
-          <p>
-            DTM, IELTS va Multilevel bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
-            ball va har bir xato tahlili. Writing ishlarini o‘qituvchi tekshiradi.
-          </p>
-          <div className="herobtns">
-            <button className="primary big" onClick={() => setAuth('register')}>Bepul boshlash</button>
-            <button className="ghost big" onClick={() => go('schedule')}>Mock jadvali</button>
-          </div>
-          <ul className="herofacts">
-            <li><b>90</b> savol, 3 soat, 189 ball — DTM bilan bir xil</li>
-            <li><b>{data ? data.stats.questions : '…'}</b> ta savol bazada</li>
-            <li><b>{(formats?.dtm.pairs || []).filter((p) => p.group === 'direction').length || 10}</b> ta DTM yo‘nalishi</li>
-          </ul>
-        </div>
-        <div className="lhero-sheet">
-          <AnswerSheet />
-        </div>
-      </header>
-
+      <Hero data={data} directions={pairs.length || 10} onStart={start} onSchedule={() => go('schedule')} />
       {err && <p className="error center">{err}</p>}
 
-      <section id="formats" className="lsection">
-        <h2>Imtihon turlari</h2>
-        <p className="sub">Har bir format haqiqiy imtihonga imkon qadar yaqin qilib tuzilgan.</p>
-        <div className="formatgrid">
-          <div className="fcard">
-            <div className="featureicon purple"><ClipboardList /></div>
-            <h3>DTM mock</h3>
-            <p>90 savol, 3 soat, 189 ball. Majburiy fanlar va yo‘nalishingizning ikki mutaxassislik fani.</p>
-            <table className="mini">
-              <tbody>
-                {(formats?.dtm.blocks || []).map((b) => (
-                  <tr key={b.name}><td>{b.name}</td><td>{b.count} ta</td><td>×{String(b.weight).replace('.', ',')}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="fcard">
-            <div className="featureicon indigo"><Globe2 /></div>
-            <h3>IELTS</h3>
-            <p>Listening (audio), Reading (matn), Writing Task 1 va 2. Academic yoki General Training. Band 0–9 rasmiy jadval bo‘yicha.</p>
-            <div className="levels">{['Listening', 'Reading', 'Writing', 'Band 0–9'].map((l) => <span key={l}>{l}</span>)}</div>
-          </div>
-          <div className="fcard">
-            <div className="featureicon teal"><Languages /></div>
-            <h3>Multilevel (Ingliz tili)</h3>
-            <p>{(formats?.cefr.sections || ['Listening', 'Reading', 'Writing']).join(', ')}. Writing’ga darhol taxminiy baho, so‘ng o‘qituvchi tekshiradi.</p>
-            <div className="levels">{['A1', 'A2', 'B1', 'B2', 'C1'].map((l) => <span key={l}>{l}</span>)}</div>
-          </div>
-          <div className="fcard">
-            <div className="featureicon orange"><FlaskConical /></div>
-            <h3>Fan mocklari</h3>
-            <p>35 savol, 90 daqiqa, Milliy sertifikat uslubi va Rasch modeli: {(formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya'}.</p>
-            <div className="levels">{['A+', 'A', 'B+', 'B', 'C+', 'C'].map((l) => <span key={l}>{l}</span>)}</div>
-          </div>
+      <div id="formats" className="xstack">
+        <section className="xpanel blue" data-scrub="panel">
+          <div><h2>DTM mock</h2><p>90 savol, 3 soat. Majburiy fanlar va yo‘nalishingizning ikki mutaxassislik fani. Ballning deyarli yarmini birinchi mutaxassislik fani beradi.</p></div>
+          <strong>189 <small>ball</small></strong>
+          <Split parts={dtmParts(formats?.dtm.blocks || DTM_BLOCKS)} />
+        </section>
+        <section className="xpanel red" data-scrub="panel">
+          <div><h2>IELTS</h2><p>Academic yoki General Training. Band rasmiy jadval bo‘yicha hisoblanadi. Savol kamroq bo‘lsa, vaqt ham mutanosib qisqaradi.</p></div>
+          <strong>9.0 <small>band</small></strong>
+          <Split parts={[['Listening', 30, '30 daqiqa'], ['Reading', 60, '60 daqiqa'], ['Writing Task 1 va 2', 60, '60 daqiqa']]} />
+        </section>
+        <section className="xpanel ink" data-scrub="panel">
+          <div><h2>Multilevel, ingliz tili</h2><p>Listening, Reading, Writing. Writing’ga darhol taxminiy baho chiqadi, so‘ng o‘qituvchi tekshiradi.</p></div>
+          <strong>C1 <small>75 ballik shkala</small></strong>
+          <Split parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
+        </section>
+        <section className="xpanel pink" data-scrub="panel">
+          <div><h2>Fan mocklari</h2><p>35 savol, 90 daqiqa, Milliy sertifikat uslubi va Rasch modeli. {subjects}.</p></div>
+          <strong>A+ <small>75 ballik shkala</small></strong>
+          <Split parts={[['C', 4, '46'], ['C+', 5, '50'], ['B', 5, '55'], ['B+', 5, '60'], ['A', 5, '65'], ['A+', 5, '70']]} />
+        </section>
+      </div>
+
+      <Creed />
+
+      <Directions pairs={pairs} onStart={start} />
+
+      <Drift rows={[['DTM', 'IELTS', 'Multilevel', 'Milliy sertifikat'], ['Biologiya', 'Kimyo', 'Matematika', 'Fizika', 'Ona tili']]} />
+
+      <section id="ustoz" className="xband xtutor">
+        <div>
+          <h2>Tushunmagan mavzuni AI ustoz doskada yozib beradi</h2>
+          <p>
+            Mavzuni aytasiz, ustoz ovoz bilan tushuntiradi va savolingizga javob beradi. Testda xato qilgan
+            mavzularingizni o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat ham bor.
+          </p>
+          <button className="xbtn" onClick={start}>Darsni boshlash <ArrowUpRight size={20} /></button>
+        </div>
+        <div className="xboard">
+          <h3>Hujayra — tirik shahar</h3>
+          {BOARD.map(([a, b]) => <p key={a}><b>{a}</b> {b}</p>)}
+          <p className="xtip">Ribosoma bakteriyada ham bor!</p>
         </div>
       </section>
 
-      <section id="features" className="lsection">
-        <h2>Platforma imkoniyatlari</h2>
-        <p className="sub">O‘quvchi, o‘qituvchi va o‘quv markazi uchun — tayyorgarlikdan natijagacha.</p>
-        <div className="featuregrid">
-          {FEATURES.map(([Icon, t, d]) => (
-            <div className="feat" key={t}>
-              <span className="featic"><Icon size={20} /></span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
+      <section id="how" className="xpin" data-scrub="pin">
+        <div className="xstage">
+          <h2>Ro‘yxatdan reytinggacha to‘rt qadam</h2>
+          <ol className="xsteps">
+            {STEPS.map(([t, d], i) => (
+              <li key={t} style={{ '--i': i }}>
+                <i aria-hidden="true">{'ABCD'[i]}</i>
+                <div><h3>{t}</h3><p>{d}</p></div>
+              </li>
+            ))}
+          </ol>
         </div>
-        {(formats?.dtm.pairs || []).some((p) => p.group === 'direction') && (
-          <div className="dirbox">
-            <h3><Compass size={18} /> DTM yo‘nalishlari</h3>
-            <div className="dirlist">
-              {formats.dtm.pairs.filter((p) => p.group === 'direction').flatMap((p) => p.directions.map((d) => (
-                <span key={d} className={p.available ? '' : 'off'}><b>{d}</b><small>{p.label}</small></span>
-              )))}
-            </div>
-          </div>
-        )}
       </section>
-
-      <section id="how" className="lsection">
-        <h2>Test qanday ishlaydi?</h2>
-        <p className="sub">To‘rt qadam — ro‘yxatdan o‘tishdan reytinggacha.</p>
-        <div className="steps">
-          {STEPS.map(([, t, d], i) => (
-            <div className="step" key={t}>
-              <span className="stepno">{i + 1}</span>
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </div>
-          ))}
-        </div>
-        <div className="rules">
-          <h3>Imtihon qoidalari</h3>
+      <section className="xband xafter">
+        <details className="xrules">
+          <summary>Imtihon qoidalari</summary>
           <ul>
-            <li><Check size={15} /> Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.</li>
-            <li><Check size={15} /> Imtihon to‘liq ekranda o‘tadi. Boshqa oyna yoki dasturga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi; Writing’ga tashqaridan matn qo‘yib bo‘lmaydi.</li>
-            <li><Check size={15} /> IELTS Listening audiosini faqat bir marta tinglash mumkin.</li>
-            <li><Check size={15} /> Savollar orasida erkin o‘tish mumkin, javobni o‘zgartirish mumkin, savolni “belgilab” keyin qaytish mumkin.</li>
-            <li><Check size={15} /> Vaqt server bo‘yicha hisoblanadi. Sahifa yopilsa ham javoblar saqlanib qoladi, qaytib kirib davom ettirasiz.</li>
-            <li><Check size={15} /> Vaqt tugaganda ish avtomatik topshiriladi — shu paytgacha saqlangan javoblar baholanadi.</li>
-            <li><Check size={15} /> Rejalashtirilgan mock faqat bir marta topshiriladi, natija belgilangan kunda ochiladi.</li>
+            <li>Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.</li>
+            <li>Imtihon to‘liq ekranda o‘tadi. Boshqa oyna yoki dasturga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi; Writing’ga tashqaridan matn qo‘yib bo‘lmaydi.</li>
+            <li>IELTS Listening audiosini faqat bir marta tinglash mumkin.</li>
+            <li>Savollar orasida erkin o‘tish mumkin, javobni o‘zgartirish mumkin, savolni “belgilab” keyin qaytish mumkin.</li>
+            <li>Vaqt server bo‘yicha hisoblanadi. Sahifa yopilsa ham javoblar saqlanib qoladi, qaytib kirib davom ettirasiz.</li>
+            <li>Vaqt tugaganda ish avtomatik topshiriladi — shu paytgacha saqlangan javoblar baholanadi.</li>
+            <li>Rejalashtirilgan mock faqat bir marta topshiriladi, natija belgilangan kunda ochiladi.</li>
           </ul>
-        </div>
+        </details>
       </section>
 
-      <section id="schedule" className="lsection">
+      <section id="features" className="xband xfeatures">
+        <h2>Haqiqiy imtihon sharoitida</h2>
+        <dl>{FOR_STUDENTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+        <h2>O‘qituvchi va o‘quv markaziga</h2>
+        <dl>{FOR_TEACHERS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      </section>
+
+      <section id="schedule" className="xband xschedule">
         <h2>Mock imtihonlar jadvali</h2>
-        <p className="sub">Natijalar har bir mock uchun ko‘rsatilgan sanada e’lon qilinadi.</p>
-        <div className="schedule">
-          {(data?.mocks || []).map((m) => (
-            <div className="srow" key={m.id}>
-              <div className="sdate">
-                <b>{new Date(m.starts_at).getDate()}</b>
-                <span>{fmtDate(m.starts_at, false).split(',')[0].replace(/^\d+-/, '')}</span>
-              </div>
-              <div className="sinfo">
-                <b>{m.title}</b>
-                <p>Topshirish: {fmtDate(m.starts_at)} — {fmtDate(m.ends_at)} · {m.duration} daqiqa · {m.location}</p>
-                <p className="resdate"><Trophy size={13} /> Natija e’lon qilinadi: <b>{fmtDate(m.results_at)}</b></p>
-              </div>
-              <div className="sright">
-                <Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge>
-                <b>{fmtMoney(m.price)}</b>
-                <button className="primary sm" onClick={() => setAuth('register')}>Yozilish</button>
-              </div>
+        {(data?.mocks || []).map((m) => (
+          <article key={m.id}>
+            <time dateTime={m.starts_at}><b>{new Date(m.starts_at).getDate()}</b>{fmtDate(m.starts_at, false).split(',')[0].replace(/^\d+-/, '')}</time>
+            <div>
+              <h3>{m.title}</h3>
+              <p>{fmtDate(m.starts_at)} — {fmtDate(m.ends_at)}, {m.duration} daqiqa, {m.location}</p>
+              <p>Natija e’lon qilinadi: <b>{fmtDate(m.results_at)}</b></p>
             </div>
-          ))}
-          {data && !data.mocks.length && <p className="muted">Hozircha rejalashtirilgan mock yo‘q.</p>}
-        </div>
+            <p className="xstate">{STATE[m.state][0]}<b>{fmtMoney(m.price)}</b></p>
+            <button className="xbtn line" onClick={start}>Yozilish <ArrowUpRight size={18} /></button>
+          </article>
+        ))}
+        {data && !data.mocks.length && <p>Hozircha rejalashtirilgan mock yo‘q.</p>}
       </section>
 
-      <section id="pricing" className="lsection">
-        <h2>Narxlar</h2>
-        <p className="sub">Amaliy testlar har doim bepul. Mocklar va Pro imkoniyatlar — quyidagi tariflarda.</p>
-        <div className="plans">
+      <section id="pricing" className="xband">
+        <h2>Amaliy testlar bepul</h2>
+        <p className="xlead">Mocklar va Pro imkoniyatlar quyidagi tariflarda. Mock narxini hamyondan to‘laysiz: karta orqali (Click, Payme, Uzum) yoki o‘quv markazida naqd to‘ldirasiz.</p>
+        <div className="xplans">
           {(data?.plans || []).map((p) => (
-            <div className={'plan ' + (p.highlight ? 'hot' : '')} key={p.id}>
-              {p.highlight ? <span className="hotlabel">Eng ommabop</span> : null}
-              <h3>{p.name}</h3>
-              <div className="price">{p.price ? Number(p.price).toLocaleString('ru-RU') : '0'}<small> so‘m {p.period && '/ ' + p.period}</small></div>
-              <ul>{p.features.map((f) => <li key={f}><Check size={14} /> {f}</li>)}</ul>
-              <button className={p.highlight ? 'lightbtn wide' : 'ghost wide'} onClick={() => setAuth('register')}>Tanlash</button>
+            <div className={p.highlight ? 'hot' : ''} key={p.id}>
+              <h3>{p.name}{p.highlight ? <em>Eng ommabop</em> : null}</h3>
+              <strong>{Number(p.price || 0).toLocaleString('ru-RU')} <small>so‘m{p.period && ' / ' + p.period}</small></strong>
+              <ul>{p.features.map((f) => <li key={f}><Check size={18} /> {f}</li>)}</ul>
+              <button className="xbtn" onClick={start}>Tanlash</button>
             </div>
           ))}
         </div>
-        <p className="muted center">Mock narxini hamyondan to‘laysiz. Hamyonni karta orqali (Click, Payme, Uzum) yoki o‘quv markazida naqd to‘ldirasiz.</p>
       </section>
 
-      <section id="faq" className="lsection">
+      <section id="faq" className="xband xfaq">
         <h2>Ko‘p so‘raladigan savollar</h2>
-        <div className="faq">
+        <div>
           {FAQ.map(([q, a]) => (
-            <details key={q}>
+            <details key={q} name="faq">
               <summary>{q}</summary>
               <p>{a}</p>
             </details>
@@ -339,9 +450,13 @@ export default function Landing({ onAuth }) {
         </div>
       </section>
 
-      <footer className="lfooter">
-        <b>DTM PRO AI</b>
-        <span>Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</span>
+      <footer className="xfoot">
+        <div>
+          <h2>Birinchi testni bugun yeching</h2>
+          <button className="xbtn" onClick={start}>Bepul boshlash <ArrowUpRight size={20} /></button>
+        </div>
+        <BubbleField text="DTM" line="#8ea0ff" fill="#ffffff" />
+        <p><b>DTM PRO AI</b> Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</p>
       </footer>
 
       {auth && <AuthModal mode={auth} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}

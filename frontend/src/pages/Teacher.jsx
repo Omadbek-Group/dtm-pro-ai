@@ -3,7 +3,7 @@ import {
   Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75 } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet } from '../ui';
 import { BalanceButton } from './Wallet';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
@@ -14,8 +14,12 @@ const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 export function TeacherHome({ nav, user }) {
   const [s] = useLoad(() => call('/teacher/stats'));
   if (!s) return <p className="muted">Yuklanmoqda…</p>;
+  const kinds = Object.values(s.by_kind);
+  const total = kinds.reduce((a, k) => a + k.count, 0);
+  const mean = Math.round(kinds.reduce((a, k) => a + k.avg * k.count, 0) / total);
   return (
     <>
+      {total > 0 && <Sheet text={mean + '%'} label="O‘quvchilaringizning barcha imtihonlardagi o‘rtacha natijasi" value={total + ' ta imtihon'} />}
       <div className="stats">
         <Stat icon={Users} label="O‘quvchilar" value={s.students} />
         <Stat icon={ClipboardCheck} tone="green" label="Topshirilgan imtihonlar" value={s.attempts} hint={`${s.in_progress} ta hozir yechilmoqda`} />

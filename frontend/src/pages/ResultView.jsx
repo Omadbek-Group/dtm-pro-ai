@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer }
 import { Badge, Bar, fmtDate, levelTone, RichText, ml75 } from '../ui';
 import { AutoEstimate, IeltsBands } from './English';
 import { TopicChips } from './Student';
+import BubbleField from '../BubbleField';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
@@ -51,6 +52,7 @@ export default function ResultView({ result, onBack, onLearn }) {
   const all = result.blocks.flatMap((b) => b.questions.map((q) => ({ ...q, blockName: b.name })));
   const shown = all.filter((q) => filter === 'all' || (filter === 'wrong' ? !q.is_correct : q.is_correct));
   const num = (n) => String(n).replace('.', ',');
+  const bigScore = ['dtm', 'ielts'].includes(result.kind) ? num(result.score) : result.kind === 'cefr' ? ml75(result.percent) : num(result.percent) + '%';
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
@@ -61,6 +63,8 @@ export default function ResultView({ result, onBack, onLearn }) {
       </div>
 
       <div className="scorecard">
+        <BubbleField text={bigScore} line="#ffffff" fill="#ffffff" />
+        <div className="scoreinfo">
         <div>
           <span className="eyebrow light">{result.student ? `${result.student.name}${result.student.group_name ? ' · ' + result.student.group_name : ''}` : 'Natija'}</span>
           <h2>{result.title}</h2>
@@ -77,6 +81,7 @@ export default function ResultView({ result, onBack, onLearn }) {
             <><b>{num(result.percent)}%</b><span>{result.correct} / {result.total} to‘g‘ri</span></>
           )}
           {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
+        </div>
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>

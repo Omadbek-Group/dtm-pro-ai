@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ClipboardList, Languages, FlaskConical, Dna, Trophy, Target, Hourglass, PenLine, Play, Check, Globe2, Paperclip, X,
+  ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Globe2, Paperclip, X,
   Building2, BookOpen, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark,
 } from 'lucide-react';
 
@@ -10,7 +10,7 @@ const SUBJECT_ICON = {
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75 } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, Sheet } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -145,6 +145,9 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
   return (
     <>
+      {sum?.average != null
+        ? <Sheet text={Math.round(sum.average) + '%'} label={`${subjLabel(subj)} bo‘yicha o‘rtacha natijangiz`} value={sum.average + '%'} />
+        : <Sheet text="DTM" label="Birinchi testni yeching, o‘rtacha natijangiz shu varaqqa yoziladi." />}
       <div className="duo">
         <section className="duotest">
           <ClipboardList size={30} />
@@ -171,7 +174,6 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
       <div className="stats three">
         <Stat icon={ClipboardList} label={`${subjLabel(subj)}: topshirilgan testlar`} value={sum?.attempts ?? '…'} />
-        <Stat icon={Target} tone="green" label="O‘rtacha natija" value={sum?.average != null ? sum.average + '%' : '—'} />
         <Stat icon={Hourglass} tone="amber" label="Natija kutilmoqda" value={sum?.awaiting_results ?? '…'} />
       </div>
 
@@ -465,7 +467,10 @@ export function MyResults({ openAttempt, resume, user }) {
   const mine = every?.filter((r) => r.subjects.includes(user.study_subject));
   const rows = all ? every : mine;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  const best = rows.filter((r) => r.percent != null && !r.hidden && r.status !== 'in_progress').sort((a, b) => b.percent - a.percent)[0];
   return (
+    <>
+    {best && <Sheet text={Math.round(best.percent) + '%'} label={`Eng yaxshi natijangiz: ${best.title}`} value={fmtDate(best.submitted_at, false)} />}
     <div className="panel">
       <div className="panelhead">
         <h3>{all ? 'Hamma fanlar' : subjLabel(user.study_subject)}</h3>
@@ -497,6 +502,7 @@ export function MyResults({ openAttempt, resume, user }) {
         </table>
       </div>}
     </div>
+    </>
   );
 }
 

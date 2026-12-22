@@ -5,8 +5,10 @@ import {
   Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3,
 } from 'lucide-react';
 import './style.css';
+import './app.css';
 import { call, post, getToken, setToken } from './api';
 import { Logo } from './ui';
+import { wipe } from './motion';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
@@ -137,10 +139,8 @@ function App() {
   const onAuth = (u) => {
     // bot ichida parol bilan kirildi: keyingi safar bot shu akkauntni ochadi
     if (tgInitData && u.role === 'student') post('/me/telegram/app', { init_data: tgInitData }).catch(() => {});
-    setUser(u);
     resumeOpen(u);
-    setPage(startPage(u));
-    window.scrollTo(0, 0);
+    wipe(() => { setUser(u); setPage(startPage(u)); window.scrollTo(0, 0); });
   };
 
   const logout = async () => {
@@ -154,11 +154,13 @@ function App() {
 
   const nav = (id) => {
     if (id === 'wallet' || id === 'exams') call('/auth/me').then(setUser).catch(() => {});
-    setPage(id);
-    setResult(null);
-    setNotice(null);
-    setMenu(false);
-    window.scrollTo(0, 0);
+    wipe(() => {
+      setPage(id);
+      setResult(null);
+      setNotice(null);
+      setMenu(false);
+      window.scrollTo(0, 0);
+    });
   };
 
   const learnTopic = (t) => { setLearn(t); nav('speaking'); };
@@ -181,7 +183,7 @@ function App() {
     try {
       const a = await call('/attempts/' + id);
       if (a.status === 'in_progress' && user.role === 'student') setAttempt(a);
-      else { setResult(a); window.scrollTo(0, 0); }
+      else wipe(() => { setResult(a); window.scrollTo(0, 0); });
     } catch (e) {
       notify(e.message, true);
     }
@@ -243,7 +245,7 @@ function App() {
             <button className="iconbtn burger" onClick={() => setMenu(!menu)} aria-label="Menyu"><Menu size={20} /></button>
             <div>
               <span className="eyebrow">{user.role === 'teacher' ? (user.is_dev ? 'Barcha markazlar' : user.is_admin ? (user.center_name || 'Bosh admin') : `${user.subject} o‘qituvchisi`) : `Salom, ${user.name.split(' ')[0]}`}</span>
-              <h2>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
+              <h2 key={result ? 'result' : page}>{result ? 'Natija tahlili' : (NAV.find(([id]) => id === page)?.[1] || TITLES[page])}</h2>
             </div>
           </div>
           {user.role === 'student' && user.study_subject && <SubjectSwitch user={user} notify={notify} onSaved={setUser} />}
@@ -266,7 +268,7 @@ function App() {
             <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
         )}
         {result ? (
-          <ResultView result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => { setResult(null); if (user.role === 'student') setPage('results'); }} />
+          <ResultView result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
