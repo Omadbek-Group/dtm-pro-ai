@@ -1,0 +1,166 @@
+/* Telefon ko‘rinishi. app.css ustidan yuklanadi. */
+
+/* Barmoq ekranida :hover bosilgan tugmada qotib qoladi */
+@media (hover: none) {
+  .primary:hover:not(:disabled), .blocktabs button.on:hover { background: var(--brand); color: #fff; }
+  .ghost.flagged:hover:not(:disabled) { background: #fff8ea; border-color: #f0b44c; color: var(--amber); }
+  .ghost.paid:hover:not(:disabled) { background: var(--greensoft); border-color: #b9e6d2; color: var(--green); }
+  .ghost:not(.flagged, .paid):hover:not(:disabled) { background: none; border-color: var(--ink); color: var(--ink); }
+  .lightbtn:hover { background: #fff; color: var(--ink); }
+  .option:hover, .lrow:hover:not(:disabled), .ltalk:hover { background: none; }
+  .navitem:not(.active):hover { background: none; }
+}
+
+@media (max-width: 860px) {
+  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard,
+  .stats, .stats.three, .modal, .lockbox, .question, .qgridpanel, .flash, .hwopt, .empty, .notice, .profile, .demo { border-radius: 18px; }
+  .shero, .scorecard, .stats, .stats.three { overflow: hidden; }
+  .panel, .stats, .stats.three, .shero, .twocol, .plans, .walletgrid, .mysetup { margin-top: 0; margin-bottom: 14px; }
+  .twocol > .panel, .walletgrid > .panel { margin-bottom: 0; }
+  .examgrid, .mocklist, .twocol, .tutor, .plans, .walletgrid { gap: 14px; }
+  .iconbtn.burger, .lhead .iconbtn { width: 44px; height: 44px; margin-left: -12px; color: var(--ink); }
+}
+
+/* Och fon ustida chegarasiz oq kartochkalar va pastda suzuvchi menyu */
+@media (max-width: 860px) {
+  .app, .runner { --r: 24px; --line: #e7eaf3; background: #f1f3f9; }
+  .app .main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .unit, .shero, .stats, .stats.three { border: 0; }
+  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .stats.three, .question, .qgridpanel, .unit { border-radius: var(--r, 18px); }
+  .shero, .examcard, .mockitem, .unit, .stat, .plan, .empty { background: #fff; }
+  .unit { padding: 18px; } .unit h3 { margin-top: 0; } .unit .lpair:nth-child(2) { border-top: 0; }
+  .ticket { outline: 0; }
+  .featureicon, .featureicon.purple, .featureicon.teal, .featureicon.orange, .featureicon.green, .featureicon.indigo { border: 0; background: #eceffd; color: var(--brand); }
+  .burger, .app .subjswitch { background: #fff; border: 0; } .iconbtn.burger { margin-left: 0; border-radius: 50%; } .hleft { gap: 12px; }
+  .balancechip, .main .seg, .main .tabs, .subjchip { background: #fff; border-color: #fff; }
+
+  /* chipta yirtig‘i: chetdagi yarim doiralar sahifa rangida */
+  .tear, .miactions { position: relative; }
+  .miactions { margin-inline: -18px; padding-inline: 18px; border-top: 2px dashed #d5daea; }
+  .tear::before, .tear::after, .miactions::before, .miactions::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: #f1f3f9; }
+  .tear::before, .miactions::before { left: -10px; } .tear::after, .miactions::after { right: -10px; }
+  .ticketrow { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-inline: -16px; padding-inline: 16px; scroll-padding: 16px; scrollbar-width: none; }
+  .ticketrow > .ticket { flex: 0 0 min(300px, 86%); scroll-snap-align: start; overflow: hidden; } .ticketrow > .ticket:only-child { flex-basis: 100%; }
+  .mockitem { overflow: hidden; padding: 18px; }
+
+  .tabbar { position: fixed; z-index: 20; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); translate: -50%; width: min(420px, 100% - 28px); display: flex; gap: 2px; padding: 7px; border-radius: 99px; background: var(--ink); box-shadow: 0 14px 34px #131d4b4d; }
+  .tabbar button { flex: 1 1 40px; min-width: 40px; height: 50px; padding: 0; display: flex; align-items: center; justify-content: center; gap: 7px; border: 0; border-radius: 99px; background: none; color: #c3cbee; font-size: 14.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .tabbar span { display: none; } .tabbar svg { flex: none; }
+  .tabbar .on { flex: 0 0 auto; padding: 0 17px; background: var(--brand); color: #fff; } .tabbar .on span { display: inline; }
+  .tabbar button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+  /* jonli suhbat oynasining o‘z tugmalari pastda turadi */
+  .app:has(.main iframe) .tabbar { display: none; }
+  /* yozayotganda klaviatura ustida turib maydonni to‘sib qo‘ymasin */
+  .app:has(.main :is(textarea, input:not([type=checkbox], [type=radio], [type=file])):focus) .tabbar { display: none; }
+}
+@media print { .tabbar { display: none !important; } }
+
+@media (max-width: 600px) {
+  /* yozuvlar */
+  header h2 { font-size: clamp(18px, 5.6vw, 23px); line-height: 1.15; letter-spacing: -.02em; }
+  .eyebrow { font-size: 13.5px; }
+  .balancechip { margin-right: 0; padding: 0 13px; font-size: 14px; min-height: 40px; }
+  .panel h3, .mocksec > h3, .unit h3, .ecbody h3, .mockitem h3 { font-size: 18px; line-height: 1.3; }
+  .tcard h3 { font-size: 23px; letter-spacing: -.02em; }
+  .tcard p { font-size: 15px; }
+  .stat b { font-size: 27px; letter-spacing: -.02em; } .stat small, .stat span { font-size: 13.5px; }
+  .walletcard b { font-size: 32px; letter-spacing: -.02em; } .plan .price { font-size: 28px; letter-spacing: -.02em; }
+  .modal h2, .lockbox h2 { font-size: 21px; letter-spacing: -.02em; }
+  .rqhead small, .cheatrow small, .hotlabel, .secrow small, .plan small { font-size: 13px; }
+
+  .ecbody p, .muted { text-wrap: pretty; }
+  p, .ecbody h3, .mockitem h3, .panel h3 { overflow-wrap: break-word; }
+
+  /* maydonlar: 16px dan kichik bo‘lsa iPhone sahifani kattalashtirib yuboradi */
+  input:not([type=checkbox], [type=radio]), select, textarea, .form input, .form select, .form textarea, .filters select, label.inline select, .searchbox input, .centercard input, .question textarea, .grading textarea, .topupform input:not([type=file]), .subjswitch select, .poolselect, .smallselect { font-size: 16px; font-weight: 500; }
+  select { max-width: 100%; text-overflow: ellipsis; }
+  label.inline { display: grid; gap: 6px; margin-top: 12px; }
+  .filters select { flex: 1 1 180px; min-width: 0; }
+  .centercard > * { min-width: 0; grid-template-columns: minmax(0, 1fr); } .inlinebtn input { width: 0; min-width: 0; } .iconbtn { width: 40px; height: 40px; }
+
+  /* kartochkalar */
+  .panel, .mockitem, .examcard, .tcard, .walletcard { padding: 18px; }
+  .shero .bfield, .scorecard .bfield { height: 148px; }
+  .shero p { padding: 13px 18px; font-size: 15px; }
+  .examcard, .examcard.wide2 { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
+  .examcard > .featureicon { width: 44px; height: 44px; }
+  .examcard > :nth-child(n+3) { grid-column: 1 / -1; align-self: auto; justify-self: stretch; width: 100%; }
+  .mocklist { grid-template-columns: minmax(0, 1fr); }
+  .mockitem dl { grid-template-columns: minmax(min-content, 1fr) auto; gap: 8px 12px; font-size: 14.5px; }
+  .miactions .primary { flex: 1; min-height: 44px; }
+  .minirow { align-items: flex-start; } .minirow > div { min-width: 0; } .minirow:last-child { border-bottom: 0; padding-bottom: 0; }
+  .twocol .minirow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .twocol .minirow > div { display: contents; } .twocol .minirow p { grid-column: 1 / -1; grid-row: 2; margin: 0; }
+  .stats.three .stat { align-items: stretch; } .stats.three .stat > div:last-child { display: flex; flex-direction: column; } .stats.three .stat small { flex: 1; }
+  .mysetup { display: grid; gap: 10px; padding: 18px; } .mysetup > div { min-width: 0; }
+  .trend { height: 130px; } .quick { display: grid; } .quick > button { width: 100%; }
+  .plan.hot { margin-top: 10px; }
+  .raschball + .raschball .muted { order: -1; flex: 0 0 100%; }
+  .rqhead > svg, .rqhead .diffchip { flex: none; } .rqhead .diffchip { white-space: nowrap; } .rqhead small { min-width: 0; }
+  .rqopts + .muted { display: block; margin-top: 10px; }
+  .pricetable + .cheatrow { margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--line); }
+  .bigscore { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+
+  /* tugmalar qatori: matn siqilmaydi, sig‘masa ustma-ust turadi */
+  .primary, .ghost, .outline, .lightbtn { padding-block: 9px; line-height: 1.25; }
+  .formfoot { flex-direction: column; align-items: stretch; }
+  .resulthead { gap: 8px; } .resulthead button { white-space: nowrap; padding-inline: 14px; }
+  .modalbtns { flex-wrap: wrap-reverse; } .modalbtns > button { flex: 1 1 0; min-width: max-content; white-space: nowrap; }
+  .modalbtns:has(input) { flex-wrap: wrap; } .receiptmodal .modalbtns input { width: 100%; }
+  .filters .quick, .formend .primary, .subjadd .primary, .exportbtns { width: 100%; } .filters .quick { margin-top: 0; } .exportbtns .muted { flex: 1 0 100%; } .exportbtns button { flex: 1; }
+  .chform { grid-template-columns: minmax(0, 1fr); } .chform button { min-height: 44px; }
+  .form .row2, .form .row3 { row-gap: 0; } .form label { margin-bottom: 18px; } .dropzone label { margin: 0; } .dropzone.small { margin-bottom: 12px; }
+  .paysettings .check { margin-bottom: 18px; } .paysteps { margin-bottom: 14px; }
+  .authmain .tabs::before { display: none; } .authmain .tabs button { flex: 1 1 auto; white-space: nowrap; } .authmain .tabs button.on { background: var(--brand); }
+  .seg, .seg.wrap { display: inline-flex; flex-wrap: wrap; border-radius: 22px; max-width: 100%; }
+  .seg button { flex: none; white-space: nowrap; padding: 0 13px; }
+
+  /* darslar: matn to‘liq kenglikda, «Gaplash» uning ostida */
+  .lpair { display: grid; } .lpair .lrow { padding-bottom: 12px; }
+  .ltalk { width: auto; min-height: 40px; margin: 0 0 16px 62px; padding: 0 16px; justify-self: start; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--mark); border-radius: 99px; }
+  .ltalk small { font-size: 14px; }
+
+  .lfoot { grid-template-columns: minmax(0, 1fr); } .lctl button { flex: 0 1 44px; min-width: 0; } .lctl .main { flex: 1 0 auto; min-width: 44px; }
+
+  /* imtihon */
+  .question .hint { display: none; }
+  .runtop { padding: 10px 16px; gap: 6px; } .runmeta { gap: 8px; } .runmeta .primary { padding-inline: 16px; } .runtop .eyebrow { display: none; }
+  .blocktabs { padding: 12px 16px 0; } .runbody { padding: 14px 16px; }
+  .qnav { display: grid; grid-template-columns: 1fr 1fr; } .qnav > :nth-child(2) { order: 3; grid-column: 1 / -1; }
+  .question h3 { font-size: 18px; margin: 16px 0 20px; } .option { padding: 13px 0; font-size: 16px; }
+
+  /* jadval: har qator ro‘yxat bandi (ui.jsx: Table) */
+  .table, .modal .table { min-width: 0; }
+  .stack, .stack tbody, .stack tr { display: block; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .stack tr { padding: 12px 0; border-bottom: 1.5px solid var(--line); } .stack tbody tr:last-child { border-bottom: 0; padding-bottom: 0; }
+  .stack td { display: flow-root; clear: both; padding: 5px 0; border: 0; text-align: right; overflow-wrap: anywhere; } .stack td, .resultstable.stack td:not(.c-wide) { white-space: normal; }
+  .stack td::before { content: attr(data-label); float: left; max-width: 46%; margin-right: 12px; text-align: left; color: var(--mute); font-size: 14px; font-weight: 400; }
+  .stack td:has(input)::before { line-height: 36px; max-width: 60%; } .stack td:has(.balancecell)::before { line-height: 40px; }
+  .stack td[data-label=""] > .iconbtn:first-child { margin-left: -12px; } .stack .groupinput { width: 150px; }
+  .stack tr.subrow { border-width: 0 0 1.5px; border-radius: 0; } .qrow .rqopts { margin-bottom: 8px; }
+  /* birinchi katak — bandning sarlavhasi; o‘rin raqami bo‘lsa, sarlavha uning yonida */
+  .stack td[data-label=""], .stack td:first-child, .stack td:is([data-label="#"], [data-label="O‘rin"]) + td { text-align: left; }
+  .stack td[data-label=""]::before, .stack td:first-child::before, .stack td:is([data-label="#"], [data-label="O‘rin"]) + td::before { content: none; }
+  .stack td:is([data-label="#"], [data-label="O‘rin"]) { float: left; margin-right: 12px; } .stack td:is([data-label="#"], [data-label="O‘rin"]) + td { clear: none; min-height: 40px; }
+  .stack td:first-child .badge { margin-left: 0; }
+  .stack .cellbar { min-width: 0; justify-content: flex-end; } .stack .cellbar .bar { order: -1; flex: 0 1 110px; }
+  .stack tbody tr:first-child:not(.me) { padding-top: 0; }
+  .stack tr.me { padding-inline: 10px; background: #eef1fe; border-radius: 12px; } .stack tr.me td, .stack tr.toprow td { background: none; }
+}
+
+@media (max-width: 600px) {
+  /* oynalar pastdan chiqadigan varaq */
+  .modalbg { padding: 0; place-items: end center; }
+  .modal { width: 100%; max-width: none; max-height: 94dvh; padding: 28px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
+  .modal:not(:has(.authart))::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; }
+  .choicemodal { scroll-padding-bottom: 90px; } .choicemodal h2 { font-size: 25px; } .choicemodal .modalbtns { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 0 -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; } .choicemodal .modalbtns button { min-height: 52px; font-size: 16px; }
+  .tile { min-height: 206px; }
+  .headeruser:has(.live) { display: none; }
+}
+@media (max-width: 360px) {
+  .ringcard { padding: 16px; gap: 14px; } .ring { width: 112px; } .ringcard li { gap: 9px; } .ringcard svg { padding: 7px; }
+  .tile { padding: 14px; } .tiles { gap: 10px; } .tiles3 { gap: 6px; } .tiles3 .pick { padding: 10px; } .tiles3 .pick b { font-size: 13px; }
+  .hleft { gap: 8px; } .balancechip svg { display: none; }
+  .tabbar { gap: 0; padding: 6px; } .tabbar button { flex-basis: 34px; min-width: 34px; gap: 5px; font-size: 13px; } .tabbar .on { padding: 0 12px; }
+}
+@media (max-width: 360px) { .mockitem dl { font-size: 13.5px; column-gap: 8px; } }

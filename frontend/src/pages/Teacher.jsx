@@ -3,7 +3,7 @@ import {
   Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
 import { BalanceButton } from './Wallet';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
@@ -47,13 +47,13 @@ export function TeacherHome({ nav, user }) {
         <div className="panel">
           <div className="panelhead"><h3>Eng yaxshi o‘quvchilar</h3><button className="link" onClick={() => nav('t_results')}>Barcha natijalar</button></div>
           {s.top.length ? (
-            <table className="table compact">
+            <Table className="compact">
               <tbody>
                 {s.top.map((t, i) => (
                   <tr key={t.name + i}><td><b>{i + 1}</b></td><td>{t.name}<br /><small className="muted">{t.group_name || '—'}</small></td><td>{t.n} ta</td><td><b>{t.avg}%</b></td></tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           ) : <Empty>Hali natija yo‘q.</Empty>}
           <div className="quick">
             <button className="ghost" onClick={() => nav('t_live')}><Activity size={15} /> Jonli kuzatuv ({s.in_progress})</button>
@@ -107,7 +107,7 @@ export function TeacherResults({ openAttempt, notify }) {
       <div className="panel">
         {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
           <div className="tablewrap">
-            <table className="table resultstable">
+            <Table className="resultstable">
               <thead><tr>{sort === 'rank' && <th>O‘rin</th>}<th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r) => (
@@ -140,7 +140,7 @@ export function TeacherResults({ openAttempt, notify }) {
                   </React.Fragment>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Natija topilmadi.</Empty>}
       </div>
@@ -231,7 +231,7 @@ function Registrations({ mock, onClose, notify }) {
         <p className="muted">Narx: {fmtMoney(mock.price)}. To‘lovni qabul qilgach “Tasdiqlash”ni bosing — o‘quvchida “Boshlash” tugmasi ochiladi.</p>
         {rows?.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>O‘quvchi</th><th>Telefon</th><th>Guruh</th><th>Yozilgan</th><th>Holat</th><th>To‘lov</th></tr></thead>
               <tbody>
                 {rows.map((r) => (
@@ -245,7 +245,7 @@ function Registrations({ mock, onClose, notify }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Hali hech kim yozilmagan.</Empty>}
         <div className="modalbtns"><button className="ghost" onClick={onClose}>Yopish</button></div>
@@ -275,16 +275,16 @@ export function TeacherMocks({ notify, openAttempt, user }) {
       <div className="panel">
         {mocks?.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>Mock</th><th>Topshirish vaqti</th><th>Natija e’loni</th><th>Narx</th><th>Ishtirokchilar</th><th>Holat</th><th></th></tr></thead>
               <tbody>
                 {mocks.map((m) => (
                   <tr key={m.id}>
                     <td><b>{m.title}</b><br /><Badge color={KIND[m.kind].color}>{KIND[m.kind].label}</Badge>{m.part_label && m.part !== 'full' && <> <Badge color="amber">{m.part_label}</Badge></>} <small className="muted">{m.duration} daq. · {m.location}</small></td>
-                    <td>{fmtDate(m.starts_at)}<br /><small className="muted">→ {fmtDate(m.ends_at)}</small></td>
+                    <td>{fmtDate(m.starts_at)}<br /><small className="muted">→&nbsp;{fmtDate(m.ends_at)}</small></td>
                     <td><b>{fmtDate(m.results_at)}</b></td>
                     <td>{fmtMoney(m.price)}</td>
-                    <td>{m.registrations} yozilgan · {m.submitted} topshirgan{m.in_progress ? <> · <b>{m.in_progress} yechmoqda</b></> : null}
+                    <td>{m.registrations}&nbsp;yozilgan · {m.submitted}&nbsp;topshirgan{m.in_progress ? <> · <b>{m.in_progress} yechmoqda</b></> : null}
                       {m.source && <><br /><small className="muted">To‘plam: {m.source}</small></>}
                       {m.rasch_at && <><br /><Badge color="teal">Rasch: {fmtDate(m.rasch_at)}</Badge></>}{m.unpaid ? <><br /><Badge color="amber">{m.unpaid} ta to‘lov kutilmoqda</Badge></> : null}</td>
                     <td><Badge color={STATE[m.state][1]}>{STATE[m.state][0]}</Badge></td>
@@ -297,7 +297,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Mock yo‘q. “Yangi mock” tugmasi bilan yarating.</Empty>}
       </div>
@@ -496,7 +496,7 @@ export function QuestionBank({ notify, user }) {
             <div>
               <RichText as="p" text={q.prompt} />
               <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
-              <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · qiyinlik {q.difficulty}{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
+              <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · <span className="nowrap">qiyinlik {q.difficulty}</span>{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
               <small className="origin">{q.origin}</small>
             </div>
             <div className="qactions">
@@ -530,14 +530,14 @@ function SectionPricesEditor({ notify }) {
     <div className="panel">
       <h3>Mock narxlari — bo‘limlar bo‘yicha</h3>
       <p className="muted">Yangi mock yaratilganda shu narx avtomatik qo‘yiladi va «Narxlar» sahifasida ko‘rinadi. To‘liq test bo‘limlar yig‘indisidan arzon bo‘lsa, o‘quvchiga tejash ko‘rsatiladi.</p>
-      <div className="tablewrap"><table className="table compact">
+      <div className="tablewrap"><Table className="compact">
         <thead><tr><th>Imtihon</th><th>Listening</th><th>Reading</th><th>Writing</th><th>To‘liq / bitta mock</th></tr></thead>
         <tbody>{rows.map(([k, l, parts]) => (
           <tr key={k}><td><b>{l}</b></td>
             {['listening', 'reading', 'writing', 'full'].map((p) => <td key={p}>{parts.includes(p)
               ? <input className="smallinput" type="number" min={0} step={1000} value={cur[k][p]} onChange={(e) => setP(k, p, e.target.value)} /> : '—'}</td>)}
           </tr>))}</tbody>
-      </table></div>
+      </Table></div>
       <div className="formfoot"><small>So‘mda. Mavjud mocklar narxi o‘zgarmaydi — ularni «Mock va to‘lovlar»da tahrirlang.</small><button className="primary" disabled={!v} onClick={save}>Saqlash</button></div>
     </div>
   );
@@ -611,7 +611,7 @@ export function StudentsList({ user, notify }) {
       <datalist id="guruhlar">{[...new Set(rows.map((r) => r.group_name).filter(Boolean))].map((g) => <option key={g} value={g} />)}</datalist>
       {rows.length ? (
         <div className="tablewrap">
-          <table className="table">
+          <Table>
             <thead><tr><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th>{user?.is_admin && <><th>Hamyon</th><th></th></>}</tr></thead>
             <tbody>
               {rows.map((r) => (
@@ -626,7 +626,7 @@ export function StudentsList({ user, notify }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
       ) : <Empty>O‘quvchi yo‘q.</Empty>}
     </div>

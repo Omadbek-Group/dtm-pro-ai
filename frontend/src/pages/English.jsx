@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Headphones, BookOpen, Play, Square, Trash2, Plus, Upload, Sparkles } from 'lucide-react';
 import { API, call, post, del } from '../api';
-import { Badge, Empty, RichText } from '../ui';
+import { Badge, Empty, RichText, Table } from '../ui';
 
 export const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 export const readFile = (file) => new Promise((res, rej) => {
@@ -229,7 +229,7 @@ export function PassagesAdmin({ notify }) {
       )}
 
       {list == null ? <p className="muted">Yuklanmoqda…</p> : list.length ? (
-        <table className="table compact">
+        <Table className="compact">
           <thead><tr><th>Bo‘lim</th><th>Sarlavha</th><th>Daraja</th><th>Savollar</th><th>Audio</th><th /></tr></thead>
           <tbody>
             {list.map((p) => (
@@ -243,7 +243,7 @@ export function PassagesAdmin({ notify }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       ) : <Empty>Hali matn qo‘shilmagan.</Empty>}
     </div>
   );

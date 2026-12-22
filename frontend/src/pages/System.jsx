@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Database, HardDrive, ShieldCheck, Users, Download, AlertTriangle } from 'lucide-react';
 import { call, post, download } from '../api';
-import { Badge, Empty, Stat, fmtDate } from '../ui';
+import { Badge, Empty, Stat, fmtDate, Table } from '../ui';
 
 const ACTIONS = {
   'topup.approve': 'To‘lov tasdiqlandi', 'topup.reject': 'To‘lov rad etildi', 'wallet.adjust': 'Hamyon o‘zgartirildi',
@@ -41,12 +41,12 @@ function DevStatus({ notify }) {
         <div className="panelhead"><h3>Zaxira nusxalar</h3><button className="primary sm" disabled={busy} onClick={backup}>{busy ? 'Olinmoqda…' : 'Hozir nusxa olish'}</button></div>
         <p className="muted">Baza fayli: <code>{s.db_path}</code>. Server har ishga tushganda va har kuni o‘zi nusxa oladi. Nusxada barcha o‘quvchilar ma’lumoti bor, uni begona odamga bermang.</p>
         {s.backups.length ? (
-          <div className="tablewrap"><table className="table compact"><tbody>
+          <div className="tablewrap"><Table className="compact"><thead><tr><th>Sana</th><th>Hajmi</th><th></th></tr></thead><tbody>
             {s.backups.map((b) => (
               <tr key={b.name}><td>{backupDate(b.name)}</td><td>{size(b.size)}</td>
                 <td className="nowrap"><button className="ghost sm" onClick={() => download('/admin/backup/' + b.name, b.name).catch((e) => notify(e.message, true))}><Download size={14} /> Yuklab olish</button></td></tr>
             ))}
-          </tbody></table></div>
+          </tbody></Table></div>
         ) : <Empty>Hali zaxira nusxa yo‘q.</Empty>}
       </div>
     </>
@@ -62,25 +62,25 @@ export function SystemPage({ user, notify }) {
       <div className="panel">
         <h3>Muhim harakatlar tarixi</h3>
         {!a ? <p className="muted">Yuklanmoqda…</p> : a.rows.length ? (
-          <div className="tablewrap"><table className="table">
+          <div className="tablewrap"><Table>
             <thead><tr><th>Vaqt</th><th>Kim</th><th>Harakat</th><th>Tafsilot</th></tr></thead>
             <tbody>{a.rows.map((r) => (
               <tr key={r.id}><td className="nowrap">{fmtDate(r.created_at)}</td><td>{r.user_name || 'o‘chirilgan xodim'}</td>
                 <td>{ACTIONS[r.action] || r.action}</td><td><small className="muted">{r.detail || r.target}</small></td></tr>
             ))}</tbody>
-          </table></div>
+          </Table></div>
         ) : <Empty>Hali yozuv yo‘q. To‘lov tasdiqlash, xodim qo‘shish kabi harakatlar shu yerda ko‘rinadi.</Empty>}
       </div>
       {user.is_dev && a?.logins?.length > 0 && (
         <div className="panel">
           <h3>Oxirgi kirish urinishlari</h3>
-          <div className="tablewrap"><table className="table compact">
+          <div className="tablewrap"><Table className="compact">
             <thead><tr><th>Vaqt</th><th>Login</th><th>IP manzil</th><th>Holat</th></tr></thead>
             <tbody>{a.logins.map((l, i) => (
               <tr key={i}><td className="nowrap">{fmtDate(l.created_at)}</td><td>{l.username}</td><td>{l.ip}</td>
                 <td>{l.ok ? <Badge color="green">Kirdi</Badge> : <Badge color="red">{l.reason === 'limit' ? 'Vaqtincha bloklandi' : l.reason === 'no_user' ? 'Bunday login yo‘q' : 'Parol xato'}</Badge>}</td></tr>
             ))}</tbody>
-          </table></div>
+          </Table></div>
         </div>
       )}
     </>

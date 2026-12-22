@@ -136,7 +136,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
             <label>Ism-familiya<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Aziza Karimova" /></label>
           )}
           <label>Login {mode === 'register' && <span className="hint2">— lotin harflari, email yoki telefon raqam (bo‘sh joysiz)</span>}
-            <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev yoki ali@gmail.com' : 'login, email yoki telefon'} /></label>
+            <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev' : 'login, email yoki telefon'} /></label>
           <label>Parol {mode === 'register' && <span className="hint2">— kamida 8 belgi, harf va raqam</span>}<input required type="password" minLength={mode === 'register' ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
           {mode === 'register' && (
             <div className="row2">
@@ -179,7 +179,7 @@ const comma = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
 const dtmParts = (blocks) => [...new Set(blocks.map((b) => b.weight))].map((w) => {
   const same = blocks.filter((b) => b.weight === w);
   const count = same.reduce((n, b) => n + b.count, 0);
-  return [`${same.map((b) => b.name).join(', ')}: ${count} × ${comma(w)}`, count * w, comma(count * w)];
+  return [`${same.map((b) => b.name).join(', ')}: ${count}\u00a0×\u00a0${comma(w)}`, count * w, comma(count * w)];
 });
 
 /* AI doska: «Hujayra tuzilishi» darsidan (backend/lessons/bio-01.json) */
@@ -189,13 +189,13 @@ const BOARD = [
   ['Ribosoma', 'oqsil sintezi, membranasi yo‘q'],
 ];
 
-/* Bo‘laklari qiymatiga mutanosib chiziq: [nomi, qiymati, izohi] */
-function Split({ parts }) {
+/* Bo‘laklari qiymatiga mutanosib chiziq: [nomi, qiymati, izohi]. Telefonda alohida chiziqlar: `scale` bo‘lsa, uzunligi izohdagi ballga mos */
+function Split({ parts, scale }) {
   const max = Math.max(...parts.map((p) => p[1]));
   return (
     <ul className="xsplit">
       {parts.map(([name, size, note]) => (
-        <li key={name} style={{ '--n': size, '--w': `${(size / max) * 100}%` }}><b>{note}</b><span>{name}</span></li>
+        <li key={name} style={{ '--n': size, '--w': `${(scale ? note / scale : size / max) * 100}%` }}><b>{note}</b><span>{name}</span></li>
       ))}
     </ul>
   );
@@ -340,12 +340,12 @@ export default function Landing({ onAuth }) {
         <section className="xpanel ink" data-scrub="panel">
           <div><h2>Multilevel, ingliz tili</h2><p>Listening, Reading, Writing. Writing’ga darhol taxminiy baho chiqadi, so‘ng o‘qituvchi tekshiradi.</p></div>
           <strong>C1 <small>75 ballik shkala</small></strong>
-          <Split parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
+          <Split scale={75} parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
         </section>
         <section className="xpanel pink" data-scrub="panel">
           <div><h2>Fan mocklari</h2><p>35 savol, 90 daqiqa, Milliy sertifikat uslubi va Rasch modeli. {subjects}.</p></div>
           <strong>A+ <small>75 ballik shkala</small></strong>
-          <Split parts={[['C', 4, '46'], ['C+', 5, '50'], ['B', 5, '55'], ['B+', 5, '60'], ['A', 5, '65'], ['A+', 5, '70']]} />
+          <Split scale={75} parts={[['C', 4, '46'], ['C+', 5, '50'], ['B', 5, '55'], ['B+', 5, '60'], ['A', 5, '65'], ['A+', 5, '70']]} />
         </section>
       </div>
 
@@ -410,7 +410,7 @@ export default function Landing({ onAuth }) {
         <h2>Mock imtihonlar jadvali</h2>
         {(data?.mocks || []).map((m) => (
           <article key={m.id}>
-            <time dateTime={m.starts_at}><b>{new Date(m.starts_at).getDate()}</b>{fmtDate(m.starts_at, false).split(',')[0].replace(/^\d+-/, '')}</time>
+            <time dateTime={m.starts_at}><b>{new Date(m.starts_at).getDate()}</b>{fmtDate(m.starts_at, false).split(',')[0].replace(/^\d+\W+/, '')}</time>
             <div>
               <h3>{m.title}</h3>
               <p>{fmtDate(m.starts_at)} — {fmtDate(m.ends_at)}, {m.duration} daqiqa, {m.location}</p>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
-import { Badge, Bar, fmtDate, levelTone, RichText, ml75 } from '../ui';
+import { Badge, Bar, fmtDate, levelTone, RichText, ml75, Table } from '../ui';
 import { AutoEstimate, IeltsBands } from './English';
 import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
@@ -117,7 +117,7 @@ export default function ResultView({ result, onBack, onLearn }) {
 
       <div className="panel">
         <h3>Bo‘limlar bo‘yicha natija</h3>
-        <table className="table compact">
+        <Table className="compact">
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
           <tbody>
             {result.breakdown.map((b) => (b.section === 'writing' ? (
@@ -136,7 +136,7 @@ export default function ResultView({ result, onBack, onLearn }) {
               </tr>
             )))}
           </tbody>
-        </table>
+        </Table>
       </div>
 
       {(result.writing_tasks?.length > 0 || (result.kind === 'cefr' && result.writing)) && (

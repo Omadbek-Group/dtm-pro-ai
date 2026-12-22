@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Wallet, Upload, Copy, Check, Clock, XCircle, Gift, ArrowDownLeft, ArrowUpRight, CreditCard, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { API, call, post, put } from '../api';
-import { Badge, Empty, Stat, fmtDate } from '../ui';
+import { Badge, Empty, Stat, fmtDate, Table } from '../ui';
 import { useLoad } from './Student';
 import { readFile } from './English';
 
@@ -65,14 +65,14 @@ export function WalletPage({ notify }) {
         </div>
         <div className="panel pricecheat">
           <h3>Narxlar</h3>
-          <table className="table compact pricetable">
+          <Table className="compact pricetable">
             <thead><tr><th></th><th>Listening</th><th>Reading</th><th>Writing</th><th>To‘liq</th></tr></thead>
             <tbody>
               {[['ielts', 'IELTS'], ['cefr', 'Multilevel']].map(([k, l]) => (
                 <tr key={k}><td><b>{l}</b></td><td>{som(p[k]?.listening)}</td><td>{som(p[k]?.reading)}</td><td>{som(p[k]?.writing)}</td><td><b>{som(p[k]?.full)}</b></td></tr>
               ))}
             </tbody>
-          </table>
+          </Table>
           <div className="cheatrow"><span>DTM testi (90 savol)</span><b>{som(p.dtm?.full)}</b></div>
           <div className="cheatrow"><span>Fan testi (35 savol)</span><b>{som(p.subject?.full)}</b></div>
         </div>
@@ -104,7 +104,7 @@ export function WalletPage({ notify }) {
               <Upload size={16} /> {file ? file.name : 'Rasm tanlash (PNG / JPG)'}
               <input type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files?.[0] || null)} hidden />
             </label>
-            <input className="noteinput" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Izoh (ixtiyoriy): masalan, qaysi kartadan o‘tkazdingiz" />
+            <input className="noteinput" value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} placeholder="Izoh: qaysi kartadan o‘tkazdingiz" />
           </li>
         </ol>
         <div className="formfoot"><small><ShieldCheck size={14} /> Administrator chekni tekshirib tasdiqlaydi — odatda bir necha daqiqada.</small>
@@ -114,7 +114,7 @@ export function WalletPage({ notify }) {
       {w.topups.length > 0 && (
         <div className="panel">
           <h3>To‘lov so‘rovlarim</h3>
-          <div className="tablewrap"><table className="table compact">
+          <div className="tablewrap"><Table className="compact">
             <thead><tr><th>Sana</th><th>Summa</th><th>Holat</th><th>Chek</th></tr></thead>
             <tbody>{w.topups.map((t) => {
               const [l, c, I] = TSTATE[t.status] || TSTATE.pending;
@@ -127,7 +127,7 @@ export function WalletPage({ notify }) {
                 </tr>
               );
             })}</tbody>
-          </table></div>
+          </Table></div>
         </div>
       )}
 
@@ -186,7 +186,7 @@ export function PaymentsAdmin({ user, notify }) {
           </div>
         </div>
         {!d ? <p className="muted">Yuklanmoqda…</p> : d.rows.length ? (
-          <div className="tablewrap"><table className="table compact">
+          <div className="tablewrap"><Table className="compact">
             <thead><tr><th>O‘quvchi</th><th>Summa</th><th>Chek</th><th>Sana</th><th>Holat</th><th></th></tr></thead>
             <tbody>{d.rows.map((t) => {
               const [l, c] = TSTATE[t.status] || TSTATE.pending;
@@ -204,7 +204,7 @@ export function PaymentsAdmin({ user, notify }) {
                 </tr>
               );
             })}</tbody>
-          </table></div>
+          </Table></div>
         ) : <Empty>{status === 'pending' ? 'Tekshirilmagan to‘lov yo‘q.' : 'Ro‘yxat bo‘sh.'}</Empty>}
       </div>
 

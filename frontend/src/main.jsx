@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import './style.css';
 import './app.css';
+import './phone.css';
 import { call, post, getToken, setToken } from './api';
 import { Logo } from './ui';
 import { wipe } from './motion';
@@ -42,6 +43,9 @@ const TEACHER_NAV = [
   ['t_plans', 'Narxlar', Wallet],
   ['t_system', 'Tizim va audit', ShieldCheck],
 ];
+// telefonda pastdagi menyu: qisqa nomlar, qolgan bo‘limlar yon menyuda
+const TEACHER_TABS = { t_home: 'Bosh', t_live: 'Jonli', t_results: 'Natijalar', t_mocks: 'Mocklar', t_students: 'O‘quvchilar' };
+const PARENT_TAB = { writing: 'exams', pricing: 'wallet' };
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments', 't_system']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
@@ -215,6 +219,8 @@ function App() {
   }
 
   const NAV = user.role === 'teacher' ? teacherNav(user) : STUDENT_NAV;
+  const tabs = user.role === 'teacher' ? NAV.filter(([id]) => TEACHER_TABS[id]).map(([id, , I]) => [id, TEACHER_TABS[id], I]) : STUDENT_NAV;
+  const tab = result ? (user.role === 'teacher' ? 't_results' : 'results') : PARENT_TAB[page] || page;
 
   return (
     <div className="app">
@@ -300,6 +306,13 @@ function App() {
           </>
         )}
       </main>
+      <nav className="tabbar" aria-label="Asosiy bo‘limlar">
+        {tabs.map(([id, label, Icon]) => (
+          <button key={id} className={tab === id ? 'on' : ''} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => nav(id)}>
+            <Icon size={21} /><span>{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

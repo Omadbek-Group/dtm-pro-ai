@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send, BookPlus, X } from 'lucide-react';
 import { call, post, put, del } from '../api';
-import { Badge, Bar, Empty, fmtDate, RichText } from '../ui';
+import { Badge, Bar, Empty, fmtDate, RichText, Table } from '../ui';
 import { useLoad } from './Student';
 
 const L = (i) => String.fromCharCode(65 + i);
@@ -32,7 +32,7 @@ export function TeacherLive({ openAttempt }) {
         <h3>Hozir yechayotganlar ({d.active.length})</h3>
         {d.active.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Variant</th><th>Belgilangan</th><th>Bloklar</th><th>Qolgan vaqt</th></tr></thead>
               <tbody>
                 {d.active.map((a) => {
@@ -49,7 +49,7 @@ export function TeacherLive({ openAttempt }) {
                   );
                 })}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Hozir hech kim imtihon yechmayapti.</Empty>}
       </div>
@@ -57,7 +57,7 @@ export function TeacherLive({ openAttempt }) {
         <h3>So‘nggi 3 soatda topshirganlar</h3>
         {d.recent.length ? (
           <div className="tablewrap">
-            <table className="table compact">
+            <Table className="compact">
               <thead><tr><th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Rasch</th><th>Vaqt</th><th></th></tr></thead>
               <tbody>
                 {d.recent.map((r) => (
@@ -70,7 +70,7 @@ export function TeacherLive({ openAttempt }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Hali topshirilgan ish yo‘q.</Empty>}
       </div>
@@ -147,7 +147,7 @@ function CentersDev({ d, reload, notify }) {
         <p className="muted">Siz — dasturchi. Markazni ochib, uning bosh admini uchun login va parol berasiz. Markaz admini o‘z fan o‘qituvchilarini ochadi; o‘quvchilar ro‘yxatdan o‘tgach markazini, fanini va o‘qituvchisini tanlaydi. Har bir markaz faqat o‘z o‘quvchilari va natijalarini ko‘radi.</p>
         {d.centers.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>#</th><th>Markaz</th><th>Bosh admin(lar)</th><th>O‘qituvchilar</th><th>O‘quvchilar</th><th></th></tr></thead>
               <tbody>
                 {d.centers.map((c, i) => (
@@ -163,7 +163,7 @@ function CentersDev({ d, reload, notify }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Markaz yo‘q.</Empty>}
       </div>
@@ -294,7 +294,7 @@ export function TeachersAdmin({ notify }) {
       <div className="panel">
         {d.teachers.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>Xodim</th><th>Fan / rol</th><th>Login / parol</th><th>O‘quv markazi</th><th>O‘quvchilari</th><th>Savollar</th><th>Natijalar</th><th></th></tr></thead>
               <tbody>
                 {d.teachers.map((t) => {
@@ -322,7 +322,7 @@ export function TeachersAdmin({ notify }) {
                   );
                 })}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>O‘qituvchilar yo‘q.</Empty>}
       </div>
@@ -464,7 +464,7 @@ function ChannelForm({ label, initial, status, onSave }) {
   const save = async (val) => { setBusy(true); await onSave(val); setBusy(false); };
   return (
     <div className="chform">
-      <label>{label}<input value={v} onChange={(e) => setV(e.target.value)} placeholder="@kanal_nomi yoki https://t.me/kanal_nomi" /></label>
+      <label>{label}<input value={v} onChange={(e) => setV(e.target.value)} placeholder="@kanal_nomi yoki havola" /></label>
       <div className="nowrap">
         <button className="primary sm" disabled={busy} onClick={() => save(v)}>Saqlash</button>
         {initial && <button className="ghost sm" disabled={busy} onClick={() => { setV(''); save(''); }}>O‘chirish</button>}

@@ -73,24 +73,15 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .shero { border: 1.5px solid var(--line); margin-bottom: 20px; }
 .shero .bfield { height: clamp(200px, 25vw, 340px); }
 .shero p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 20px; margin: 0; padding: 14px 24px; border-top: 1.5px solid var(--line); font-size: 16px; color: var(--ink2); } .shero b { color: var(--ink); }
-.duo { gap: 0; margin-bottom: 20px; }
-.duo section { border-radius: 0; border: 0; padding: clamp(22px, 2.6vw, 40px); min-height: 270px; }
-.duo h3 { font-size: clamp(27px, 3vw, 44px); line-height: 1.05; letter-spacing: -.035em; } .duo p { font-size: 16px; }
-.duotest { background: var(--brand); } .duotest p { color: #fff; }
-.duo .duoai { border: 1.5px solid #e9e4d3; }
 
 /* imtihonlar va mocklar */
 .examgrid { gap: 20px; }
 .examcard, .mockitem { border: 1.5px solid var(--line); border-radius: 0; padding: 24px; }
 .ecbody h3, .mockitem h3 { font-size: 21px; line-height: 1.25; }
-.examcard.lead { background: var(--brand); border-color: var(--brand); color: #fff; padding: clamp(24px, 3vw, 44px); }
-.examcard.lead h3 { font: 600 clamp(27px, 3.4vw, 50px)/1.05 var(--display); letter-spacing: -.035em; margin-bottom: 10px; } .examcard.lead p { color: #fff; font-size: 16px; }
-.examcard.lead .featureicon { border-color: #fff; color: #fff; }
-.examcard.lead .primary { background: #fff; color: var(--ink); align-self: center; } .examcard.lead .primary:hover:not(:disabled) { background: var(--ink); color: #fff; }
 .mockitem dl { font-size: 15px; } .miactions { border-color: var(--line); }
 .partpick button, .topics button, .quickamt button, .seg button { min-height: 40px; font-size: 14.5px; }
-.partpick button, .topics button, .subjpick button, .subjchip, .quickamt button { border: 1.5px solid var(--line); border-radius: 99px; } .subjpick button { min-height: 40px; font-size: 15px; }
-.partpick button.on, .subjpick button.on, .quickamt button.on { border-color: var(--brand); }
+.partpick button, .topics button, .subjchip, .quickamt button { border: 1.5px solid var(--line); border-radius: 99px; }
+.partpick button.on, .quickamt button.on { border-color: var(--brand); }
 .topics .bad { border-color: var(--pink); background: var(--pink); }
 .seg { background: none; border: 1.5px solid var(--line); border-radius: 99px; padding: 3px; } .seg button { border-radius: 99px; padding: 0 16px; } .seg button.on { background: var(--brand); color: #fff; box-shadow: none; }
 
@@ -180,8 +171,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
   .stat { padding: 16px 14px; } .stat .staticon { display: none; }
   header h2 { white-space: normal; font-size: 25px; } .seg { flex-wrap: wrap; border-radius: 22px; }
   .qrow { grid-template-columns: 24px minmax(0, 1fr); } .qactions { grid-column: 2; }
-  .timer { font-size: 22px; } .examcard.lead .primary { align-self: flex-start; }
-  .form input, .form select, .form textarea { font-size: 16px; }
+  .timer { font-size: 22px; }   .form input, .form select, .form textarea { font-size: 16px; }
 }
 @media print { .scorecard .bfield { display: none; } }
 
@@ -204,7 +194,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
   header h2, .authmain h2 { animation: line .7s cubic-bezier(.2,.7,.2,1) backwards; }
   .stat b { animation: line .8s cubic-bezier(.2,.7,.2,1) backwards .15s; }
   .examcard, .mockitem { transition: border-color .25s, transform .35s cubic-bezier(.2,.7,.2,1); }
-  .examcard:not(.lead):hover, .mockitem:hover { transform: translateY(-5px); }
+  .examcard:hover, .mockitem:hover { transform: translateY(-5px); }
   .abcd i { animation: mark 2.4s backwards; } .abcd i:nth-child(2) { animation-delay: .15s; } .abcd i:nth-child(3) { animation-delay: .3s; } .abcd i:nth-child(4) { animation-delay: .45s; }
 
   /* oynalar bosilgan tugmadan doira bo‘lib ochiladi */
@@ -217,7 +207,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
   .bar i { animation: grow .9s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: left; }
   .trendbar i { animation: growup .9s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: bottom; }
   @supports (animation-timeline: view()) {
-    .main .panel, .examcard, .mockitem, .main .stats, .duo section, .tcard, .rq, .lrow { animation: up linear backwards; animation-timeline: view(); animation-range: cover 0px cover 120px; }
+    .main .panel, .examcard, .mockitem, .main .stats, .ticket, .tile, .tcard, .rq, .lrow { animation: up linear backwards; animation-timeline: view(); animation-range: cover 0px cover 120px; }
   }
 }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -230,8 +220,8 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 @keyframes shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
 
 .navitem.active svg { box-shadow: inset 0 0 0 20px var(--brand); }
-.examcard:not(.lead):hover, .mockitem:hover { border-color: var(--brand); }
-.examcard:not(.lead):hover .featureicon { box-shadow: inset 0 0 0 24px var(--brand); border-color: var(--brand); color: #fff; } .featureicon svg { position: relative; }
+.examcard:hover, .mockitem:hover { border-color: var(--brand); }
+.examcard:hover .featureicon { box-shadow: inset 0 0 0 24px var(--brand); border-color: var(--brand); color: #fff; } .featureicon svg { position: relative; }
 .empty { padding: clamp(28px, 4vw, 56px) 20px; }
 .abcd { display: flex; justify-content: center; gap: 8px; margin-bottom: 18px; }
 .abcd i { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--mark); color: var(--mark); font: 600 15px Onest, sans-serif; }
@@ -252,3 +242,55 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
   .modal.authbox { grid-template-columns: 1fr; }
   .authart { min-height: 0; } .authart .bfield { flex: none; height: 120px; } .modal .authart p { display: none; }
 }
+
+.info ol { margin: 10px 0 12px; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; }
+
+/* Bosh sahifa va tanlov kataklari. --r: burchak, kompyuterda to‘g‘ri, telefonda yumaloq (phone.css) */
+.sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ringcard, .ticket, .tile { border-radius: var(--r, 0); }
+.ringcard { display: flex; align-items: center; gap: clamp(18px, 4vw, 60px); padding: clamp(20px, 3vw, 40px); margin-bottom: 14px; background: var(--ink); color: #fff; }
+.ring { --p: 0; flex: none; width: clamp(128px, 17vw, 200px); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--ink) 80%, #0000 81%), conic-gradient(#8ea0ff calc(var(--p) * 1%), #ffffff24 0); }
+.ring b { font: 600 clamp(29px, 3.6vw, 46px)/1 var(--display); letter-spacing: -.03em; } .ring small { margin-top: 5px; font-size: 13px; color: #cfd6f6; }
+.ringcard ul { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.ringcard li { display: flex; align-items: center; gap: 12px; } .ringcard li span { min-width: 0; }
+.ringcard svg { flex: none; box-sizing: content-box; padding: 11px; border-radius: 50%; background: #ffffff1c; }
+.ringcard li b { display: block; font-size: 18px; line-height: 1.2; } .ringcard li small { display: block; font-size: 13.5px; line-height: 1.25; color: #cfd6f6; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
+.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 212px; padding: clamp(16px, 2.4vw, 32px); border: 0; text-align: left; cursor: pointer; }
+.tile small { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; } .tile small svg { flex: none; }
+.tile b { margin: 8px 0 6px; font: 600 clamp(19px, 3vw, 40px)/1.08 var(--display); letter-spacing: -.03em; }
+.tile span { font-size: 14px; line-height: 1.35; max-width: 30ch; }
+.tiletest { background: var(--brand); color: #fff; }
+.tile .go { margin-top: auto; align-self: flex-end; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: var(--brand); }
+.tileai { background: #fff3d6; color: var(--ink); } .tileai small { color: #8a5300; }
+.tile.tileai { padding-bottom: 80px; }
+.tile .owl { position: absolute; right: 10px; bottom: -16px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .chips > span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: #eef0f7; font-size: 13px; font-weight: 600; }
+.mocksec > .panelhead h3 { font: 600 21px/1.25 Onest, sans-serif; }
+.ticketrow { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.ticket { display: flex; flex-direction: column; background: #fff; outline: 1.5px solid var(--line); outline-offset: -1.5px; }
+.ticket > div:first-child { position: relative; flex: 1; padding: 18px; } .ticket h4 { margin: 12px 0 6px; font-size: 18px; line-height: 1.3; } .ticket .muted { margin: 0; }
+.tear { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px 18px; border-top: 2px dashed #cfd4e6; } .tear b { font-size: 18px; }
+.ticket.lead { grid-column: 1 / -1; background: var(--brand); color: #fff; outline: 0; overflow: hidden; }
+.ticket.lead > div { padding-inline: clamp(18px, 3vw, 44px); } .ticket.lead h3 { position: relative; margin: 16px 0 14px; font: 600 clamp(27px, 3.4vw, 50px)/1.05 var(--display); letter-spacing: -.035em; }
+.lead .chips span { background: var(--ink); } .lead .tear { border-color: #ffffff8c; } .lead .tear b { margin-right: 2px; font: 600 clamp(32px, 3.4vw, 46px)/1 var(--display); letter-spacing: -.03em; }
+.lead .primary, .lead .primary:hover:not(:disabled) { background: #fff; color: var(--ink); }
+.lead :focus-visible { outline-color: #fff; } .lead .btnprice.short { color: var(--amber); }
+.ghosticon { position: absolute; right: 14px; top: 14px; opacity: .16; }
+
+.picks { min-width: 0; margin: 0 0 18px; padding: 0; border: 0; display: grid; gap: 8px; } .picks legend:not(.sr) { padding: 0 0 8px; font-size: 15px; font-weight: 700; } .picks .muted { margin: 0; }
+.tiles3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pick { position: relative; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 9px 14px 9px 10px; border-radius: 16px; background: #f1f3f9; color: var(--ink); cursor: pointer; transition: background .2s, color .2s; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick i { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--brand); }
+.pick span { flex: 1; min-width: 0; } .pick b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; } .pick small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--mute); }
+.pick .tick { flex: none; visibility: hidden; }
+.pick:has(:checked) { background: var(--brand); color: #fff; } .pick:has(:checked) small { color: #fff; } .pick:has(:checked) .tick { visibility: visible; }
+.pick:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tiles3 .pick { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 104px; padding: 12px; } .tiles3 .pick span { flex: none; max-width: 100%; } .tiles3 .pick b { font-size: 14.5px; } .tiles3 .tick { position: absolute; top: 14px; right: 12px; }
+
+.tabbar { display: none; }
+@media (min-width: 1100px) { .ringcard ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ringcard li b { font-size: 26px; } }

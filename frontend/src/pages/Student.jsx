@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark,
+  Building2, BookOpen, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
   Tarix: [Landmark, 'orange'], 'Ona tili': [BookOpen, 'green'],
+  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'],
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
+import { Owl } from './Board';
 import { call, post, put } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, Sheet } from '../ui';
+import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -28,7 +30,17 @@ export function PairSelect({ pairs, value, onChange }) {
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
 export const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
 
-/* O‘quvchi: o‘quv markazi → fan → o‘qituvchi tanlovi */
+/* Tanlov katagi: ichida oddiy radio, shuning uchun klaviatura va ekran o‘quvchi bilan ham ishlaydi */
+function Pick({ name, checked, onChange, icon: Icon, title, sub }) {
+  return (
+    <label className="pick">
+      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      <i><Icon size={20} /></i><span><b>{title}</b>{sub && <small>{sub}</small>}</span><Check className="tick" size={18} />
+    </label>
+  );
+}
+
+/* O‘quvchi: fan → o‘quv markazi → o‘qituvchi tanlovi */
 export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
@@ -58,34 +70,45 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   return (
     <div className="modalbg">
       <form className="modal choicemodal" onSubmit={save}>
-        <h2>{user.needs_setup ? 'Xush kelibsiz! Keling, sozlab olamiz' : 'Fan, markaz va o‘qituvchi'}</h2>
-        <p className="muted">Tanlovingizga qarab imtihonlar, mocklar va yozma ishlar sizning faningiz bo‘yicha ko‘rsatiladi. Tanlagan o‘qituvchingiz natijalaringizni ko‘radi va yozma ishlaringizni tekshiradi.</p>
+        <h2>{user.needs_setup ? 'Qaysi fanga tayyorlanasiz?' : 'Fan, markaz va o‘qituvchi'}</h2>
+        <p className="muted">Testlar va AI ustoz shu fanga moslashadi. Keyin istalgan payt almashtirasiz.</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
-          <div className="form">
-            <label><span className="lbl"><Building2 size={15} /> 1. O‘qiyotgan o‘quv markazim</span></label>
-            <div className="subjpick">
-              {d.centers.map((c) => (
-                <button type="button" key={c.id} className={String(f.center_id) === String(c.id) ? 'on' : ''} onClick={() => setF({ ...f, center_id: String(c.id) })}>{c.name}{c.city ? ' · ' + c.city : ''}</button>
-              ))}
-            </div>
-            <label><span className="lbl"><BookOpen size={15} /> 2. Asosiy fanim</span></label>
-            <div className="subjpick">
+          <>
+            <fieldset className="picks tiles3">
+              <legend className="sr">Fan</legend>
               {d.subjects.map((s) => (
-                <button type="button" key={s.value} className={f.subject === s.value ? 'on' : ''} onClick={() => setF({ ...f, subject: s.value })}>{s.label}</button>
+                <Pick key={s.value} name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
+                  checked={f.subject === s.value} onChange={() => setF({ ...f, subject: s.value })} />
               ))}
-            </div>
-            <label><span className="lbl"><UserCheck size={15} /> 3. O‘qituvchim</span>
-              <select value={f.teacher_id} onChange={(e) => setF({ ...f, teacher_id: e.target.value })} disabled={!f.subject}>
-                <option value="">{!f.subject ? 'avval fanni tanlang' : teachers.length ? '— o‘qituvchisiz —' : 'bu fan bo‘yicha o‘qituvchi hali yo‘q'}</option>
-                {teachers.map((t) => <option key={t.id} value={t.id}>{t.name}{t.center_name ? ' · ' + t.center_name : ''}</option>)}
-              </select></label>
-          </div>
+            </fieldset>
+            <fieldset className="picks">
+              <legend>O‘quv markazim</legend>
+              {d.centers.map((c) => (
+                <Pick key={c.id} name="center" icon={Building2} title={c.name} sub={c.city}
+                  checked={String(f.center_id) === String(c.id)} onChange={() => setF({ ...f, center_id: String(c.id) })} />
+              ))}
+            </fieldset>
+            {f.subject && (
+              <fieldset className="picks">
+                <legend>O‘qituvchim</legend>
+                {teachers.length ? (
+                  <>
+                    {teachers.map((t) => (
+                      <Pick key={t.id} name="teacher" icon={UserCheck} title={t.name} sub="Natijalaringizni ko‘radi, yozma ishni tekshiradi"
+                        checked={Number(f.teacher_id) === t.id} onChange={() => setF({ ...f, teacher_id: t.id })} />
+                    ))}
+                    <Pick name="teacher" icon={GraduationCap} title="Hozircha o‘qituvchisiz" checked={!f.teacher_id} onChange={() => setF({ ...f, teacher_id: '' })} />
+                  </>
+                ) : <p className="muted">Bu fandan markazda hali o‘qituvchi yo‘q. Keyin tanlasangiz ham bo‘ladi.</p>}
+              </fieldset>
+            )}
+          </>
         )}
-        {err && <p className="error">{err}</p>}
+        {err && <p className="error" role="alert" ref={(el) => el?.scrollIntoView({ block: 'center' })}>{err}</p>}
         <div className="modalbtns">
           {!user.needs_setup && <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>}
-          <button className="primary" disabled={busy || !d}>{busy ? 'Saqlanmoqda…' : 'Saqlash va davom etish'}</button>
+          <button className="primary" disabled={busy || !d}>{busy ? 'Saqlanmoqda…' : user.needs_setup ? 'Boshlash' : 'Saqlash'}</button>
         </div>
       </form>
     </div>
@@ -141,27 +164,35 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   const [mocks] = useLoad(() => call('/mocks'));
   const [tutor] = useLoad(() => call('/lessons'));
   const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, subj)).slice(0, 3);
+  const last = sum?.trend?.at(-1);
   const next = tutor?.lessons.find((l) => l.open && (l.percent ?? 0) < tutor.pass_percent);
 
   return (
     <>
-      {sum?.average != null
-        ? <Sheet text={Math.round(sum.average) + '%'} label={`${subjLabel(subj)} bo‘yicha o‘rtacha natijangiz`} value={sum.average + '%'} />
-        : <Sheet text="DTM" label="Birinchi testni yeching, o‘rtacha natijangiz shu varaqqa yoziladi." />}
-      <div className="duo">
-        <section className="duotest">
-          <ClipboardList size={30} />
-          <h3>DTM test</h3>
-          <p>{subjLabel(subj)} bo‘yicha test yeching. Natija va xatolar tahlili darrov chiqadi.</p>
-          <button className="lightbtn" onClick={() => nav('exams')}>Test tanlash</button>
-        </section>
-        <section className="duoai">
-          <GraduationCap size={30} />
-          <h3>AI ustoz</h3>
-          <p>{tutor && !tutor.enabled ? 'Ustoz tez orada ishga tushadi.'
-            : next ? `Keyingi dars: ${next.title}` : `${subjLabel(subj)} bo‘yicha istalgan mavzuni doskada tushuntiradi.`}</p>
-          <button className="primary" onClick={() => nav('speaking')}>O‘rganish</button>
-        </section>
+      <section className="ringcard">
+        <div className="ring" style={{ '--p': sum?.average ?? 0 }}>
+          <b>{sum?.average != null ? Math.round(sum.average) + '%' : '—'}</b><small>o‘rtacha</small>
+        </div>
+        <ul>
+          <li><ClipboardList size={18} /><span><b>{sum?.attempts ?? '…'}</b><small>yechilgan test</small></span></li>
+          <li><Trophy size={18} /><span><b>{last ? Math.round(last.percent) + '%' : '—'}</b><small>oxirgi natija</small></span></li>
+          <li><Hourglass size={18} /><span><b>{sum?.awaiting_results ?? '…'}</b><small>natija kutilmoqda</small></span></li>
+        </ul>
+      </section>
+
+      <div className="tiles">
+        <button className="tile tiletest" onClick={() => nav('exams')}>
+          <small><ClipboardList size={17} /> {subjLabel(subj)}</small>
+          <b>DTM test</b>
+          <span>Natija va xatolar tahlili darrov chiqadi</span>
+          <i className="go"><Play size={18} /></i>
+        </button>
+        <button className="tile tileai" onClick={() => nav('speaking')}>
+          <small><GraduationCap size={17} /> {next ? 'Keyingi dars' : 'Ovozli darslar'}</small>
+          <b>AI ustoz</b>
+          <span>{tutor && !tutor.enabled ? 'Tez orada ishga tushadi' : next ? next.title : 'Istalgan mavzuni doskada tushuntiradi'}</span>
+          <Owl size={92} />
+        </button>
       </div>
 
       {tutor?.enabled && tutor.weak.length > 0 && (
@@ -172,38 +203,37 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         </div>
       )}
 
-      <div className="stats three">
-        <Stat icon={ClipboardList} label={`${subjLabel(subj)}: topshirilgan testlar`} value={sum?.attempts ?? '…'} />
-        <Stat icon={Hourglass} tone="amber" label="Natija kutilmoqda" value={sum?.awaiting_results ?? '…'} />
-      </div>
+      <section className="mocksec">
+        <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('exams')}>Barchasi</button></div>
+        {open.length ? (
+          <div className="ticketrow">
+            {open.map((m) => (
+              <article className="ticket" key={m.id}>
+                <div>
+                  <p className="chips"><Badge color={STATE[m.state][1]}>{m.registered ? (m.paid ? 'Yozilgansiz' : 'To‘lov kutilmoqda') : STATE[m.state][0]}</Badge><span><Clock size={14} /> {m.duration} daqiqa</span></p>
+                  <h4>{m.title}</h4>
+                  <p className="muted">{fmtDate(m.starts_at)}<br />Natija: {fmtDate(m.results_at)}</p>
+                </div>
+                <div className="tear"><b>{fmtMoney(m.price)}</b><button className="primary" onClick={() => nav('exams')}>Ochish <ArrowUpRight size={17} /></button></div>
+              </article>
+            ))}
+          </div>
+        ) : <Empty>Ochiq mock yo‘q.</Empty>}
+      </section>
 
-      <div className="twocol">
-        <div className="panel">
-          <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('exams')}>Barchasi</button></div>
-          {open.length ? open.map((m) => (
-            <div className="minirow" key={m.id}>
-              <div>
-                <b>{m.title}</b>
-                <p>{fmtDate(m.starts_at)} · Natija: {fmtDate(m.results_at)}</p>
-              </div>
-              <Badge color={STATE[m.state][1]}>{m.registered ? (m.paid ? 'Yozilgansiz' : 'To‘lov kutilmoqda') : STATE[m.state][0]}</Badge>
-            </div>
-          )) : <Empty>Ochiq mock yo‘q.</Empty>}
-        </div>
+      {sum?.trend?.length > 1 && (
         <div className="panel">
           <h3>So‘nggi natijalar dinamikasi</h3>
-          {sum?.trend?.length ? (
-            <div className="trend">
-              {sum.trend.map((t) => (
-                <div key={t.id} className="trendbar" title={`${t.title}: ${t.percent}%`}>
-                  <i style={{ height: Math.max(4, t.percent) + '%' }} />
-                  <small>{Math.round(t.percent)}</small>
-                </div>
-              ))}
-            </div>
-          ) : <Empty>Birinchi testni yeching, natijalar shu yerda grafikda ko‘rinadi.</Empty>}
+          <div className="trend">
+            {sum.trend.map((t) => (
+              <div key={t.id} className="trendbar" title={`${t.title}: ${t.percent}%`}>
+                <i style={{ height: Math.max(4, t.percent) + '%' }} />
+                <small>{Math.round(t.percent)}</small>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="mysetup">
         <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || 'tanlanmagan'}</b></div>
@@ -266,13 +296,13 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
       )}
       <div className="examgrid">
         {single ? (
-          <div className="examcard wide2 lead">
-            <div className={'featureicon ' + tone}><Ic /></div>
-            <div className="ecbody">
+          <div className="ticket lead">
+            <div>
+              <p className="chips"><span><ClipboardList size={14} /> {part('fan').questions} savol</span><span><Clock size={14} /> {part('fan').duration} daqiqa</span></p>
               <h3>{subjLabel(subj)} testi</h3>
-              <p>{size(part('fan'))}</p>
+              <Ic className="ghosticon" size={88} />
             </div>
-            {start('fan', { kind: 'dtm', part: 'fan', subject: subj })}
+            <div className="tear"><span><b>{String(part('fan').max_score).replace('.', ',')}</b> ball</span>{start('fan', { kind: 'dtm', part: 'fan', subject: subj })}</div>
           </div>
         ) : (
           <div className="info slim wide2"><div><b>{subjLabel(subj)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
@@ -370,7 +400,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
         {err && <p className="error">{err}</p>}
         {d && (d.rows.length ? (
           <div className="tablewrap">
-            <table className="table">
+            <Table>
               <thead><tr><th>#</th><th>O‘quvchi</th><th>Guruh</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th>{openAttempt && <th></th>}</tr></thead>
               <tbody>
                 {d.rows.map((r) => (
@@ -386,7 +416,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </Table>
           </div>
         ) : <Empty>Hali hech kim topshirmagan.</Empty>)}
         <div className="modalbtns"><button className="ghost" onClick={onClose}>Yopish</button></div>
@@ -478,7 +508,7 @@ export function MyResults({ openAttempt, resume, user }) {
       </div>
       {!rows.length && <Empty>Bu fandan hali test yechmagansiz.</Empty>}
       {rows.length > 0 && <div className="tablewrap">
-        <table className="table">
+        <Table>
           <thead><tr><th>Imtihon</th><th>Sana</th><th>Natija</th><th>Daraja</th><th></th></tr></thead>
           <tbody>
             {rows.map((r) => (
@@ -499,7 +529,7 @@ export function MyResults({ openAttempt, resume, user }) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </Table>
       </div>}
     </div>
     </>
@@ -598,7 +628,7 @@ export function StudentWritings({ notify, user }) {
         <form onSubmit={send} className="form narrow">
           <div className="row2">
             <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{SUBJECTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-            <label>Mavzu / topshiriq<input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Ona tilining jamiyatdagi o‘rni" /></label>
+            <label>Mavzu / topshiriq<input required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Ona tili va jamiyat" /></label>
           </div>
           <label>Javob (ixtiyoriy, agar fayl yuklasangiz)<textarea rows={8} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} placeholder="Javobingizni shu yerga yozing…" /></label>
           <div className="dropzone small" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
@@ -687,10 +717,12 @@ export function PricingPage() {
       </div>
       {d?.section_prices && <SectionPrices sp={d.section_prices} />}
       <div className="info block"><div><h3>To‘lov qanday amalga oshiriladi?</h3>
-        <p>1) «Hamyon» bo‘limida summani tanlang va ko‘rsatilgan kartaga Click, Payme, Uzum yoki bank ilovasi orqali o‘tkazing.
-        2) To‘lov chekining rasmini yuklang — administrator tekshirib tasdiqlaydi va pul hamyoningizga tushadi.
-        3) Imtihonni boshlaganingizda narxi hamyondan avtomatik yechiladi. Yangi o‘quvchiga bitta bepul sinov beriladi.
-        Naqd to‘lov qilsangiz, administrator summani hamyoningizga o‘zi qo‘shadi.</p></div></div>
+        <ol>
+          <li>«Hamyon» bo‘limida summani tanlang va ko‘rsatilgan kartaga Click, Payme, Uzum yoki bank ilovasi orqali o‘tkazing.</li>
+          <li>To‘lov chekining rasmini yuklang. Administrator tekshirib tasdiqlaydi va pul hamyoningizga tushadi.</li>
+          <li>Imtihonni boshlaganingizda narxi hamyondan avtomatik yechiladi. Yangi o‘quvchiga bitta bepul sinov beriladi.</li>
+        </ol>
+        <p>Naqd to‘lov qilsangiz, administrator summani hamyoningizga o‘zi qo‘shadi.</p></div></div>
     </>
   );
 }

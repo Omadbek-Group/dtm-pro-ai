@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { API } from './api';
 import BubbleField from './BubbleField';
 
@@ -8,9 +8,9 @@ export function fmtDate(s, withTime = true) {
   if (!s) return '—';
   const d = new Date(s);
   if (Number.isNaN(d.getTime())) return s;
-  const date = `${d.getDate()}-${MONTHS[d.getMonth()]}, ${d.getFullYear()}`;
+  const date = `${d.getDate()}\u2060-\u2060${MONTHS[d.getMonth()]},\u00a0${d.getFullYear()}`; // \u2060, \u00a0: sana qator oxirida bo‘linib ketmasin
   if (!withTime) return date;
-  return `${date} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${date}\u00a0· ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
 export const fmtMoney = (n) => (n ? `${Number(n).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m` : 'Bepul');
@@ -67,6 +67,19 @@ export function Bar({ value, max = 100, tone }) {
       <i className={t} style={{ width: p + '%' }} />
     </div>
   );
+}
+
+/* Jadval. Telefonda har qator ro‘yxat bandiga aylanadi (phone.css), ustun nomi katakning o‘zida ko‘rinadi */
+export function Table({ className = '', children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const heads = [...ref.current.querySelectorAll('thead th')].map((h) => h.textContent);
+    for (const row of ref.current.tBodies[0]?.rows || []) {
+      [...row.cells].forEach((c, i) => { c.dataset.label = (c.colSpan === 1 && heads[i]) || ''; });
+    }
+  });
+  const stack = React.Children.toArray(children).some((c) => c.type === 'thead'); // sarlavhasiz kichik jadval telefonda ham sig‘adi
+  return <table ref={ref} className={`table ${stack ? 'stack ' : ''}${className}`}>{children}</table>;
 }
 
 export function levelTone(kind, level) {

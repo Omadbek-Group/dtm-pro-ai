@@ -83,7 +83,7 @@ export default function BubbleField({ text, line = '#d9405a', fill = '#2f4be0', 
       W = cv.clientWidth; H = cv.clientHeight;
       if (!W || !H) return;
       const d = Math.min(2, window.devicePixelRatio || 1);
-      S = Math.max(10, Math.min(26, W / 58));
+      S = Math.max(8, Math.min(26, W / 58));
       cols = Math.ceil(W / S); rows = Math.ceil(H / S);
       free = cover ? Math.floor((H - cover.current.offsetHeight) / S) : rows;
       track?.style.setProperty('--h', `${H}px`);

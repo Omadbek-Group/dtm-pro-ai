@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { call, download } from '../api';
-import { Badge, Bar, Empty, RichText, fmtDate } from '../ui';
+import { Badge, Bar, Empty, RichText, fmtDate, Table } from '../ui';
 import { useLoad } from './Student';
 
 const num = (n) => String(n).replace('.', ',');
@@ -55,7 +55,7 @@ function GroupDetails({ g, low, exp }) {
       <div className="panel">
         <h3>O‘quvchilar</h3>
         <div className="tablewrap">
-          <table className="table">
+          <Table>
             <thead><tr><th>O‘rin</th><th>O‘quvchi</th><th>O‘rtacha</th><th>Oldingisiga nisbatan</th><th>Imtihonlar</th><th>Oynadan chiqish</th><th>Oxirgi imtihon</th></tr></thead>
             <tbody>
               {g.students.map((s, i) => (
@@ -66,7 +66,7 @@ function GroupDetails({ g, low, exp }) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </Table>
         </div>
       </div>
     </>
@@ -108,7 +108,7 @@ export function GroupsPage({ nav, notify }) {
           {d.groups.length > 0 && <p className="muted small">Batafsil tahlil uchun guruh nomini bosing.</p>}
           {d.groups.length ? (
             <div className="tablewrap">
-              <table className="table">
+              <Table>
                 <thead><tr><th>Guruh</th><th>O‘quvchi</th><th>Imtihon topshirgan</th><th>O‘rtacha</th><th>Oldingisiga nisbatan</th><th>{d.low_limit}% dan past</th></tr></thead>
                 <tbody>
                   {d.groups.map((g) => (
@@ -118,7 +118,7 @@ export function GroupsPage({ nav, notify }) {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </Table>
             </div>
           ) : <Empty>O‘quvchi yo‘q.</Empty>}
         </div>
