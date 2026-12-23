@@ -1,0 +1,260 @@
+"""
+Nemis va Xitoy tili savollari (faqat DTM, pool='dtm'): grammatika, leksika, o‘qib tushunish.
+
+Nemis tili mavzulari davlat kirish imtihonining «test varianti tafsiloti» hujjatiga mos (14 + 4 + 12 savol, spets.py).
+Xitoy tili uchun shunday hujjat topilmadi: ulush nemis tilidagidek, daraja HSK 3 atrofida.
+Savollar platforma uchun yozilgan, rasmiy variantlardan ko‘chirilmagan.
+Har bir yozuv: (mavzu, savol, [TO‘G‘RI javob, xato, xato, xato], qiyinlik).
+"""
+
+
+def _read(text: str, *items) -> list[tuple]:
+    """Bitta matn va unga oid savollar."""
+    return [("O‘qib tushunish", text + "\n" + q, opts, d) for q, opts, d in items]
+
+
+NEMIS_TILI = [
+    # Ot, artikl
+    ("Ot va artikl", "Ich habe ___ Hund und eine Katze.", ["einen", "ein", "einem", "eine"], -0.6),
+    ("Ot va artikl", "Der Vater gibt ___ Kind einen Apfel.", ["dem", "das", "der", "den"], -0.2),
+    ("Ot va artikl", "Welches Wort hat den Artikel „das“?", ["Mädchen", "Schule", "Tisch", "Lampe"], -0.5),
+    ("Ot va artikl", "Die Pluralform von „das Buch“ lautet:", ["die Bücher", "die Buche", "die Buchen", "die Buchs"], -0.7),
+    ("Ot va artikl", "Das ist das Auto ___ Lehrers.", ["des", "dem", "den", "der"], 0.1),
+    ("Ot va artikl", "Ich habe gestern mit ___ gesprochen.", ["dem Studenten", "dem Student", "den Student", "der Studenten"], 0.7),
+    ("Ot va artikl", "Meine Schwester ist ___ von Beruf.", ["Ärztin", "eine Ärztin", "die Ärztin", "der Arzt"], 0.3),
+    # Predloglar
+    ("Predloglar", "Wir fahren morgen ___ dem Bus zur Schule.", ["mit", "für", "ohne", "durch"], -0.8),
+    ("Predloglar", "Das Bild hängt ___ Wand.", ["an der", "an die", "auf die", "in die"], 0.1),
+    ("Predloglar", "Ich stelle die Vase ___ Tisch.", ["auf den", "auf dem", "an dem", "in dem"], 0.2),
+    ("Predloglar", "___ des schlechten Wetters bleiben wir zu Hause.", ["Wegen", "Mit", "Für", "Aus"], 0.2),
+    ("Predloglar", "Sie interessiert sich ___ Musik.", ["für", "an", "auf", "über"], -0.2),
+    ("Predloglar", "Wir warten schon lange ___ den Bus.", ["auf", "für", "an", "um"], 0.0),
+    # Olmoshlar
+    ("Olmoshlar", "Das ist mein Bruder. Ich besuche ___ jeden Sonntag.", ["ihn", "ihm", "er", "sein"], -0.3),
+    ("Olmoshlar", "Kannst du ___ bitte helfen? Ich verstehe die Aufgabe nicht.", ["mir", "mich", "ich", "mein"], -0.1),
+    ("Olmoshlar", "Das ist der Mann, ___ in unserem Haus wohnt.", ["der", "den", "dem", "dessen"], 0.3),
+    ("Olmoshlar", "In Österreich spricht ___ Deutsch.", ["man", "es", "ihr", "uns"], -0.5),
+    ("Olmoshlar", "Anna und Peter, wo habt ihr ___ Auto geparkt?", ["euer", "eure", "euren", "eurem"], 0.4),
+    # Sifat va ravish
+    ("Sifat va ravish", "Das ist ein ___ Buch.", ["interessantes", "interessante", "interessanter", "interessanten"], 0.2),
+    ("Sifat va ravish", "Mein Bruder ist ___ als ich.", ["älter", "alt", "am ältesten", "älteste"], -0.6),
+    ("Sifat va ravish", "Von allen Schülern läuft Timur ___.", ["am schnellsten", "schneller", "schnellste", "der schnellste"], 0.0),
+    ("Sifat va ravish", "Sie trägt heute einen ___ Mantel.", ["roten", "roter", "rotes", "rote"], 0.2),
+    ("Sifat va ravish", "Samarkand ist nicht so groß ___ Taschkent.", ["wie", "als", "denn", "ob"], -0.1),
+    # Fe’l
+    ("Fe’l", "Gestern ___ wir ins Kino gegangen.", ["sind", "haben", "werden", "sein"], -0.4),
+    ("Fe’l", "Er ___ gern Äpfel.", ["isst", "esst", "essen", "isse"], -0.7),
+    ("Fe’l", "Welcher Satz mit dem Verb „abfahren“ ist richtig?",
+     ["Der Zug fährt um 8 Uhr ab.", "Der Zug abfährt um 8 Uhr.", "Der Zug um 8 Uhr fährt ab.", "Der Zug ab um 8 Uhr fährt."], -0.2),
+    ("Fe’l", "Das Partizip II von „schreiben“ lautet:", ["geschrieben", "geschreibt", "geschreiben", "schrieben"], -0.3),
+    ("Fe’l", "Das Haus ___ 1990 gebaut.", ["wurde", "wurden", "hatte", "hat"], 0.2),
+    ("Fe’l", "Du ___ hier nicht rauchen, das ist verboten.", ["darfst", "dürfen", "darf", "dürft"], -0.4),
+    ("Fe’l", "Als ich ankam, ___ der Film schon begonnen.", ["hatte", "hat", "ist", "war"], 0.5),
+    ("Fe’l", "Nächstes Jahr ___ ich Medizin studieren.", ["werde", "werden", "bin", "habe"], -0.5),
+    ("Fe’l", "Ich freue ___ auf die Ferien.", ["mich", "mir", "sich", "dich"], -0.4),
+    ("Fe’l", "Er ___ gestern nach Hause. (gehen, Präteritum)", ["ging", "gehte", "gang", "gegangen"], -0.2),
+    # Gap qurilishi
+    ("Gap qurilishi", "Ich bleibe zu Hause, ___ ich krank bin.", ["weil", "denn", "deshalb", "aber"], -0.2),
+    ("Gap qurilishi", "Er ist müde, ___ macht er die Hausaufgaben.", ["trotzdem", "obwohl", "weil", "denn"], 0.4),
+    ("Gap qurilishi", "Ich weiß nicht, ___ er heute kommt.", ["ob", "denn", "aber", "sondern"], 0.0),
+    ("Gap qurilishi", "___ ich klein war, wohnte ich auf dem Dorf.", ["Als", "Wenn", "Wann", "Ob"], 0.4),
+    ("Gap qurilishi", "Das ist nicht mein Heft, ___ das Heft meiner Schwester.", ["sondern", "aber", "oder", "denn"], 0.1),
+    ("Gap qurilishi", "Er spricht weder Englisch ___ Französisch.", ["noch", "oder", "und", "sondern"], 0.3),
+    ("Gap qurilishi", "___ wir gegessen hatten, gingen wir spazieren.", ["Nachdem", "Damit", "Ob", "Denn"], 0.3),
+    ("Gap qurilishi", "Ich habe heute leider ___ Zeit.", ["keine", "nicht", "kein", "nein"], -0.5),
+    ("Gap qurilishi", "Welcher Aussagesatz ist richtig?",
+     ["Morgen fahre ich nach Buchara.", "Morgen ich fahre nach Buchara.", "Morgen nach Buchara ich fahre.", "Ich morgen fahre nach Buchara."], -0.3),
+    ("Gap qurilishi", "Er fragt mich: „Wo wohnst du?“ → Er fragt mich, ___.",
+     ["wo ich wohne", "wo wohne ich", "wo wohnst du", "dass ich wohne wo"], 0.3),
+    # Infinitiv
+    ("Infinitiv", "Sie geht in den Supermarkt, ___ Brot ___ kaufen.", ["um … zu", "damit … zu", "für … zu", "dass … zu"], 0.1),
+    ("Infinitiv", "Er ging weg, ohne ein Wort ___.", ["zu sagen", "sagen", "gesagt", "sagt"], 0.1),
+    ("Infinitiv", "Ich habe keine Lust, heute Fußball ___.", ["zu spielen", "spielen", "gespielt", "spiele"], -0.1),
+    ("Infinitiv", "Wir wollen morgen ins Museum ___.", ["gehen", "zu gehen", "gegangen", "geht"], -0.4),
+    # Leksika
+    ("Leksika", "Das Gegenteil von „billig“ ist:", ["teuer", "klein", "neu", "schnell"], -0.9),
+    ("Leksika", "Welches Verb bedeutet dasselbe wie „beginnen“?", ["anfangen", "aufhören", "vergessen", "verlieren"], -0.5),
+    ("Leksika", "Ein Mensch, der Brot backt, ist ein ___.", ["Bäcker", "Maler", "Fahrer", "Arzt"], -0.9),
+    ("Leksika", "Das Gegenteil von „der Anfang“ ist:", ["das Ende", "die Mitte", "der Weg", "die Pause"], -0.7),
+    ("Leksika", "Welches Wort gehört nicht zum Thema „Obst“?", ["die Kartoffel", "der Apfel", "die Birne", "die Kirsche"], -0.6),
+    ("Leksika", "Der Bruder meiner Mutter ist mein ___.", ["Onkel", "Neffe", "Cousin", "Großvater"], -0.6),
+    ("Leksika", "Darf ich Ihnen eine Frage ___?", ["stellen", "machen", "legen", "sagen"], 0.2),
+    ("Leksika", "Was trägt man im Winter an den Händen?", ["Handschuhe", "Strümpfe", "Hüte", "Gürtel"], -0.4),
+    ("Leksika", "Er hat im Diktat nur einen Fehler ___.", ["gemacht", "getan", "gegeben", "gestellt"], 0.1),
+    ("Leksika", "Das Gegenteil von „einschalten“ ist:", ["ausschalten", "aufmachen", "anmachen", "abfahren"], -0.1),
+    ("So‘z yasalishi", "Das Nomen zum Adjektiv „frei“ lautet:", ["die Freiheit", "die Freikeit", "die Freiung", "das Freitum"], 0.0),
+    ("So‘z yasalishi", "Das Adjektiv zum Nomen „der Freund“ lautet:", ["freundlich", "freundbar", "freundsam", "freundhaft"], -0.2),
+    ("So‘z yasalishi", "Der Schrank für Bücher heißt:", ["der Bücherschrank", "der Schrankbücher", "das Buchschrank", "die Schrankbuch"], 0.0),
+    # O‘qib tushunish
+    *_read("Stadtbibliothek Neustadt: Vom 1. bis zum 14. August bleibt die Bibliothek wegen Renovierung geschlossen. Bücher, die Sie in "
+           "dieser Zeit zurückgeben müssten, können Sie bis zum 20. August ohne Gebühr abgeben. Unser Online-Katalog und die E-Books "
+           "stehen Ihnen weiterhin zur Verfügung.",
+           ("Warum ist die Bibliothek im August geschlossen?",
+            ["Sie wird renoviert.", "Das Personal hat Urlaub.", "Es gibt keine Bücher mehr.", "Sie zieht in ein anderes Haus."], -0.4),
+           ("Bis wann kann man die Bücher kostenlos zurückgeben?",
+            ["bis zum 20. August", "bis zum 1. August", "bis zum 14. August", "bis zum 31. August"], -0.3),
+           ("Was kann man auch am 5. August nutzen?", ["die E-Books", "den Lesesaal", "das Café", "die Kinderabteilung"], 0.0),
+           ("Für wen ist dieser Text geschrieben?",
+            ["für die Leser der Bibliothek", "für Bauarbeiter", "für Buchhändler", "für Hotelgäste"], -0.3)),
+    *_read("Für ein Glas Honig fliegen Bienen viele tausend Kilometer. Wenn eine Biene eine gute Futterstelle gefunden hat, zeigt sie den "
+           "anderen mit einem Tanz, wo die Blumen sind. Bienen sind aber nicht nur wegen des Honigs wichtig: Viele Obstbäume tragen "
+           "ohne Bienen kaum Früchte.",
+           ("Wie zeigt eine Biene den anderen den Weg zu den Blumen?",
+            ["durch einen Tanz", "durch laute Töne", "durch Farben", "durch Licht"], -0.5),
+           ("Warum brauchen Obstbauern die Bienen?",
+            ["Ohne Bienen gibt es kaum Obst.", "Bienen fressen schädliche Insekten.", "Bienen geben den Bäumen Wasser.",
+             "Bienen tragen die Früchte weg."], 0.0),
+           ("Worum geht es im Text?",
+            ["um Bienen und ihre Bedeutung", "um das Kochen mit Honig", "um kranke Obstbäume", "um den Verkauf von Blumen"], -0.2),
+           ("„kaum Früchte“ bedeutet im Text:",
+            ["fast keine Früchte", "viele Früchte", "nur kleine Früchte", "sehr süße Früchte"], 0.3)),
+    *_read("Lena kommt aus Leipzig und studiert seit zwei Jahren in Taschkent Usbekisch. Am Anfang war die Sprache schwer für sie, aber "
+           "ihre Nachbarn haben ihr jeden Tag geholfen. Heute liest sie Zeitungen auf Usbekisch und übersetzt usbekische Geschichten "
+           "ins Deutsche. Nach dem Studium möchte sie als Übersetzerin arbeiten.",
+           ("Wie lange studiert Lena schon in Taschkent?",
+            ["seit zwei Jahren", "seit zwei Monaten", "seit einem Jahr", "seit zwölf Jahren"], -0.8),
+           ("Wer hat Lena beim Lernen geholfen?", ["die Nachbarn", "die Eltern", "die Lehrer", "die Kollegen"], -0.6),
+           ("Was möchte Lena nach dem Studium werden?", ["Übersetzerin", "Lehrerin", "Journalistin", "Ärztin"], -0.7),
+           ("Welche Aussage über Lena ist richtig?",
+            ["Sie übersetzt Geschichten ins Deutsche.", "Sie ist in Taschkent geboren.", "Usbekisch war für sie immer leicht.",
+             "Sie liest keine Zeitungen."], -0.1)),
+    *_read("So benutzen Sie den Wasserkocher: Füllen Sie höchstens 1,5 Liter Wasser ein und schließen Sie den Deckel. Drücken Sie dann den "
+           "Schalter. Das Gerät schaltet sich automatisch aus, wenn das Wasser kocht. Ziehen Sie vor dem Reinigen immer den Stecker und "
+           "tauchen Sie das Gerät nie ins Wasser.",
+           ("Wie viel Wasser darf man maximal einfüllen?", ["1,5 Liter", "0,5 Liter", "1 Liter", "2,5 Liter"], -0.4),
+           ("Was passiert, wenn das Wasser kocht?",
+            ["Das Gerät geht von selbst aus.", "Man muss den Schalter drücken.", "Der Deckel öffnet sich.", "Ein Licht blinkt."], 0.1),
+           ("Was muss man vor dem Reinigen tun?",
+            ["den Stecker ziehen", "den Deckel schließen", "Wasser einfüllen", "das Gerät einschalten"], 0.0),
+           ("Was darf man mit dem Gerät nie machen?",
+            ["es ins Wasser tauchen", "den Deckel schließen", "es reinigen", "Wasser kochen"], 0.1)),
+    *_read("In der Stadt Grünau fahren immer mehr Menschen mit dem Fahrrad zur Arbeit. Vor fünf Jahren waren es 10 Prozent, heute sind es "
+           "25 Prozent. Die Stadt hat neue Radwege gebaut, und das Parken im Zentrum ist teurer geworden. Die Luft ist jetzt sauberer, "
+           "doch einige Geschäftsleute klagen, dass weniger Kunden mit dem Auto kommen.",
+           ("Wie viel Prozent der Menschen fahren heute mit dem Rad zur Arbeit?", ["25", "10", "5", "15"], -0.6),
+           ("Was hat die Stadt gemacht?",
+            ["Sie hat Radwege gebaut.", "Sie hat Fahrräder verschenkt.", "Sie hat neue Busse gekauft.", "Sie hat das Zentrum geschlossen."], -0.4),
+           ("Warum sind einige Geschäftsleute unzufrieden?",
+            ["Es kommen weniger Kunden mit dem Auto.", "Die Luft ist schmutziger geworden.", "Sie müssen die Radwege bezahlen.",
+             "Das Parken ist billiger geworden."], 0.2),
+           ("Welche positive Folge nennt der Text?",
+            ["Die Luft ist sauberer.", "Das Parken ist billiger.", "Es gibt mehr Geschäfte.", "Die Arbeit beginnt später."], 0.0)),
+    *_read("Der alte Fischer saß wie jeden Abend am Ufer. Seine Netze waren leer, trotzdem lächelte er. Ein Junge setzte sich neben ihn und "
+           "fragte: „Warum sind Sie nicht traurig?“ – „Weil der See auch morgen noch da ist“, antwortete der Alte und gab dem Jungen ein "
+           "Stück Brot.",
+           ("Was hat der Fischer an diesem Tag gefangen?",
+            ["nichts", "einen großen Fisch", "viele kleine Fische", "zwei Fische"], 0.0),
+           ("Wie ist die Stimmung des Fischers?", ["ruhig und zuversichtlich", "wütend und laut", "ängstlich", "verzweifelt"], 0.3),
+           ("Was meint der Fischer mit seiner Antwort?",
+            ["Morgen gibt es eine neue Chance.", "Er will morgen wegziehen.", "Der See ist gefährlich.", "Der See gehört ihm."], 0.5),
+           ("Was bekommt der Junge?", ["ein Stück Brot", "ein Netz", "einen Fisch", "etwas Geld"], -0.7)),
+    *_read("Ferienjob! Das Café „Morgenstern“ sucht für Juli und August Schüler ab 16 Jahren. Sie arbeiten vier Stunden am Tag und verdienen "
+           "12 Euro pro Stunde. Erfahrung ist nicht nötig, gute Deutschkenntnisse sind wichtig. Bitte bewerben Sie sich bis zum 10. Juni "
+           "per E-Mail.",
+           ("Wer kann sich bewerben?",
+            ["Schüler ab 16 Jahren", "nur Studenten", "Kinder unter 14 Jahren", "nur erfahrene Köche"], -0.5),
+           ("Wie viel verdient man an einem Tag?", ["48 Euro", "12 Euro", "36 Euro", "60 Euro"], 0.2),
+           ("Was ist für diesen Job wichtig?",
+            ["gute Deutschkenntnisse", "lange Erfahrung", "ein Führerschein", "ein eigenes Auto"], -0.2),
+           ("Wie soll man sich bewerben?", ["per E-Mail", "per Telefon", "persönlich im Café", "per Post"], -0.6)),
+]
+
+XITOY_TILI = [
+    # Hisob so‘zlar
+    ("Hisob so‘zlar", "我买了三___书。", ["本", "张", "条", "只"], -0.7),
+    ("Hisob so‘zlar", "桌子上有一___纸。", ["张", "只", "辆", "位"], -0.3),
+    ("Hisob so‘zlar", "他有两___裤子。", ["条", "本", "张", "位"], 0.0),
+    ("Hisob so‘zlar", "门口停着一___汽车。", ["辆", "张", "本", "位"], 0.0),
+    ("Hisob so‘zlar", "这___老师教我们汉语。", ["位", "条", "张", "辆"], -0.4),
+    # Yuklamalar
+    ("Yuklamalar", "这是我妈妈___手机。", ["的", "得", "地", "了"], -0.8),
+    ("Yuklamalar", "他跑___很快。", ["得", "的", "地", "着"], 0.0),
+    ("Yuklamalar", "她高兴___笑了。", ["地", "的", "得", "过"], 0.2),
+    ("Yuklamalar", "我去___两次北京。", ["过", "着", "得", "地"], 0.0),
+    ("Yuklamalar", "门开___，请进来。", ["着", "过", "得", "地"], 0.2),
+    ("Yuklamalar", "你是学生___？", ["吗", "的", "得", "着"], -0.9),
+    ("Yuklamalar", "我是老师，你___？", ["呢", "吗", "得", "着"], -0.6),
+    ("Yuklamalar", "时间不早了，我们走___！", ["吧", "吗", "的", "得"], -0.4),
+    # Fe’l
+    ("Fe’l", "我昨天没___作业。", ["做", "做了", "做完了", "做过了"], 0.3),
+    ("Fe’l", "他___在看电视呢。", ["正", "很", "太", "最"], -0.2),
+    ("Fe’l", "明天我___去上海。", ["要", "了", "吗", "着"], -0.6),
+    ("Fe’l", "你___游泳吗？", ["会", "很", "太", "把"], -0.8),
+    ("Fe’l", "外面下雨了，你___带伞。", ["应该", "很", "非常", "比较"], -0.3),
+    ("Fe’l", "这里不___抽烟。", ["能", "很", "太", "把"], -0.4),
+    ("Fe’l", "他说得太快了，我听不___。", ["懂", "给", "走", "坐"], 0.0),
+    # Gap qurilishi
+    ("Gap qurilishi", "«Men har kuni maktabga boraman» gapining to‘g‘ri tarjimasini toping.",
+     ["我每天去学校。", "我去学校每天。", "每天去我学校。", "我去每天学校。"], -0.5),
+    ("Gap qurilishi", "«U kitobni stol ustiga qo‘ydi» gapining to‘g‘ri tarjimasini toping.",
+     ["他把书放在桌子上了。", "他把放书在桌子上了。", "他书把放在桌子上了。", "他放把书桌子上了。"], 0.4),
+    ("Gap qurilishi", "请你___门关上。", ["把", "被", "对", "从"], 0.1),
+    ("Gap qurilishi", "我的自行车___人偷走了。", ["被", "把", "对", "从"], 0.3),
+    ("Gap qurilishi", "“___”用来问东西的价钱。", ["多少钱", "几点", "在哪儿", "为什么"], -0.4),
+    ("Gap qurilishi", "___他生病了，所以没来上课。", ["因为", "虽然", "如果", "但是"], -0.5),
+    ("Gap qurilishi", "___下着雨，但是他还是去跑步了。", ["虽然", "因为", "所以", "如果"], 0.0),
+    ("Gap qurilishi", "___明天天气好，我们就去爬山。", ["如果", "虽然", "所以", "但是"], -0.1),
+    ("Gap qurilishi", "他一边听音乐，___写作业。", ["一边", "一点", "一起", "一样"], -0.2),
+    ("Gap qurilishi", "除了汉语以外，他___会说英语。", ["还", "才", "把", "被"], 0.2),
+    # Predloglar
+    ("Predloglar", "我家___学校很近。", ["离", "从", "到", "在"], 0.1),
+    ("Predloglar", "___北京到上海坐火车要几个小时？", ["从", "离", "在", "对"], -0.3),
+    ("Predloglar", "晚上我___妈妈打电话。", ["给", "把", "被", "离"], -0.3),
+    ("Predloglar", "他___历史很感兴趣。", ["对", "给", "把", "从"], 0.2),
+    ("Predloglar", "妈妈___厨房做饭。", ["在", "从", "离", "对"], -0.7),
+    # Qiyoslash
+    ("Qiyoslash", "今天___昨天冷。", ["比", "跟", "和", "对"], -0.5),
+    ("Qiyoslash", "他跟我___高。", ["一样", "太", "更", "最"], 0.0),
+    ("Qiyoslash", "上海比北京___热。", ["更", "很", "非常", "最"], 0.4),
+    ("Qiyoslash", "他是我们班___高的学生。", ["最", "比", "都", "把"], -0.4),
+    # Leksika
+    ("Leksika", "“大”的反义词是：", ["小", "多", "高", "新"], -1.0),
+    ("Leksika", "“高兴”的近义词是：", ["快乐", "难过", "生气", "安静"], -0.4),
+    ("Leksika", "生病的时候，应该去___。", ["医院", "银行", "机场", "图书馆"], -0.7),
+    ("Leksika", "“图书馆” so‘zining ma’nosini toping.", ["kutubxona", "kasalxona", "do‘kon", "vokzal"], -0.7),
+    ("Leksika", "“买”的反义词是：", ["卖", "拿", "看", "写"], -0.4),
+    ("Leksika", "夏天天气很___，我们常常去游泳。", ["热", "冷", "贵", "忙"], -0.7),
+    ("Leksika", "我很渴，想喝___。", ["水", "饭", "面包", "鸡蛋"], -0.9),
+    ("Leksika", "一年有___个月。", ["十二", "十", "七", "三十"], -0.9),
+    ("Leksika", "她给病人看病，她是一位___。", ["医生", "司机", "老师", "厨师"], -0.6),
+    ("Leksika", "“便宜”的反义词是：", ["贵", "旧", "远", "慢"], -0.4),
+    ("Leksika", "“安静”的反义词是：", ["吵", "干净", "漂亮", "便宜"], 0.2),
+    ("Leksika", "“学习” so‘zining to‘g‘ri pinyin yozuvini toping.", ["xuéxí", "xiéxí", "xuěxǐ", "shuéxí"], 0.0),
+    ("Leksika", "“明天” so‘zining ma’nosini toping.", ["ertaga", "kecha", "bugun", "har kuni"], -0.9),
+    # O‘qib tushunish
+    *_read("小明每天早上六点半起床，七点吃早饭，七点半坐公共汽车去学校。下午四点放学以后，他先跟朋友打篮球，然后回家做作业。他晚上十点睡觉。",
+           ("小明几点起床？", ["六点半", "六点", "七点", "七点半"], -0.8),
+           ("小明怎么去学校？", ["坐公共汽车", "走路", "骑自行车", "坐出租车"], -0.7),
+           ("放学以后，他先做什么？", ["打篮球", "做作业", "吃晚饭", "睡觉"], -0.3),
+           ("他什么时候做作业？", ["打完篮球回家以后", "早上起床以后", "吃早饭的时候", "坐车的时候"], 0.1)),
+    *_read("通知：图书馆从七月一日到七月十日不开门，因为要换新的桌椅。这几天应该还的书可以晚一点儿还，最晚七月十五日。要上网查资料的同学，请去三号楼的电脑室。",
+           ("图书馆为什么不开门？", ["要换新桌椅", "学生放假了", "没有书了", "天气太热了"], -0.1),
+           ("书最晚什么时候还？", ["七月十五日", "七月一日", "七月十日", "七月三日"], -0.2),
+           ("想上网的同学应该去哪儿？", ["电脑室", "图书馆", "办公室", "商店"], -0.2),
+           ("这个通知是写给谁的？", ["学生", "医生", "司机", "游客"], 0.0)),
+    *_read("中国人喜欢喝茶。茶有很多种，比如绿茶、红茶和花茶。夏天很多人喝绿茶，因为它让人觉得凉快；冬天人们更喜欢喝红茶。朋友来家里的时候，主人常常先请他们喝一杯茶。",
+           ("夏天很多人喝什么茶？", ["绿茶", "红茶", "花茶", "奶茶"], -0.5),
+           ("冬天人们更喜欢喝什么？", ["红茶", "绿茶", "花茶", "冰水"], -0.5),
+           ("朋友来的时候，主人常常先做什么？", ["请他们喝茶", "请他们唱歌", "带他们去饭店", "给他们买水果"], -0.2),
+           ("这段话主要说的是：", ["中国人喝茶的习惯", "怎么种茶", "茶的价格", "冬天的天气"], 0.2)),
+    *_read("阿里木是乌兹别克斯坦人，现在在北京学习汉语。刚来的时候，他听不懂老师的话，所以每天晚上都听录音、写汉字。半年以后，他的汉语进步很大。现在他不但能跟中国朋友聊天，还能看中文报纸。",
+           ("阿里木在哪儿学习汉语？", ["北京", "上海", "塔什干", "撒马尔罕"], -0.7),
+           ("刚来的时候，他有什么问题？", ["听不懂老师的话", "不喜欢吃中国菜", "没有钱", "找不到学校"], -0.1),
+           ("为了学好汉语，他每天晚上做什么？", ["听录音、写汉字", "看电影", "写信", "看报纸"], 0.0),
+           ("关于阿里木，哪句话是对的？", ["他现在能看中文报纸。", "他是中国人。", "他不会写汉字。", "他没有中国朋友。"], 0.2)),
+    *_read("我们饭店找两名服务员，要十八岁以上，会说简单的英语。工作时间是下午五点到晚上十点，星期一休息。每个月四千块钱。有兴趣的人请给王经理打电话。",
+           ("饭店找几名服务员？", ["两名", "一名", "四名", "十名"], -0.6),
+           ("服务员每天工作几个小时？", ["五个小时", "四个小时", "八个小时", "十个小时"], 0.3),
+           ("服务员哪天休息？", ["星期一", "星期五", "星期六", "星期日"], -0.6),
+           ("有兴趣的人应该怎么做？", ["给王经理打电话", "给王经理写信", "去饭店吃饭", "上网买票"], -0.2)),
+    *_read("李奶奶今年七十岁了，身体非常好。她每天早上去公园打太极拳，已经打了二十年。别人问她为什么这么健康，她笑着说：“多运动，少生气。”周末她还教年轻人打太极拳。",
+           ("李奶奶今年多大？", ["七十岁", "二十岁", "六十岁", "九十岁"], -0.7),
+           ("她打太极拳打了多长时间了？", ["二十年", "七年", "七十年", "两年"], -0.2),
+           ("李奶奶觉得怎么样才能健康？", ["多运动，少生气", "多吃药", "多睡觉，少说话", "少运动，多休息"], 0.0),
+           ("周末她还做什么？", ["教年轻人打太极拳", "去医院", "在家看电视", "学习开车"], -0.1)),
+    *_read("上个周末我们本来打算去爬山，可是星期六下大雨，我们只好去了博物馆。那里人很多，我们排了一个小时的队。虽然有点儿累，但是我们看到了很多有意思的东西，大家都很高兴。",
+           ("他们本来打算做什么？", ["爬山", "去博物馆", "看电影", "买东西"], 0.0),
+           ("他们为什么没去爬山？", ["下大雨了", "人太多了", "生病了", "没有票"], -0.2),
+           ("他们排队排了多长时间？", ["一个小时", "半个小时", "两个小时", "三个小时"], -0.4),
+           ("他们觉得那天怎么样？", ["虽然累，但是很有意思", "没有意思", "东西太贵了", "非常轻松，不累"], 0.2)),
+]

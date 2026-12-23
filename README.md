@@ -98,7 +98,7 @@ python -m pytest -q
 Asosiy qamrov: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, natijani yuklab olish, savollar bazasi, tariflar, hamyon va pul qaytarish, markazlar chegarasi, sertifikat balli, bellashuv.
 
 ## Keyingi qadamlar
-1. Savollar bazasini kengaytirish: yangi bazada 936 ta ochiq savol bor (har fanda taxminan 105–150 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
+1. Savollar bazasini kengaytirish: yangi bazada 1250 ta ochiq savol bor (Nemis va Xitoy tilida 80–90 ta, qolgan fanlarda 125–175 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
 2. Onlayn to‘lov integratsiyasi (hozir hamyonni to‘ldirish chekini administrator qo‘lda tasdiqlaydi).
 3. PostgreSQL’ga o‘tish.
 4. Savollar sifati tahlili.

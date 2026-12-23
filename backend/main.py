@@ -518,16 +518,18 @@ def migrate_cert_bank(c) -> None:
 
 
 def migrate_spets_bank(c) -> None:
-    """Bir martalik: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
-    if c.execute("SELECT 1 FROM meta WHERE key='bank_spets_v1'").fetchone():
-        return
-    have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
-    c.executemany(
-        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
-        "VALUES(?,?,?,?,?,?,?,?,?)",
-        [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.SPETS_SOURCE, "")
-         for s, t, p, o, a, d in bank_dtm.rows(bank_dtm.SPETS_BY_SUBJECT) if (s, p) not in have])
-    c.execute("INSERT INTO meta(key,value) VALUES('bank_spets_v1','1')")
+    """Har to‘plam bir marta: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
+    for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT)):
+        if c.execute("SELECT 1 FROM meta WHERE key=?", (key,)).fetchone():
+            continue
+        have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
+        c.executemany(
+            "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
+            "VALUES(?,?,?,?,?,?,?,?,?)",
+            [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.SPETS_SOURCE,
+              "dtm" if s in bank_dtm.DTM_ONLY else "")
+             for s, t, p, o, a, d in bank_dtm.rows(bank) if (s, p) not in have])
+        c.execute("INSERT INTO meta(key,value) VALUES(?,'1')", (key,))
 
 
 def migrate_multilevel(c) -> None:
@@ -1571,7 +1573,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "rasch": rasch_info(a), "sources": [spets.SOURCES["dtm"], spets.SOURCES["bmba"]],
+        "rasch": rasch_info(a), "sources": spets.sources(b["subject"] for b in blocks),
     })
     if viewer["id"] == a["user_id"] and duel.shareable(a):
         base["duel"] = {"url": duel_url(a["id"]), "text": duel.share_text(a), "rivals": duel.rivals(c, a)}

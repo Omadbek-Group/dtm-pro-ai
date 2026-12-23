@@ -12,7 +12,9 @@ from bank_dtm_majburiy import MATEMATIKA, ONA_TILI, TARIX
 import bank_cert_aniq
 import bank_cert_gum
 import bank_cert_tabiiy
+import bank_qoshimcha
 import bank_spets
+import bank_tillar
 
 SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
@@ -46,6 +48,14 @@ SPETS_BY_SUBJECT = {
     "Kimyo": bank_spets.KIMYO, "Biologiya": bank_spets.BIOLOGIYA, "Fizika": bank_spets.FIZIKA,
     "Ingliz tili": bank_spets.INGLIZ_TILI,
 }
+
+# 2-to‘ldirish: Nemis va Xitoy tili, qolgan fanlarning savoli kam bo‘limlari
+YANGI_BY_SUBJECT = {
+    "Ona tili": bank_qoshimcha.ONA_TILI, "Matematika": bank_qoshimcha.MATEMATIKA, "Tarix": bank_qoshimcha.TARIX,
+    "Kimyo": bank_qoshimcha.KIMYO, "Biologiya": bank_qoshimcha.BIOLOGIYA, "Fizika": bank_qoshimcha.FIZIKA,
+    "Ingliz tili": bank_qoshimcha.INGLIZ_TILI, "Nemis tili": bank_tillar.NEMIS_TILI, "Xitoy tili": bank_tillar.XITOY_TILI,
+}
+DTM_ONLY = {"Nemis tili", "Xitoy tili"}      # bu tillarning Milliy sertifikati boshqa formatda (Multilevel)
 
 
 def cert_rows() -> list[tuple]:

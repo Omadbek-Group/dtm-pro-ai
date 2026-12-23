@@ -40,6 +40,7 @@ DIRECTIONS = [
     ("Boshlang‘ich ta’lim", "Ona tili", "Matematika"),
 ]
 MIN_SPEC_QUESTIONS = 10
+READING_TOPICS = {"Reading", "O‘qib tushunish"}
 DTM_DURATION = 180
 
 CEFR_SUBJECT = "Ingliz tili"
@@ -291,7 +292,7 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
             pool: str | None = None, profile: str | None = None) -> list[int]:
     """Fan bo‘yicha savollar, rasmiy dastur (spets.PROFILES) bo‘limlari ulushida. source berilsa — avval shu yuklangan
     to‘plamdan, yetmasa bazadan to‘ldiradi."""
-    rows = c.execute(f"SELECT id, IFNULL(source,''), IFNULL(topic,'') FROM questions WHERE subject=? AND passage_id IS NULL "
+    rows = c.execute(f"SELECT id, IFNULL(source,''), IFNULL(topic,''), prompt FROM questions WHERE subject=? AND passage_id IS NULL "
                      f"AND {pool_sql(pool)} AND {center_sql()} AND {open_sql()} ORDER BY id", (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
     rest = [(r[0], r[2]) for r in rows if r[0] not in exclude and r[0] not in set(pool)]
@@ -299,6 +300,9 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
     if len(picked) < n:
         picked += spets.pick(rest, n - len(picked), profile, subject)
     random.shuffle(picked)
+    # o‘qish savollari oxirida va bitta matnniki yonma-yon: o‘quvchi matnni qayta-qayta o‘qimasin
+    text = {r[0]: r[3] for r in rows if r[2] in READING_TOPICS}
+    picked.sort(key=lambda i: text.get(i, ""))
     exclude.update(picked)
     return picked
 

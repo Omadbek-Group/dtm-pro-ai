@@ -425,6 +425,9 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <button className="ghost" onClick={() => nav('writing')}>Ochish</button>
         </div>
       </div>
+      {subjs.some((s) => s.endsWith(' tili') && s !== 'Ona tili') && (
+        <p className="muted small">Chet tili bo‘yicha rasmiy namuna testlar (nemis, xitoy, ingliz va boshqalar): <a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi sayti</a></p>
+      )}
       <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
   );

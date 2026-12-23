@@ -167,7 +167,7 @@ def test_new_bank_added_once_and_keeps_old_data(client, main):
         main.migrate_spets_bank(c)
         assert n() == before
         c.execute("DELETE FROM questions WHERE source=?", (bank_dtm.SPETS_SOURCE,))
-        c.execute("DELETE FROM meta WHERE key='bank_spets_v1'")
+        c.execute("DELETE FROM meta WHERE key LIKE 'bank_spets_v%'")
         old = n()
         main.migrate_spets_bank(c)
         assert old < n() == before          # bazada bor savol ikkinchi marta qo‘shilmaydi

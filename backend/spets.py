@@ -17,6 +17,10 @@ SOURCES = {
     "dtm": {"title": "DTM: fan bo‘limlarining foiz taqsimoti", "short": "DTM taqsimoti",
             "url": "https://abt.uz/blog/mutaxassislik-fanlar-blokidagi-testlar-qaysi-mavzular-boyicha-tuziladi",
             "note": "Mutaxassislik va majburiy fanlar bo‘limlari ulushi. abt.uz va infoedu.uz saytlari DTM ma’lumoti sifatida bergan."},
+    "tillar": {"title": "Kirish imtihoni: nemis tili test varianti tafsiloti", "short": "kirish imtihoni test tafsiloti (chet tili)",
+               "url": "https://yep.uz/wp-content/uploads/2021/10/jazyk-1-3.pdf",
+               "note": "30 savol: 14 grammatika, 4 leksika, 12 o‘qib tushunish. Xitoy tili uchun alohida hujjat topilmadi, "
+                       "shuning uchun unda ham shu ulush olingan."},
     "format": {"title": "2026/2027 qabul: savollar soni va ballar", "short": "Qabul mezoni",
                "url": "https://talimxabarlari.uz/69060/",
                "note": "90 savol, 189 ball: majburiy fanlar 1,1 balldan, mutaxassislik 3,1 va 2,1 balldan."},
@@ -82,6 +86,14 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
                             "Prepositions", "Inversion", "Subjunctive", "Grammar"}),
         ("O‘qib tushunish", 45, {"Reading"}),
         ("Leksika", 10, {"Vocabulary", "Phrasal verbs", "Word formation", "Spelling"})],
+    ("dtm", "Nemis tili"): [
+        ("Grammatika", 47, {"Ot va artikl", "Predloglar", "Olmoshlar", "Sifat va ravish", "Fe’l", "Gap qurilishi", "Infinitiv"}),
+        ("Leksika", 13, {"Leksika", "So‘z yasalishi"}),
+        ("O‘qib tushunish", 40, {"O‘qib tushunish"})],
+    ("dtm", "Xitoy tili"): [
+        ("Grammatika", 47, {"Hisob so‘zlar", "Yuklamalar", "Fe’l", "Gap qurilishi", "Predloglar", "Qiyoslash"}),
+        ("Leksika", 13, {"Leksika"}),
+        ("O‘qib tushunish", 40, {"O‘qib tushunish"})],
     ("cert", "Kimyo"): [
         ("Umumiy kimyo", 15, {"Mol tushunchasi", "Asosiy tushunchalar", "Gaz qonunlari", "Gaz aralashmalari", "Eritmalar",
                               "Massa ulushi", "Oksidlanish darajasi", "Oksidlanish-qaytarilish", "Atom tuzilishi",
@@ -172,6 +184,16 @@ def pick(rows: list[tuple[int, str]], n: int, profile: str | None, subject: str)
     return picked
 
 
+def source_key(profile: str, subject: str) -> str:
+    return "bmba" if profile == "cert" else "tillar" if subject in ("Nemis tili", "Xitoy tili") else "dtm"
+
+
+def sources(subjects) -> list[dict]:
+    """Natija sahifasi uchun: shu imtihondagi fanlar dasturlarining manbalari."""
+    used = {source_key(p, s) for s in subjects for p, s2 in PROFILES if s2 == s}
+    return [SOURCES[k] for k in ("dtm", "tillar", "bmba") if k in used]
+
+
 def origin(q, profile: str | None = None) -> str:
     """Savol manbasi, o‘quvchi va o‘qituvchi ko‘radigan bir qator matn. profile — savol tushgan imtihon dasturi."""
     if q["center_id"]:
@@ -180,7 +202,7 @@ def origin(q, profile: str | None = None) -> str:
     for p in (profile, *order):
         name = section(p, q["subject"], q["topic"] or "")
         if name:
-            return f"DTM PRO savoli. Dastur: {SOURCES['bmba' if p == 'cert' else 'dtm']['short']}, «{name}» bo‘limi"
+            return f"DTM PRO savoli. Dastur: {SOURCES[source_key(p, q['subject'])]['short']}, «{name}» bo‘limi"
     return "DTM PRO savoli"
 
 
@@ -196,5 +218,5 @@ def programs(subject: str) -> list[dict]:
             rest = 100 - sum(s["percent"] for s in sections)
             if p != "cert" and rest > 0:
                 sections.append({"name": "Aralash va amaliy savollar", "percent": rest})
-            out.append({"title": title[p], "source": SOURCES["bmba" if p == "cert" else "dtm"], "sections": sections})
+            out.append({"title": title[p], "source": SOURCES[source_key(p, subject)], "sections": sections})
     return out
