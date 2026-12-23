@@ -289,6 +289,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .pick span { flex: 1; min-width: 0; } .pick b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; } .pick small { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--mute); }
 .pick .tick { flex: none; visibility: hidden; }
 .pick:has(:checked) { background: var(--brand); color: #fff; } .pick:has(:checked) small { color: #fff; } .pick:has(:checked) .tick { visibility: visible; }
+.pick:has(:disabled) { opacity: .45; } .pick input:disabled { cursor: not-allowed; }
 .pick:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .tiles3 .pick { flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 104px; padding: 12px; } .tiles3 .pick span { flex: none; max-width: 100%; } .tiles3 .pick b { font-size: 14.5px; } .tiles3 .tick { position: absolute; top: 14px; right: 12px; }
 

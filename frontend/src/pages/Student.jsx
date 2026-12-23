@@ -31,11 +31,14 @@ export function PairSelect({ pairs, value, onChange }) {
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
 export const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
 
-/* Tanlov katagi: ichida oddiy radio, shuning uchun klaviatura va ekran o‘quvchi bilan ham ishlaydi */
-function Pick({ name, checked, onChange, icon: Icon, title, sub }) {
+/* O‘quvchining bitta yoki ikkita fani; birinchisi — hozir ochiq turgani */
+const mySubjects = (u) => [u.study_subject, u.study_subject2].filter(Boolean);
+
+/* Tanlov katagi: ichida oddiy radio yoki belgi katagi, shuning uchun klaviatura va ekran o‘quvchi bilan ham ishlaydi */
+function Pick({ type = 'radio', name, checked, disabled, onChange, icon: Icon, title, sub }) {
   return (
     <label className="pick">
-      <input type="radio" name={name} checked={checked} onChange={onChange} />
+      <input type={type} name={name} checked={checked} disabled={disabled} onChange={onChange} />
       <i><Icon size={20} /></i><span><b>{title}</b>{sub && <small>{sub}</small>}</span><Check className="tick" size={18} />
     </label>
   );
@@ -46,23 +49,26 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subject: user.study_subject || '', teacher_id: user.teacher_id || '' });
+  const [f, setF] = useState({ mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
   useEffect(() => {
     call('/choices').then(setD).catch((e) => setErr(e.message));
   }, []);
-  const teachers = (d?.teachers || []).filter((t) => t.subject === f.subject && t.center_id === Number(f.center_id));
+  const teachersOf = (s) => (d?.teachers || []).filter((t) => t.subject === s && t.center_id === Number(f.center_id));
+  // boshqa markaz tanlansa, eski o‘qituvchi o‘z-o‘zidan bekor bo‘ladi
+  const teacherOf = (s) => (f.mode === 'center' && teachersOf(s).find((t) => t.id === f.teachers[s])?.id) || null;
+  const toggle = (s) => setF({ ...f, subjects: f.subjects.includes(s) ? f.subjects.filter((x) => x !== s) : [...f.subjects, s] });
   // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
-  useEffect(() => { if (d) setErr(''); }, [f.mode, f.center_id, f.subject, f.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (f.teacher_id && d && !teachers.some((t) => t.id === Number(f.teacher_id))) setF((x) => ({ ...x, teacher_id: '' })); }, [f.subject, f.center_id, d]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (d) setErr(''); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
     e.preventDefault();
     if (!f.mode) { setErr('Mustaqil yoki o‘quv markazida tayyorlanishingizni tanlang'); return; }
     const solo = f.mode === 'solo';
     if (!solo && !f.center_id) { setErr('O‘quv markazini tanlang'); return; }
-    if (!f.subject) { setErr('Fanni tanlang'); return; }
+    const [subject, subject2 = ''] = f.subjects;
+    if (!subject) { setErr('Bitta yoki ikkita fan tanlang'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await put('/me/choice', { subject: f.subject, center_id: solo ? null : Number(f.center_id), teacher_id: !solo && f.teacher_id ? Number(f.teacher_id) : null });
+      const r = await put('/me/choice', { subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
       onSaved(r.user, r.message);
     } catch (er) { setErr(er.message); }
     setBusy(false);
@@ -71,7 +77,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
     <div className="modalbg">
       <form className="modal choicemodal" onSubmit={save}>
         <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Markaz, fan va o‘qituvchi'}</h2>
-        <p className="muted">Testlar va AI ustoz shu fanga moslashadi. Keyin istalgan payt almashtirasiz.</p>
+        <p className="muted">Testlar va AI ustoz tanlagan faningizga moslashadi. Keyin istalgan payt almashtirasiz.</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
           <>
@@ -81,10 +87,10 @@ export function ChoiceModal({ user, onSaved, onClose }) {
               <Pick name="mode" icon={Building2} title="O‘quv markazida" sub="Markazim mocklari va o‘qituvchim ham qo‘shiladi" checked={f.mode === 'center'} onChange={() => setF({ ...f, mode: 'center' })} />
             </fieldset>
             <fieldset className="picks tiles3">
-              <legend>Fanim</legend>
+              <legend>Fanlarim: bitta yoki ikkitasini tanlang</legend>
               {d.subjects.map((s) => (
-                <Pick key={s.value} name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
-                  checked={f.subject === s.value} onChange={() => setF({ ...f, subject: s.value })} />
+                <Pick key={s.value} type="checkbox" name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
+                  checked={f.subjects.includes(s.value)} disabled={f.subjects.length > 1 && !f.subjects.includes(s.value)} onChange={() => toggle(s.value)} />
               ))}
             </fieldset>
             {f.mode === 'center' && <fieldset className="picks">
@@ -94,20 +100,20 @@ export function ChoiceModal({ user, onSaved, onClose }) {
                   checked={String(f.center_id) === String(c.id)} onChange={() => setF({ ...f, center_id: String(c.id) })} />
               ))}
             </fieldset>}
-            {f.mode === 'center' && f.center_id && f.subject && (
-              <fieldset className="picks">
-                <legend>O‘qituvchim</legend>
-                {teachers.length ? (
+            {f.mode === 'center' && f.center_id && f.subjects.map((s) => (
+              <fieldset className="picks" key={s}>
+                <legend>{subjLabel(s)} o‘qituvchim</legend>
+                {teachersOf(s).length ? (
                   <>
-                    {teachers.map((t) => (
-                      <Pick key={t.id} name="teacher" icon={UserCheck} title={t.name} sub="Natijalaringizni ko‘radi, yozma ishni tekshiradi"
-                        checked={Number(f.teacher_id) === t.id} onChange={() => setF({ ...f, teacher_id: t.id })} />
+                    {teachersOf(s).map((t) => (
+                      <Pick key={t.id} name={'teacher ' + s} icon={UserCheck} title={t.name} sub="Natijalaringizni ko‘radi, yozma ishni tekshiradi"
+                        checked={teacherOf(s) === t.id} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: t.id } })} />
                     ))}
-                    <Pick name="teacher" icon={GraduationCap} title="Hozircha o‘qituvchisiz" checked={!f.teacher_id} onChange={() => setF({ ...f, teacher_id: '' })} />
+                    <Pick name={'teacher ' + s} icon={GraduationCap} title="Hozircha o‘qituvchisiz" checked={!teacherOf(s)} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: null } })} />
                   </>
                 ) : <p className="muted">Bu fandan markazda hali o‘qituvchi yo‘q. Keyin tanlasangiz ham bo‘ladi.</p>}
               </fieldset>
-            )}
+            ))}
           </>
         )}
         {err && <p className="error" role="alert" ref={(el) => el?.scrollIntoView({ block: 'center' })}>{err}</p>}
@@ -124,6 +130,8 @@ export function ChoiceModal({ user, onSaved, onClose }) {
 export function SubjectSwitch({ user, onSaved, notify }) {
   const [d] = useLoad(() => call('/choices'));
   const [busy, setBusy] = useState(false);
+  const mine = mySubjects(user);
+  const options = (list) => list.map((s) => <option key={s.value} value={s.value}>{s.label}</option>);
   const change = async (e) => {
     setBusy(true);
     try { onSaved(await put('/me/subject', { subject: e.target.value })); } catch (er) { notify(er.message, true); }
@@ -133,7 +141,8 @@ export function SubjectSwitch({ user, onSaved, notify }) {
     <label className="subjswitch">
       <BookOpen size={17} /><span>Fanim</span>
       <select value={user.study_subject} disabled={busy || !d} onChange={change}>
-        {(d?.subjects || [{ value: user.study_subject, label: subjLabel(user.study_subject) }]).map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+        <optgroup label="Mening fanlarim">{options(mine.map((s) => ({ value: s, label: subjLabel(s) })))}</optgroup>
+        <optgroup label="Boshqa fanlar">{options((d?.subjects || []).filter((s) => !mine.includes(s.value)))}</optgroup>
       </select>
     </label>
   );
@@ -152,7 +161,7 @@ export function TopicChips({ topics, disabled, onPick }) {
   );
 }
 
-const mockMatches = (m, subj) => m.registered || (m.subjects || []).includes(subj); // yozilgan mocki fan almashsa ham ko‘rinib tursin
+const mockMatches = (m, user) => m.registered || mySubjects(user).some((s) => (m.subjects || []).includes(s)); // yozilgan mocki fan almashsa ham ko‘rinib tursin
 
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
@@ -169,7 +178,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   const [sum] = useLoad(() => call('/me/summary'));
   const [mocks] = useLoad(() => call('/mocks'));
   const [tutor] = useLoad(() => call('/lessons'));
-  const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, subj)).slice(0, 3);
+  const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user)).slice(0, 3);
   const last = sum?.trend?.at(-1);
   const next = tutor?.lessons.find((l) => l.open && (l.percent ?? 0) < tutor.pass_percent);
 
@@ -242,7 +251,8 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
       )}
 
       <div className="mysetup">
-        <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || 'tanlanmagan'}</b></div>
+        <div><BookOpen size={18} /><span>{user.study_subject2 ? 'Fanlarim' : 'Fanim'}</span><b>{mySubjects(user).map(subjLabel).join(', ')}</b></div>
+        <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{[user.teacher_name, user.teacher2_name].filter(Boolean).join(', ') || 'tanlanmagan'}</b></div>
         <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || (user.solo ? 'Mustaqil' : '—')}</b></div>
         <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
       </div>
@@ -252,6 +262,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
 export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const subj = user.study_subject;
+  const subjs = mySubjects(user);
   const [f] = useLoad(() => call('/formats'));
   const [w, reloadW] = useLoad(() => call('/wallet'));
   // narx yorlig‘i: bepul / bepul sinov / X so‘m
@@ -282,20 +293,21 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   };
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
-  const isEng = subj === 'Ingliz tili';
+  const isEng = subjs.includes('Ingliz tili');
   const part = (v) => f.dtm.parts.find((x) => x.value === v);
   const size = (p) => `${p.questions} savol · ${p.duration >= 120 ? p.duration / 60 + ' soat' : p.duration + ' daqiqa'} · maksimal ${String(p.max_score).replace('.', ',')} ball`;
-  const single = f.dtm.single_subjects.some((s) => s.value === subj);
   // to‘liq DTM: tanlangan fan qatnashgan yo‘nalishlar; majburiy fan har qanday yo‘nalishda bor
-  const mine = f.dtm.pairs.filter((p) => p.value.split('|').includes(subj));
-  const pairs = mine.some((p) => p.available) ? mine : MANDATORY.includes(subj) ? f.dtm.pairs : [];
-  const pair = pick || (pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
-  const cert = f.subject.subjects.find((s) => s.value === subj);
+  const mine = f.dtm.pairs.filter((p) => subjs.some((s) => p.value.split('|').includes(s)));
+  const pairs = mine.some((p) => p.available) ? mine : subjs.some((s) => MANDATORY.includes(s)) ? f.dtm.pairs : [];
+  // ikkala fan qatnashgan yo‘nalish; ochiq turgan fan 1-mutaxassislik (3,1 ball) bo‘lgani afzal
+  const both = subjs[1] && (pairs.find((p) => p.available && p.value === subjs.join('|')) || pairs.find((p) => p.available && subjs.every((s) => p.value.split('|').includes(s))));
+  const pair = pick || (both || pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
+  const certTests = f.subject.subjects.filter((s) => subjs.includes(s.value));
   // faqat tanlangan yo‘nalish fanlariga tegishli sertifikatlar yuboriladi, qolganlari eslab qolinadi
   const inPair = ([s]) => [...(pair || '').split('|'), ...MANDATORY].includes(s);
   const myCerts = Object.fromEntries(Object.entries(certs).filter(inPair));
   const others = Object.fromEntries(Object.entries(certs).filter((e) => !inPair(e)));
-  const [Ic, tone] = SUBJECT_ICON[subj] || [ClipboardList, 'purple'];
+  const look = (s) => SUBJECT_ICON[s] || [ClipboardList, 'purple'];
   return (
     <>
       {w?.practice_paid && (
@@ -307,18 +319,18 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
         </div>
       )}
       <div className="examgrid">
-        {single ? (
-          <div className="ticket lead">
+        {subjs.map((s) => { const Ic = look(s)[0]; return f.dtm.single_subjects.some((x) => x.value === s) ? (
+          <div className="ticket lead" key={s}>
             <div>
               <p className="chips"><span><ClipboardList size={14} /> {part('fan').questions} savol</span><span><Clock size={14} /> {part('fan').duration} daqiqa</span></p>
-              <h3>{subjLabel(subj)} testi</h3>
+              <h3>{subjLabel(s)} testi</h3>
               <Ic className="ghosticon" size={88} />
             </div>
-            <div className="tear"><span><b>{String(part('fan').max_score).replace('.', ',')}</b> ball</span>{start('fan', { kind: 'dtm', part: 'fan', subject: subj })}</div>
+            <div className="tear"><span><b>{String(part('fan').max_score).replace('.', ',')}</b> ball</span>{start('fan ' + s, { kind: 'dtm', part: 'fan', subject: s })}</div>
           </div>
         ) : (
-          <div className="info slim wide2"><div><b>{subjLabel(subj)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
-        )}
+          <div className="info slim wide2" key={s}><div><b>{subjLabel(s)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
+        ); })}
 
         {pair && (
           <div className="examcard">
@@ -349,17 +361,17 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           {start('majburiy', { kind: 'dtm', part: 'majburiy' })}
         </div>
 
-        {cert && (
-          <div className="examcard">
-            <div className={'featureicon ' + tone}><Trophy /></div>
+        {certTests.map((cert) => (
+          <div className="examcard" key={cert.value}>
+            <div className={'featureicon ' + look(cert.value)[1]}><Trophy /></div>
             <div className="ecbody">
               <h3>{cert.label}: milliy sertifikat</h3>
               <p>{f.subject.questions} savol · {f.subject.duration} daqiqa</p>
               <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
             </div>
-            {start('cert', { kind: 'subject', subject: subj }, !cert.available)}
+            {start('cert ' + cert.value, { kind: 'subject', subject: cert.value }, !cert.available)}
           </div>
-        )}
+        ))}
 
         {isEng && f.ielts && (
           <div className="examcard">
@@ -453,12 +465,12 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
     try { notify((await post(`/mocks/${m.id}/pay`)).message); reload(); } catch (e) { notify(e.message, true); if (e.status === 402) nav?.('wallet'); }
   };
   if (!mocks) return null;
-  const shown = mocks.filter((m) => mockMatches(m, user.study_subject));
+  const shown = mocks.filter((m) => mockMatches(m, user));
   return (
     <section className="mocksec">
       <h3>Rejalashtirilgan mocklar</h3>
       <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
-      {!shown.length && <Empty>{subjLabel(user.study_subject)} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
+      {!shown.length && <Empty>{mySubjects(user).map(subjLabel).join(' va ')} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
       <div className="mocklist">
         {shown.map((m) => {
           const done = m.attempt?.status === 'submitted';
@@ -511,7 +523,7 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
 export function MyResults({ openAttempt, resume, user }) {
   const [every] = useLoad(() => call('/me/attempts'));
   const [all, setAll] = useState(false);
-  const mine = every?.filter((r) => r.subjects.includes(user.study_subject));
+  const mine = every?.filter((r) => mySubjects(user).some((s) => r.subjects.includes(s)));
   const rows = all ? every : mine;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
   const best = rows.filter((r) => r.percent != null && !r.hidden && r.status !== 'in_progress').sort((a, b) => b.percent - a.percent)[0];
@@ -520,8 +532,8 @@ export function MyResults({ openAttempt, resume, user }) {
     {best && <Sheet text={Math.round(best.percent) + '%'} label={`Eng yaxshi natijangiz: ${best.title}`} value={fmtDate(best.submitted_at, false)} />}
     <div className="panel">
       <div className="panelhead">
-        <h3>{all ? 'Hamma fanlar' : subjLabel(user.study_subject)}</h3>
-        {every.length > mine.length && <button className="link" onClick={() => setAll(!all)}>{all ? 'Faqat fanim bo‘yicha' : `Boshqa fanlardan yana ${every.length - mine.length} ta`}</button>}
+        <h3>{all ? 'Hamma fanlar' : mySubjects(user).map(subjLabel).join(', ')}</h3>
+        {every.length > mine.length && <button className="link" onClick={() => setAll(!all)}>{all ? 'Faqat o‘z fanlarim' : `Boshqa fanlardan yana ${every.length - mine.length} ta`}</button>}
       </div>
       {!rows.length && <Empty>Bu fandan hali test yechmagansiz.</Empty>}
       {rows.length > 0 && <div className="tablewrap">
@@ -638,7 +650,7 @@ export function StudentWritings({ notify, user }) {
   };
   return (
     <>
-      {user.study_subject === 'Ingliz tili' && <WritingPractice notify={notify} onSent={reload} />}
+      {mySubjects(user).includes('Ingliz tili') && <WritingPractice notify={notify} onSent={reload} />}
       <div className="panel">
         <h3>Yozma ish topshirish (istalgan fan)</h3>
         <p className="muted">Insho, esse yoki masala yechimini shu yerga yozing <b>yoki</b> fayl yuklang: Word (.docx), PDF, .txt yoki qo‘lda yozilgan ishning surati (JPG/PNG). Yozilgan matn darhol avtomatik baholanadi (taxminiy), so‘ng o‘qituvchi tekshirib yakuniy ball qo‘yadi.</p>
@@ -752,7 +764,7 @@ export function SubscribeGate({ user, notify }) {
   const [msg, setMsg] = useState('');
   const [opened, setOpened] = useState({});
   const load = (refresh) => call('/me/subscriptions' + (refresh ? '?refresh=true' : '')).then(setSt).catch(() => {});
-  useEffect(() => { load(false); }, [user.center_id, user.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(false); }, [user.center_id, user.teacher_id, user.teacher2_id]); // eslint-disable-line react-hooks/exhaustive-deps
   // botni ulagandan so‘ng saytga qaytganda avtomatik yangilanadi
   useEffect(() => {
     const f = () => { if (document.visibilityState === 'visible' && st && !st.all_ok) load(false); };

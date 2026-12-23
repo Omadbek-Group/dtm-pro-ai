@@ -233,6 +233,7 @@ function App() {
     );
   }
 
+  const subjKey = user.study_subject + '|' + user.study_subject2;
   const NAV = user.role === 'teacher' ? teacherNav(user) : STUDENT_NAV;
   const tabs = user.role === 'teacher' ? NAV.filter(([id]) => TEACHER_TABS[id]).map(([id, , I]) => [id, TEACHER_TABS[id], I]) : STUDENT_NAV;
   const tab = result ? (user.role === 'teacher' ? 't_results' : 'results') : PARENT_TAB[page] || page;
@@ -300,10 +301,10 @@ function App() {
         ) : (
           <>
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
-            {page === 'home' && <StudentHome key={user.study_subject} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
-            {page === 'exams' && <ExamsPage key={user.study_subject} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
-            {page === 'results' && <MyResults key={user.study_subject} openAttempt={openAttempt} resume={openAttempt} user={user} />}
-            {page === 'writing' && <StudentWritings key={user.study_subject} notify={notify} user={user} />}
+            {page === 'home' && <StudentHome key={subjKey} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
+            {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
+            {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} />}
+            {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
             {page === 'speaking' && <TutorPage key={user.study_subject} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}

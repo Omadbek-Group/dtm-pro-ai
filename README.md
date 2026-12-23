@@ -179,7 +179,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - **Markaz admini** faqat o‘z markazini ko‘radi: o‘z fan o‘qituvchilarini ochadi, o‘z o‘quvchilari natijalari,
   yozma ishlari, mock to‘lovlari va jonli kuzatuvi. Boshqa markaz ma’lumotlari ko‘rinmaydi.
 - **O‘quvchi** birinchi kirganda (Google va Telegram orqali ham) majburiy tanlaydi: **mustaqil** yoki **o‘quv markazida**
-  → asosiy fan → markazda bo‘lsa, markazi va shu fan o‘qituvchisi. Mustaqil o‘quvchiga umumiy savollar va umumiy mocklar ochiq,
+  → bitta yoki ikkita fan → markazda bo‘lsa, markazi va har fan o‘qituvchisi. Mustaqil o‘quvchiga umumiy savollar va umumiy mocklar ochiq,
   natijasini faqat dasturchi ko‘radi, to‘lov platforma kartasiga tushadi. Birinchi imtihondan keyin markazni faqat dasturchi almashtiradi («O‘quvchilar»). Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
 - Markaz yaratgan mock faqat shu markaz o‘quvchilariga ko‘rinadi. Umumiy savollar bazasini faqat dasturchi o‘chiradi;
   markaz xodimlari o‘zlari qo‘shgan savollarni boshqaradi.

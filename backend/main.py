@@ -357,6 +357,8 @@ MIGRATIONS = [
     ("users", "center_id", "INTEGER"),                # o‘quv markazi (o‘quvchi va o‘qituvchi)
     ("users", "teacher_id", "INTEGER"),               # o‘quvchi tanlagan o‘qituvchi
     ("users", "study_subject", "TEXT DEFAULT ''"),    # o‘quvchining asosiy fani
+    ("users", "study_subject2", "TEXT DEFAULT ''"),   # ikkinchi fani (ixtiyoriy) va uning o‘qituvchisi
+    ("users", "teacher2_id", "INTEGER"),
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
@@ -755,10 +757,11 @@ app.add_middleware(
 
 
 # ───────────────────────────── Auth ─────────────────────────────
-USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,"
+USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,u.study_subject2,u.teacher2_id,"
              "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,IFNULL(u.solo,0) AS solo,"
              "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
-             "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name")
+             "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name,"
+             "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher2_id) AS teacher2_name")
 
 
 def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
@@ -792,6 +795,7 @@ def user_out(row) -> dict:
     d["is_admin"] = d["role"] == "teacher" and not d["subject"]
     d["is_dev"] = d["is_admin"] and not d.get("center_id")       # dasturchi — barcha markazlar
     d["study_subject"] = d.get("study_subject") or ""
+    d["study_subject2"] = d.get("study_subject2") or ""
     d["solo"] = bool(d.get("solo")) and not d.get("center_id")
     d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not (d.get("center_id") or d["solo"]))
     d.setdefault("must_change_password", False)
@@ -1958,7 +1962,7 @@ def my_summary(u: dict = Depends(student_only)):
     with db() as c:
         finalize_expired(c)
         rows = [a for a in c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id", (u["id"],))
-                if not u["study_subject"] or u["study_subject"] in student_subjects(a)]
+                if not u["study_subject"] or {u["study_subject"], u["study_subject2"]} & set(student_subjects(a))]
         visible = [a for a in rows if results_visible(c, a, u)[0]]
         best = {}
         for a in visible:
@@ -2553,6 +2557,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
     """Bosh admin — barcha o‘quvchilar. Fan o‘qituvchisi — faqat o‘z fanidan imtihon topshirgan yoki
     yozma ish yuborgan o‘quvchilar, natijalari ham faqat o‘z fani bo‘yicha."""
     cols = """u.id, u.name, u.username, u.phone, u.group_name, u.created_at, IFNULL(u.study_subject,'') AS study_subject,
+              IFNULL(u.study_subject2,'') AS study_subject2, (SELECT tt.name FROM users tt WHERE tt.id=u.teacher2_id) AS teacher2_name,
               (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,
               (SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name, u.teacher_id,
               IFNULL(u.balance,0) AS balance, (u.center_id IS NULL AND IFNULL(u.solo,0)=1) AS solo,
@@ -2566,10 +2571,10 @@ def teacher_students(u: dict = Depends(teacher_only)):
             return [dict(r) for r in rows]
         like = subject_like(u["subject"])
         rows = c.execute(
-            f"""SELECT {cols}, (u.teacher_id=?) AS mine
+            f"""SELECT {cols}, IFNULL(? IN (u.teacher_id, u.teacher2_id), 0) AS mine
                FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted' AND a.blocks LIKE ?
                WHERE u.role='student' AND (
-                   u.teacher_id=?
+                   ? IN (u.teacher_id, u.teacher2_id)
                    OR EXISTS(SELECT 1 FROM attempts x WHERE x.user_id=u.id AND x.blocks LIKE ?)
                    OR EXISTS(SELECT 1 FROM writings w WHERE w.user_id=u.id AND w.subject LIKE ?))""" + cs + """
                GROUP BY u.id ORDER BY mine DESC, u.name""",
@@ -2585,8 +2590,8 @@ class GroupIn(BaseModel):
 def set_student_group(sid: int, x: GroupIn, u: dict = Depends(teacher_only)):
     """Admin — markazidagi istalgan o‘quvchini, fan o‘qituvchisi — o‘zini tanlagan o‘quvchini guruhga qo‘shadi."""
     with db() as c:
-        st = c.execute("SELECT id, center_id, teacher_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
-        ok = st and (u["is_dev"] or st["center_id"] == u["center_id"]) and (u["is_admin"] or st["teacher_id"] == u["id"])
+        st = c.execute("SELECT id, center_id, teacher_id, teacher2_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
+        ok = st and (u["is_dev"] or st["center_id"] == u["center_id"]) and (u["is_admin"] or u["id"] in (st["teacher_id"], st["teacher2_id"]))
         if not ok:
             raise HTTPException(404, "O‘quvchi topilmadi yoki u sizning o‘quvchingiz emas")
         name = guruh.clean(x.group_name)
@@ -3165,7 +3170,7 @@ def list_writings(u: dict = Depends(current_user)):
         if u["role"] == "teacher":
             wsql, wargs = writing_scope(u)
             rows = c.execute(
-                """SELECT w.*, u.name AS student_name, u.group_name, (u.teacher_id=?) AS mine,
+                """SELECT w.*, u.name AS student_name, u.group_name, IFNULL(? IN (u.teacher_id, u.teacher2_id), 0) AS mine,
                           (SELECT t.name FROM users t WHERE t.id=w.checked_by) AS checked_by_name
                    FROM writings w JOIN users u ON u.id=w.user_id
                    WHERE 1=1""" + wsql + " ORDER BY (w.status='pending') DESC, mine DESC, w.created_at DESC",
@@ -3632,7 +3637,7 @@ def list_teachers(u: dict = Depends(admin_only)):
             """SELECT id, username, name, phone, IFNULL(subject,'') AS subject, created_at, center_id,
                       IFNULL(issued_password,'') AS issued_password,
                       (SELECT cc.name FROM centers cc WHERE cc.id=users.center_id) AS center_name,
-                      (SELECT COUNT(*) FROM users s WHERE s.teacher_id=users.id) AS students
+                      (SELECT COUNT(*) FROM users s WHERE users.id IN (s.teacher_id, s.teacher2_id)) AS students
                FROM users WHERE role='teacher'""" + ("" if cid is None else " AND center_id=?") +
             " ORDER BY (center_id IS NOT NULL), center_id, (IFNULL(subject,'')<>''), subject, name",
             [] if cid is None else [cid]).fetchall()
@@ -3709,11 +3714,17 @@ def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
     return {"ok": True, "password": pw, "message": f"Yangi parol: {pw}"}
 
 
+def unlink_teacher(c, tid: int, except_center: int = 0) -> None:
+    """O‘qituvchi ketdi yoki markazi almashdi: o‘quvchilari undan uziladi (except_center dagilari qoladi)."""
+    for col in ("teacher_id", "teacher2_id"):
+        c.execute(f"UPDATE users SET {col}=NULL WHERE {col}=? AND IFNULL(center_id,0)<>?", (tid, except_center))
+
+
 @app.delete("/api/admin/teachers/{tid}")
 def delete_teacher(tid: int, u: dict = Depends(admin_only)):
     with db() as c:
         t = _managed_staff(c, u, tid)
-        c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
+        unlink_teacher(c, tid)
         c.execute("DELETE FROM users WHERE id=?", (tid,))
         audit(c, u, "staff.delete", tid, f"login={t['username']}")
     return {"ok": True}
@@ -3730,7 +3741,7 @@ def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only))
         if not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
         c.execute("UPDATE users SET center_id=? WHERE id=?", (x.center_id, tid))
-        c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=? AND IFNULL(center_id,0)<>?", (tid, x.center_id))
+        unlink_teacher(c, tid, x.center_id)
     return {"ok": True, "message": "O‘qituvchi markazi yangilandi"}
 
 
@@ -3744,7 +3755,7 @@ def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)
         r = c.execute("SELECT name FROM centers WHERE id=?", (x.center_id,)).fetchone()
         if x.center_id is not None and not r:
             raise HTTPException(404, "O‘quv markazi topilmadi")
-        if not c.execute("UPDATE users SET center_id=?, solo=?, teacher_id=NULL WHERE id=? AND role='student'",
+        if not c.execute("UPDATE users SET center_id=?, solo=?, teacher_id=NULL, teacher2_id=NULL WHERE id=? AND role='student'",
                          (x.center_id, int(x.center_id is None), sid)).rowcount:
             raise HTTPException(404, "O‘quvchi topilmadi")
         audit(c, u, "student.center", sid, r["name"] if r else "mustaqil")
@@ -3886,7 +3897,7 @@ def delete_center(cid: int, u: dict = Depends(dev_only)):
             raise HTTPException(409, "Bu markazda o‘quvchilar bor — o‘chirib bo‘lmaydi")
         staff = [r["id"] for r in c.execute("SELECT id FROM users WHERE center_id=? AND role='teacher'", (cid,))]
         for tid in staff:
-            c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
+            unlink_teacher(c, tid)
             c.execute("DELETE FROM users WHERE id=?", (tid,))
         # mocklar markaz raqami bilan qoladi: raqam bo‘shatilsa, yopiq mock hammaga ochilib ketardi
         c.execute("DELETE FROM centers WHERE id=?", (cid,))
@@ -3912,13 +3923,17 @@ class ChoiceIn(BaseModel):
     subject: str = Field(min_length=2, max_length=60)
     center_id: Optional[int]        # null — mustaqil tayyorlanadi (maydonning o‘zi majburiy: tanlov ataylab qilinsin)
     teacher_id: Optional[int] = None
+    subject2: str = Field(default="", max_length=60)      # ikkinchi fan — ixtiyoriy
+    teacher2_id: Optional[int] = None
 
 
 @app.put("/api/me/choice")
 def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
     with db() as c:
-        if x.subject not in all_subjects(c):
+        if not {x.subject, x.subject2 or x.subject} <= set(all_subjects(c)):
             raise HTTPException(422, "Bunday fan yo‘q")
+        if x.subject2 == x.subject:
+            raise HTTPException(422, "Ikkita har xil fan tanlang")
         if x.center_id is not None and not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
         # imtihon topshirgan yoki mockka yozilgan o‘quvchi boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi
@@ -3926,14 +3941,16 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                 "SELECT 1 FROM attempts WHERE user_id=? UNION ALL SELECT 1 FROM registrations WHERE user_id=? LIMIT 1",
                 (u["id"], u["id"])).fetchone():
             raise HTTPException(409, "Imtihon topshirganingizdan keyin markazni o‘zingiz almashtira olmaysiz. Sayt administratoriga yozing")
-        if x.teacher_id:
-            t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (x.teacher_id,)).fetchone()
-            if not t or (t["subject"] or "") != x.subject:
+        for tid, subject in ((x.teacher_id, x.subject), (x.teacher2_id, x.subject2)):
+            if not tid:
+                continue
+            t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (tid,)).fetchone()
+            if not t or not subject or (t["subject"] or "") != subject:
                 raise HTTPException(422, "Bu o‘qituvchi tanlangan fandan dars bermaydi")
             if t["center_id"] != x.center_id:
                 raise HTTPException(422, "Bu o‘qituvchi boshqa o‘quv markazida ishlaydi")
-        c.execute("UPDATE users SET study_subject=?, center_id=?, solo=?, teacher_id=? WHERE id=?",
-                  (x.subject, x.center_id, int(x.center_id is None), x.teacher_id or None, u["id"]))
+        c.execute("UPDATE users SET study_subject=?, study_subject2=?, center_id=?, solo=?, teacher_id=?, teacher2_id=? WHERE id=?",
+                  (x.subject, x.subject2, x.center_id, int(x.center_id is None), x.teacher_id or None, x.teacher2_id or None, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
 
@@ -3944,10 +3961,15 @@ class SubjectSwitch(BaseModel):
 
 @app.put("/api/me/subject")
 def switch_subject(x: SubjectSwitch, u: dict = Depends(student_only)):
-    """Fanni bir bosishda almashtirish: markaz o‘zgarmaydi, har bir fanning o‘qituvchisi eslab qolinadi."""
+    """Fanni bir bosishda almashtirish: markaz o‘zgarmaydi, har bir fanning o‘qituvchisi eslab qolinadi.
+    Ikkinchi fan tanlansa, ikkalasi (o‘qituvchisi bilan) o‘rin almashadi."""
     with db() as c:
         if x.subject not in all_subjects(c):
             raise HTTPException(422, "Bunday fan yo‘q")
+        if x.subject == u["study_subject2"]:
+            c.execute("UPDATE users SET study_subject=study_subject2, study_subject2=study_subject, "
+                      "teacher_id=teacher2_id, teacher2_id=teacher_id WHERE id=?", (u["id"],))
+            return user_out(c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone())
         mine = json.loads(c.execute("SELECT teachers FROM users WHERE id=?", (u["id"],)).fetchone()["teachers"] or "{}")
         mine = {**mine, u["study_subject"]: u["teacher_id"]}
         t = c.execute("SELECT id FROM users WHERE id=? AND role='teacher' AND subject=? AND center_id=?",
@@ -3968,16 +3990,18 @@ def platform_channel(c) -> str:
 
 def required_channels(c, u: dict) -> list:
     """O‘quvchi obuna bo‘lishi shart kanallar: platforma kanali (barcha o‘quvchilar), o‘quv markazi kanali
-    va tanlagan o‘qituvchisi kanali."""
+    va tanlagan o‘qituvchi(lar)i kanali."""
     row = c.execute(
         """SELECT (SELECT ce.tg_channel FROM centers ce WHERE ce.id=u.center_id) AS cch,
                   (SELECT ce.name FROM centers ce WHERE ce.id=u.center_id) AS cname,
                   (SELECT t.tg_channel FROM users t WHERE t.id=u.teacher_id) AS tch,
-                  (SELECT t.name FROM users t WHERE t.id=u.teacher_id) AS tname
+                  (SELECT t.name FROM users t WHERE t.id=u.teacher_id) AS tname,
+                  (SELECT t.tg_channel FROM users t WHERE t.id=u.teacher2_id) AS tch2,
+                  (SELECT t.name FROM users t WHERE t.id=u.teacher2_id) AS tname2
            FROM users u WHERE u.id=?""", (u["id"],)).fetchone()
     out = []
     for ch, kind, owner in ((platform_channel(c), "platform", "DTM PRO AI"), (row["cch"], "center", row["cname"]),
-                            (row["tch"], "teacher", row["tname"])):
+                            (row["tch"], "teacher", row["tname"]), (row["tch2"], "teacher", row["tname2"])):
         if ch and ch not in [x["channel"] for x in out]:
             out.append({"channel": ch, "link": telegram.link(ch), "kind": kind, "owner": owner or ""})
     return out

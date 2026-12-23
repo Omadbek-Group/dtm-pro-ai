@@ -634,7 +634,7 @@ export function StudentsList({ user, notify }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted">{r.username}</small></td>
-                  <td>{r.study_subject || <span className="muted">tanlanmagan</span>}{r.teacher_name && <><br /><small className="muted">{r.teacher_name}</small></>}</td>
+                  <td>{r.study_subject ? [r.study_subject, r.study_subject2].filter(Boolean).join(', ') : <span className="muted">tanlanmagan</span>}{(r.teacher_name || r.teacher2_name) && <><br /><small className="muted">{[r.teacher_name, r.teacher2_name].filter(Boolean).join(', ')}</small></>}</td>
                   <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || (r.solo ? 'solo' : '')} onChange={(e) => move(r, e.target.value)}><option value="" disabled>tanlamagan</option><option value="solo">Mustaqil</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
                   <td>{r.phone || '—'}</td><td>{user?.is_admin || r.mine ? <GroupCell student={r} notify={notify} onDone={reload} /> : r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
