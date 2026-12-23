@@ -94,6 +94,7 @@ export function AdmissionPanel({ attempt }) {
         <CertForm pair={attempt.pair} value={certs || d.certs} onChange={setCerts} locked={locked} />
       </details>
       {err && <p className="error" role="alert">{err}</p>}
+      {d.missing.length > 0 && <p className="error">{d.missing.join(', ')}: bu testda savoli yo‘q edi, 0 ball deb olindi. Sertifikatingiz bo‘lsa, yuqorida tanlang.</p>}
       {d.lang_first && <p className="error">Chet tili birinchi fan bo‘lgan yo‘nalishga hujjat topshirish uchun kamida B1 sertifikat kerak.</p>}
 
       <h4>Ballingiz qayerga yetadi</h4>

@@ -5,6 +5,7 @@ import { AutoEstimate, IeltsBands } from './English';
 import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
 import { AdmissionPanel } from './Admission';
+import { DuelPanel } from './Duel';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
@@ -86,6 +87,7 @@ export default function ResultView({ result, onBack, onLearn }) {
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
+      {result.duel && <DuelPanel result={result} />}
       {result.rasch && !['ielts', 'cefr'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>

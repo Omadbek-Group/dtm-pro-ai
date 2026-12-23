@@ -92,5 +92,6 @@ def report(pair: str, breakdown: list[dict], certs: dict) -> dict:
         parts.append({"name": exams.label(s["subject"]), "max": s["max"], "test": test, "cert": s["cert"],
                       "score": s["cert"] if s["cert"] is not None else test or 0})
     return {"total": round(sum(p["score"] for p in parts), 1), "max": round(sum(p["max"] for p in parts), 1), "parts": parts,
+            "missing": [p["name"] for p in parts if p["test"] is None and p["cert"] is None],
             "certs": certs, "programs": programs(pair), "year": _data()["yil"], "min_grant": MIN_GRANT, "min_contract": MIN_CONTRACT,
             "lang_first": is_lang(pair.split("|")[0]) and pair.split("|")[0] not in certs}

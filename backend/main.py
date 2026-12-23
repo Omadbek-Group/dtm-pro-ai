@@ -17,7 +17,7 @@ import sqlite3
 import urllib.parse
 import urllib.request
 
-from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -27,6 +27,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import autograde
+import duel
 import english
 import exams
 import importer
@@ -385,6 +386,8 @@ MIGRATIONS = [
     ("attempts", "draft", "TEXT"),                      # yozma ish qoralamasi (avtomatik saqlash)
     ("attempts", "certs", "TEXT"),                      # DTM: o‘quvchi ko‘rsatgan sertifikatlar {fan: {level, percent, use}}
     ("tokens", "expires_at", "TEXT"),                   # sessiya muddati (sirpanuvchi)
+    ("attempts", "duel_of", "INTEGER"),                 # bellashuv: do‘stining shu urinishidagi savollar
+    ("users", "source", "TEXT DEFAULT ''"),             # qayerdan kelgan: yt, tg, duel ...
 ]
 TOKEN_DAYS = int(os.environ.get("TOKEN_DAYS", "30"))
 
@@ -395,6 +398,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
 
 # O‘chirilgan yozuv raqami (id) yangisiga berilmasligi kerak: jadval → shu raqam saqlangan boshqa joylar
@@ -722,6 +726,7 @@ async def lifespan(_: FastAPI):
     for lim in (LOGIN_FAIL_USER, LOGIN_FAIL_NAME, LOGIN_FAIL_IP, REGISTER_IP):
         lim.clear()
     init_db()
+    media_secret()      # kalit birinchi marta boshqa yozuv ochiq turganda yaratilmasin (baza qulfi)
     if is_production():
         threading.Thread(target=_daily_backup_loop, daemon=True).start()
         if demo_enabled():
@@ -921,6 +926,7 @@ class Register(BaseModel):
     password: str = Field(min_length=6, max_length=128)
     phone: str = Field(default="", max_length=30)
     group_name: str = Field(default="", max_length=40)
+    source: str = ""
 
 
 @app.get("/api/health")
@@ -960,6 +966,11 @@ def login(x: Login, request: Request):
     return {"token": tok, "user": {**user_out(user), "must_change_password": (row["issued_password"] or "") == "1"}}
 
 
+def source_tag(text: str) -> str:
+    """Havoladagi manba belgisi (?src=yt); buzuq qiymat kirishga xalaqit bermaydi, shunchaki yozilmaydi."""
+    return text if re.fullmatch(r"[a-z0-9_]{1,20}", text) else ""
+
+
 @app.post("/api/auth/register")
 def register(x: Register, request: Request):
     ip = client_ip(request)
@@ -976,8 +987,9 @@ def register(x: Register, request: Request):
         if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
             raise HTTPException(409, "Bu login band, boshqasini tanlang")
         cur = c.execute(
-            "INSERT INTO users(username,password_hash,name,role,phone,group_name,created_at) VALUES(?,?,?,?,?,?,?)",
-            (username, hash_pw(x.password), x.name.strip(), "student", x.phone.strip(), x.group_name.strip(), ts(now())),
+            "INSERT INTO users(username,password_hash,name,role,phone,group_name,created_at,source) VALUES(?,?,?,?,?,?,?,?)",
+            (username, hash_pw(x.password), x.name.strip(), "student", x.phone.strip(), x.group_name.strip(), ts(now()),
+             source_tag(x.source)),
         )
         tok = issue_token(c, cur.lastrowid)
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (cur.lastrowid,)).fetchone()
@@ -1020,6 +1032,7 @@ def free_username(c, base: str) -> str:
 
 class GoogleIn(BaseModel):
     credential: str = Field(min_length=20, max_length=5000)
+    source: str = ""
 
 
 @app.post("/api/auth/google")
@@ -1034,9 +1047,9 @@ def google_login(x: GoogleIn):
             # yangi o‘quvchi: login — emaildan (band bo‘lsa raqam qo‘shiladi)
             username = free_username(c, re.sub(r"[^a-z0-9_.]", "", email.split("@")[0]) or "user")
             uid = c.execute(
-                "INSERT INTO users(username,password_hash,name,role,email,google_sub,created_at) VALUES(?,?,?,?,?,?,?)",
+                "INSERT INTO users(username,password_hash,name,role,email,google_sub,created_at,source) VALUES(?,?,?,?,?,?,?,?)",
                 (username, hash_pw(secrets.token_hex(24)), (info.get("name") or username)[:80], "student", email, sub,
-                 ts(now()))).lastrowid
+                 ts(now()), source_tag(x.source))).lastrowid
             row = c.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
         tok = issue_token(c, row["id"])
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
@@ -1045,6 +1058,7 @@ def google_login(x: GoogleIn):
 
 class TelegramIn(BaseModel):
     init_data: str = Field(min_length=10, max_length=8000)
+    source: str = ""
 
 
 def telegram_user(x: TelegramIn) -> dict:
@@ -1079,9 +1093,9 @@ def telegram_login(x: TelegramIn):
             handle = tg.get("username") or ""
             name = f"{tg.get('first_name') or ''} {tg.get('last_name') or ''}".strip() or handle or "O‘quvchi"
             uid = c.execute(
-                "INSERT INTO users(username,password_hash,name,role,tg_id,tg_login,tg_username,created_at) VALUES(?,?,?,?,?,?,?,?)",
+                "INSERT INTO users(username,password_hash,name,role,tg_id,tg_login,tg_username,created_at,source) VALUES(?,?,?,?,?,?,?,?,?)",
                 (free_username(c, handle.lower() or f"tg{tg['id']}"), hash_pw(secrets.token_hex(24)), name[:80], "student",
-                 tg["id"], tg["id"], handle, ts(now()))).lastrowid
+                 tg["id"], tg["id"], handle, ts(now()), source_tag(x.source))).lastrowid
         tok = issue_token(c, uid)
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (uid,)).fetchone()
     return {"token": tok, "user": user_out(user)}
@@ -1547,7 +1561,15 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
         "rasch": rasch_info(a), "sources": [spets.SOURCES["dtm"], spets.SOURCES["bmba"]],
     })
+    if viewer["id"] == a["user_id"] and duel.shareable(a):
+        base["duel"] = {"url": duel_url(a["id"]), "text": duel.share_text(a), "rivals": duel.rivals(c, a)}
     return base
+
+
+def duel_url(attempt_id: int) -> str:
+    """Bot havolasi; bot nomi hali olinmagan bo‘lsa sayt manzili (tarmoqqa bu yerda chiqilmaydi: baza ochiq)."""
+    tok, bot = duel.token(media_secret(), attempt_id), telegram._me.get("username") if telegram.enabled() else None
+    return f"{telegram.link(bot)}?start=duel_{tok}" if bot else f"{public_url()}/?duel={tok}"
 
 
 def estimate_info(a) -> Optional[dict]:
@@ -1585,6 +1607,50 @@ def certs_for(certs: dict, pair: str) -> dict:
         raise HTTPException(422, str(e))
 
 
+def practice_cost(c, u: dict, kind: str, part: str) -> tuple[int, int]:
+    """Amaliy imtihon narxi: (hamyondan yechiladigan summa, bepul sinovmi)."""
+    ps, price = pay_settings(c), price_for(c, kind, part)
+    if not ps["practice_paid"] or price <= 0:
+        return 0, 0
+    used = c.execute("SELECT IFNULL(free_used,0) FROM users WHERE id=?", (u["id"],)).fetchone()[0]
+    return (0, 1) if used < int(ps["free_trials"] or 0) else (price, 0)
+
+
+def find_duel(c, tok: str):
+    d = duel.find(c, media_secret(), tok)
+    if not d:
+        raise HTTPException(404, "Bellashuv topilmadi. Do‘stingizdan havolani qayta so‘rang")
+    return d
+
+
+def my_duel_attempt(c, d, u: dict):
+    """Bu bellashuvdagi mening urinishim (har kim bir marta ishlaydi)."""
+    return c.execute("SELECT * FROM attempts WHERE user_id=? AND duel_of=? ORDER BY id LIMIT 1", (u["id"], d["id"])).fetchone()
+
+
+@app.get("/api/duels/{tok}")
+def duel_info(tok: str, u: dict = Depends(student_only)):
+    with db() as c:
+        d = find_duel(c, tok)
+        done = d if d["user_id"] == u["id"] else my_duel_attempt(c, d, u)
+        part = d["part"] or "full"
+        price, free = practice_cost(c, u, d["kind"], part)
+        return {"owner": d["owner"], "title": d["title"], "correct": d["correct"], "total": d["total"], "kind": d["kind"],
+                "part": part, "done": done["id"] if done else None,
+                "cost": {"price": price, "free": bool(free), "label": fmt_som(price)}}
+
+
+def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
+    """Do‘st testni tugatdi: chorlagan odamga bot xabari (Telegram ulangan bo‘lsa)."""
+    a = c.execute("SELECT duel_of, correct FROM attempts WHERE id=?", (attempt_id,)).fetchone()
+    tok = duel.token(media_secret(), a["duel_of"]) if a["duel_of"] else ""
+    d = duel.find(c, media_secret(), tok)
+    if not d or not d["owner_tg"] or not telegram.enabled():
+        return None
+    return d["owner_tg"], duel.news_text(d, friend, a["correct"]), telegram.app_buttons(
+        public_url(), [("⚔️ Natijani ko‘rish", "duel=" + tok)])
+
+
 class StartIn(BaseModel):
     kind: Optional[Literal["dtm", "cefr", "subject", "ielts"]] = None
     pair: Optional[str] = None
@@ -1592,6 +1658,7 @@ class StartIn(BaseModel):
     mock_id: Optional[int] = None
     part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
     certs: dict[str, CertIn] = Field(default={}, max_length=5)      # amaliy to‘liq DTM: bu fanlardan savol berilmaydi
+    duel: Optional[str] = Field(default=None, max_length=40)     # do‘st havolasi: qolgan maydonlar o‘shandan olinadi
 
 
 @app.post("/api/attempts/start")
@@ -1602,6 +1669,14 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         c.commit()
         c.execute("BEGIN IMMEDIATE")      # savol tanlash va yozish orasida savol o‘chirilmasin, ikkinchi «Boshlash» navbat kutsin
         kind, pair, subject, mock_id, title, source, part = x.kind, x.pair, x.subject, None, None, None, x.part
+        rival = find_duel(c, x.duel) if x.duel and not x.mock_id else None
+        if rival:
+            if rival["user_id"] == u["id"]:
+                raise HTTPException(400, "Bu sizning bellashuvingiz. Havolani do‘stingizga yuboring")
+            if (mine := my_duel_attempt(c, rival, u)):
+                return attempt_payload(c, mine, u)
+            kind, pair, subject, title, part = (rival[k] for k in ("kind", "pair", "subject", "title", "part"))
+            part = part or "full"
         if x.mock_id:
             m = get_mock_for(c, x.mock_id, u)
             n = now()
@@ -1634,7 +1709,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             subject = subject if subject in exams.IELTS_MODULES else "academic"
         keep_pair = kind == "dtm" and part == "full"
         keep_subject = kind in ("subject", "ielts") or (kind == "dtm" and part == "fan")
-        if not mock_id:
+        if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
                 """SELECT * FROM attempts WHERE user_id=? AND status='in_progress' AND mock_id IS NULL
@@ -1647,11 +1722,15 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         try:
             # o‘quvchiga faqat umumiy baza va o‘z markazi savollari tushadi (mockda — mockni yaratgan markaz)
             with exams.center_scope(m["center_id"] if mock_id else u.get("center_id"), ts(now()), mock_id):
-                blocks = exams.build_blocks(c, kind, pair, subject, source, part)
+                if rival and not duel.playable(c, rival):
+                    raise ValueError("Bu test savollari sizga ochiq emas yoki yangilangan")
+                blocks = json.loads(rival["blocks"]) if rival else exams.build_blocks(c, kind, pair, subject, source, part)
         except ValueError as e:
             raise HTTPException(400, str(e))
         certs, duration = {}, exams.duration_for(kind, blocks, part)
-        if keep_pair and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
+        if rival:      # chorlagan odam sertifikat bilan qisqargan test ishlagan bo‘lsa, do‘stiga ham o‘shancha vaqt
+            duration = round((parse_ts(rival["deadline"]) - parse_ts(rival["started_at"])).total_seconds() / 60)
+        elif keep_pair and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
             certs, total = certs_for(x.certs, pair), sum(len(b["question_ids"]) for b in blocks)
             blocks = otish.without_certified(blocks, pair, certs)
             if not blocks:
@@ -1659,28 +1738,19 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             duration = round(duration * sum(len(b["question_ids"]) for b in blocks) / total)
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
-        tasks = new_writing_tasks(kind, subject) if part in ("full", "writing") else []
+        tasks = writing_tasks(rival) if rival else new_writing_tasks(kind, subject) if part in ("full", "writing") else []
         # amaliy imtihon — to‘lovdan keyin: avval bepul sinov, so‘ng hamyondan bo‘lim narxi yechiladi
-        paid, free = 0, 0
-        if not mock_id:
-            ps = pay_settings(c)
-            price = price_for(c, kind, part)
-            if ps["practice_paid"] and price > 0:
-                used = c.execute("SELECT IFNULL(free_used,0) FROM users WHERE id=?", (u["id"],)).fetchone()[0]
-                if used < int(ps["free_trials"] or 0):
-                    free = 1
-                else:
-                    paid = price
+        paid, free = (0, 0) if mock_id else practice_cost(c, u, kind, part)
         start = now()
         deadline = start + timedelta(minutes=duration)
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
-               variant,writing_tasks,part,paid,free_trial,certs) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               variant,writing_tasks,part,paid,free_trial,certs,duel_of) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (u["id"], kind, pair if keep_pair else None, subject if keep_subject else None, mock_id,
              title or exams.title_for(kind, pair, subject, part), json.dumps(blocks), ts(start), ts(deadline),
              tasks[0]["prompt"] if tasks else None,
              json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None,
-             part, paid, free, json.dumps(certs, ensure_ascii=False) if certs else None),
+             part, paid, free, json.dumps(certs, ensure_ascii=False) if certs else None, rival["id"] if rival else None),
         )
         new_title = title or exams.title_for(kind, pair, subject, part)
         if paid:
@@ -1793,7 +1863,7 @@ class EventIn(BaseModel):
 
 
 @app.post("/api/attempts/{attempt_id}/event")
-def attempt_event(attempt_id: int, x: EventIn, u: dict = Depends(student_only)):
+def attempt_event(attempt_id: int, x: EventIn, tasks: BackgroundTasks, u: dict = Depends(student_only)):
     """Anti-cheat: chiqishlarni server o‘zi sanaydi (mijoz yuborgan son faqat oshirishi mumkin, kamaytira olmaydi).
     MAX_LEAVES ga yetganda imtihon serverda oxirgi saqlangan javoblar bilan yakunlanadi."""
     with db() as c:
@@ -1818,11 +1888,13 @@ def attempt_event(attempt_id: int, x: EventIn, u: dict = Depends(student_only)):
             fresh = {k: v[:200] for k, v in (x.answers or {}).items()}
             answers = json.loads(a["answers"] or "{}") if late or x.answers is None else fresh
             _finish(c, a, answers, writings=None if late else x.writings, submitted_at=a["deadline"] if late else None)
+            if (news := duel_news(c, attempt_id, u["name"])):
+                tasks.add_task(telegram.send, *news)
     return {"leaves": leaves, "finished": finished}
 
 
 @app.post("/api/attempts/{attempt_id}/submit")
-def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)):
+def submit_attempt(attempt_id: int, x: SubmitIn, tasks: BackgroundTasks, u: dict = Depends(student_only)):
     with db() as c:
         a = own_attempt(c, attempt_id, u)
         if a["status"] == "in_progress":
@@ -1833,6 +1905,8 @@ def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)
             if x.leaves:
                 c.execute("UPDATE attempts SET leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?", (x.leaves, attempt_id))
             _finish(c, a, answers, writings=texts, submitted_at=a["deadline"] if late else None)
+            if (news := duel_news(c, attempt_id, u["name"])):
+                tasks.add_task(telegram.send, *news)
         a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
         return attempt_payload(c, a, u)
 
@@ -4007,7 +4081,11 @@ def telegram_update(upd: dict) -> None:
         if row:
             c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='' WHERE id=?",
                       (frm["id"], frm.get("username") or "", row["id"]))
-    if row:
+        rival = duel.find(c, media_secret(), code[5:]) if code.startswith("duel_") else None
+    if rival:
+        telegram.send(frm["id"], duel.invite_text(rival),
+                      telegram.app_buttons(public_url(), [("⚔️ Bellashuvni qabul qilish", "duel=" + code[5:])]))
+    elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
                                  "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
                       telegram.app_menu(public_url()))
@@ -4015,7 +4093,7 @@ def telegram_update(upd: dict) -> None:
         telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + "\n\n"
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.",
-                      telegram.app_menu(public_url()))
+                      telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else ""))
 
 
 class ChannelIn(BaseModel):
@@ -4310,12 +4388,15 @@ def system_status(u: dict = Depends(dev_only)):
         counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                   for t in ("users", "questions", "attempts", "mocks", "centers", "topups")}
         tok = c.execute("SELECT COUNT(*) FROM tokens").fetchone()[0]
+        sources = [dict(r) for r in c.execute(
+            "SELECT IFNULL(source,'') AS source, COUNT(*) AS users, SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.user_id=u.id "
+            "AND a.status='submitted')) AS active FROM users u WHERE role='student' GROUP BY 1 ORDER BY users DESC")]
     db_abs = os.path.abspath(DB)
     backups = sorted((f for f in os.listdir(backup_dir()) if f.endswith(".db")), reverse=True)
     return {
         "db_path": db_abs, "db_env": bool(os.environ.get("DTM_DB")),
         "db_size": os.path.getsize(db_abs) if os.path.exists(db_abs) else 0,
-        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "sessions": tok,
+        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "sessions": tok, "sources": sources,
         "media_dir": media_dir(), "backup_dir": backup_dir(),
         "backups": [{"name": f, "size": os.path.getsize(os.path.join(backup_dir(), f))} for f in backups],
         "production": is_production(), "demo_accounts": demo_enabled(),

@@ -9,6 +9,7 @@ const ACTIONS = {
   'center.create': 'Markaz ochildi', 'center.delete': 'Markaz o‘chirildi', 'pay.settings': 'To‘lov sozlamalari o‘zgardi',
   'pay.center_card': 'Markaz kartasi o‘zgardi', 'db.backup': 'Zaxira nusxa olindi', 'db.download': 'Zaxira nusxa yuklab olindi',
 };
+const SOURCES = { '': 'Belgisiz havola', duel: 'Do‘sti chorlagan', yt: 'YouTube', tg: 'Telegram guruh', ig: 'Instagram', tt: 'TikTok' };
 const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);
 const backupDate = (name) => name.replace(/^dtm_(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d).*$/, '$3.$2.$1 $4:$5');
 
@@ -36,6 +37,13 @@ function DevStatus({ notify }) {
         <Stat icon={HardDrive} tone="green" label="Zaxira nusxalar" value={s.backups.length} hint={s.backups[0] ? 'oxirgisi ' + backupDate(s.backups[0].name) : 'hali yo‘q'} />
         <Stat icon={Users} tone="amber" label="Foydalanuvchilar" value={s.counts.users} hint={`${s.sessions} ta ochiq sessiya`} />
         <Stat icon={ShieldCheck} tone="green" label="Demo akkauntlar" value={s.demo_accounts ? 'Yoqiq' : 'O‘chiq'} />
+      </div>
+      <div className="panel">
+        <h3>O‘quvchilar qayerdan kelgan</h3>
+        <p className="muted">Manbani bilish uchun bot havolasiga belgi qo‘shing: <code>t.me/bot_nomi?start=s_yt</code> (YouTube), <code>s_tg</code> (Telegram), <code>s_ig</code> (Instagram), <code>s_tt</code> (TikTok).</p>
+        <div className="tablewrap"><Table className="compact"><thead><tr><th>Manba</th><th>Ro‘yxatdan o‘tgan</th><th>Test yakunlagan</th></tr></thead><tbody>
+          {s.sources.map((r) => <tr key={r.source}><td>{SOURCES[r.source] || r.source}</td><td>{r.users}</td><td>{r.active}</td></tr>)}
+        </tbody></Table></div>
       </div>
       <div className="panel">
         <div className="panelhead"><h3>Zaxira nusxalar</h3><button className="primary sm" disabled={busy} onClick={backup}>{busy ? 'Olinmoqda…' : 'Hozir nusxa olish'}</button></div>

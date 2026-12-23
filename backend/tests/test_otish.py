@@ -188,3 +188,16 @@ def test_results_pages_formula_names_and_price_audit(client, main, T):
     client.put("/api/teacher/section_prices", json={"prices": {"dtm": {"full": 5000}}}, headers=T)
     with main.db() as c:
         assert c.execute("SELECT 1 FROM audit_log WHERE action='price.sections'").fetchone()
+
+
+def test_duel_with_certified_attempt_gives_friend_same_test(client, main, S, T):
+    a = client.post("/api/attempts/start", json={**DTM, "certs": {"Kimyo": {"level": "A"}, "Tarix": {"level": "C"}}}, headers=S).json()
+    r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S).json()
+    tok = r["duel"]["url"].split("duel")[1][1:]
+    f, _ = make(client, T, "Dost_bir", 1, "")
+    b = client.post("/api/attempts/start", json={"duel": tok, "certs": {"Biologiya": {"level": "A"}}}, headers=f).json()
+    assert sorted(all_qids(b)) == sorted(all_qids(a)) and b["certs"] == {}      # savollar bir xil, sertifikat o‘tmaydi
+    assert main.parse_ts(b["deadline"]) - main.parse_ts(b["started_at"]) == main.timedelta(minutes=100)
+    client.post(f"/api/attempts/{b['id']}/submit", json={"answers": {}}, headers=f)
+    adm = client.post(f"/api/attempts/{b['id']}/admission", json={}, headers=f).json()
+    assert adm["total"] == 0 and adm["missing"] == ["O‘zbekiston tarixi", "Kimyo"]
