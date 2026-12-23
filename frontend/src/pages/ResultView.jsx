@@ -4,6 +4,7 @@ import { Badge, Bar, fmtDate, levelTone, RichText, ml75, Table } from '../ui';
 import { AutoEstimate, IeltsBands } from './English';
 import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
+import { AdmissionPanel } from './Admission';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
@@ -106,6 +107,8 @@ export default function ResultView({ result, onBack, onLearn }) {
       )}
 
       {result.kind === 'ielts' && <IeltsBands breakdown={result.breakdown} overall={result.score} />}
+
+      {result.kind === 'dtm' && result.pair && <AdmissionPanel attempt={result} />}
 
       {weak.length > 0 && (
         <div className="panel noprint">

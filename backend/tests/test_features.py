@@ -263,14 +263,14 @@ def test_hidden_result_shows_estimate_and_rasch_reset(client, main, T, monkeypat
           "results_at": (main.now() + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M"), "price": 0}
     m = client.post("/api/teacher/mocks", json=mk, headers=T).json()
     heads = []
-    for k in range(6):
+    for k in range(8):      # savollar tasodifiy: 6 kishida hech bir savol yetarli marta tushmay qolishi mumkin edi
         u = f"taxmin_{k}"
         client.post("/api/auth/register", json={"name": u, "username": u, "password": "secret123"})
         h = login(client, u, "secret123")
         client.post(f"/api/mocks/{m['id']}/register", headers=h)
         a = client.post("/api/attempts/start", json={"mock_id": m["id"]}, headers=h).json()
         key = answer_key(main, a)
-        r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": dict(list(key.items())[:5 + k * 5])},
+        r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": dict(list(key.items())[:5 + k * 4])},
                         headers=h).json()
         # e’lon kunigacha: ball yashirin, lekin taxminiy Rasch va e’lon sanasi ko‘rinadi
         assert r["hidden"] is True and "score" not in r and r["results_at"] == m["results_at"]
@@ -287,17 +287,17 @@ def test_hidden_result_shows_estimate_and_rasch_reset(client, main, T, monkeypat
     with main.db() as c:
         meth = {r[0] for r in c.execute("SELECT rasch_method FROM attempts WHERE mock_id=?", (m["id"],))}
         changed = c.execute("SELECT COUNT(*) FROM questions WHERE base_difficulty IS NOT NULL").fetchone()[0]
-    assert meth == {"mock-logit"} and changed > 0 and len(rows) == 6
+    assert meth == {"mock-logit"} and changed > 0 and len(rows) == 8
     # bekor qilish → asl holi: qiyinliklar va ballar dastlabki holatga qaytadi, qayta avtomatik hisoblanmaydi
     r = client.post(f"/api/teacher/mocks/{m['id']}/rasch/reset", headers=T).json()
-    assert r["reset"] == 6
+    assert r["reset"] == 8
     client.get(f"/api/mocks/{m['id']}/ranking", headers=T)
     with main.db() as c:
         after = {r[0]: r[1] for r in c.execute("SELECT id, difficulty FROM questions WHERE subject='Kimyo'")}
         meth = {r[0] for r in c.execute("SELECT rasch_method FROM attempts WHERE mock_id=?", (m["id"],))}
     assert after == before and meth == {"bank"}
     # qayta yoqish
-    assert client.post(f"/api/teacher/mocks/{m['id']}/rasch", headers=T).json()["participants"] == 6
+    assert client.post(f"/api/teacher/mocks/{m['id']}/rasch", headers=T).json()["participants"] == 8
 
 
 # ─── rasm, formula va qiyinlik bo‘yicha ball ───

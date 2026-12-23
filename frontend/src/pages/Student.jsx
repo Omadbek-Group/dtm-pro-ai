@@ -11,6 +11,7 @@ const SUBJECT_ICON = {
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { Owl } from './Board';
+import { CertForm } from './Admission';
 import { call, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PartPick, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
@@ -155,7 +156,7 @@ export function useLoad(fn, deps = []) {
   const reload = () => fn().then(setData).catch((e) => setErr(e.message));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { reload(); }, deps);
-  return [data, reload, err];
+  return [data, reload, err, setData];
 }
 
 export function StudentHome({ user, nav, onChoose, onLearn }) {
@@ -263,6 +264,8 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const [ieltsPart, setIeltsPart] = useState('full');
   const [cefrPart, setCefrPart] = useState('full');
   const [busy, setBusy] = useState('');
+  const [certs, setCerts] = useState(() => { try { return JSON.parse(localStorage.getItem('dtm_certs')) || {}; } catch { return {}; } });
+  const saveCerts = (v) => { setCerts(v); localStorage.setItem('dtm_certs', JSON.stringify(v)); };
   const go = async (body, key) => { setBusy(key); await startExam({ ...body, cost: cost(body.kind, body.part) }); setBusy(''); reloadW(); };
   const start = (key, body, disabled = false) => {
     const c = cost(body.kind, body.part);
@@ -283,6 +286,10 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const pairs = mine.some((p) => p.available) ? mine : MANDATORY.includes(subj) ? f.dtm.pairs : [];
   const pair = pick || (pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
   const cert = f.subject.subjects.find((s) => s.value === subj);
+  // faqat tanlangan yo‘nalish fanlariga tegishli sertifikatlar yuboriladi, qolganlari eslab qolinadi
+  const inPair = ([s]) => [...(pair || '').split('|'), ...MANDATORY].includes(s);
+  const myCerts = Object.fromEntries(Object.entries(certs).filter(inPair));
+  const others = Object.fromEntries(Object.entries(certs).filter((e) => !inPair(e)));
   const [Ic, tone] = SUBJECT_ICON[subj] || [ClipboardList, 'purple'];
   return (
     <>
@@ -317,8 +324,13 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
               <label className="inline">Yo‘nalish:
                 <PairSelect pairs={pairs} value={pair} onChange={setPick} />
               </label>
+              <details className="certs">
+                <summary>Sertifikatim bor{Object.keys(myCerts).length > 0 && ` (${Object.keys(myCerts).length} ta)`}</summary>
+                <p className="muted small">Sertifikati bor fandan savol berilmaydi, balli sertifikatdan olinadi.</p>
+                <CertForm pair={pair} value={myCerts} onChange={(v) => saveCerts({ ...others, ...v })} />
+              </details>
             </div>
-            {start('full', { kind: 'dtm', pair, part: 'full' })}
+            {start('full', { kind: 'dtm', pair, part: 'full', certs: myCerts })}
           </div>
         )}
 

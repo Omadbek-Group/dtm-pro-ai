@@ -58,6 +58,7 @@ export function ExamRules({ body, onStart, onCancel }) {
         <h2>Imtihon qoidalari</h2>
         <ul className="ruleslist">
           {(PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
+          {body.certs && Object.keys(body.certs).length > 0 && <li><Check size={14} /> Sertifikatingiz bor fanlardan savol berilmaydi, vaqt ham shunga mos qisqaradi.</li>}
           {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
           {body.cost && !body.mock_id && (
             <li className="costline"><Check size={14} /> {body.cost.free ? 'Bu urinish — bepul sinov (hamyondan pul yechilmaydi).'
@@ -145,7 +146,8 @@ export default function ExamRunner({ attempt, onFinish }) {
     };
     const onVis = () => { if (document.visibilityState === 'hidden') leave('tab'); };
     const onBlur = () => { blurAt = Date.now(); };
-    const onFocus = () => { if (blurAt && Date.now() - blurAt > 1500) leave('blur'); blurAt = 0; };
+    const onFocus = () => { if (blurAt && Date.now() - blurAt > 1500 && lastLeave < blurAt - 1500) leave('blur');   // shu chiqish «tab» sifatida sanalgan bo‘lsa, takrorlanmaydi
+      blurAt = 0; };
     const onFs = () => {
       const fs = !!document.fullscreenElement;
       setFullscreen((was) => { if (was && !fs) leave('fullscreen'); return fs; });

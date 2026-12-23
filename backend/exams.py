@@ -23,20 +23,21 @@ import spets
 
 MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
-# Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani)
+# Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani), 2026/2027 fanlar majmuasi bo‘yicha
 DIRECTIONS = [
-    ("Tibbiyot, stomatologiya, farmatsevtika", "Biologiya", "Kimyo"),
-    ("Biologiya, ekologiya, qishloq xo‘jaligi", "Biologiya", "Kimyo"),
-    ("Kimyo, kimyoviy texnologiya, oziq-ovqat", "Kimyo", "Biologiya"),
-    ("Muhandislik, IT, arxitektura, qurilish", "Matematika", "Fizika"),
-    ("Fizika, energetika, elektronika", "Fizika", "Matematika"),
+    ("Tibbiyot, stomatologiya, pediatriya", "Biologiya", "Kimyo"),
+    ("Biologiya, qishloq xo‘jaligi", "Biologiya", "Kimyo"),
+    ("Farmatsiya, ekologiya, oziq-ovqat", "Kimyo", "Biologiya"),
+    ("Kimyo, kimyo muhandisligi", "Kimyo", "Matematika"),
+    ("Muhandislik, IT, matematika, energetika", "Matematika", "Fizika"),
+    ("Fizika, texnologik ta’lim", "Fizika", "Matematika"),
     ("Iqtisodiyot, moliya, bank ishi", "Matematika", "Ingliz tili"),
-    ("Matematika, amaliy matematika", "Matematika", "Ingliz tili"),
     ("Xorijiy til va adabiyoti, tarjimonlik", "Ingliz tili", "Ona tili"),
-    ("O‘zbek filologiyasi, jurnalistika", "Ona tili", "Ingliz tili"),
-    ("Huquqshunoslik, xalqaro munosabatlar", "Tarix", "Ingliz tili"),
-    ("Tarix, ijtimoiy fanlar", "Tarix", "Ona tili"),
-    ("Boshlang‘ich ta’lim, pedagogika", "Ona tili", "Matematika"),
+    ("O‘zbek tili va adabiyoti", "Ona tili", "Ingliz tili"),
+    ("Xalqaro munosabatlar, siyosatshunoslik", "Tarix", "Ingliz tili"),
+    ("Pedagogika, milliy g‘oya va huquq ta’limi", "Tarix", "Ona tili"),
+    ("Psixologiya, maktabgacha ta’lim", "Biologiya", "Ona tili"),
+    ("Boshlang‘ich ta’lim", "Ona tili", "Matematika"),
 ]
 DTM_PAIRS = list(dict.fromkeys((a, b) for _, a, b in DIRECTIONS))  # eski kod bilan moslik uchun
 MIN_SPEC_QUESTIONS = 10

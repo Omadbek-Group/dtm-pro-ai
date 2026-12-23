@@ -18,6 +18,7 @@ import urllib.parse
 import urllib.request
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -31,6 +32,7 @@ import exams
 import importer
 import rasch
 import lessons
+import otish
 import security
 import speaking
 import spets
@@ -163,6 +165,9 @@ CREATE TABLE IF NOT EXISTS attempt_events(
     created_at TEXT);
 CREATE INDEX IF NOT EXISTS idx_attempt_events ON attempt_events(attempt_id);
 CREATE INDEX IF NOT EXISTS idx_login_log ON login_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_mock ON attempts(mock_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_done ON attempts(status, submitted_at);
 CREATE INDEX IF NOT EXISTS idx_audit_log ON audit_log(created_at);
 CREATE TABLE IF NOT EXISTS plans(
     id INTEGER PRIMARY KEY, name TEXT NOT NULL, price INTEGER NOT NULL, period TEXT,
@@ -378,6 +383,7 @@ MIGRATIONS = [
     ("centers", "pay_holder", "TEXT DEFAULT ''"),
     ("centers", "pay_note", "TEXT DEFAULT ''"),
     ("attempts", "draft", "TEXT"),                      # yozma ish qoralamasi (avtomatik saqlash)
+    ("attempts", "certs", "TEXT"),                      # DTM: o‘quvchi ko‘rsatgan sertifikatlar {fan: {level, percent, use}}
     ("tokens", "expires_at", "TEXT"),                   # sessiya muddati (sirpanuvchi)
 ]
 TOKEN_DAYS = int(os.environ.get("TOKEN_DAYS", "30"))
@@ -632,6 +638,7 @@ def init_db() -> None:
         c.execute("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (ts(now()),))
         c.execute("DELETE FROM login_log WHERE created_at < ?", (ts(now() - timedelta(days=90)),))
     migrate_autoincrement()
+    scrub_old_backups()
 
 
 # ───────────────────────────── Zaxira nusxa (backup) ─────────────────────────────
@@ -655,7 +662,8 @@ def backup_db(tag: str = "manual") -> str:
     finally:
         dst.close()
         src.close()
-    files = sorted(f for f in os.listdir(backup_dir()) if f.startswith("dtm_") and f.endswith(".db"))
+    # har tur alohida saqlanadi: qayta ishga tushishlar kunlik nusxalarni siqib chiqarmasin
+    files = sorted(f for f in os.listdir(backup_dir()) if f.startswith("dtm_") and f.endswith(name[19:]))
     for old in files[:-BACKUP_KEEP]:
         try:
             os.remove(os.path.join(backup_dir(), old))
@@ -664,14 +672,43 @@ def backup_db(tag: str = "manual") -> str:
     return path
 
 
+def daily_backup() -> None:
+    """Bugungi nusxa hali yo‘q bo‘lsa oladi (server kun bo‘yi necha marta qayta ishga tushsa ham)."""
+    today = f"dtm_{now().strftime('%Y%m%d')}_"
+    if not any(f.startswith(today) and f.endswith("_daily.db") for f in os.listdir(backup_dir())):
+        backup_db("daily")
+
+
+def scrub_old_backups() -> None:
+    """Xavfsizlik yangilanishidan oldingi nusxalarda kirish kalitlari va berilgan parollar ochiq yozilgan.
+    Nusxaning o‘zi qoladi, faqat shu ikkitasi tozalanadi (undan tiklansa, hamma qayta kiradi)."""
+    for f in os.listdir(backup_dir()):
+        if not f.endswith(".db"):
+            continue
+        b = sqlite3.connect(os.path.join(backup_dir(), f), timeout=30)
+        try:
+            if b.execute("SELECT 1 FROM meta WHERE key='security_v1'").fetchone():
+                continue
+            b.execute("DELETE FROM tokens")
+            if "issued_password" in {r[1] for r in b.execute("PRAGMA table_info(users)")}:
+                b.execute("UPDATE users SET issued_password='1' WHERE IFNULL(issued_password,'')<>''")
+            b.execute("INSERT INTO meta(key,value) VALUES('security_v1', ?)", (ts(now()),))
+            b.commit()
+            b.execute("VACUUM")                # o‘chirilgan qatorlar fayl ichida ham qolmasin
+        except sqlite3.Error as e:
+            print("Eski nusxa tozalanmadi:", f, e)
+        finally:
+            b.close()
+
+
 def _daily_backup_loop():
     import time as _t
     while True:
-        _t.sleep(24 * 3600)
         try:
-            backup_db("daily")
+            daily_backup()
         except Exception as e:
             print("Kunlik zaxira nusxa olinmadi:", e)
+        _t.sleep(3600)
 
 
 def public_url() -> str:
@@ -895,8 +932,11 @@ def health():
 def login(x: Login, request: Request):
     uname, ip = norm_login(x.username), client_ip(request)
     key = f"{ip}|{uname}"
-    wait = LOGIN_FAIL_USER.blocked(key) or LOGIN_FAIL_NAME.blocked(uname) or LOGIN_FAIL_IP.blocked(ip)
     with db() as c:
+        # shu manzildan oldin kirgan bo‘lsa, begonalarning xato urinishlari hisob egasini to‘xtatmaydi
+        known = c.execute("SELECT 1 FROM login_log WHERE username=? AND ip=? AND ok=1 LIMIT 1", (uname[:64], ip)).fetchone()
+        wait = (LOGIN_FAIL_USER.blocked(key) or (0 if known else LOGIN_FAIL_NAME.blocked(uname))
+                or LOGIN_FAIL_IP.blocked(ip))
         if wait:
             c.execute("INSERT INTO login_log(username,ip,ok,reason,created_at) VALUES(?,?,0,'limit',?)",
                       (uname[:64], ip, ts(now())))
@@ -1472,6 +1512,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     perm = variant.get("perm", {})
     base["variant_code"] = variant.get("code")
     base["leaves"] = a["leaves"] or 0
+    base["certs"] = json.loads(a["certs"] or "{}")
     if a["status"] == "in_progress":
         base["blocks"] = load_questions(c, json.loads(a["blocks"]), perm=perm)
         base["passages"] = load_passages(c, base["blocks"], full=False)
@@ -1531,12 +1572,26 @@ def rasch_info(a) -> Optional[dict]:
             "method": method, "note": note, "diff_ball": a["diff_ball"]}
 
 
+class CertIn(BaseModel):
+    level: str = Field(default="", max_length=3)
+    percent: Optional[float] = Field(default=None, ge=0, le=100)
+    use: bool = True
+
+
+def certs_for(certs: dict, pair: str) -> dict:
+    try:
+        return otish.clean_certs({k: v.model_dump() for k, v in certs.items()}, pair)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
 class StartIn(BaseModel):
     kind: Optional[Literal["dtm", "cefr", "subject", "ielts"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
     part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
+    certs: dict[str, CertIn] = Field(default={}, max_length=5)      # amaliy to‘liq DTM: bu fanlardan savol berilmaydi
 
 
 @app.post("/api/attempts/start")
@@ -1595,6 +1650,13 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
                 blocks = exams.build_blocks(c, kind, pair, subject, source, part)
         except ValueError as e:
             raise HTTPException(400, str(e))
+        certs, duration = {}, exams.duration_for(kind, blocks, part)
+        if keep_pair and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
+            certs, total = certs_for(x.certs, pair), sum(len(b["question_ids"]) for b in blocks)
+            blocks = otish.without_certified(blocks, pair, certs)
+            if not blocks:
+                raise HTTPException(400, "Barcha fanlardan sertifikatingiz bor, test topshirish shart emas")
+            duration = round(duration * sum(len(b["question_ids"]) for b in blocks) / total)
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
         tasks = new_writing_tasks(kind, subject) if part in ("full", "writing") else []
@@ -1610,15 +1672,15 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
                 else:
                     paid = price
         start = now()
-        deadline = start + timedelta(minutes=exams.duration_for(kind, blocks, part))
+        deadline = start + timedelta(minutes=duration)
         cur = c.execute(
             """INSERT INTO attempts(user_id,kind,pair,subject,mock_id,title,blocks,started_at,deadline,writing_prompt,
-               variant,writing_tasks,part,paid,free_trial) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+               variant,writing_tasks,part,paid,free_trial,certs) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (u["id"], kind, pair if keep_pair else None, subject if keep_subject else None, mock_id,
              title or exams.title_for(kind, pair, subject, part), json.dumps(blocks), ts(start), ts(deadline),
              tasks[0]["prompt"] if tasks else None,
              json.dumps(exams.make_variant(c, blocks)), json.dumps(tasks, ensure_ascii=False) if tasks else None,
-             part, paid, free),
+             part, paid, free, json.dumps(certs, ensure_ascii=False) if certs else None),
         )
         new_title = title or exams.title_for(kind, pair, subject, part)
         if paid:
@@ -1673,6 +1735,23 @@ def get_attempt(attempt_id: int, u: dict = Depends(current_user)):
     with db() as c:
         finalize_expired(c)
         return attempt_payload(c, own_attempt(c, attempt_id, u), u)
+
+
+class AdmissionIn(BaseModel):
+    certs: Optional[dict[str, CertIn]] = Field(default=None, max_length=5)     # None — imtihon boshida ko‘rsatilganlari
+
+
+@app.post("/api/attempts/{attempt_id}/admission")
+def admission(attempt_id: int, x: AdmissionIn, u: dict = Depends(current_user)):
+    """To‘liq DTM natijasi + sertifikatlar = kirish balli va o‘tgan qabuldagi o‘tish ballari. Hech narsa saqlanmaydi."""
+    with db() as c:
+        a = own_attempt(c, attempt_id, u)
+        if a["kind"] != "dtm" or not a["pair"] or a["status"] != "submitted":
+            raise HTTPException(400, "Kirish balli faqat topshirilgan to‘liq DTM uchun hisoblanadi")
+        if not results_visible(c, a, u)[0]:
+            raise HTTPException(403, "Natija hali e’lon qilinmagan")
+    certs = json.loads(a["certs"] or "{}") if x.certs is None else certs_for(x.certs, a["pair"])
+    return otish.report(a["pair"], json.loads(a["breakdown"] or "[]"), certs)
 
 
 class AnswersIn(BaseModel):
@@ -1760,7 +1839,9 @@ def submit_attempt(attempt_id: int, x: SubmitIn, u: dict = Depends(student_only)
 
 def student_subjects(a) -> list[str]:
     """Natija o‘quvchining qaysi fanlariga tegishli."""
-    return [exams.CEFR_SUBJECT] if a["kind"] in ("ielts", "cefr") else sorted(attempt_subjects(a))
+    if a["kind"] in ("ielts", "cefr"):
+        return [exams.CEFR_SUBJECT]
+    return sorted(attempt_subjects(a) | set((a["pair"] or "").split("|")) - {""})    # sertifikatli fan blokda yo‘q
 
 
 def attempt_row(c, a, viewer) -> dict:
@@ -2116,11 +2197,12 @@ def scope_sql(u: dict, alias: str = "a") -> tuple[str, list]:
     return f" AND {alias}.blocks LIKE ?" + cs, [subject_like(u["subject"])] + ca
 
 
-def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str], sort: str = "date"):
+def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: Optional[str], sort: str = "date",
+                   limit: int = -1, offset: int = 0):
     sc, args = scope_sql(u)
-    sql = """SELECT a.*, u.name AS student_name, u.username, u.group_name,
-                    (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name FROM attempts a
-             JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc
+    # avval faqat raqamlar saralanadi: savol va javoblar matni og‘ir, u faqat kerakli sahifa uchun o‘qiladi
+    sql = """SELECT a.id, RANK() OVER (ORDER BY a.percent DESC, a.score DESC) AS place
+             FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.status='submitted'""" + sc
     if kind:
         sql += " AND a.kind=?"
         args.append(kind)
@@ -2130,8 +2212,11 @@ def _results_query(c, u: dict, kind: Optional[str], mock_id: Optional[int], q: O
     if q:
         sql += " AND (u.name LIKE ? OR u.username LIKE ? OR u.group_name LIKE ?)"
         args += [f"%{q}%"] * 3
-    order = " ORDER BY a.percent DESC, a.score DESC, a.submitted_at" if sort == "rank" else " ORDER BY a.submitted_at DESC"
-    return c.execute(sql + order, args).fetchall()
+    order = " ORDER BY a.percent DESC, a.score DESC, a.submitted_at, a.id" if sort == "rank" else " ORDER BY a.submitted_at DESC, a.id DESC"
+    return c.execute(f"""SELECT a.*, p.place, u.name AS student_name, u.username, u.group_name,
+                                (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name
+                         FROM ({sql}{order} LIMIT ? OFFSET ?) p JOIN attempts a ON a.id=p.id
+                         JOIN users u ON u.id=a.user_id{order}""", args + [limit, offset]).fetchall()
 
 
 def _minutes(a) -> Optional[int]:
@@ -2143,12 +2228,14 @@ def _minutes(a) -> Optional[int]:
 
 @app.get("/api/teacher/results")
 def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q: Optional[str] = None,
-                    sort: str = "date", u: dict = Depends(teacher_only)):
+                    sort: str = "date", limit: int = Query(default=-1, ge=-1, le=1000), offset: int = Query(default=0, ge=0),
+                    u: dict = Depends(teacher_only)):
     with db() as c:
-        finalize_expired(c)
-        refresh_rasch(c)
+        if not offset:
+            finalize_expired(c)
+            refresh_rasch(c)
         out = []
-        for a in _results_query(c, u, kind, mock_id, q, sort):
+        for a in _results_query(c, u, kind, mock_id, q, sort, limit, offset):
             mine = next((b for b in json.loads(a["breakdown"] or "[]") if b["subject"] == u["subject"]), None)
             out.append({
                 "id": a["id"], "student_name": a["student_name"], "username": a["username"],
@@ -2159,11 +2246,8 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
                 "writing_id": a["writing_id"], "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
                 "leaves": a["leaves"] or 0,
                 "rasch_method": a["rasch_method"], "diff_ball": a["diff_ball"], "variant_code": json.loads(a["variant"] or "{}").get("code"),
-                "my_block": mine,
+                "my_block": mine, **({"rank": a["place"]} if sort == "rank" else {}),
             })
-        if sort == "rank":
-            for r, k in zip(out, _ranks([(r["percent"], r["score"]) for r in out])):
-                r["rank"] = k
         return out
 
 
@@ -2232,6 +2316,8 @@ def _xlsx(title: str, rows: list[list]) -> bytes:
         ws.append(r)
     for row in ws.iter_rows(min_row=4, max_row=ws.max_row):
         for cell in row:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"          # «=» bilan boshlangan ism formula bo‘lib ishlamasin
             cell.border = Border(top=thin, bottom=thin, left=thin, right=thin)
             if cell.row > 4:
                 cell.alignment = Alignment(vertical="top", wrap_text=cell.column == 10)
@@ -2338,7 +2424,8 @@ def teacher_results_csv(kind: Optional[str] = None, mock_id: Optional[int] = Non
         for a in rows:
             blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']} ({b['score']} b)"
                                for b in json.loads(a["breakdown"] or "[]"))
-            w.writerow([a["id"], a["student_name"], a["username"], a["group_name"], a["title"], a["score"],
+            name, group = ("'" + s if s[:1] in ("=", "+", "-", "@") else s for s in (a["student_name"], a["group_name"] or ""))
+            w.writerow([a["id"], name, a["username"], group, a["title"], a["score"],
                         a["max_score"], a["percent"], a["level"], a["correct"], a["total"], blocks,
                         a["rasch_ball"], a["rasch_grade"], json.loads(a["variant"] or "{}").get("code"),
                         _minutes(a), (a["submitted_at"] or "").replace("T", " ")])
@@ -2600,11 +2687,12 @@ def media_dir() -> str:
     return d
 
 
-def save_media(blob: bytes, ext: str) -> Optional[str]:
-    """Savol rasmini saqlaydi (nomi — mazmun xeshi, takrorlar bir marta saqlanadi)."""
+def save_media(blob: bytes, ext: str, private: bool = False) -> Optional[str]:
+    """Faylni saqlaydi (nomi — mazmun xeshi, takrorlar bir marta saqlanadi). private — o‘quvchi yuklagan rasm:
+    nomi boshqacha, shuning uchun savolning ochiq rasmini yozma ishga yuklab yopib qo‘yib bo‘lmaydi."""
     if ext not in ("png", "jpg", "gif", "webp") + AUDIO_EXT or not blob:
         return None
-    name = hashlib.sha1(blob).hexdigest()[:20] + "." + ext
+    name = hashlib.sha1((b"yopiq:" if private else b"") + blob).hexdigest()[:20] + "." + ext
     path = os.path.join(media_dir(), name)
     if not os.path.exists(path):
         with open(path, "wb") as f:
@@ -2875,6 +2963,7 @@ def set_section_prices(x: SectionPricesIn, u: dict = Depends(dev_only)):
     with db() as c:
         c.execute("INSERT INTO meta(key,value) VALUES('section_prices',?) "
                   "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(clean),))
+        audit(c, u, "price.sections", "", json.dumps(clean))
         return {"section_prices": section_prices(c), "message": "Bo‘lim narxlari saqlandi"}
 
 
@@ -2886,6 +2975,7 @@ def update_plan(plan_id: int, x: PlanIn, u: dict = Depends(dev_only)):
                          int(x.highlight), plan_id))
         if not cur.rowcount:
             raise HTTPException(404, "Tarif topilmadi")
+        audit(c, u, "price.plan", plan_id, f"{x.name}: {x.price} so‘m")
         return plan_rows(c)
 
 
@@ -2921,7 +3011,7 @@ def read_writing_files(files: list[FileIn]) -> tuple[str, list[str]]:
             conv = importer.to_web_image(raw, "jpg" if ext == "jpeg" else ext)
             if not conv or len(conv[0]) > 6 * 1024 * 1024:
                 raise HTTPException(422, f"«{f.filename}» rasmini o‘qib bo‘lmadi (6 MB gacha PNG/JPG)")
-            images.append(save_media(*conv))
+            images.append(save_media(*conv, private=True))
         else:
             try:
                 t = importer.extract_text(f.filename, raw)
@@ -3565,6 +3655,18 @@ def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only))
     return {"ok": True, "message": "O‘qituvchi markazi yangilandi"}
 
 
+@app.put("/api/admin/students/{sid}/center")
+def set_student_center(sid: int, x: CenterAssignIn, u: dict = Depends(dev_only)):
+    with db() as c:
+        r = c.execute("SELECT name FROM centers WHERE id=?", (x.center_id,)).fetchone()
+        if not r:
+            raise HTTPException(404, "O‘quv markazi topilmadi")
+        if not c.execute("UPDATE users SET center_id=?, teacher_id=NULL WHERE id=? AND role='student'", (x.center_id, sid)).rowcount:
+            raise HTTPException(404, "O‘quvchi topilmadi")
+        audit(c, u, "student.center", sid, r["name"])
+    return {"ok": True, "message": f"O‘quvchi «{r['name']}» markaziga o‘tkazildi"}
+
+
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
 BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili"}
 
@@ -3701,7 +3803,7 @@ def delete_center(cid: int, u: dict = Depends(dev_only)):
         for tid in staff:
             c.execute("UPDATE users SET teacher_id=NULL WHERE teacher_id=?", (tid,))
             c.execute("DELETE FROM users WHERE id=?", (tid,))
-        c.execute("UPDATE mocks SET center_id=NULL WHERE center_id=?", (cid,))
+        # mocklar markaz raqami bilan qoladi: raqam bo‘shatilsa, yopiq mock hammaga ochilib ketardi
         c.execute("DELETE FROM centers WHERE id=?", (cid,))
         audit(c, u, "center.delete", cid, f"staff={len(staff)}")
     return {"ok": True}
@@ -3734,6 +3836,11 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bunday fan yo‘q")
         if not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
+        # imtihon topshirgan yoki mockka yozilgan o‘quvchi boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi
+        if u.get("center_id") and x.center_id != u["center_id"] and c.execute(
+                "SELECT 1 FROM attempts WHERE user_id=? UNION ALL SELECT 1 FROM registrations WHERE user_id=? LIMIT 1",
+                (u["id"], u["id"])).fetchone():
+            raise HTTPException(409, "Imtihon topshirganingizdan keyin markazni o‘zingiz almashtira olmaysiz. Sayt administratoriga yozing")
         if x.teacher_id:
             t = c.execute("SELECT * FROM users WHERE id=? AND role='teacher'", (x.teacher_id,)).fetchone()
             if not t or (t["subject"] or "") != x.subject:
@@ -3885,11 +3992,15 @@ async def telegram_webhook(request: Request):
     if not telegram.enabled() or not hmac.compare_digest(
             request.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), telegram.webhook_secret()):
         raise HTTPException(403, "Ruxsat yo‘q")
-    upd = await request.json()
+    await run_in_threadpool(telegram_update, await request.json())      # Telegram sekin bo‘lsa ham sayt kutib qolmasin
+    return {"ok": True}
+
+
+def telegram_update(upd: dict) -> None:
     msg = upd.get("message") or {}
     frm, text = msg.get("from") or {}, (msg.get("text") or "").strip()
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
-        return {"ok": True}
+        return
     code = text[7:].strip() if text.startswith("/start ") else ""
     with db() as c:
         row = c.execute("SELECT id, name FROM users WHERE tg_code=? AND role='student'", (code,)).fetchone() if code else None
@@ -3905,7 +4016,6 @@ async def telegram_webhook(request: Request):
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.",
                       telegram.app_menu(public_url()))
-    return {"ok": True}
 
 
 class ChannelIn(BaseModel):
@@ -4051,7 +4161,7 @@ def request_topup(x: TopupIn, u: dict = Depends(student_only)):
     with db() as c:
         if c.execute("SELECT COUNT(*) FROM topups WHERE user_id=? AND status='pending'", (u["id"],)).fetchone()[0] >= 3:
             raise HTTPException(429, "Sizda 3 ta tekshirilmagan to‘lov bor. Administrator tasdiqlashini kuting")
-        name = save_media(*conv)
+        name = save_media(*conv, private=True)
         cur = c.execute("INSERT INTO topups(user_id,amount,receipt,note,created_at) VALUES(?,?,?,?,?)",
                         (u["id"], x.amount, name, x.note.strip(), ts(now())))
         r = c.execute("SELECT * FROM topups WHERE id=?", (cur.lastrowid,)).fetchone()
