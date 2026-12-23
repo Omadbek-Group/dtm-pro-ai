@@ -147,9 +147,10 @@ def profile_of(kind: str, block: dict) -> str | None:
     return None
 
 
-DTM_PARTS = ("full", "majburiy", "fan")
-DTM_PART_LABEL = {"full": "To‘liq DTM", "majburiy": "Majburiy fanlar", "fan": "Bitta fan"}
-DTM_PART_DURATION = {"majburiy": 60, "fan": 60}
+DTM_PARTS = ("full", "majburiy", "fan", "ikki")
+DTM_PAIR_PARTS = ("full", "ikki")      # fan juftligi bilan topshiriladiganlar
+DTM_PART_LABEL = {"full": "To‘liq DTM", "majburiy": "Majburiy fanlar", "fan": "Bitta fan", "ikki": "Ikki fan"}
+DTM_PART_DURATION = {"majburiy": 60, "fan": 60, "ikki": 120}
 DTM_SINGLE = (30, 3.1)          # bitta fan testi: 30 savol, 1-mutaxassislik bahosi bilan
 
 
@@ -241,6 +242,8 @@ def formats(c: sqlite3.Connection) -> dict:
                  "duration": DTM_PART_DURATION["majburiy"], "max_score": 33},
                 {"value": "fan", "label": "Bitta fan", "questions": DTM_SINGLE[0],
                  "duration": DTM_PART_DURATION["fan"], "max_score": round(DTM_SINGLE[0] * DTM_SINGLE[1], 1)},
+                {"value": "ikki", "label": "Ikki fan", "questions": sum(n for n, _ in SPEC_BLOCKS),
+                 "duration": DTM_PART_DURATION["ikki"], "max_score": round(sum(n * w for n, w in SPEC_BLOCKS), 1)},
             ],
             "single_subjects": [{"value": s, "label": label(s)} for s, n in sorted(dtm_counts.items())
                                 if n >= MIN_SPEC_QUESTIONS and s != CEFR_SUBJECT] +
@@ -383,7 +386,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         if not valid_pair(c, s1, s2):
             raise ValueError("Bu fan juftligi uchun savollar yetarli emas (har fanda kamida 10 ta kerak)")
         blocks = []
-        for subj, n, w in MANDATORY:
+        for subj, n, w in MANDATORY if part == "full" else ():
             blocks.append({"name": label(subj), "subject": subj, "weight": w,
                            "question_ids": _sample(c, subj, n, used, source, "dtm", "majburiy")})
         for (n, w), subj, title in zip(SPEC_BLOCKS, (s1, s2), ("1-mutaxassislik", "2-mutaxassislik")):
@@ -458,6 +461,8 @@ def title_for(kind: str, pair: str | None, subject: str | None, part: str = "ful
         return "DTM · Majburiy fanlar"
     if kind == "dtm" and part == "fan" and subject:
         return f"DTM · {label(subject)}"
+    if kind == "dtm" and part == "ikki" and pair:
+        return "DTM · " + " + ".join(label(s) for s in pair.split("|", 1))
     base = _title(kind, pair, subject)
     return base + (f" · {PART_LABEL[part]}" if kind in ("ielts", "cefr") and part in PART_LABEL and part != "full" else "")
 

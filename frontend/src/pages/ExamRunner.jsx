@@ -34,6 +34,7 @@ const PART_RULES = {
   dtm: {
     majburiy: ['Faqat majburiy fanlar: Ona tili, Matematika, O‘zbekiston tarixi — 10 tadan, har biri 1,1 ball (maksimal 33 ball).', 'Vaqt — 60 daqiqa.'],
     fan: ['Bitta fan: DTM uslubidagi 30 ta test, har biri 3,1 ball (maksimal 93 ball).', 'Vaqt — 60 daqiqa.'],
+    ikki: ['Ikkita fan, majburiy fanlarsiz: 1-fan 30 ta savol, har biri 3,1 ball; 2-fan 30 ta savol, har biri 2,1 ball (maksimal 156 ball).', 'Vaqt — 2 soat.'],
   },
   ielts: {
     listening: ['Faqat Listening: 4 qism, ~30 daqiqa. Audioni faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim.'],

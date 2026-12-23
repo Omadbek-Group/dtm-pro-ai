@@ -54,7 +54,7 @@ def test_dtm_modes(client, S):
     bad = client.post("/api/attempts/start", json={"kind": "dtm", "part": "fan", "subject": "Astronomiya"}, headers=S)
     assert bad.status_code == 400
     fm = client.get("/api/formats", headers=S).json()["dtm"]
-    assert [p["value"] for p in fm["parts"]] == ["full", "majburiy", "fan"]
+    assert [p["value"] for p in fm["parts"]] == ["full", "majburiy", "fan", "ikki"]
     assert any(x["value"] == "Fizika" for x in fm["single_subjects"])
 
 

@@ -18,6 +18,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
   | 1-mutaxassislik fani (masalan, Kimyo) | 30 | × 3,1 |
   | 2-mutaxassislik fani (masalan, Biologiya) | 30 | × 2,1 |
 
+- **Ikki fan testi** — ikkala mutaxassislik fanidan 60 savol, 2 soat, 156 ball, majburiy fanlarsiz.
 - **Sertifikat va kirish balli** — to‘liq DTM oldidan o‘quvchi sertifikatini tanlaydi: o‘sha fandan savol berilmaydi, balli 578-son qaror bo‘yicha qo‘shiladi. Natijada umumiy ball va u qaysi universitet yo‘nalishlariga yetishi ko‘rinadi (`backend/otish.py`). Sertifikat haqiqiyligi tekshirilmaydi.
 - **Do‘stni bellashuvga chorlash** — do‘st aynan o‘sha savollarni ishlaydi, natijalar yonma-yon chiqadi (`backend/duel.py`).
 - **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.

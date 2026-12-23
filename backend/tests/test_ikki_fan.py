@@ -84,3 +84,29 @@ def test_moving_teacher_or_student_unlinks_second_teacher(client, main, T):
     pick()
     client.put(f"/api/admin/students/{u['id']}/center", json={"center_id": b}, headers=T)
     assert second() is None
+
+
+def test_two_subject_exam_has_no_mandatory_block(client, main, T):
+    h, _ = fresh(client, "Oltmish_1")
+    choose(client, h, subject2="Biologiya")
+    body = {"kind": "dtm", "part": "ikki", "pair": "Kimyo|Biologiya"}
+    start = lambda **kw: client.post("/api/attempts/start", json={**body, **kw}, headers=h)
+    a = start(certs={"Kimyo": {"level": "A+"}}).json()                     # sertifikat bu testni qisqartirmaydi
+    assert [(b["subject"], b["weight"], len(b["questions"])) for b in a["blocks"]] == [("Kimyo", 3.1, 30), ("Biologiya", 2.1, 30)]
+    assert a["pair"] == "Kimyo|Biologiya" and a["title"] == "DTM · Kimyo + Biologiya"
+    minutes = (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() / 60
+    assert minutes == 120
+    assert start().json()["id"] == a["id"]                                                   # davom etadi
+    full = start(part="full").json()
+    assert full["id"] != a["id"] and len(full["blocks"]) == 5                                # to‘liq DTM bilan adashmaydi
+    for bad in (None, "Kimyo", "Kimyo|Kimyo", "Kimyo|Astrologiya"):
+        assert start(pair=bad).status_code == 400
+    r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=h)
+    assert r.status_code == 200 and r.json()["max_score"] == 156
+    # majburiy blok yo‘q: kirish balli bu testdan hisoblanmaydi
+    assert client.post(f"/api/attempts/{a['id']}/admission", json={}, headers=h).status_code == 400
+    # shunday mock ham yaratiladi va faqat shu ikki fanga tegishli
+    m = {"title": "Ikki fan mock", "starts_at": "2030-01-01T09:00", "ends_at": "2030-01-01T12:00", "results_at": "2030-01-01T13:00", "price": 0}
+    made = client.post("/api/teacher/mocks", json={**body, **m}, headers=T).json()
+    assert (made["pair"], made["part_label"], made["duration"], made["subjects"]) == ("Kimyo|Biologiya", "Ikki fan", 120, ["Kimyo", "Biologiya"])
+    assert client.post("/api/teacher/mocks", json={**body, **m, "pair": "Kimyo"}, headers=T).status_code == 422

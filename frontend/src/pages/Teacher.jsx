@@ -158,7 +158,7 @@ const toLocal = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)']];
+const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)'], ['ikki', 'Ikki fan (60 savol)']];
 
 /* mock berilsa — tahrirlash: turi va fani o‘zgarmaydi */
 function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources, user }) {
@@ -198,7 +198,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
         {f.kind === 'dtm' && <label>DTM turi<select value={f.part} onChange={(e) => setF({ ...f, part: e.target.value })}>
           {DTM_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select></label>}
-        {f.kind === 'dtm' && f.part === 'full' && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
+        {f.kind === 'dtm' && ['full', 'ikki'].includes(f.part) && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
         {f.kind === 'dtm' && f.part === 'fan' && <label>Fan<select value={f.dtmSubject || dtmSubjects[0]?.value || ''} onChange={(e) => setF({ ...f, dtmSubject: e.target.value })}>
           {dtmSubjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
         </select></label>}

@@ -332,6 +332,18 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <div className="info slim wide2" key={s}><div><b>{subjLabel(s)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
         ); })}
 
+        {subjs[1] && subjs.every((s) => f.dtm.single_subjects.some((x) => x.value === s)) && (
+          <div className="examcard">
+            <div className="featureicon purple"><ClipboardList /></div>
+            <div className="ecbody">
+              <h3>{subjs.map(subjLabel).join(' + ')}</h3>
+              <p>{size(part('ikki'))}</p>
+              <p className="muted small">Majburiy fanlarsiz. {subjLabel(subjs[0])} 3,1 balldan, {subjLabel(subjs[1])} 2,1 balldan.</p>
+            </div>
+            {start('ikki', { kind: 'dtm', part: 'ikki', pair: subjs.join('|') })}
+          </div>
+        )}
+
         {pair && (
           <div className="examcard">
             <div className="featureicon purple"><ClipboardList /></div>

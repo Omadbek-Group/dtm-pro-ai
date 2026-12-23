@@ -1185,7 +1185,8 @@ def mock_subjects(m: dict) -> list:
         return [m.get("subject") or ""]
     if m["kind"] == "dtm" and m.get("part") == "majburiy":
         return [s for s, _, _ in exams.MANDATORY]
-    return [s for s, _, _ in exams.MANDATORY] + [x for x in (m.get("pair") or "").split("|") if x]
+    pair = [x for x in (m.get("pair") or "").split("|") if x]
+    return pair if m.get("part") == "ikki" else [s for s, _, _ in exams.MANDATORY] + pair
 
 
 @app.get("/api/public/overview")
@@ -1667,7 +1668,7 @@ class StartIn(BaseModel):
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
-    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
+    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan", "ikki"] = "full"
     certs: dict[str, CertIn] = Field(default={}, max_length=5)      # amaliy to‘liq DTM: bu fanlardan savol berilmaydi
     duel: Optional[str] = Field(default=None, max_length=40)     # do‘st havolasi: qolgan maydonlar o‘shandan olinadi
 
@@ -1718,7 +1719,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bo‘limni tanlang")
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
-        keep_pair = kind == "dtm" and part == "full"
+        keep_pair = kind == "dtm" and part in exams.DTM_PAIR_PARTS
         keep_subject = kind in ("subject", "ielts") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
@@ -1741,7 +1742,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         certs, duration = {}, exams.duration_for(kind, blocks, part)
         if rival:      # chorlagan odam sertifikat bilan qisqargan test ishlagan bo‘lsa, do‘stiga ham o‘shancha vaqt
             duration = round((parse_ts(rival["deadline"]) - parse_ts(rival["started_at"])).total_seconds() / 60)
-        elif keep_pair and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
+        elif keep_pair and part == "full" and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
             certs, total = certs_for(x.certs, pair), sum(len(b["question_ids"]) for b in blocks)
             blocks = otish.without_certified(blocks, pair, certs)
             if not blocks:
@@ -1827,7 +1828,7 @@ def admission(attempt_id: int, x: AdmissionIn, u: dict = Depends(current_user)):
     """To‘liq DTM natijasi + sertifikatlar = kirish balli va o‘tgan qabuldagi o‘tish ballari. Hech narsa saqlanmaydi."""
     with db() as c:
         a = own_attempt(c, attempt_id, u)
-        if a["kind"] != "dtm" or not a["pair"] or a["status"] != "submitted":
+        if a["kind"] != "dtm" or not a["pair"] or a["part"] == "ikki" or a["status"] != "submitted":
             raise HTTPException(400, "Kirish balli faqat topshirilgan to‘liq DTM uchun hisoblanadi")
         if not results_visible(c, a, u)[0]:
             raise HTTPException(403, "Natija hali e’lon qilinmagan")
@@ -2080,7 +2081,7 @@ class MockIn(BaseModel):
     price: int = Field(default=0, ge=0, le=100_000_000)
     location: str = Field(default="Onlayn", max_length=120)
     source: str = Field(default="", max_length=120)
-    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan"] = "full"
+    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan", "ikki"] = "full"
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
@@ -2112,8 +2113,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
     with db() as c, exams.center_scope(center_of(u)):
         part = x.part if (x.kind in ("ielts", "cefr") and x.part in exams.PARTS) or \
             (x.kind == "dtm" and x.part in exams.DTM_PARTS) else "full"
-        if x.kind == "dtm" and part == "full" and (not x.pair or "|" not in x.pair
-                                                   or not exams.valid_pair(c, *x.pair.split("|", 1))):
+        if x.kind == "dtm" and part in exams.DTM_PAIR_PARTS and (not x.pair or "|" not in x.pair
+                                                                 or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
         if x.kind == "dtm" and part == "fan" and exams.subject_counts(c, "dtm").get(x.subject or "", 0) < exams.MIN_SPEC_QUESTIONS:
             raise HTTPException(422, "Bitta fan testi uchun fanni tanlang (bazada kamida 10 ta DTM savoli bo‘lishi kerak)")
@@ -2126,7 +2127,7 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         cur = c.execute(
             """INSERT INTO mocks(title,kind,pair,subject,starts_at,ends_at,results_at,price,location,source,created_at,center_id,part)
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" and part == "full" else None,
+            (x.title.strip(), x.kind, x.pair if x.kind == "dtm" and part in exams.DTM_PAIR_PARTS else None,
              x.subject if x.kind == "subject" or (x.kind == "dtm" and part == "fan")
              else ((x.subject if x.subject in exams.IELTS_MODULES else "academic") if x.kind == "ielts" else None),
              s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u), part),
