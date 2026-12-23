@@ -26,7 +26,7 @@ def test_new_bank_is_valid_unique_and_every_topic_is_in_the_program():
     assert len({(s, p) for s, _, p, *_ in every}) == len(every)
     for s, t, p, o, a, _ in every:
         assert len(o) == 4 == len(set(o)) and a in "ABCD", p
-        assert t in spets._KNOWN[s], (s, t)
+        assert t in spets._KNOWN[s] or t in ("Inversion", "Subjunctive"), (s, t)      # bu ikkisi dasturda yo‘q, arxivda
 
 
 def test_quotas_always_sum_to_n():
@@ -44,7 +44,8 @@ def test_exam_follows_official_distribution(client, main):
                 "Sonlar va amallar": 4, "Foiz, proporsiya va tenglama": 3, "Geometriya": 3}
             assert sections(c, b[0]["question_ids"], "majburiy", "Ona tili") == {
                 "Imlo va tinish belgilari": 4, "Leksikologiya va uslubiyat": 4, "Grammatika": 2}
-            assert sections(c, b[3]["question_ids"], "dtm", "Kimyo") == {"Umumiy kimyo": 15, "Anorganik kimyo": 9, "Organik kimyo": 6}
+            assert sections(c, b[3]["question_ids"], "dtm", "Kimyo") == {
+                    "Umumiy kimyo": 12, "Anorganik kimyo": 9, "Organik kimyo": 5, "Amaliy mashg‘ulot": 4}
         ids = exams.build_blocks(c, "subject", None, "Kimyo")[0]["question_ids"]
         assert sections(c, ids, "cert", "Kimyo")["Kimyoviy tahlil"] == 3
 
@@ -70,7 +71,7 @@ def test_origin_is_shown_only_after_submit(client, main, S, T):
     d = client.get("/api/teacher/questions?subject=Kimyo", headers=T).json()
     assert next(x for x in d["questions"] if x["id"] == q)["origin"] == "O‘quv markazi savoli"
     assert [p["title"] for p in d["programs"]] == ["DTM: mutaxassislik", "Milliy sertifikat"]
-    assert [s["percent"] for s in d["programs"][0]["sections"]] == [40, 25, 15, 20]      # manbadagi asl foizlar
+    assert [s["percent"] for s in d["programs"][0]["sections"]] == [40, 30, 17, 13]      # rasmiy tafsilot: 12, 9, 5, 4 savol
 
 
 def make(client, admin_headers, name, center_id, group):

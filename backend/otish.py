@@ -89,7 +89,7 @@ def report(pair: str, breakdown: list[dict], certs: dict) -> dict:
         b = done.get((s["subject"], s["weight"]))
         # bazada savol kam bo‘lib blok qisqargan bo‘lsa, ball to‘liq blokka moslanadi
         test = round(b["score"] / b["max"] * s["max"], 2) if b and b["max"] else None
-        parts.append({"name": exams.label(s["subject"]), "max": s["max"], "test": test, "cert": s["cert"],
+        parts.append({"name": exams.label(s["subject"], s["weight"] == exams.MANDATORY[0][2]), "max": s["max"], "test": test, "cert": s["cert"],
                       "score": s["cert"] if s["cert"] is not None else test or 0})
     return {"total": round(sum(p["score"] for p in parts), 1), "max": round(sum(p["max"] for p in parts), 1), "parts": parts,
             "missing": [p["name"] for p in parts if p["test"] is None and p["cert"] is None],

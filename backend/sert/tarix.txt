@@ -1,0 +1,123 @@
+@33 | Amir Temur
+Voqealarni yillari bilan moslang.
+% 1336-yil
+% 1370-yil
+% 1402-yil
+% 1405-yil
+% 1428-yil
+% 1449-yil
+? 33. Amir Temurning hokimiyat tepasiga kelishi => B
+? 34. Anqara jangi => C
+? 35. Mirzo Ulug‘bekning o‘ldirilishi => F
+
+@33 | Madaniyat tarixi
+Asarlarni mualliflari bilan moslang.
+% Ibn Sino
+% Abu Rayhon Beruniy
+% Zahiriddin Muhammad Bobur
+% Abulg‘ozi Bahodirxon
+% Mirxond
+% Nizomiddin Shomiy
+? 33. «Boburnoma» => C
+? 34. «Hindiston» => B
+? 35. «Shajarayi turk» => D
+
+@36 | Qadimgi davr
+Miloddan avvalgi V asrda yunonlar Ahamoniylar qo‘shiniga qarshi bir necha bor jang qildi.
+? a) Miloddan avvalgi 490-yilda yunonlar forslarni qaysi joyda yenggan? => Marafon|Marafonda|Marafon jangi
+? b) Miloddan avvalgi 480-yilda Fermopil dovonini himoya qilgan Sparta podshosi kim? => Leonid|podsho Leonid
+
+@36 | Qadimgi davr
+Miloddan avvalgi I asrda Rimda respublika o‘rnini imperiya egalladi.
+? a) Miloddan avvalgi 44-yilda senatda o‘ldirilgan sarkarda va diktator kim? => Sezar|Yuliy Sezar|Gay Yuliy Sezar
+? b) Rimning birinchi imperatori kim? => Oktavian Avgust|Avgust|Oktavian
+
+@37 | Qadimgi davr
+Miloddan avvalgi 329-yilda Aleksandr (Iskandar) qo‘shini O‘rta Osiyoga kirib keldi.
+? a) So‘g‘diyonada unga qarshi qo‘zg‘olonga kim boshchilik qilgan? => Spitamen
+? b) Aleksandr qaysi davlatning podshosi edi? => Makedoniya
+
+@37 | Qadimgi davr
+Kushon podsholigi qadimgi dunyoning yirik davlatlaridan biri edi.
+? a) Davlatga asos solgan hukmdor kim? => Kujula Kadfiz|Kudzula Kadfiz|Kadfiz I|Kujula Kadfiz I
+? b) Buddaviylikni qo‘llab-quvvatlagan eng mashhur Kushon podshosi kim? => Kanishka|Kanishka I
+
+@38 | Arab istilosi
+VIII asrda Movarounnahr Arab xalifaligi tarkibiga kiritildi.
+? a) Movarounnahrni bosib olishga boshchilik qilgan Xuroson noibi kim? => Qutayba ibn Muslim|Qutayba
+? b) «Oq kiyimlilar» qo‘zg‘oloniga kim rahbarlik qilgan? => Muqanna
+
+@38 | Ilk o‘rta asrlar
+VI asrda Markaziy Osiyoda Turk xoqonligi tashkil topdi.
+? a) Turk xoqonligi qaysi yilda tashkil topgan? => 552|551|552-yil|551-yil
+? b) Xoqonlikning asoschisi kim? => Bumin|Bumin xoqon|Bumin qoon
+
+@39 | Somoniylar
+IX–X asrlarda Movarounnahr va Xurosonni Somoniylar sulolasi boshqargan.
+? a) Movarounnahrni birlashtirib, markazlashgan davlat tuzgan Somoniy hukmdor kim? => Ismoil Somoniy|Ismoil|Ismoil ibn Ahmad
+? b) Davlatning poytaxti qaysi shahar edi? => Buxoro
+
+@39 | Ilk o‘rta asrlar
+XI asr oxirida Yevropa ritsarlari Sharqqa salib yurishlarini boshladi.
+? a) Birinchi salib yurishi qaysi yilda boshlangan? => 1096|1096-yil
+? b) 1187-yilda Quddusni salibchilardan qaytarib olgan sulton kim? => Saloh ad-Din|Salohiddin Ayyubiy|Saloh ad-Din Ayyubiy|Salohiddin|Salohiddin Ayubiy|Saladin
+
+@40 | Mo‘g‘ul bosqini
+XIII asr boshida Chingizxon qo‘shinlari Xorazmshohlar davlatiga bostirib kirdi.
+? a) Yurish qaysi yilda boshlangan? => 1219|1219-yil
+? b) Parvon jangida mo‘g‘ullarni yenggan sarkarda kim? => Jaloliddin Manguberdi|Jaloliddin
+
+@40 | Xonliklar davri
+XVIII asrda Buxoro xonligi siyosiy inqirozga yuz tutdi.
+? a) 1740-yilda Buxoro va Xivani bo‘ysundirgan Eron shohi kim? => Nodirshoh|Nodir shoh|Nodirshoh Afshar
+? b) Keyin Buxoroda hokimiyatni qaysi sulola egalladi? => Mang‘itlar|mang‘it|mang‘itlar sulolasi
+
+@41 | Amir Temur
+Amir Temur XIV asr oxiri va XV asr boshida qo‘shni davlatlar hukmdorlari bilan yirik janglar qildi.
+? a) 1395-yilda Terek daryosi bo‘yida yengilgan Oltin O‘rda xoni kim? => To‘xtamish|To‘xtamishxon
+? b) 1402-yilda Anqara yaqinida asir tushgan Usmonlilar sultoni kim? => Boyazid|Boyazid Yildirim|Boyazid I|Boyazid Yildirm
+
+@41 | Xonliklar davri
+XIX asrning birinchi yarmida Qo‘qon va Buxoro o‘rtasida urushlar bo‘ldi.
+? a) 1842-yilda Qo‘qonni egallab, Nodirabegimni qatl ettirgan Buxoro amiri kim? => Nasrullo|Amir Nasrullo|Nasrulloxon
+? b) Nodirabegimning turmush o‘rtog‘i bo‘lgan Qo‘qon xoni kim? => Umarxon|Amir Umarxon|Umar xon
+
+@42 | Shayboniylar
+XVI asr boshida Movarounnahrda temuriylar o‘rniga yangi sulola keldi.
+? a) Movarounnahrda temuriylar hokimiyatini tugatgan xon kim? => Shayboniyxon|Muhammad Shayboniyxon|Muhammad Shayboniy
+? b) 1510-yilda Marv yaqinida uni yenggan Eron shohi kim? => Shoh Ismoil|Ismoil Safaviy|Ismoil I|Ismoil|Shoh Ismoil Safaviy
+
+@42 | Siyosiy tarix
+XVIII asr oxiri va XIX asr boshida Fransiya Yevropa siyosatining markazida edi.
+? a) Bastiliya qal’asi qaysi yilda olingan? => 1789|1789-yil
+? b) Vaterlo jangi qaysi yilda bo‘lgan? => 1815|1815-yil
+
+@43 | Rossiya istilosi
+XIX asrning ikkinchi yarmida Rossiya imperiyasi O‘rta Osiyoni bosib oldi.
+? a) Rossiya qo‘shinlari Toshkentni qaysi yilda egallagan? => 1865|1865-yil
+? b) Turkiston general-gubernatorligi qaysi yilda tuzilgan? => 1867|1867-yil
+
+@43 | Jadidchilik
+XX asr boshida jadidlar maktab, matbuot va teatr orqali jamiyatni yangilashga intildi.
+? a) «Padarkush» dramasining muallifi kim? => Mahmudxo‘ja Behbudiy|Behbudiy
+? b) 1917-yil noyabrda Qo‘qonda e’lon qilingan milliy davlat qanday nomlanadi? => Turkiston muxtoriyati|Turkiston muxtor respublikasi|Qo‘qon muxtoriyati
+
+@44 | Mustaqillik davri
+O‘zbekiston 1991-yilda mustaqillikka erishdi.
+? a) O‘zbekiston qaysi yilda BMTga a’zo bo‘ldi? => 1992|1992-yil
+? b) Milliy valyuta — so‘m qaysi yilda muomalaga kiritildi? => 1994|1994-yil
+
+@44 | Sovet davri
+Ikkinchi jahon urushi insoniyat tarixidagi eng qirg‘inli urush bo‘ldi.
+? a) Urush qaysi yilda boshlangan? => 1939|1939-yil
+? b) Germaniya SSSRga qaysi yilda hujum qilgan? => 1941|1941-yil
+
+@45 | Ijtimoiy-iqtisodiy tarix
+O‘rta asrlarda yer egaligi va savdo O‘rta Osiyo iqtisodiyotining asosi edi.
+? a) Temuriylar davrida xizmati uchun in’om etilgan, soliq imtiyoziga ega yer-mulk nima deb atalgan? => suyurg‘ol|suyurgol
+? b) «Ipak yo‘li» atamasini fanga kiritgan nemis olimi kim? => Rixtgofen|Ferdinand Rixtgofen|Ferdinand fon Rixtgofen|fon Rixtgofen
+
+@45 | Ijtimoiy-iqtisodiy tarix
+Rossiya imperiyasi Turkistonni xomashyo manbaiga aylantirdi.
+? a) Qaysi texnik ekin maydoni majburan kengaytirilgan? => paxta|g‘o‘za
+? b) Kaspiyorti temiryo‘li Samarqandga qaysi yilda yetib kelgan? => 1888|1888-yil

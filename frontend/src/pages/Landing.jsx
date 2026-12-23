@@ -8,7 +8,7 @@ import '../landing.css';
 
 const STEPS = [
   ['Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan mocki. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
+  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
   ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -34,12 +34,12 @@ const FAQ = [
   ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat va Multilevel formatidagi og‘zaki imtihon ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
-  ['Multilevel darajasi qanday aniqlanadi?', 'Listening, Reading va Writing (Task 1.1, 1.2, 2) teng ulushda, 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Writing darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi 0–100 ballda tekshiradi; u yakuniy natijaning 25 % ini tashkil qiladi. Daraja A1 dan C1 gacha taxminiy ko‘rsatiladi.'],
+  ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Ingliz, nemis va xitoy tili bor.'],
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
-  ['Qaysi fanlar bor?', 'Ona tili, Matematika, O‘zbekiston tarixi, Kimyo, Biologiya, Fizika, Ingliz tili va o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
-  ['Kimyo va biologiya fan mocki nima?', 'Milliy sertifikat uslubidagi 35 savollik, 90 daqiqalik test. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
+  ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Ingliz, Nemis va Xitoy tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
+  ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
 ];
 
@@ -163,7 +163,7 @@ const SCORES = [
   ['DTM', '189', 'DTM mockdagi eng yuqori ball'],
   ['IELTS', '9.0', 'IELTS’dagi eng yuqori band'],
   ['Multilevel', 'C1', 'Multilevel’dagi eng yuqori daraja'],
-  ['Fan mocki', 'A+', 'Fan mockidagi eng yuqori daraja'],
+  ['Fan sertifikati', 'A+', 'Fan sertifikatidagi eng yuqori daraja'],
 ];
 
 const DTM_BLOCKS = [
@@ -338,12 +338,12 @@ export default function Landing({ onAuth }) {
           <Split parts={[['Listening', 30, '30 daqiqa'], ['Reading', 60, '60 daqiqa'], ['Writing Task 1 va 2', 60, '60 daqiqa']]} />
         </section>
         <section className="xpanel ink" data-scrub="panel">
-          <div><h2>Multilevel, ingliz tili</h2><p>Listening, Reading, Writing. Writing’ga darhol taxminiy baho chiqadi, so‘ng o‘qituvchi tekshiradi.</p></div>
+          <div><h2>Multilevel</h2><p>Ingliz, nemis va xitoy tili. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
           <strong>C1 <small>75 ballik shkala</small></strong>
           <Split scale={75} parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
         </section>
         <section className="xpanel pink" data-scrub="panel">
-          <div><h2>Fan mocklari</h2><p>35 savol, 90 daqiqa, Milliy sertifikat uslubi va Rasch modeli. {subjects}.</p></div>
+          <div><h2>Fan sertifikati</h2><p>Test, moslashtirish, ochiq savollar va yozma qism: har fan o‘z rasmiy tuzilishida. {subjects}.</p></div>
           <strong>A+ <small>75 ballik shkala</small></strong>
           <Split scale={75} parts={[['C', 4, '46'], ['C+', 5, '50'], ['B', 5, '55'], ['B+', 5, '60'], ['A', 5, '65'], ['A+', 5, '70']]} />
         </section>

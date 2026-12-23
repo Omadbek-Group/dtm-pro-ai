@@ -171,16 +171,19 @@ MULTILEVEL_TASK2 = [
 ]
 
 
+MULTILEVEL_WEIGHTS = (2, 3, 10)      # rasmiy 36 ball: 1-topshiriq (1.1 va 1.2) 12, 2-topshiriq 24
+
+
 def multilevel_tasks(situation: dict | None = None, essay: str | None = None) -> list[dict]:
     """Multilevel Writing: 1.1 (norasmiy xat), 1.2 (rasmiy xat), 2 (insho). weight — Writing ichidagi ulushi."""
     import random
     s = situation or random.choice(MULTILEVEL_SITUATIONS)
     e = essay or random.choice(MULTILEVEL_TASK2)
     return [
-        {"key": "t11", "title": "Task 1.1", "minutes": 15, "min_words": 50, "weight": 0.2,
+        {"key": "t11", "title": "Task 1.1", "minutes": 15, "min_words": 50, "weight": MULTILEVEL_WEIGHTS[0],
          "prompt": f"{s['situation']}\n\n{s['t11']} Write about 50 words."},
-        {"key": "t12", "title": "Task 1.2", "minutes": 20, "min_words": 120, "weight": 0.3,
+        {"key": "t12", "title": "Task 1.2", "minutes": 20, "min_words": 120, "weight": MULTILEVEL_WEIGHTS[1],
          "prompt": f"{s['situation']}\n\n{s['t12']} Write 120–150 words."},
-        {"key": "t2", "title": "Task 2", "minutes": 25, "min_words": 180, "weight": 0.5,
+        {"key": "t2", "title": "Task 2", "minutes": 25, "min_words": 180, "weight": MULTILEVEL_WEIGHTS[2],
          "prompt": f"{e}\n\nWrite 180–200 words."},
     ]

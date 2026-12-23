@@ -39,7 +39,7 @@ def test_new_bank_reaches_existing_site_once(client, main):
     with main.db() as c:
         n = lambda: c.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
         total = n()
-        c.execute("DELETE FROM questions WHERE subject='Nemis tili'")        # admin o‘chirgan savollar qaytib kelmaydi
+        c.execute("DELETE FROM questions WHERE subject='Nemis tili' AND passage_id IS NULL")        # admin o‘chirgan savollar qaytib kelmaydi
         left = n()
         main.migrate_spets_bank(c)
         assert n() == left < total
@@ -51,5 +51,5 @@ def test_new_bank_reaches_existing_site_once(client, main):
 def test_sources_match_subjects(client, main, S):
     a = client.post("/api/attempts/start", json={"kind": "dtm", "part": "fan", "subject": "Nemis tili"}, headers=S).json()
     r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S).json()
-    assert r["sources"] == [spets.SOURCES["tillar"]]
-    assert spets.sources(["Kimyo"]) == [spets.SOURCES["dtm"], spets.SOURCES["bmba"]]
+    assert r["sources"] == [spets.SOURCES["tafsilot"]]
+    assert spets.sources(["Kimyo"]) == [spets.SOURCES["tafsilot"], spets.SOURCES["bmba"]]

@@ -8,6 +8,7 @@ from test_api import S, T, client, login, main  # noqa: F401,E402
 
 import bank_dtm  # noqa: E402
 import exams  # noqa: E402
+import sertifikat  # noqa: E402
 
 
 def pools_of(main, ids):
@@ -51,8 +52,9 @@ def test_subject_mock_uses_certificate_pool(client, main):
         subjects = exams.subject_mock_subjects(c)
         assert {"Kimyo", "Biologiya", "Matematika", "Fizika", "Tarix", "Ona tili"} <= set(subjects)
         for s in subjects:
-            ids = exams.build_blocks(c, "subject", None, s)[0]["question_ids"]
-            assert len(ids) == exams.SUBJECT_MOCK_COUNT
+            blocks = exams.build_blocks(c, "subject", None, s)
+            ids = [q for b in blocks for q in b["question_ids"]]
+            assert len(blocks[0]["question_ids"]) == (sertifikat.FANLAR[s][1][0][2] if s in sertifikat.FANLAR else exams.SUBJECT_MOCK_COUNT)
             assert pools_of(main, ids) <= {"cert", ""}
 
 

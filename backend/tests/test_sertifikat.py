@@ -1,0 +1,164 @@
+"""Sertifikat imtihonlari: rasmiy tuzilish, 75 ballik hisob, qayta topshirganda boshqa savollar, Speaking qismi."""
+import json
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_api import S, T, all_qids, answer_key, client, main  # noqa: F401,E402
+
+import autograde  # noqa: E402
+import exams  # noqa: E402
+import sertifikat  # noqa: E402
+import speaking  # noqa: E402
+import yozma  # noqa: E402
+
+FANLAR = sorted(sertifikat.FANLAR)
+TILLAR = sorted(sertifikat.LANG_CODE)
+
+
+def start(client, S, **body):
+    r = client.post("/api/attempts/start", json=body, headers=S)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def submit(client, S, a, answers=None, writings=None):
+    r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": answers or {}, "writings": writings or {}}, headers=S)
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_bank_is_complete():
+    """Har qismda kamida ikki variant, javob harfi ro‘yxatda bor, so‘zlovchi ismi o‘chirilganda matn yo‘qolmaydi."""
+    for name, subject in sertifikat.FILES.items():
+        parts: dict = {}
+        for p in sertifikat.load(name):
+            parts.setdefault(p["part"], []).append(p)
+            for q in p["questions"]:
+                assert q["answer"], q
+                if q["qtype"] == "mcq":
+                    assert ord(q["answer"]) - 65 < len(q["options"]) == len(set(q["options"])), q
+        assert all(len(v) >= 2 and len({len(p["questions"]) for p in v}) == 1 for v in parts.values()), name
+        need = {"listening": 35, "reading": 35} if subject in sertifikat.LANG_CODE else {
+            sec: n * (2 if sec == "ochiq" and subject not in ("Kimyo", "Biologiya") else 1)
+            for _, sec, n in sertifikat.FANLAR[subject][1] if sec not in ("yopiq", "yozma")}
+        for sec, n in need.items():
+            assert sum(len(v[0]["questions"]) for v in parts.values() if v[0]["section"] == sec) == n, (name, sec)
+    body = "主持人：你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nFrau Keller: Guten Tag."
+    assert sertifikat.voice_chunks(body) == ["你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nGuten Tag."]
+
+
+def test_model_solutions_get_full_marks():
+    for subject, tasks in yozma.MASALA.items():
+        assert sum(ball for ball, _ in tasks.values()) == 75
+        for ball, items in tasks.values():
+            for prompt, keys, solution in items:
+                assert autograde.check_points(solution, keys)["points"] == ball == sum(k[0] for k in keys)
+                assert autograde.check_points("bilmayman", keys)["points"] == 0
+    assert autograde.check_points("n = 0,5 mol", [(5, "b", "5mol")])["points"] == 0      # 0,5 ichidagi 5 hisoblanmaydi
+
+
+@pytest.mark.parametrize("subject", FANLAR)
+def test_subject_layout_and_retake(client, main, S, subject):
+    a = start(client, S, kind="subject", subject=subject)
+    minutes, layout = sertifikat.FANLAR[subject]
+    test_part = [x for x in layout if x[1] != "yozma"]
+    assert [b["name"] for b in a["blocks"]] == [x[0] for x in test_part]
+    assert len(a["blocks"][0]["questions"]) == layout[0][2] and all(q["qtype"] == "mcq" for q in a["blocks"][0]["questions"])
+    assert (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() == minutes * 60
+    written = [x for x in layout if x[1] == "yozma"]
+    assert len(a["writing_tasks"]) == (written[0][2] if written else 0)
+    assert not any({"keys", "yechim"} & set(t) for t in a["writing_tasks"])
+    match = next(b for b in a["blocks"] if b["section"] == "moslash")["questions"]
+    assert match[0]["options"] == match[1]["options"] == match[2]["options"]      # umumiy ro‘yxat bir xil tartibda
+    right = submit(client, S, a, answer_key(main, a), {t["key"]: solution(a, t) for t in a["writing_tasks"]})
+    assert right["correct"] == right["total"] and right["rasch"]["ball"] == 75
+    if subject != "Ona tili":
+        assert right["percent"] == 100 and right["level"] == "A+"
+    b = start(client, S, kind="subject", subject=subject)
+    assert not set(all_qids(a)) & set(all_qids(b)), "qayta topshirganda savollar takrorlandi"
+    assert not {t["prompt"] for t in a["writing_tasks"]} & {t["prompt"] for t in b["writing_tasks"]}
+    empty = submit(client, S, b)
+    assert empty["percent"] < 3 and empty["level"] == "Sertifikatsiz"
+
+
+def solution(a, t):
+    items = yozma.MASALA.get(a["subject"], {}).get(int(t["key"][1:]) if t["key"][1:].isdigit() else 0, (0, []))[1]
+    return next((y for p, _, y in items if p == t["prompt"]), "Menimcha, har ikki fikr ham o‘rinli. " * 40)
+
+
+@pytest.mark.parametrize("subject", TILLAR)
+def test_language_layout_and_retake(client, main, S, subject):
+    a = start(client, S, kind="cefr", subject=subject)
+    assert a["title"] == f"Multilevel · {subject}"
+    assert [b["name"] for b in a["blocks"]] == list(sertifikat.SKILLS[subject][:2])
+    assert [len(b["questions"]) for b in a["blocks"]] == [35, 35] and [t["key"] for t in a["writing_tasks"]] == ["t11", "t12", "t2"]
+    assert (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() == 165 * 60
+    r = submit(client, S, a, answer_key(main, a))
+    assert [x["ball"] for x in r["breakdown"]] == [75, 75, 0] and r["percent"] == round(50 / 0.75, 2) and r["level"] == "B1"
+    b = start(client, S, kind="cefr", subject=subject)
+    assert not set(all_qids(a)) & set(all_qids(b))
+    assert not {t["prompt"] for t in a["writing_tasks"]} & {t["prompt"] for t in b["writing_tasks"]}
+
+
+def test_score_tables():
+    assert [sertifikat.skill_ball(n, 35) for n in (0, 10, 18, 28, 35)] == [0, 38, 51, 65, 75]
+    for ball, grade in ((70, "A+"), (65, "A"), (60, "B+"), (55, "B"), (50, "C+"), (46, "C"), (45.9, "Sertifikatsiz")):
+        assert exams.cert_grade(sertifikat.percent(ball)) == grade
+    for ball, level in ((65, "C1"), (51, "B2"), (38, "B1"), (37.9, "B1 dan past")):
+        assert exams.cefr_level(sertifikat.percent(ball)) == level
+
+
+def test_writing_grade_updates_certificate(client, main, S, T):
+    a = start(client, S, kind="subject", subject="Kimyo")
+    r = submit(client, S, a, answer_key(main, a), {"y41": "bilmayman"})
+    assert r["percent"] == 50 and r["writing_tasks"][0]["yechim"]
+    w = next(x for x in client.get("/api/writings", headers=T).json() if x["attempt_id"] == a["id"])
+    assert w["subject"].startswith("Kimyo")
+    client.post(f"/api/writings/{w['id']}/grade", json={"score": 100}, headers=T)
+    assert client.get(f"/api/attempts/{a['id']}", headers=S).json()["percent"] == round((75 + 25) / 2 / 0.75, 2)
+
+
+def test_speaking_is_fourth_skill(client, main, S, monkeypatch):
+    monkeypatch.setattr(speaking, "SECRET", "test-kalit")
+    parts = [{"part": p, "score": m, "comment": "yaxshi"} for p, m in speaking.MAX_RAW.items()]
+    monkeypatch.setattr(speaking, "api", lambda path, payload, timeout: json.dumps(
+        {"parts": parts, "answers": ["ja"] * 8, "tips": [], "mistakes": []}).encode())
+    a = start(client, S, kind="cefr", subject="Nemis tili")
+    body = {"lang": "de", "attempt_id": a["id"]}
+    assert client.post("/api/speaking/start", json=body, headers=S).status_code == 400      # avval imtihon topshirilsin
+    r = submit(client, S, a, answer_key(main, a))
+    assert r["speaking"] == {"enabled": True, "done": False, "lang": "de"}
+    assert client.post("/api/speaking/start", json={**body, "lang": "en"}, headers=S).status_code == 400
+    sp = client.post("/api/speaking/start", json=body, headers=S).json()
+    answers = [{"mime": "audio/webm", "data": "AAAA"}] * len(sp["tasks"])
+    assert client.post(f"/api/speaking/{sp['id']}/submit", json={"answers": answers}, headers=S).status_code == 200
+    r = client.get(f"/api/attempts/{a['id']}", headers=S).json()
+    assert r["breakdown"][-1]["name"] == "Sprechen" and r["breakdown"][-1]["ball"] == 75
+    assert r["percent"] == 75 and r["level"] == "B2" and r["speaking"]["done"]      # (75 + 75 + 0 + 75) / 4 = 56,25
+    assert client.post("/api/speaking/start", json=body, headers=S).status_code == 409
+
+
+def test_listening_voice_only_for_own_exam(client, main, S, T, monkeypatch):
+    monkeypatch.setattr(speaking, "SECRET", "test-kalit")
+    monkeypatch.setattr(speaking, "voice", lambda lang, text: f"{lang}:{text}".encode())
+    a = start(client, S, kind="cefr", subject="Xitoy tili", part="listening")
+    p = next(iter(a["passages"].values()))
+    assert p["lang"] == "zh" and p["voices"] >= 1
+    url = f"/api/attempts/{a['id']}/voice/{p['id']}/"
+    assert client.get(url + "0", headers=S).json()["name"].endswith(".wav")
+    assert client.get(url + "99", headers=S).status_code == 404 and client.get(url + "0", headers=T).status_code == 403
+    with main.db() as c:
+        other = c.execute("SELECT id FROM passages WHERE section='listening' AND subject='Nemis tili'").fetchone()[0]
+    assert client.get(f"/api/attempts/{a['id']}/voice/{other}/0", headers=S).status_code == 404
+
+
+def test_language_mock(client, main, T):
+    body = {"title": "Nemis tili mock", "kind": "cefr", "subject": "Nemis tili", "starts_at": "2026-01-01T00:00",
+            "ends_at": "2099-01-01T00:00", "results_at": "2099-01-01T00:00", "price": 0}
+    m = client.post("/api/teacher/mocks", json=body, headers=T).json()
+    assert m["subjects"] == ["Nemis tili"] and m["duration"] == 165
+    m = client.post("/api/teacher/mocks", json={**body, "kind": "subject", "subject": "Tarix"}, headers=T).json()
+    assert m["duration"] == 90

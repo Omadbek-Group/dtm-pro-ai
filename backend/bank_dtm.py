@@ -13,6 +13,7 @@ import bank_cert_aniq
 import bank_cert_gum
 import bank_cert_tabiiy
 import bank_qoshimcha
+import bank_rasmiy
 import bank_spets
 import bank_tillar
 
@@ -55,6 +56,8 @@ YANGI_BY_SUBJECT = {
     "Kimyo": bank_qoshimcha.KIMYO, "Biologiya": bank_qoshimcha.BIOLOGIYA, "Fizika": bank_qoshimcha.FIZIKA,
     "Ingliz tili": bank_qoshimcha.INGLIZ_TILI, "Nemis tili": bank_tillar.NEMIS_TILI, "Xitoy tili": bank_tillar.XITOY_TILI,
 }
+# 3-to‘ldirish: rasmiy test tafsilotida bor, bizda yo‘q bo‘limlar (faqat DTM)
+RASMIY_BY_SUBJECT = {"Tarix": bank_rasmiy.TARIX, "Kimyo": bank_rasmiy.KIMYO, "Ingliz tili": bank_rasmiy.INGLIZ_TILI}
 DTM_ONLY = {"Nemis tili", "Xitoy tili"}      # bu tillarning Milliy sertifikati boshqa formatda (Multilevel)
 
 

@@ -13,7 +13,7 @@ import { wipe } from './motion';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
-import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch, subjLabel } from './pages/Student';
+import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch } from './pages/Student';
 import { GroupsPage } from './pages/Groups';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
@@ -244,7 +244,7 @@ function App() {
         <Logo sub="DTM, IELTS, Multilevel" />
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
-          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + subjLabel(user.study_subject) : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
+          <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + user.study_subject : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>
         </div>
         {NAV.map(([id, label, Icon]) => (
           <button key={id} onClick={() => nav(id)} className={'navitem ' + (page === id && !result ? 'active' : '')}>
@@ -297,7 +297,7 @@ function App() {
             <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
         )}
         {result ? (
-          <ResultView result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
+          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}

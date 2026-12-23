@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
 import { Badge, Bar, fmtDate, levelTone, RichText, ml75, Table } from '../ui';
+import { call } from '../api';
 import { AutoEstimate, IeltsBands } from './English';
+import { SpeakingExam } from './Speaking';
 import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
 import { AdmissionPanel } from './Admission';
@@ -9,19 +11,20 @@ import { DuelPanel } from './Duel';
 
 const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
-  cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Listening, Reading va Writing teng ulushda.',
+  cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Topshirilgan ko‘nikmalar teng ulushda.',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
 
 /* Eng ko‘p xato qilingan mavzular */
 function weakTopics(blocks) {
-  const wrong = blocks.filter((b) => !b.section).flatMap((b) => b.questions.filter((q) => !q.is_correct && q.topic).map((q) => `${b.subject}|${q.topic}`));
+  const wrong = blocks.filter((b) => !['listening', 'reading'].includes(b.section)).flatMap((b) => b.questions.filter((q) => !q.is_correct && q.topic).map((q) => `${b.subject}|${q.topic}`));
   return [...new Set(wrong)].map((k) => ({ subject: k.split('|')[0], topic: k.slice(k.indexOf('|') + 1), wrong: wrong.filter((x) => x === k).length }))
     .sort((a, b) => b.wrong - a.wrong).slice(0, 6);
 }
 
-export default function ResultView({ result, onBack, onLearn }) {
+export default function ResultView({ result: opened, onBack, onLearn, notify }) {
+  const [result, setResult] = useState(opened);
   const [filter, setFilter] = useState('all');
 
   if (result.status === 'in_progress') {
@@ -54,7 +57,9 @@ export default function ResultView({ result, onBack, onLearn }) {
   const all = result.blocks.flatMap((b) => b.questions.map((q) => ({ ...q, blockName: b.name })));
   const shown = all.filter((q) => filter === 'all' || (filter === 'wrong' ? !q.is_correct : q.is_correct));
   const num = (n) => String(n).replace('.', ',');
-  const bigScore = ['dtm', 'ielts'].includes(result.kind) ? num(result.score) : result.kind === 'cefr' ? ml75(result.percent) : num(result.percent) + '%';
+  const cert = result.kind === 'subject';
+  const wball = result.breakdown.find((b) => b.section === 'writing')?.ball;
+  const bigScore = ['dtm', 'ielts'].includes(result.kind) ? num(result.score) : ml75(result.percent);
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
@@ -77,21 +82,28 @@ export default function ResultView({ result, onBack, onLearn }) {
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
-          ) : result.kind === 'cefr' ? (
-            <><b>{ml75(result.percent)}</b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
           ) : (
-            <><b>{num(result.percent)}%</b><span>{result.correct} / {result.total} to‘g‘ri</span></>
+            <><b>{ml75(result.percent)}</b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
           )}
           {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
         </div>
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
+      {(result.speaking?.enabled || result.speaking?.done) && (
+        <section>
+          <p className="muted">{result.speaking.done ? 'Speaking natijasi yakuniy ballga qo‘shilgan.'
+            : 'Yakuniy ball hozircha uch ko‘nikma bo‘yicha. Speaking qismini ham topshirsangiz, u to‘rttasining o‘rtachasiga aylanadi.'}</p>
+          <SpeakingExam notify={notify} lang={result.speaking.lang} attemptId={result.id}
+            onScored={() => call('/attempts/' + result.id).then(setResult).catch((e) => notify(e.message, true))} />
+        </section>
+      )}
       {result.duel && <DuelPanel result={result} />}
       {result.rasch && !['ielts', 'cefr'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
-            <h3>Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
+            <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
+            {wball != null && <p>Yakuniy ball test qismi ({num(result.rasch.ball)}) va yozma qism ({num(wball)}) o‘rtachasi: <b>{ml75(result.percent)} / 75</b>.</p>}
             <p className="muted small">{result.rasch.note} Shkala: T = 50 + 10·Z, 75 ballik; A+ ≥ 70, A ≥ 65, B+ ≥ 60, B ≥ 55, C+ ≥ 50, C ≥ 46.</p>
           </div>
           <div className="raschball">
@@ -125,18 +137,18 @@ export default function ResultView({ result, onBack, onLearn }) {
         <Table className="compact">
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
           <tbody>
-            {result.breakdown.map((b) => (b.section === 'writing' ? (
+            {result.breakdown.map((b) => (b.section === 'writing' || b.section === 'speaking' ? (
               <tr key={b.name}>
                 <td><b>{b.name}</b> {b.auto ? <Badge color="amber">taxminiy</Badge> : <Badge color="green">o‘qituvchi</Badge>}</td>
                 <td>—</td>
-                <td>{b.band != null ? `Band ${num(b.band)}` : `${num(b.score)} / 100`}</td>
-                <td><Bar value={b.band != null ? b.band : b.score} max={b.band != null ? 9 : 100} /></td>
+                <td>{b.band != null ? `Band ${num(b.band)}` : b.ball != null ? `${num(b.ball)} / 75` : `${num(b.score)} / 100`}</td>
+                <td><Bar value={b.band ?? b.ball ?? b.score} max={b.band != null ? 9 : b.ball != null ? 75 : 100} /></td>
               </tr>
             ) : (
               <tr key={b.name}>
                 <td><b>{b.name}</b>{b.weight !== 1 && <small className="muted"> · {num(b.weight)} ball</small>}</td>
                 <td>{b.correct} / {b.total}</td>
-                <td>{b.band != null ? `Band ${num(b.band)}` : `${num(b.score)} / ${num(b.max)}`}</td>
+                <td>{b.band != null ? `Band ${num(b.band)}` : b.ball != null ? `${num(b.ball)} / 75` : `${num(b.score)} / ${num(b.max)}`}</td>
                 <td><Bar value={b.correct} max={b.total} /></td>
               </tr>
             )))}
@@ -146,13 +158,14 @@ export default function ResultView({ result, onBack, onLearn }) {
 
       {(result.writing_tasks?.length > 0 || (result.kind === 'cefr' && result.writing)) && (
         <div className="panel">
-          <h3>Writing</h3>
+          <h3>{cert ? 'Yozma qism' : 'Writing'}</h3>
           {(result.writing_tasks?.length ? result.writing_tasks : [{ key: 'w1', title: 'Writing', prompt: result.writing_prompt }]).map((t) => {
             const w = (result.writings || []).find((x) => (x.task || 'w1') === t.key) || (t.key === 'w1' && !result.writings?.length ? result.writing : null);
             return (
               <div key={t.key} className="wtask">
                 <h4>{t.title}</h4>
                 <RichText as="p" className="muted" text={t.prompt} />
+                {t.yechim && <details className="rpassage"><summary>Namuna yechim</summary><RichText as="div" className="passagebody" text={t.yechim} /></details>}
                 {w ? (
                   <>
                     <div className="workbody">{w.body}</div>
@@ -167,7 +180,7 @@ export default function ResultView({ result, onBack, onLearn }) {
               </div>
             );
           })}
-          {result.kind === 'cefr' && <p className="muted small">Writing = Task 1.1 (20 %) + Task 1.2 (30 %) + Task 2 (50 %); Listening, Reading va Writing teng ulushda → yakuniy natija: <b>{ml75(result.percent)} / 75</b></p>}
+          {result.kind === 'cefr' && <p className="muted small">Writing 36 balldan baholanadi (1.1 va 1.2 — 12, 2-topshiriq — 24) va 75 ballik shkalaga o‘tkaziladi. Yakuniy natija: <b>{ml75(result.percent)} / 75</b></p>}
         </div>
       )}
 
@@ -185,7 +198,7 @@ export default function ResultView({ result, onBack, onLearn }) {
             <React.Fragment key={q.id}>
             {q.passage_id && result.passages?.[q.passage_id] && shown[i - 1]?.passage_id !== q.passage_id && (
               <details className="rpassage">
-                <summary>{result.passages[q.passage_id].section === 'listening' ? 'Listening skripti' : 'Reading matni'}: {result.passages[q.passage_id].title}</summary>
+                <summary>{result.passages[q.passage_id].section === 'listening' ? 'Tinglash matni' : result.passages[q.passage_id].section === 'reading' ? 'O‘qish matni' : 'Topshiriq sharti'}: {result.passages[q.passage_id].title}</summary>
                 <RichText as="div" className="passagebody" text={result.passages[q.passage_id].body} />
               </details>
             )}

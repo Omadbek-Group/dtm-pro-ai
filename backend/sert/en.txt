@@ -1,0 +1,488 @@
+@L1 | Part 1: short replies | A2
+Number one. Excuse me, is this seat taken?
+Number two. How long have you been learning English?
+Number three. Would you mind opening the window?
+Number four. I failed my driving test again.
+Number five. What does your new teacher look like?
+Number six. Shall we meet in front of the museum at six?
+Number seven. Whose umbrella is this?
+Number eight. You should have told me the lesson was cancelled!
+? Sentence 1. Choose the correct reply.
++ No, please sit down.
+- Yes, I took it to school.
+- It takes ten minutes.
+? Sentence 2. Choose the correct reply.
++ For about three years.
+- Three years ago.
+- Every Monday and Friday.
+? Sentence 3. Choose the correct reply.
++ Not at all. It is hot in here.
+- Yes, I have changed my mind.
+- No, the shop opens at nine.
+? Sentence 4. Choose the correct reply.
++ Never mind, you will pass next time.
+- Congratulations! Well done.
+- I drive to work every day.
+? Sentence 5. Choose the correct reply.
++ She is tall with short dark hair.
+- She likes reading and tennis.
+- She is looking for her keys.
+? Sentence 6. Choose the correct reply.
++ Could we make it half past?
+- Yes, I met her there.
+- The museum was very interesting.
+? Sentence 7. Choose the correct reply.
++ I think it belongs to Mark.
+- It is raining heavily.
+- It is next to the door.
+? Sentence 8. Choose the correct reply.
++ Sorry, I completely forgot.
+- Yes, I will tell him tomorrow.
+- The lesson starts at ten.
+
+@L1 | Part 1: short replies | A2
+Number one. Could you tell me the way to the station?
+Number two. Have you ever been abroad?
+Number three. How about going for a swim this afternoon?
+Number four. Why did you leave the party so early?
+Number five. Can I pay by card?
+Number six. How was your job interview?
+Number seven. I am afraid we have no tables free tonight.
+Number eight. Do you know when the last bus leaves?
+? Sentence 1. Choose the correct reply.
++ Go straight on and turn left.
+- It leaves at quarter past five.
+- I always go by train.
+? Sentence 2. Choose the correct reply.
++ Yes, I went to Turkey last year.
+- Yes, I am going next week.
+- No, I was at home yesterday.
+? Sentence 3. Choose the correct reply.
++ That sounds great. What time?
+- I went there by bike.
+- He swims very well.
+? Sentence 4. Choose the correct reply.
++ I had a terrible headache.
+- It starts at eight o'clock.
+- I left it on the table.
+? Sentence 5. Choose the correct reply.
++ Sorry, we only take cash.
+- It is my birthday card.
+- You paid too much for it.
+? Sentence 6. Choose the correct reply.
++ I think it went quite well.
+- I am interested in history.
+- It will be on Thursday.
+? Sentence 7. Choose the correct reply.
++ What a pity. How about tomorrow?
+- Yes, the table is made of wood.
+- Thank you, it was delicious.
+? Sentence 8. Choose the correct reply.
++ I am not sure. Let me check the timetable.
+- It costs two dollars.
+- No, I do not like buses.
+
+@L2 | Part 2: a talk. Fill in the gaps | A2
+Good morning, everyone, and welcome to the Green Valley Summer Camp. My name is Helen and I am the camp manager. Let me give you some important information. The camp opens on the fourteenth of June and it lasts three weeks. We have places for one hundred and twenty children this year, twenty more than last summer. The children sleep in small wooden houses near the lake, and there are six beds in each house. Every morning begins with exercise, and then there are lessons. This year, for the first time, we are offering a course in photography. In the afternoon the children can go sailing or climbing. Please remember that they must bring warm clothes, because the nights are cold, and a torch, because there are no street lights here. Mobile phones are allowed only in the evening, for one hour after dinner. Parents can visit on Sundays. Finally, if you have any questions, please speak to our secretary, Mrs Barton. That is B, A, R, T, O, N.
+? The camp opens on the ______ of June. (ONE WORD and/or A NUMBER) => 14|14th|fourteenth|the fourteenth
+? Number of places this year: ______ => 120|one hundred and twenty|a hundred and twenty
+? New course this year: ______ => photography
+? Because there are no street lights, children must bring a ______ => torch
+? Parents can visit on ______ => sundays|sunday
+? Name of the secretary: Mrs ______ => barton
+
+@L2 | Part 2: a talk. Fill in the gaps | A2
+Hello and thank you for coming to the City Library open day. I would like to tell you about the changes in our library. The building was opened in nineteen sixty-two, and last year it was completely repaired. The children's section is now on the second floor, and on the ground floor we have a new café. The library is open every day except Monday, from nine in the morning until eight in the evening. To join, you need your passport and one photo. Membership is free for students, but adults pay five pounds a year. You can borrow up to seven books at a time and keep them for three weeks. If you bring a book back late, you will have to pay a small fine. We also run clubs. The most popular one is our chess club, which meets on Wednesdays. If you would like to help us, we are looking for volunteers to read stories to young children. Just send an email to our manager, David Colley. That is C, O, L, L, E, Y.
+? The library was opened in ______ (ONE WORD and/or A NUMBER) => 1962|nineteen sixty-two
+? The library is closed on ______ => mondays|monday
+? To join, you need your passport and one ______ => photo|photograph
+? Number of books you can borrow at a time: ______ => 7|seven
+? The most popular club is the ______ club => chess
+? The manager's surname: ______ => colley
+
+@L3 | Part 3: where are the speakers? | B1
+Speaker one. I have been standing here for forty minutes and the board still says delayed. They say there is thick fog over London. I have already checked in my suitcase, so I can't even change my clothes.
+Speaker two. The doctor says I can go home on Friday if my temperature stays normal. The nurses are kind, but I am tired of lying in bed all day and the food has no salt at all.
+Speaker three. Please keep your voices down. Some people are preparing for exams. If you want to talk about your project, there is a group room downstairs. And no, you can't take the dictionaries home.
+Speaker four. We were sitting in the third row, so we could see the actors' faces very well. The first act was a little slow, but after the break everybody was laughing, and at the end we all stood up and clapped.
+% airport
+% theatre
+% library
+% hospital
+% restaurant
+% cinema
+? Speaker 1 is at/in the ... => A
+? Speaker 2 is at/in the ... => D
+? Speaker 3 is at/in the ... => C
+? Speaker 4 was at/in the ... => B
+
+@L3 | Part 3: where are the speakers? | B1
+Speaker one. I'd like to send this to Canada, please. It is quite heavy, so how much will it cost by air? And could I also have ten stamps for these envelopes?
+Speaker two. I tried them on, but they are a bit tight around the toes. Do you have the same pair in a bigger size? And are the brown ones also in the sale?
+Speaker three. I come here three times a week before work. First I run for twenty minutes, then I lift weights. The trainer says I should drink more water and rest one day between visits.
+Speaker four. I would like to open an account for my son. He is starting university in September and needs his own card. Do you need his passport, and is there a monthly charge?
+% bank
+% gym
+% shoe shop
+% chemist's
+% post office
+% hotel
+? Speaker 1 is at/in the ... => E
+? Speaker 2 is at/in the ... => C
+? Speaker 3 is at/in the ... => B
+? Speaker 4 is at/in the ... => A
+
+@L4 | Part 4: finding places | B1
+Welcome to Oakwood Farm Park. You are now standing at the main entrance, on the south side of the park. Let me explain where everything is. If you walk straight ahead from the entrance, you will come to the lake in the very centre of the park. The picnic area is on the north side of the lake, just behind it. The café is easy to find. It is immediately to the left of the main entrance, and the ticket office is on the right. The horses are in the east of the park. Go past the ticket office, follow the path to the end and you will see them. If you have small children, they will love the playground, which is between the café and the lake. The farm shop used to be next to the café, but it has moved to the north-west corner, beside the car park. And finally, the toilets are inside the ticket office building.
+% immediately to the left of the main entrance
+% between the café and the lake
+% in the east, at the end of the path
+% in the north-west corner, beside the car park
+% on the north side of the lake
+% in the very centre of the park
+% in the south-east corner, beside the bus stop
+% opposite the horses, near the bridge
+? The picnic area is ... => E
+? The café is ... => A
+? The horses are ... => C
+? The playground is ... => B
+? The farm shop is ... => D
+
+@L4 | Part 4: finding places | B1
+Good afternoon and welcome to Westbridge College. We are in the reception now, so let me tell you how to find the most important rooms. The computer room is the first door on the right as you leave the reception. The student café is at the very end of the corridor, facing you. It is open until four. If you need the science laboratories, take the stairs up to the first floor. They are directly above the reception. The sports hall is not in this building. Go out through the back door, cross the garden and you will see it on the other side. The library is on this floor too. It is on the left side of the corridor, opposite the computer room. Finally, the head teacher's office is on the first floor, at the top of the stairs, next to the staff room.
+% first door on the right of the corridor
+% at the very end of the corridor
+% on the first floor, above the reception
+% on the other side of the garden
+% on the left of the corridor, opposite the computer room
+% at the top of the stairs, next to the staff room
+% in the basement, under the café
+% behind the car park, near the gate
+? The computer room is ... => A
+? The student café is ... => B
+? The science laboratories are ... => C
+? The sports hall is ... => D
+? The library is ... => E
+
+@L5 | Part 5: three extracts | B2
+Extract one.
+Woman: So, how is the new flat, Tom?
+Man: To be honest, I was worried about the noise because it is on a main road, but the windows are so good that I hear nothing. The real problem is the kitchen. There is hardly enough space for one person.
+Woman: Will you look for another place?
+Man: No, the rent is reasonable and I can walk to work. I'll just have to eat out more often.
+Extract two.
+Woman: I read your report on the school trip, Daniel. The facts are all correct and it is well organised.
+Man: Thank you. But you don't look completely satisfied.
+Woman: Well, you describe what happened, but you never say what the students actually learned. That is what the parents want to know.
+Man: I see. I'll interview a few of them and add a page before Friday.
+Extract three.
+Man: Many people ask me why I gave up a good job in a bank to make furniture. They imagine I hated banking. In fact I enjoyed it. But one winter I repaired my grandmother's old chair, and I realised that I had never before made anything I could touch. I earn far less now, and I work longer hours. What I would tell others is this: don't leave your job on Monday. I spent two years learning at weekends first.
+? Extract 1. What is the man's main complaint about his flat?
++ The kitchen is too small.
+- The street is too noisy.
+- The rent is too high.
+? Extract 1. What has the man decided to do?
++ stay in the flat
+- move closer to his work
+- repair the kitchen
+? Extract 2. What does the woman think is missing from the report?
++ what the students learned
+- the correct facts
+- a clear structure
+? Extract 2. What will the man do next?
++ talk to some students
+- phone the parents
+- organise another trip
+? Extract 3. Why did the man change his career?
++ He discovered the pleasure of making things.
+- He disliked working in a bank.
+- He wanted to earn more money.
+? Extract 3. What advice does he give?
++ Prepare well before you leave your job.
+- Leave your job as soon as possible.
+- Work only at weekends.
+
+@L5 | Part 5: three extracts | B2
+Extract one.
+Man: Did you enjoy the concert last night, Julia?
+Woman: The music was wonderful, but we almost missed the beginning. The bus was on time, for once. The trouble was that they checked every single bag at the door, and there was only one guard.
+Man: So would you go to that hall again?
+Woman: Yes, but next time I'll leave my bag at home.
+Extract two.
+Woman: Mr Hill, your restaurant doesn't have a printed menu. Why not?
+Man: Because I decide what to cook at six in the morning, at the market. If the fish is good, we serve fish. Some guests were annoyed in the beginning, especially those who wanted to see the prices in advance. So now we put the day's dishes on our website at noon.
+Woman: And has that helped?
+Man: Enormously. Nobody complains now, and we throw away almost nothing.
+Extract three.
+Woman: When I tell people that I teach adults to swim, they usually think that the hard part is the technique. It isn't. Most of my students can learn the movements in five or six lessons. What takes time is trust. Many of them had a bad experience in water as children. So in the first lesson we don't swim at all. We sit at the edge of the pool and talk. My oldest student was seventy-eight, and last summer she swam across a lake with her granddaughter.
+? Extract 1. Why was the woman nearly late for the concert?
++ The bag check took a long time.
+- The bus came late.
+- She forgot her ticket.
+? Extract 1. What will she do differently next time?
++ go without a bag
+- take an earlier bus
+- choose another concert hall
+? Extract 2. Why is there no printed menu?
++ The dishes depend on what the market offers.
+- Printing it is too expensive.
+- The guests prefer a website.
+? Extract 2. What was the result of using the website?
++ Guests stopped complaining.
+- Prices went down.
+- The restaurant opens at noon.
+? Extract 3. According to the woman, what is the most difficult thing for adult learners?
++ losing their fear
+- learning the movements
+- finding time for lessons
+? Extract 3. What happens in the first lesson?
++ They only have a conversation.
+- They practise in shallow water.
+- They swim across the pool.
+
+@L6 | Part 6: part of a lecture. Fill in the gaps | C1
+Today I would like to talk about sleep, and in particular about what happens in the brain while we are asleep. For a long time scientists believed that the brain simply rested at night. We now know that this is wrong. During deep sleep the brain sorts the information it has received during the day. Important facts are moved into long-term memory, while useless details are removed. In one experiment, two groups of students learned a list of forty words. The first group slept for eight hours and the second group stayed awake. The next day the first group remembered almost twice as many words. Sleep also has a cleaning function. The spaces between brain cells become wider at night, and a liquid washes away waste products. Without this process, the risk of serious disease increases with age. So how much sleep do we need? Adults need between seven and nine hours, but teenagers need more, about ten hours. The problem is that the light from screens delays sleep, because it stops the body producing a hormone called melatonin. The simplest advice is therefore to keep the bedroom dark and cool, and to put the phone in another room. And if you feel tired in the afternoon, a short nap of twenty minutes is ideal. A longer one can make you feel even worse.
+? During deep sleep important facts are moved into long-term ______ (ONE WORD and/or A NUMBER) => memory
+? In the experiment students learned a list of ______ words. => 40|forty
+? At night a ______ washes away waste products from the brain. => liquid
+? Teenagers need about ______ hours of sleep. => 10|ten
+? ______ from screens delays sleep. => light|the light
+? The ideal length of an afternoon nap is ______ minutes. => 20|twenty
+
+@L6 | Part 6: part of a lecture. Fill in the gaps | C1
+In this lecture we shall look at the history of an object that all of you use every day: paper. Before paper was invented, people wrote on many different materials. In ancient Egypt they used papyrus, a plant which grew along the Nile. In Europe books were written on animal skin, which was strong but extremely expensive. A single Bible could require the skins of three hundred sheep. Paper as we know it was developed in China about two thousand years ago. It was made from old cloth, tree bark and water. For centuries the method was kept secret, and it only began to travel west in the eighth century, when paper makers started working in Samarkand. The city soon became famous for the quality of its paper, partly because of its clean water and partly because its workshops used mills to do the heavy work. From there the technique spread to Baghdad and later to Spain. The next great change came in the nineteenth century, when factories began to use wood instead of cloth. Paper became cheap, and as a result newspapers appeared in every town. Today some people say that computers will make paper disappear. In fact, the world uses more paper than fifty years ago, although now most of it is used for packaging, not for writing.
+? In Europe, books were written on animal ______ (ONE WORD and/or A NUMBER) => skin|skins
+? One Bible could require the skins of ______ sheep. => 300|three hundred
+? Paper began to travel west in the ______ century. => 8th|eighth|8
+? Samarkand paper was famous partly because of the city's clean ______ => water
+? In the nineteenth century factories began to use ______ instead of cloth. => wood
+? Today most paper is used for ______ => packaging
+
+@R1 | Part 1: a letter. Fill in the gaps | A2
+Dear Sam,
+Thank you for your letter. I am sorry that I haven't written (1) ______ such a long time, but I have been very busy. We moved to a new house (2) ______ month and there was a lot to do. The house is bigger (3) ______ our old one, and I finally have my own room. The only problem is that I don't know many people here yet. Yesterday I met a boy (4) ______ lives next door. He is in the same class (5) ______ me and he also likes football. We are going to play together (6) ______ Saturday morning.
+Write soon!
+Best wishes,
+Ali
+? Gap (1): write ONE word. => for
+? Gap (2): write ONE word. => last
+? Gap (3): write ONE word. => than
+? Gap (4): write ONE word. => who|that
+? Gap (5): write ONE word. => as
+? Gap (6): write ONE word. => on|every|this|next
+
+@R1 | Part 1: a letter. Fill in the gaps | A2
+Hi Kate,
+I'm writing to tell you about my first week at university. I live in a room with two (1) ______ girls, Maria and Lola. They are both very friendly. Our lessons start (2) ______ nine o'clock, so I have to get (3) ______ early. The teachers speak very quickly and at first I (4) ______ not understand everything, but it is getting easier. In the evenings we cook together, because eating in cafés is (5) ______ expensive for us. I miss my family, but I am not sad. Would you like (6) ______ visit me next month?
+Love,
+Dina
+? Gap (1): write ONE word. => other|nice|more
+? Gap (2): write ONE word. => at
+? Gap (3): write ONE word. => up
+? Gap (4): write ONE word. => did|could
+? Gap (5): write ONE word. => too|very|so
+? Gap (6): write ONE word. => to
+
+@R2 | Part 2: match people and advertisements | B1
+A. RIVER CAFÉ. Fresh fish every day. Tables outside. Closed on Sundays.
+B. HAPPY HOURS. We look after children from 2 to 6 years old, Monday to Friday, 8.00 to 18.00.
+C. QUICK FIX. Broken phone or laptop? We repair it while you wait.
+D. SECOND PAGE. We buy and sell used books. Textbooks half price.
+E. CITY WHEELS. Hire a bicycle for an hour or a day. Helmets free.
+F. GREEN THUMB. We plan, plant and look after your garden all year.
+G. SPEAK UP. Evening English classes for adults. Small groups.
+H. SUNDAY TABLE. Home cooking, open only at weekends. No meat.
+I. NEW LOOK. Haircuts without an appointment. Students pay 30% less.
+J. MOVE IT. Two men and a van. We carry your furniture to your new home.
+% A
+% B
+% C
+% D
+% E
+% F
+% G
+% H
+% I
+% J
+? Martin's computer stopped working and he needs it today. => C
+? Rosa works all day and has a three-year-old son. => B
+? Ben wants to see the city without walking or taking a bus. => E
+? The Hills are changing flats and have a heavy piano. => J
+? Nora is a vegetarian and wants to have lunch out on Sunday. => H
+? Omar needs a chemistry textbook but has little money. => D
+? Mr Lee is too old to cut the grass and plant flowers himself. => F
+? Vera works until five and wants to improve her English. => G
+
+@R2 | Part 2: match people and advertisements | B1
+A. SEA VIEW HOTEL. Family rooms, pool, 50 metres from the beach.
+B. NIGHT CHEMIST. Medicines 24 hours a day, also on holidays.
+C. PAWS. We walk and feed your dog while you are away.
+D. SMART SUIT. Hire clothes for weddings and parties.
+E. TOP MARKS. Private maths and physics lessons for school pupils.
+F. MOUNTAIN HOUSE. Quiet rooms, no internet, walking paths from the door.
+G. SPARKLE. We clean offices and flats. Same-day service.
+H. BAKE ME. Birthday cakes made to your own design. Order two days before.
+I. OLD TOWN WALKS. A guide shows you the city on foot. In four languages.
+J. DRIVE SAFE. Driving lessons with patient teachers. First lesson free.
+% A
+% B
+% C
+% D
+% E
+% F
+% G
+% H
+% I
+% J
+? Lena has guests tonight and her flat is terribly dirty. => G
+? Paul needs an elegant jacket for one evening only. => D
+? Aziz is a tourist and wants to learn about the history of the streets. => I
+? Mrs Brown is going on a trip but cannot take her pet. => C
+? Sofia's son has bad marks in physics. => E
+? Jack has a high temperature and it is two o'clock at night. => B
+? Emma's daughter turns five on Sunday and loves horses. => H
+? Tim is stressed and wants to rest far from phones and people. => F
+
+@R3 | Part 3: match headings and paragraphs | B2
+Paragraph I. In 1995 there were fewer than twenty city farms in the country. Now there are more than two hundred, and new ones open every month. Even small towns have begun to plan their own.
+Paragraph II. A city farm rarely looks like a farm in a picture book. It may be on the roof of a supermarket, in an empty car park or between two railway lines. The only things it really needs are light and water.
+Paragraph III. Doctors have noticed the difference, too. People who work on a farm for a few hours a week sleep better, move more and visit the clinic less often than their neighbours.
+Paragraph IV. Not everything is simple, however. The soil in cities may contain dangerous metals, and it must be tested before anything is planted. Water is expensive, and vegetables are sometimes stolen at night.
+Paragraph V. Who pays for all this? Usually nobody gets rich. Most farms live on small gifts from local people, on the sale of vegetables and, in some cities, on money from the council.
+Paragraph VI. Perhaps the greatest success is with children. Some of them had never seen a carrot with its leaves on. After one season they can grow their own lunch and explain to their parents how it is done.
+% Good for your health
+% A fast-growing idea
+% Where the money comes from
+% Farms in unusual places
+% Problems to solve
+% Lessons for the young
+% The oldest farm in the city
+% Why farmers leave the village
+? Paragraph I => B
+? Paragraph II => D
+? Paragraph III => A
+? Paragraph IV => E
+? Paragraph V => C
+? Paragraph VI => F
+
+@R3 | Part 3: match headings and paragraphs | B2
+Paragraph I. Nobody planned it. In 1968 a scientist was trying to make a very strong glue, but the glue he produced was weak and came off easily. For years nobody knew what to do with it.
+Paragraph II. The answer came from a colleague who sang in a choir. The pieces of paper he put in his song book kept falling out. He remembered the weak glue, and the sticky note was born.
+Paragraph III. At first the shops were not interested. People did not understand why they should pay for small pieces of paper. Only when the company gave away thousands of free packets did orders begin to arrive.
+Paragraph IV. The famous yellow colour has no deep meaning. The laboratory next door happened to have some yellow paper left over, and the team used it for their tests.
+Paragraph V. Today artists make huge pictures from sticky notes, and teachers use them in every lesson. Film writers cover whole walls with them in order to plan a story.
+Paragraph VI. The story is often told to young engineers. It teaches them that a failed experiment is not always useless. Sometimes you simply have not found the right question yet.
+% A colour chosen by chance
+% Used in many different ways
+% A useful mistake to learn from
+% An accident in the laboratory
+% Difficult first sales
+% A singer's problem solved
+% How the glue became stronger
+% A dangerous product
+? Paragraph I => D
+? Paragraph II => F
+? Paragraph III => E
+? Paragraph IV => A
+? Paragraph V => B
+? Paragraph VI => C
+
+@R4 | Part 4: a longer text | B2
+THE LAST LIGHTHOUSE KEEPER
+When Peter Halloran arrived on Gull Rock in 1971, he was twenty-three and planned to stay for one summer. He left it thirty-one years later. By then every other lighthouse on the coast was operated by a computer, and Peter was the last keeper in the country.
+Visitors always ask him about loneliness, and he always gives the same answer: the island was the least lonely place he has ever lived in. There were three keepers in the early years, and they had to share one kitchen. "You learn to be polite," he says, "because there is no door you can go out of." Later, when he worked alone, he spoke to the fishing boats by radio every evening. The fishermen gave him the news, and he gave them the weather.
+The work itself was not romantic. The lamp had to be cleaned every morning, the engine needed oil, and the metal stairs, all one hundred and sixty-two of them, had to be painted each spring. Storms were dangerous, but fog was worse, because then the horn sounded every thirty seconds, sometimes for three days. Peter still wakes up when it is too quiet.
+In 2002 the lamp was replaced by an automatic one. Peter was offered a job in the harbour office, but he refused it and bought a small house from which he can see the light. He agrees that the new system is cheaper and probably safer. What he misses is something else. "A computer turns the light on," he says, "but it doesn't look out to see who is there."
+? What was Peter's original plan?
++ to work on the island for a few months
+- to work there until he retired
+- to become a fisherman
+? What does Peter say about life on the island?
++ He did not feel lonely.
+- He argued with the other keepers.
+- He could not get any news.
+? Why was fog worse than storms?
++ because of the constant noise
+- because the stairs became slippery
+- because the radio did not work
+? What does Peter think of the automatic lamp?
++ It has advantages, but something is lost.
+- It is more expensive than a keeper.
+- It often breaks down.
+? The writer's main aim is to ...
++ show a way of working that has disappeared.
+- explain how a lighthouse is built.
+- persuade young people to work on islands.
+? Peter was the only keeper from his first day on the island. (TRUE / FALSE / NOT GIVEN) => F
+? The stairs were painted once a year. (TRUE / FALSE / NOT GIVEN) => T
+? Peter's children live near the harbour. (TRUE / FALSE / NOT GIVEN) => N
+? Peter accepted a position in the harbour office. (TRUE / FALSE / NOT GIVEN) => F
+
+@R4 | Part 4: a longer text | B2
+A SCHOOL WITHOUT BELLS
+At Northfield School there are no bells, no marks before the age of fourteen and no fixed places in the classroom. When it opened nine years ago, a local newspaper called it "an expensive playground". Today there are four applications for every place.
+The day begins with a meeting at which each class decides in what order to do its work. The teachers prepare the tasks, but the pupils choose when to do them and with whom. "People think the children do whatever they like," says the head teacher, Ruth Adeyemi. "In fact they have to finish everything by Friday. They simply learn to plan, and that is harder than following a timetable."
+Not everybody succeeds immediately. New pupils often leave the difficult tasks until Thursday evening. The school does not punish them. Instead, an older pupil sits down with them and helps them to make a plan for the next week. According to Adeyemi, this usually works within two months.
+The results are not easy to judge. In national examinations Northfield pupils do slightly better than average in languages and about the same as others in mathematics. Critics point out that many of their parents are teachers or doctors, so the children would probably do well anywhere. Adeyemi does not deny it. She is prouder of another number: ninety-six per cent of the pupils say that they enjoy going to school. She now plans to open a second school in a poorer part of the city, and to find out whether the method works there too.
+? What did the newspaper think of the school at first?
++ It was not a serious school.
+- It was too small.
+- It was popular with parents.
+? What do pupils decide for themselves?
++ the order of their work
+- the subjects they study
+- the tasks they are given
+? What happens when a new pupil plans badly?
++ An older pupil gives help.
+- The parents are called.
+- The pupil gets a bad mark.
+? What do critics say about the results?
++ The pupils' families may be the reason for them.
+- They are worse than in other schools.
+- The numbers are not correct.
+? Why does Adeyemi want to open a second school?
++ to test the method with other children
+- to earn more money
+- because the first school will close
+? Pupils under fourteen do not receive marks. (TRUE / FALSE / NOT GIVEN) => T
+? All the week's work must be finished by Friday. (TRUE / FALSE / NOT GIVEN) => T
+? Northfield pupils are much better at mathematics than others. (TRUE / FALSE / NOT GIVEN) => F
+? The school has its own swimming pool. (TRUE / FALSE / NOT GIVEN) => N
+
+@R5 | Part 5: a scientific text | C1
+WHY CITIES ARE HOTTER
+On a clear summer night the centre of a large city can be up to seven degrees warmer than the fields around it. Scientists call this the urban heat island. The main cause is not, as many people assume, the traffic. Dark materials such as asphalt absorb the sun's energy during the day and release it slowly after sunset. In the countryside, by contrast, plants cool the air because water evaporates from their leaves.
+The shape of a city matters as well. Tall buildings on narrow streets trap warm air and block the wind. Air conditioners make the situation worse: they cool the rooms but push hot air outside, so that a whole street becomes warmer because its residents want to be cool.
+The consequences are more than uncomfortable. During the heatwave of 2003, death rates in European cities rose most sharply not during the day but at night, when the bodies of elderly people could not recover from the heat.
+Some solutions are surprisingly cheap. In several cities volunteers have painted roofs white, which can lower the temperature of the roof surface by thirty degrees. Trees are even more effective, but they need twenty years to grow and regular watering. Planners therefore recommend combining quick measures with slow ones. What they no longer recommend is building large empty squares of stone, however impressive these may look in photographs.
+? Dark materials absorb the sun's ______ during the day. (ONE WORD from the text) => energy
+? Plants cool the air because ______ evaporates from their leaves. (ONE WORD) => water
+? Tall buildings on narrow streets block the ______ (ONE WORD) => wind
+? Volunteers have painted ______ white. (ONE WORD) => roofs
+? What does the writer say about air conditioners?
++ They solve one problem and create another.
+- They are too expensive for most people.
+- They are the main cause of hot cities.
+? What do planners advise?
++ using fast and slow solutions together
+- planting trees instead of painting roofs
+- building large stone squares
+
+@R5 | Part 5: a scientific text | C1
+THE LANGUAGE OF BEES
+In the 1940s the Austrian scientist Karl von Frisch made a claim that many of his colleagues refused to believe: honey bees can tell each other where to find food. When a bee discovers a rich field of flowers, it returns to the hive and performs a dance on the vertical surface of the honeycomb. The dance has the form of a figure eight. The angle of its middle line shows the direction of the food in relation to the sun, and its duration indicates the distance: roughly one second for every kilometre.
+Critics argued that the other bees simply followed the smell of the flowers. The question was not settled until 1989, when a team of engineers built a mechanical bee. Controlled by a computer, it danced in a dark hive, and the real bees flew to the place it described, although no food had ever been there.
+More recent studies have added an unexpected detail. Young bees which have never watched an experienced dancer make many mistakes, above all in showing the distance, and they never correct them completely. In other words, the dance is partly inherited and partly learned, just like human speech.
+This has practical importance. Certain chemicals used by farmers do not kill bees, but they damage their memory. If older bees can no longer dance correctly, the young ones have no teachers, and the whole colony may lose a skill that is millions of years old.
+? The dance has the form of a figure ______ (ONE WORD from the text) => eight|8
+? The angle of the middle line shows the ______ of the food. (ONE WORD) => direction
+? The duration of the dance shows the ______ (ONE WORD) => distance
+? Some farm chemicals damage the bees' ______ (ONE WORD) => memory
+? Why was the mechanical bee important?
++ It proved that the dance itself gives information.
+- It showed that bees follow the smell of flowers.
+- It helped farmers to collect more honey.
+? What do recent studies show about the dance?
++ Bees need experienced bees to learn it well.
+- Bees are born with perfect knowledge of it.
+- Only old bees can understand it.

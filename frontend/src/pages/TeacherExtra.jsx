@@ -276,7 +276,7 @@ export function TeachersAdmin({ notify }) {
         <h3><UserPlus size={17} /> Yangi fan o‘qituvchisi</h3>
         <div className="row3">
           <label>F.I.Sh<input required minLength={2} value={f.name} onChange={set('name')} /></label>
-          <label>Fani<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s} value={s}>{s === 'Tarix' ? 'O‘zbekiston tarixi' : s}</option>)}</select></label>
+          <label>Fani<select value={f.subject} onChange={set('subject')}>{d.subjects.map((s) => <option key={s} value={s}>{s}</option>)}</select></label>
           <label>Telefon<input value={f.phone} onChange={set('phone')} /></label>
         </div>
         <div className="row3">

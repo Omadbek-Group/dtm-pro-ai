@@ -26,8 +26,8 @@ function exitFullscreen() {
 const KIND_RULES = {
   dtm: ['90 ta test: majburiy fanlar 10 tadan (1,1 ball), 1-mutaxassislik 30 ta (3,1 ball), 2-mutaxassislik 30 ta (2,1 ball).', 'Vaqt — 3 soat.'],
   ielts: ['Listening → Reading → Writing Task 1 va Task 2. Listening audiosini faqat bir marta tinglash mumkin.', 'Bo‘sh joyga so‘z yoki raqam yoziladigan savollarda imlo muhim, katta-kichik harf farq qilmaydi.', 'Writing: Task 1 — kamida 150 so‘z (~20 daqiqa), Task 2 — kamida 250 so‘z (~40 daqiqa).'],
-  cefr: ['Multilevel: Listening (2 marta tinglash mumkin) → Reading → Writing.', 'Writing: Task 1.1 — norasmiy xat (~50 so‘z), Task 1.2 — rasmiy xat (120–150 so‘z), Task 2 — insho (180–200 so‘z).', 'Natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65.'],
-  subject: ['35 ta test, 90 daqiqa. Natija Milliy sertifikat uslubida (Rasch modeli) hisoblanadi.'],
+  cefr: ['Multilevel: Listening (2 marta tinglash mumkin) → Reading → Writing.', 'Writing: Task 1.1 — norasmiy xat (~50 so‘z), Task 1.2 — rasmiy xat (120–150 so‘z), Task 2 — insho (180–200 so‘z).', 'Speaking imtihon topshirilgach, natija sahifasidan boshlanadi.', 'Natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65.'],
+  subject: ['Ochiq savolda javobning o‘zi yoziladi: son, so‘z yoki sana.', 'Natija Milliy sertifikat uslubida (Rasch modeli, 75 ball) hisoblanadi.'],
 };
 // faqat bitta bo‘lim tanlanganda
 const PART_RULES = {
@@ -44,7 +44,7 @@ const PART_RULES = {
   cefr: {
     listening: ['Faqat Listening (2 marta tinglash mumkin).'],
     reading: ['Faqat Reading.'],
-    writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija 100 % Writing bahosidan (1.1 — 20 %, 1.2 — 30 %, 2 — 50 %).'],
+    writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija faqat Writing bahosidan: Task 1.1 va 1.2 — 12 ball, Task 2 — 24 ball, jami 36 ball 75 ballik shkalaga o‘tkaziladi.'],
   },
 };
 
@@ -58,7 +58,7 @@ export function ExamRules({ body, onStart, onCancel }) {
         <ShieldAlert size={30} className="rulesicon" />
         <h2>Imtihon qoidalari</h2>
         <ul className="ruleslist">
-          {(PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
+          {(body.rules || PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
           {body.certs && Object.keys(body.certs).length > 0 && <li><Check size={14} /> Sertifikatingiz bor fanlardan savol berilmaydi, vaqt ham shunga mos qisqaradi.</li>}
           {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
           {body.cost && !body.mock_id && (
@@ -69,7 +69,7 @@ export function ExamRules({ body, onStart, onCancel }) {
           <li><Check size={14} /> Taymer «Boshlash» bosilgan zahoti ishga tushadi va to‘xtamaydi. Vaqt tugasa ish avtomatik topshiriladi.</li>
           <li><Check size={14} /> Imtihon boshlangach undan faqat «Yakunlash» tugmasi orqali chiqiladi. Sahifa yangilansa yoki qayta kirilsa, imtihon o‘sha joyidan davom etadi.</li>
           <li><Check size={14} /> Imtihon to‘liq ekranda o‘tadi. Boshqa tab, oyna yoki dasturga o‘tish mumkin emas: har bir chiqish qayd etiladi, {MAX_LEAVES}-marta chiqilsa imtihon avtomatik yakunlanadi.</li>
-          <li><Check size={14} /> Matnni nusxalash va Writing’ga tashqaridan matn qo‘yish o‘chirilgan.</li>
+          <li><Check size={14} /> Matnni nusxalash va yozma qismga tashqaridan matn qo‘yish o‘chirilgan.</li>
           <li><Check size={14} /> Javoblar avtomatik saqlanadi — internet uzilsa ham yo‘qolmaydi.</li>
         </ul>
         <label className="agree"><input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} /> Qoidalar bilan tanishdim, imtihonni mustaqil topshiraman</label>
@@ -82,10 +82,18 @@ export function ExamRules({ body, onStart, onCancel }) {
   );
 }
 
+/* Fan sertifikatida topshiriq raqami rasmiy tartibda: 33–35 moslashtirish, 36a, 36b … */
+function taskNo(attempt, block, q, n) {
+  const part = attempt.kind === 'subject' && attempt.passages?.[q.passage_id]?.part;
+  if (!part || !/^\d+$/.test(part)) return n + 1;
+  if (part === '33') return 33 + block.questions.filter((x) => x.passage_id === q.passage_id).findIndex((x) => x.id === q.id);
+  return part + (q.prompt.match(/^([ab])\)/)?.[1] || '');
+}
+
 export default function ExamRunner({ attempt, onFinish }) {
   const flat = useMemo(() => {
     const out = [];
-    attempt.blocks.forEach((b, bi) => b.questions.forEach((q) => out.push({ ...q, block: bi, blockName: b.name, weight: b.weight })));
+    attempt.blocks.forEach((b, bi) => b.questions.forEach((q) => out.push({ ...q, block: bi, blockName: b.name, weight: b.weight, no: taskNo(attempt, b, q, out.length) })));
     return out;
   }, [attempt]);
   const isCefr = attempt.kind === 'cefr';
@@ -242,8 +250,8 @@ export default function ExamRunner({ attempt, onFinish }) {
       const k = e.key.toUpperCase();
       if (q?.qtype === 'text') return;
       const n = q?.options.length || 4;
-      if (/^[1-6]$/.test(k) && Number(k) <= n) choose(String.fromCharCode(64 + Number(k)));
-      else if (/^[A-F]$/.test(k) && k.charCodeAt(0) - 64 <= n) choose(k);
+      if (/^[1-9]$/.test(k) && Number(k) <= n) choose(String.fromCharCode(64 + Number(k)));
+      else if (/^[A-J]$/.test(k) && k.charCodeAt(0) - 64 <= n) choose(k);
       else if (e.key === 'ArrowRight') go(idx + 1);
       else if (e.key === 'ArrowLeft') go(idx - 1);
     };
@@ -253,7 +261,9 @@ export default function ExamRunner({ attempt, onFinish }) {
 
   const answered = flat.filter((x) => answers[x.id]).length;
   const unanswered = flat.length - answered;
-  const wc = (t) => (t && t.trim() ? t.trim().split(/\s+/).length : 0);
+  const zh = attempt.subject === 'Xitoy tili';
+  const unit = zh ? 'belgi' : 'so‘z';      // xitoycha matn hajmi iyerogliflar bilan o‘lchanadi
+  const wc = (t) => (zh ? (t?.match(/\p{Script=Han}/gu) || []).length : t && t.trim() ? t.trim().split(/\s+/).length : 0);
   const task = tasks.find((t) => t.key === onWriting);
   const passage = q?.passage_id ? passages[q.passage_id] : null;
   const danger = left < 5 * 60 * 1000;
@@ -307,7 +317,7 @@ export default function ExamRunner({ attempt, onFinish }) {
         })}
         {tasks.map((t) => (
           <button key={t.key} className={onWriting === t.key ? 'on' : ''} onClick={() => setOnWriting(t.key)}>
-            <PenLine size={13} /> {t.title} <small>{wc(writings[t.key])} so‘z</small>
+            <PenLine size={13} /> {t.title} <small>{wc(writings[t.key])} {unit}</small>
           </button>
         ))}
       </div>
@@ -318,25 +328,25 @@ export default function ExamRunner({ attempt, onFinish }) {
             <div className="question big">
               <div className="qmeta">
                 <span>{task.title}</span>
-                <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}kamida {task.min_words} so‘z · avtomatik taxmin + o‘qituvchi bahosi</span>
+                <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}{task.min_words > 0 && `kamida ${task.min_words} ${unit} · `}avtomatik taxmin + o‘qituvchi bahosi</span>
               </div>
               <RichText as="div" className="taskprompt" text={task.prompt} />
-              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder="Write your answer here…"
-                spellCheck={false} autoCorrect="off" autoCapitalize="off" onPaste={(e) => { e.preventDefault(); setAlert('Writing’ga tashqaridan matn qo‘yib bo‘lmaydi — o‘zingiz yozing.'); }} onDrop={(e) => e.preventDefault()} />
+              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder={task.max && !task.min_words ? 'Har bir band yechimini ketma-ket yozing: a) … b) …' : 'Javobingizni shu yerga yozing…'}
+                spellCheck={false} autoCorrect="off" autoCapitalize="off" onPaste={(e) => { e.preventDefault(); setAlert('Yozma qismga tashqaridan matn qo‘yib bo‘lmaydi — o‘zingiz yozing.'); }} onDrop={(e) => e.preventDefault()} />
               <div className="formfoot">
-                <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])} / {task.min_words} so‘z</small>
+                <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])}{task.min_words > 0 && ` / ${task.min_words}`} {unit}</small>
                 {tasks.indexOf(task) < tasks.length - 1
                   ? <button className="primary" onClick={() => setOnWriting(tasks[tasks.indexOf(task) + 1].key)}>Keyingi topshiriq <ChevronRight size={16} /></button>
                   : <button className="primary" onClick={() => setConfirm(true)}>Yakunlash <Send size={15} /></button>}
               </div>
             </div>
           ) : q ? (
-            <div className={'question big' + (passage?.section === 'reading' ? ' withpassage' : '')}>
-              {passage?.section === 'reading' && <ReadingText passage={passage} />}
-              {passage?.section === 'listening' && <ListenPlayer passage={passage} storeKey={attempt.id} maxPlays={attempt.kind === 'ielts' ? 1 : 2} />}
+            <div className={'question big' + (passage && passage.section !== 'listening' && passage.body ? ' withpassage' : '')}>
+              {passage && passage.section !== 'listening' && <ReadingText key={passage.id} passage={passage} />}
+              {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={attempt.kind === 'ielts' ? 1 : 2} />}
               <div className="qside">
               <div className="qmeta">
-                <span>Savol {idx + 1} / {flat.length}</span>
+                <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : `Savol ${idx + 1} / ${flat.length}`}</span>
                 <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               <RichText as="h3" text={q.prompt} />
@@ -361,12 +371,12 @@ export default function ExamRunner({ attempt, onFinish }) {
                 {idx < flat.length - 1 ? (
                   <button className="primary" onClick={() => go(idx + 1)}>Keyingi <ChevronRight size={16} /></button>
                 ) : hasWriting ? (
-                  <button className="primary" onClick={() => setOnWriting(tasks[0].key)}>Writing’ga o‘tish <ChevronRight size={16} /></button>
+                  <button className="primary" onClick={() => setOnWriting(tasks[0].key)}>Yozma qismga o‘tish <ChevronRight size={16} /></button>
                 ) : (
                   <button className="primary" onClick={() => setConfirm(true)}>Yakunlash <Send size={15} /></button>
                 )}
               </div>
-              <p className="hint">Klaviatura: A–D yoki 1–4 — javob tanlash, ← → — savollar orasida o‘tish.</p>
+              <p className="hint">Klaviatura: harf yoki raqam — javob tanlash, ← → — savollar orasida o‘tish.</p>
               </div>
             </div>
           ) : (
@@ -378,7 +388,7 @@ export default function ExamRunner({ attempt, onFinish }) {
           {flat.length > 0 ? <div className="progress">
             <b>{answered}</b> / {flat.length} javob berildi
             <div className="bar"><i className="good" style={{ width: (answered / Math.max(1, flat.length)) * 100 + '%' }} /></div>
-          </div> : <div className="progress"><b>Writing</b> — {tasks.map((t) => `${t.title}: ${wc(writings[t.key])} so‘z`).join(' · ')}</div>}
+          </div> : <div className="progress"><b>Writing</b> — {tasks.map((t) => `${t.title}: ${wc(writings[t.key])} ${unit}`).join(' · ')}</div>}
           {attempt.blocks.map((b, bi) => (
             <div key={bi} className="gridblock">
               <small>{b.name}</small>
@@ -386,7 +396,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                 {flat.map((x, i) => x.block === bi && (
                   <button key={x.id} onClick={() => go(i)}
                     className={[answers[x.id] && 'done', flags[x.id] && 'flag', !onWriting && i === idx && 'cur'].filter(Boolean).join(' ')}>
-                    {i + 1}
+                    {x.no}
                   </button>
                 ))}
               </div>

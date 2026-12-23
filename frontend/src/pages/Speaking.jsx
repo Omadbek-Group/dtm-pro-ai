@@ -213,11 +213,11 @@ function Runner({ exam, media, onDone, onExit }) {
   );
 }
 
-function SpeakingResult({ item, langs, onBack }) {
+export function SpeakingResult({ item, langs, onBack }) {
   const r = item.result;
   return (
     <>
-      <button className="ghost" onClick={onBack}>← Orqaga</button>
+      {onBack && <button className="ghost" onClick={onBack}>← Orqaga</button>}
       <div className="bands spkbands">
         <div className="bandcard total"><small>Umumiy ball (taxminiy)</small><b>{ml75(item.percent)}</b><span className="small">75 dan · {item.level} · {langs[item.lang]}</span></div>
         {r.parts.map((p) => (
@@ -252,7 +252,8 @@ export function LiveTalk({ lesson }) {
   );
 }
 
-export function SpeakingExam({ notify, lang }) {
+/* attemptId: shu Multilevel imtihonining Speaking qismi; baholangach onScored chaqiriladi */
+export function SpeakingExam({ notify, lang, attemptId, onScored }) {
   const [data, reload, loadErr] = useLoad(() => call('/speaking'));
   const [exam, setExam] = useState(null); // { exam, media }
   const [shown, setShown] = useState(null);
@@ -268,7 +269,7 @@ export function SpeakingExam({ notify, lang }) {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Bu brauzer ovoz yozishni qo‘llamaydi. Saytni Chrome yoki Safari’da oching.');
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
         .catch(() => { throw new Error('Mikrofonga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering.'); });
-      const fresh = await post('/speaking/start', { lang });
+      const fresh = await post('/speaking/start', { lang, attempt_id: attemptId });
       if (!mounted.current) throw new Error('Imtihon boshlanmadi: sahifadan chiqib ketdingiz');
       setExam({ exam: fresh, media: { stream, ctx } });
     } catch (e) {
@@ -284,9 +285,11 @@ export function SpeakingExam({ notify, lang }) {
   if (!data.enabled) return <Empty>Speaking bo‘limi hali yoqilmagan. Administrator serverda GAPIR_SECRET ni o‘rnatishi kerak.</Empty>;
   if (exam) {
     return <Runner exam={exam.exam} media={exam.media} onExit={() => setExam(null)}
-      onDone={(r) => { setExam(null); setShown(r); reload(); window.scrollTo(0, 0); }} />;
+      onDone={(r) => { setExam(null); setShown(r); reload(); onScored?.(); window.scrollTo(0, 0); }} />;
   }
-  if (shown) return <SpeakingResult item={shown} langs={data.langs} onBack={() => setShown(null)} />;
+  const own = attemptId && data.items.find((x) => x.attempt_id === attemptId);
+  if (own) return <SpeakingResult item={own} langs={data.langs} />;
+  if (shown) return <SpeakingResult item={shown} langs={data.langs} onBack={attemptId ? null : () => setShown(null)} />;
 
   return (
     <>
@@ -298,7 +301,7 @@ export function SpeakingExam({ notify, lang }) {
           <span className="muted small">Bugun yana {data.left} ta imtihon topshirish mumkin. Audio saqlanmaydi.</span>
         </div>
       </div>
-      <div className="panel">
+      {!attemptId && <div className="panel">
         <h3>Natijalarim</h3>
         {data.items.length ? data.items.map((x) => (
           <div className="minirow" key={x.id}>
@@ -307,7 +310,7 @@ export function SpeakingExam({ notify, lang }) {
             <button className="ghost sm" onClick={() => { setShown(x); window.scrollTo(0, 0); }}>Tahlil</button>
           </div>
         )) : <Empty>Hali speaking imtihoni topshirilmagan.</Empty>}
-      </div>
+      </div>}
     </>
   );
 }

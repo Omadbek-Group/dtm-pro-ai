@@ -6,7 +6,6 @@ import { Badge, Empty, Table } from '../ui';
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
 const isLang = (s) => s.endsWith(' tili') && s !== 'Ona tili';
-const label = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
 const NEAR = 10;   // shuncha ball yetmasa «yaqin» deb ko‘rsatiladi
 
 /* Sertifikat tanlash: {fan: {level, percent, use}} */
@@ -24,7 +23,7 @@ export function CertForm({ pair, value, onChange, locked = [] }) {
         const partial = spec.includes(s) && ['B+', 'B', 'C+', 'C'].includes(c.level);
         return (
           <div key={s} className="certrow">
-            <label>{label(s)}
+            <label>{s}
               <select value={c.level || ''} disabled={locked.includes(s)} onChange={(e) => set(s, { level: e.target.value, percent: null, use: true })}>
                 <option value="">Sertifikat yo‘q</option>
                 {(isLang(s) ? ['C2', 'C1', 'B2', 'B1'] : ['A+', 'A', 'B+', 'B', 'C+', 'C']).map((l) => <option key={l}>{l}</option>)}

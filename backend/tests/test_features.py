@@ -145,7 +145,7 @@ def test_each_student_gets_own_variant(client, main):
         key = answer_key(main, a)
         r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": key}, headers=h).json()
         assert r["correct"] == r["total"] == len(key)
-        assert all(q["chosen"] == q["answer"] for b in r["blocks"] for q in b["questions"])
+        assert all(q["is_correct"] for b in r["blocks"] for q in b["questions"])
 
 
 # ─── rollar ───
@@ -248,7 +248,7 @@ def test_live_monitor_shows_progress(client, main, S, T):
     client.put(f"/api/attempts/{a['id']}/answers", json={"answers": {qid: "A"}}, headers=S)
     live = client.get("/api/teacher/live", headers=T).json()
     row = live["active"][0]
-    assert row["student_name"] == "Demo O‘quvchi" and row["answered"] == 1 and row["total"] == 35
+    assert row["student_name"] == "Demo O‘quvchi" and row["answered"] == 1 and row["total"] == len(all_qids(a)) == 40
     assert row["seconds_left"] > 0 and row["variant_code"]
     assert client.get("/api/teacher/live", headers=S).status_code == 403
     client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {qid: "A"}}, headers=S)

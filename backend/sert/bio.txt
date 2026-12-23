@@ -1,0 +1,63 @@
+@33 | Odam fiziologiyasi
+Gormonlarni ular ishlab chiqariladigan bezlar bilan moslang.
+% gipofiz
+% qalqonsimon bez
+% buyrak usti bezi
+% me’da osti bezi
+% epifiz
+% ayrisimon bez
+? 33. Insulin => D
+? 34. Tiroksin => B
+? 35. Adrenalin => C
+
+@33 | Sitologiya
+Hujayra organoidlarini vazifasi bilan moslang.
+% oqsil sintezlaydi
+% ATFning asosiy qismini sintezlaydi
+% fotosintezni amalga oshiradi
+% moddalarni fermentlar yordamida parchalaydi
+% irsiy axborotni saqlaydi
+% bo‘linish urchug‘ini hosil qilishda qatnashadi
+? 33. Mitoxondriya => B
+? 34. Ribosoma => A
+? 35. Lizosoma => D
+
+@36 | Molekulyar biologiya
+Ikki zanjirli DNK bo‘lagida 600 ta nukleotid bor, ularning 20 foizi adenin.
+? Bu bo‘lakda nechta guanin bor? => 180
+
+@36 | Molekulyar biologiya
+Ikki zanjirli DNK bo‘lagida 250 ta A–T juft va 250 ta G–S juft bor.
+? Zanjirlar orasida jami nechta vodorod bog‘ bor? => 1250
+
+@37 | Molekulyar biologiya
+i-RNKning aminokislotalarni kodlovchi qismi 900 ta nukleotiddan iborat (stop-kodon hisobga olinmagan).
+? Bu qism asosida nechta aminokislotadan iborat oqsil sintezlanadi? => 300
+
+@37 | Energiya almashinuvi
+Aerob sharoitda 2 mol glyukoza to‘liq parchalandi (maktab darsligidagi hisob bo‘yicha 1 mol glyukozadan 38 mol ATF hosil bo‘ladi).
+? Necha mol ATF hosil bo‘ladi? => 76
+
+@38 | Genetika
+AaBb genotipli organizmda genlar turli juft xromosomalarda joylashgan.
+? Bu organizm necha xil gameta hosil qiladi? => 4
+
+@38 | Genetika
+Ikkita geterozigotali (Aa) o‘simlik o‘zaro chatishtirilib, 400 ta avlod olindi. Dominantlik to‘liq.
+? Nazariy jihatdan nechta avlodda retsessiv belgi namoyon bo‘ladi? => 100
+
+@39 | Ekologiya
+Yaylovda 5000 kg o‘simlik biomassasi bor. Energiya oqimi 10 foiz qoidasiga bo‘ysunadi.
+? Ikkinchi tartibli konsumentlarning biomassasi necha kg bo‘lishi mumkin? => 50
+
+@39 | Odam fiziologiyasi
+Yurak minutiga 70 marta qisqaradi, har qisqarishda chap qorincha 70 ml qon haydaydi.
+? Qonning minutlik hajmi necha litr? => 4,9
+
+@40 | Hujayra bo‘linishi
+Odamning somatik hujayrasida 46 ta xromosoma bor.
+? Odam spermatozoidida nechta autosoma bor? => 22
+
+@40 | Hujayra bo‘linishi
+Drozofila meva pashshasining somatik hujayrasida 8 ta xromosoma bor.
+? Mitozning anafazasida bitta hujayrada nechta xromosoma bo‘ladi? => 16

@@ -255,7 +255,7 @@ header h2 { font-size: 25px; margin: 5px 0; }
 .runbody { display: grid; grid-template-columns: 1fr 330px; gap: 18px; padding: 16px 3%; align-items: start; }
 .question { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 24px; }
 .question.big { padding: 28px; }
-.qmeta { display: flex; justify-content: space-between; gap: 10px; color: var(--mute); font-size: 12.5px; font-weight: 600; }
+.qmeta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--mute); font-size: 12.5px; font-weight: 600; }
 .question h3 { font-size: 18px; line-height: 1.5; margin: 18px 0 20px; font-family: 'Onest'; }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .option { background: #f7f8fc; border: 1.5px solid #e8ebf3; border-radius: 11px; padding: 13px; text-align: left; color: #3e4862; font-size: 15px; display: flex; align-items: center; gap: 12px; transition: .15s; }

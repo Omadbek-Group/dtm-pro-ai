@@ -35,9 +35,11 @@ import lessons
 import otish
 import security
 import speaking
+import sertifikat
 import spets
 import telegram
 import threading
+import time
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
@@ -256,16 +258,16 @@ def english_question(q: tuple) -> dict:
 
 
 def add_passage(c, subject: str, section: str, title: str, body: str, audio: str, level: str, source: str,
-                questions: list[dict]) -> int:
+                questions: list[dict], part: str = "", topic: str = "", pool: str = "", difficulty: float = 0.0) -> int:
     pid = c.execute(
-        "INSERT INTO passages(subject,section,title,body,audio,level,source,created_at) VALUES(?,?,?,?,?,?,?,?)",
-        (subject, section, title.strip(), body.strip(), audio, level, source, ts(now()))).lastrowid
+        "INSERT INTO passages(subject,section,title,body,audio,level,source,created_at,part) VALUES(?,?,?,?,?,?,?,?,?)",
+        (subject, section, title.strip(), body.strip(), audio, level, source, ts(now()), part)).lastrowid
     for q in questions:
         c.execute(
-            "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,qtype,passage_id) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?)",
-            (subject, section.capitalize(), level, q["prompt"].strip(), json.dumps(q["options"], ensure_ascii=False),
-             q["answer"].strip(), 0.0, source, q["qtype"], pid))
+            "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,qtype,passage_id,pool) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+            (subject, topic or section.capitalize(), level, q["prompt"].strip(), json.dumps(q["options"], ensure_ascii=False),
+             q["answer"].strip(), difficulty, source, q["qtype"], pid, pool))
     return pid
 
 
@@ -364,6 +366,8 @@ MIGRATIONS = [
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
     ("passages", "center_id", "INTEGER"),
+    ("passages", "part", "TEXT DEFAULT ''"),            # sertifikat qismi: L1–L6, R1–R5 yoki topshiriq raqami (33–45)
+    ("speakings", "attempt_id", "INTEGER"),            # Multilevel imtihonining Speaking qismi
     ("passages", "archived", "INTEGER DEFAULT 0"),    # imtihonda ishlatilgan, o‘chirilgan matn: faqat eski natijalar uchun
     ("users", "issued_password", "TEXT DEFAULT ''"),  # admin bergan parol (xodim o‘zi o‘zgartirguncha adminga ko‘rinadi)
     ("writings", "checked_by", "INTEGER"),            # baholagan o‘qituvchi
@@ -520,7 +524,8 @@ def migrate_cert_bank(c) -> None:
 
 def migrate_spets_bank(c) -> None:
     """Har to‘plam bir marta: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
-    for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT)):
+    for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT),
+                      ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT)):
         if c.execute("SELECT 1 FROM meta WHERE key=?", (key,)).fetchone():
             continue
         have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
@@ -528,9 +533,23 @@ def migrate_spets_bank(c) -> None:
             "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
             "VALUES(?,?,?,?,?,?,?,?,?)",
             [(s, t, "", p, json.dumps(o, ensure_ascii=False), a, d, bank_dtm.SPETS_SOURCE,
-              "dtm" if s in bank_dtm.DTM_ONLY else "")
+              "dtm" if s in bank_dtm.DTM_ONLY or bank is bank_dtm.RASMIY_BY_SUBJECT else "")
              for s, t, p, o, a, d in bank_dtm.rows(bank) if (s, p) not in have])
+        if bank is bank_dtm.RASMIY_BY_SUBJECT:      # ingliz tilining DTM dasturida bu mavzular yo‘q
+            c.execute("UPDATE questions SET pool='archive' WHERE subject='Ingliz tili' AND topic IN ('Inversion','Subjunctive') "
+                      f"AND center_id IS NULL AND source IN ({','.join('?' * len(bank_dtm.PLATFORM_SOURCES))})", bank_dtm.PLATFORM_SOURCES)
         c.execute("INSERT INTO meta(key,value) VALUES(?,'1')", (key,))
+
+
+def migrate_sert_bank(c) -> None:
+    """Bir martalik: sertifikat imtihonlarining matn va topshiriqlari (sert/*.txt)."""
+    if c.execute("SELECT 1 FROM meta WHERE key='bank_sert_v1'").fetchone():
+        return
+    for p in (p for name in sertifikat.FILES for p in sertifikat.load(name)):
+        # ochiq savolda taxmin qilib bo‘lmaydi, shuning uchun boshlang‘ich qiyinligi yuqoriroq
+        add_passage(c, p["subject"], p["section"], p["title"], p["body"], "", p["level"], sertifikat.SOURCE, p["questions"],
+                    p["part"], p["topic"], "cert", 0.5 if p["section"] == "ochiq" else 0.0)
+    c.execute("INSERT INTO meta(key,value) VALUES('bank_sert_v1','1')")
 
 
 def migrate_bank_fixes(c) -> None:
@@ -668,6 +687,7 @@ def init_db() -> None:
         migrate_bank(c)
         migrate_cert_bank(c)
         migrate_spets_bank(c)
+        migrate_sert_bank(c)
         migrate_bank_fixes(c)
         migrate_security(c)
         apply_account_policy(c)
@@ -763,6 +783,8 @@ async def lifespan(_: FastAPI):
         threading.Thread(target=_daily_backup_loop, daemon=True).start()
         if demo_enabled():
             print("OGOHLANTIRISH: productionda demo akkauntlar yoqiq. ADMIN_PASSWORD va DEMO_ACCOUNTS=0 ni o‘rnating.")
+    if is_production() and speaking.enabled():
+        threading.Thread(target=_warm_voices, daemon=True).start()
     # Telegram bot webhook; ishga tushishni kutib turmaydi
     domain = public_url()
     if telegram.enabled() and domain:
@@ -1202,15 +1224,20 @@ def mock_public(m: sqlite3.Row) -> dict:
     d["part"] = d.get("part") or "full"
     d["part_label"] = exams.PART_LABEL[d["part"]] if d["kind"] in ("ielts", "cefr") else \
         (exams.DTM_PART_LABEL.get(d["part"], "") if d["kind"] == "dtm" and d["part"] != "full" else "")
-    d["duration"] = exams.duration_for(d["kind"], part=d["part"])
+    d["duration"] = exams.duration_for(d["kind"], part=d["part"], subject=None if d.get("source") else d.get("subject"))
     d["subjects"] = mock_subjects(d)
     return d
+
+
+def language_of(x) -> str:
+    """IELTS / Multilevel imtihoni yoki mockining tili (IELTS da subject — modul, eski Multilevelda — bo‘sh)."""
+    return x["subject"] if x["kind"] == "cefr" and x["subject"] else exams.CEFR_SUBJECT
 
 
 def mock_subjects(m: dict) -> list:
     """Mock qaysi fanlarga tegishli — o‘quvchiga o‘z fani bo‘yicha ko‘rsatish uchun."""
     if m["kind"] in ("cefr", "ielts"):
-        return [exams.CEFR_SUBJECT]
+        return [language_of(m)]
     if m["kind"] == "subject" or (m["kind"] == "dtm" and m.get("part") == "fan"):
         return [m.get("subject") or ""]
     if m["kind"] == "dtm" and m.get("part") == "majburiy":
@@ -1277,16 +1304,17 @@ def _finish(c, a, answers: dict, writings: Optional[dict] = None, submitted_at: 
     writing_id = a["writing_id"]
     tasks = writing_tasks(a)
     if tasks and writings and not writing_id:
-        label = "IELTS Writing" if a["kind"] == "ielts" else "Multilevel Writing"
+        subject = a["subject"] if a["kind"] == "subject" else language_of(a)
+        label = {"ielts": "IELTS Writing", "subject": "Sertifikat, yozma qism"}.get(a["kind"], "Multilevel Writing")
         for i, t in enumerate(tasks):
             text = (writings.get(t["key"]) or (writings.get("w1") if i == 0 else "") or "").strip()[:20000]
             if not text:
                 continue
-            auto = autograde.analyze(text, t.get("min_words", 150), t["prompt"], "en")
+            auto = sertifikat.auto_grade(subject, t, text)
             cur = c.execute(
                 """INSERT INTO writings(user_id,kind,attempt_id,subject,title,body,created_at,task,auto,auto_score,
                    min_words) VALUES(?,?,?,?,?,?,?,?,?,?,?)""",
-                (a["user_id"], a["kind"], a["id"], f"Ingliz tili ({label})",
+                (a["user_id"], a["kind"], a["id"], f"{subject} ({label})",
                  f"{t['title']}: {t['prompt'][:120]}", text, ts(now()), t["key"],
                  json.dumps(auto, ensure_ascii=False) if auto else None, auto["score"] if auto else None,
                  t.get("min_words", 150)))
@@ -1303,23 +1331,23 @@ def _finish(c, a, answers: dict, writings: Optional[dict] = None, submitted_at: 
     )
     if a["kind"] == "ielts":
         c.execute("UPDATE attempts SET mcq_percent=? WHERE id=?", (res.get("mcq_percent"), a["id"]))
-    if tasks:
+    if tasks or a["kind"] == "subject":
         recompute_with_writing(c, a["id"])
 
 
 def recompute_with_writing(c, attempt_id: int) -> None:
-    """Writing bahosini umumiy natijaga qo‘shadi: o‘qituvchi bahosi bo‘lsa — u, aks holda avtomatik taxmin.
-    Multilevel: Listening, Reading (yoki test qismi) va Writing teng ulushda, 75 ballik shkala;
-    Writing = 0,2·Task 1.1 + 0,3·Task 1.2 + 0,5·Task 2 (eski bitta topshiriqli ishlar — oddiy o‘rtacha). IELTS: Listening, Reading, Writing bandlari o‘rtachasi
+    """Yozma qism va Speaking bahosini umumiy natijaga qo‘shadi: o‘qituvchi bahosi bo‘lsa — u, aks holda avtomatik taxmin.
+    Multilevel: Listening, Reading, Writing va (topshirilgan bo‘lsa) Speaking teng ulushda, har biri 75 ballik.
+    Fan sertifikati: test qismi — Rasch ball; yozma qism bo‘lsa, ikkalasining o‘rtachasi. IELTS: Listening, Reading, Writing bandlari o‘rtachasi
     (Writing = (Task 1 + 2 × Task 2) / 3)."""
     a = c.execute("SELECT * FROM attempts WHERE id=?", (attempt_id,)).fetchone()
     if not a or a["status"] != "submitted":
         return
     tasks = writing_tasks(a)
-    if not tasks:
+    if not tasks and a["kind"] != "subject":
         return
     ws = {w["task"] or "w1": w for w in attempt_writings(c, a)}
-    breakdown = [b for b in json.loads(a["breakdown"] or "[]") if b.get("section") != "writing"]
+    breakdown = [b for b in json.loads(a["breakdown"] or "[]") if b.get("section") not in ("writing", "speaking")]
 
     def band_of(w):
         if not w:
@@ -1345,22 +1373,29 @@ def recompute_with_writing(c, attempt_id: int) -> None:
                   (overall, round(overall / 9 * 100, 1), str(overall), json.dumps(breakdown, ensure_ascii=False),
                    attempt_id))
     else:
-        wsum = sum(t.get("weight", 1) for t in tasks) or 1
-        wscore = sum(score_of(ws.get(t["key"])) * t.get("weight", 1) for t in tasks) / wsum
-        if (a["part"] or "full") == "writing":                          # faqat Writing — 100 %
-            overall = round(wscore, 1)
-        else:
-            secs = [b["correct"] / b["total"] * 100 for b in breakdown if b.get("total")]
-            if any(b.get("section") for b in breakdown):                  # Multilevel: ko‘nikmalar teng ulushda
-                overall = round((sum(secs) + wscore) / (len(secs) + 1), 1)
-            else:                                                         # eski format: test 75 % + Writing 25 %
-                share = exams.CEFR_WRITING_SHARE
-                overall = round((a["mcq_percent"] or 0) * (1 - share) + wscore * share, 1)
-        breakdown.append({"name": "Writing", "subject": exams.CEFR_SUBJECT, "section": "writing",
-                          "auto": not checked, "weight": 0, "correct": None, "total": None,
-                          "score": round(wscore, 1), "max": 100})
+        is_cert = a["kind"] == "subject"
+        subject = a["subject"] if is_cert else language_of(a)
+        if is_cert:
+            balls = [a["rasch_ball"] or 0.0]
+        elif any(b.get("section") for b in breakdown):
+            balls = [sertifikat.skill_ball(b["correct"], b["total"]) for b in breakdown if b.get("total")]
+        else:                                                             # faqat Writing yoki eski grammatika testi
+            balls = [(a["mcq_percent"] or 0) * 0.75] if breakdown else []
+        if tasks:
+            wball = sertifikat.written_ball(subject, tasks, {t["key"]: score_of(ws.get(t["key"])) for t in tasks})
+            balls.append(wball)
+            breakdown.append({"name": "Yozma qism" if is_cert else sertifikat.SKILLS[subject][2], "subject": subject,
+                              "section": "writing", "auto": not checked, "weight": 0, "correct": None, "total": None,
+                              "score": None, "max": None, "ball": wball})
+        sp = c.execute("SELECT percent FROM speakings WHERE attempt_id=? AND status='done'", (attempt_id,)).fetchone()
+        if sp:
+            balls.append(round(sp["percent"] * 0.75, 1))
+            breakdown.append({"name": sertifikat.SKILLS[subject][3], "subject": subject, "section": "speaking", "auto": True, "weight": 0,
+                              "correct": None, "total": None, "score": None, "max": None, "ball": balls[-1]})
+        overall = sertifikat.percent(sum(balls) / len(balls))
         c.execute("UPDATE attempts SET percent=?, level=?, breakdown=? WHERE id=?",
-                  (overall, exams.cefr_level(overall), json.dumps(breakdown, ensure_ascii=False), attempt_id))
+                  (overall, (exams.cert_grade if is_cert else exams.cefr_level)(overall),
+                   json.dumps(breakdown, ensure_ascii=False), attempt_id))
 
 
 # ───────────────────────────── Rasch ─────────────────────────────
@@ -1410,6 +1445,12 @@ def bank_rasch(c, detail: dict):
     return round(theta, 3), ball, rasch.grade(ball)
 
 
+def refresh_cert(c, attempt_id: int) -> None:
+    """Fan sertifikatining yakuniy bali Rasch balldan chiqadi: Rasch qayta hisoblansa, u ham yangilanadi."""
+    if c.execute("SELECT 1 FROM attempts WHERE id=? AND kind='subject'", (attempt_id,)).fetchone():
+        recompute_with_writing(c, attempt_id)
+
+
 def compute_mock_rasch(c, mock_id: int) -> dict:
     """Mock ishtirokchilari javoblari bo‘yicha savollarni kalibrlab, har o‘quvchiga Rasch ball beradi."""
     rows = c.execute("SELECT id, detail FROM attempts WHERE mock_id=? AND status='submitted'", (mock_id,)).fetchall()
@@ -1435,6 +1476,7 @@ def compute_mock_rasch(c, mock_id: int) -> dict:
             if det:
                 db_ = apply_weights(c, det, pmap)
                 c.execute("UPDATE attempts SET detail=?, diff_ball=? WHERE id=?", (json.dumps(det), db_, r["id"]))
+            refresh_cert(c, r["id"])
         seen = Counter(i for d in responses.values() for i in d)
         for qid, b in diffs.items():
             if seen[qid] >= 5:  # kamida 5 ta javob bo‘lsa — bazadagi qiyinlik yangilanadi (asli saqlanadi)
@@ -1461,6 +1503,7 @@ def reset_mock_rasch(c, mock_id: int) -> int:
         c.execute("UPDATE attempts SET rasch_theta=?, rasch_ball=?, rasch_grade=?, rasch_method=?, detail=?, "
                   "diff_ball=? WHERE id=?",
                   (th, ball, grade_, "bank" if ball is not None else None, json.dumps(det), db_, r["id"]))
+        refresh_cert(c, r["id"])
     c.execute("UPDATE mocks SET rasch_at=NULL, rasch_n=0, rasch_off=1 WHERE id=?", (mock_id,))
     return len(rows)
 
@@ -1527,9 +1570,12 @@ def load_passages(c, blocks: list[dict], full: bool) -> dict:
         if not p:
             continue
         d = {"id": p["id"], "section": p["section"], "title": p["title"], "audio": p["audio"] or "",
-             "level": p["level"]}
-        if p["section"] == "reading" or full or not p["audio"]:
+             "level": p["level"], "part": p["part"] or ""}
+        if p["section"] != "listening" or full or not p["audio"]:
             d["body"] = p["body"]
+        if p["section"] == "listening" and not p["audio"]:
+            d["lang"] = sertifikat.LANG_CODE.get(p["subject"], "en")
+            d["voices"] = len(sertifikat.voice_chunks(p["body"])) if speaking.enabled() else 0
         out[str(pid)] = d
     return out
 
@@ -1575,7 +1621,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         base["answers"] = json.loads(a["answers"] or "{}")
         base["writings_draft"] = json.loads(a["draft"] or "{}")
         base["writing_prompt"] = a["writing_prompt"]
-        base["writing_tasks"] = writing_tasks(a)
+        base["writing_tasks"] = sertifikat.public_tasks(writing_tasks(a))
         return base
     visible, results_at = results_visible(c, a, viewer)
     if not visible:
@@ -1601,11 +1647,30 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "rasch": rasch_info(a), "sources": spets.sources(b["subject"] for b in blocks),
+        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": spets.sources(b["subject"] for b in blocks),
     })
     if viewer["id"] == a["user_id"] and duel.shareable(a):
         base["duel"] = {"url": duel_url(a["id"]), "text": duel.share_text(a), "rivals": duel.rivals(c, a)}
     return base
+
+
+def speaking_info(c, a, viewer: dict) -> Optional[dict]:
+    """Multilevelning to‘rtinchi qismi: mashq imtihonidan keyin alohida topshiriladi. Mock reytingida hamma teng bo‘lishi uchun u yerda yo‘q."""
+    if a["kind"] != "cefr" or a["part"] not in (None, "full") or a["mock_id"] or viewer["id"] != a["user_id"]:
+        return None
+    done = c.execute("SELECT 1 FROM speakings WHERE attempt_id=? AND status='done'", (a["id"],)).fetchone()
+    return {"enabled": speaking.enabled(), "done": bool(done), "lang": sertifikat.LANG_CODE[language_of(a)]}
+
+
+def seen_before(c, uid: int) -> dict:
+    """O‘quvchining avvalgi imtihonlarida tushgan savol, yozma topshiriq va Speaking savollari (spets.SEEN)."""
+    seen: dict = {}
+    for n, r in enumerate(c.execute("SELECT blocks, writing_tasks FROM attempts WHERE user_id=? ORDER BY id", (uid,)), 1):
+        seen.update({q: n for b in json.loads(r["blocks"] or "[]") for q in b["question_ids"]})
+        seen.update({t["prompt"]: n for t in json.loads(r["writing_tasks"] or "[]")})
+    for n, r in enumerate(c.execute("SELECT tasks FROM speakings WHERE user_id=? ORDER BY id", (uid,)), 1):
+        seen.update({t["say"]: n for t in json.loads(r["tasks"])})
+    return seen
 
 
 def duel_url(attempt_id: int) -> str:
@@ -1749,8 +1814,10 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bo‘limni tanlang")
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
+        if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
+            subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "dtm" and part in exams.DTM_PAIR_PARTS
-        keep_subject = kind in ("subject", "ielts") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("subject", "ielts", "cefr") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -1761,6 +1828,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             ).fetchone()
             if open_a:
                 return attempt_payload(c, open_a, u)
+        spets.SEEN.set(seen_before(c, u["id"]))      # qayta topshirganda boshqa savollar chiqadi (qiymat shu so‘rov ichida qoladi)
         try:
             # o‘quvchiga faqat umumiy baza va o‘z markazi savollari tushadi (mockda — mockni yaratgan markaz)
             with exams.center_scope(m["center_id"] if mock_id else u.get("center_id"), ts(now()), mock_id):
@@ -1780,7 +1848,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             duration = round(duration * sum(len(b["question_ids"]) for b in blocks) / total)
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
-        tasks = writing_tasks(rival) if rival else new_writing_tasks(kind, subject) if part in ("full", "writing") else []
+        tasks = writing_tasks(rival) if rival else new_writing_tasks(kind, subject, source) if part in ("full", "writing") else []
         # amaliy imtihon — to‘lovdan keyin: avval bepul sinov, so‘ng hamyondan bo‘lim narxi yechiladi
         paid, free = (0, 0) if mock_id else practice_cost(c, u, kind, part)
         start = now()
@@ -1806,14 +1874,14 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         return attempt_payload(c, a, u)
 
 
-def new_writing_tasks(kind: str, module: Optional[str]) -> list[dict]:
+def new_writing_tasks(kind: str, module: Optional[str], source: Optional[str] = None) -> list[dict]:
     if kind == "ielts":
         return [{"key": "t1", "title": "Writing Task 1", "minutes": 20, "min_words": 150,
-                 "prompt": random.choice(english.IELTS_TASK1.get(module or "academic", english.IELTS_TASK1["academic"]))},
+                 "prompt": spets.fresh(english.IELTS_TASK1.get(module or "academic", english.IELTS_TASK1["academic"]), 1)[0]},
                 {"key": "t2", "title": "Writing Task 2", "minutes": 40, "min_words": 250,
-                 "prompt": random.choice(english.IELTS_TASK2)}]
-    if kind == "cefr":
-        return english.multilevel_tasks()
+                 "prompt": spets.fresh(english.IELTS_TASK2, 1)[0]}]
+    if kind == "cefr" or (kind == "subject" and not source):      # o‘qituvchi to‘plamida yozma qism yo‘q
+        return sertifikat.writing_tasks(module or exams.CEFR_SUBJECT)
     return []
 
 
@@ -1961,7 +2029,7 @@ def submit_attempt(attempt_id: int, x: SubmitIn, tasks: BackgroundTasks, u: dict
 def student_subjects(a) -> list[str]:
     """Natija o‘quvchining qaysi fanlariga tegishli."""
     if a["kind"] in ("ielts", "cefr"):
-        return [exams.CEFR_SUBJECT]
+        return [language_of(a)]
     return sorted(attempt_subjects(a) | set((a["pair"] or "").split("|")) - {""})    # sertifikatli fan blokda yo‘q
 
 
@@ -2076,7 +2144,8 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
         refresh_rasch(c)
         # Fan mockda o‘rin Rasch ball bo‘yicha (sertifikat uslubi); Multilevel/IELTS’da — yakuniy natija
         # (Writing bilan), DTM’da — ball bo‘yicha
-        order = ("IFNULL(a.rasch_ball,-1) DESC, a.score DESC" if m["kind"] == "subject"
+        order = ("CASE WHEN a.writing_tasks IS NULL THEN IFNULL(a.rasch_ball,-1) ELSE a.percent*0.75 END DESC, a.score DESC"
+                 if m["kind"] == "subject"
                  else "a.percent DESC, a.score DESC" if m["kind"] in ("cefr", "ielts")
                  else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
@@ -2120,7 +2189,7 @@ def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) ->
     if center is not False and not owns(u, center):
         return False
     return (u["is_admin"] or (kind == "subject" and subject == u["subject"])
-            or (kind in ("cefr", "ielts") and u["subject"] == exams.CEFR_SUBJECT))
+            or (kind in ("cefr", "ielts") and u["subject"] == language_of({"kind": kind, "subject": subject})))
 
 
 def _norm_ts(s: str) -> str:
@@ -2150,7 +2219,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
             raise HTTPException(422, "Bitta fan testi uchun fanni tanlang (bazada kamida 10 ta DTM savoli bo‘lishi kerak)")
         if x.kind == "ielts" and part == "full" and not exams.ielts_available(c):
             raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
-        if part in ("listening", "reading") and not exams.passage_counts(c).get(part):
+        lang = x.subject if x.kind == "cefr" and x.subject in sertifikat.LANG_CODE else exams.CEFR_SUBJECT
+        if part in ("listening", "reading") and not exams.passage_counts(c, lang).get(part):
             raise HTTPException(422, f"{exams.PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
         if x.kind == "subject" and x.subject not in exams.subject_mock_subjects(c):
             raise HTTPException(422, "Fan mock uchun fanni tanlang (bazada kamida 10 ta savol bo‘lishi kerak)")
@@ -2159,7 +2229,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (x.title.strip(), x.kind, x.pair if x.kind == "dtm" and part in exams.DTM_PAIR_PARTS else None,
              x.subject if x.kind == "subject" or (x.kind == "dtm" and part == "fan")
-             else ((x.subject if x.subject in exams.IELTS_MODULES else "academic") if x.kind == "ielts" else None),
+             else ((x.subject if x.subject in exams.IELTS_MODULES else "academic") if x.kind == "ielts"
+                   else lang if lang != exams.CEFR_SUBJECT else None),
              s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u), part),
         )
         audit(c, u, "mock.create", cur.lastrowid, f"{x.title.strip()}; {fmt_som(x.price)}; {s} – {e}, natija {r}")
@@ -2920,7 +2991,7 @@ def list_passages(u: dict = Depends(teacher_only)):
     english_teacher(u)
     with db() as c, exams.center_scope(center_of(u) or "all"):
         out = []
-        for p in c.execute(f"SELECT * FROM passages WHERE IFNULL(archived,0)=0 AND {exams.center_sql()} ORDER BY section, id"):
+        for p in c.execute(f"SELECT * FROM passages WHERE IFNULL(archived,0)=0 AND {exams.center_sql()} AND subject=? ORDER BY section, id", (exams.CEFR_SUBJECT,)):
             qs = c.execute("SELECT id, qtype, prompt, options, answer FROM questions WHERE passage_id=? ORDER BY id",
                            (p["id"],)).fetchall()
             out.append({**dict(p), "questions": [{**dict(q), "options": json.loads(q["options"])} for q in qs]})
@@ -3281,8 +3352,39 @@ def ai_voice(lang: str, text: str) -> dict:
     return {"name": name}
 
 
+@app.get("/api/attempts/{attempt_id}/voice/{pid}/{n}")
+def listening_voice(attempt_id: int, pid: int, n: int, u: dict = Depends(student_only)):
+    """Listening matnining n-bo‘lagi AI ovozi bilan (audio fayli yo‘q matnlar uchun)."""
+    with db() as c:
+        qids = [q for b in json.loads(own_attempt(c, attempt_id, u)["blocks"]) for q in b["question_ids"]]
+        p = c.execute("SELECT * FROM passages WHERE id=? AND section='listening'", (pid,)).fetchone()
+        chunks = sertifikat.voice_chunks(p["body"]) if p and set(exams.passage_questions(c, pid)) & set(qids) else []
+    if not speaking.enabled() or not 0 <= n < len(chunks):
+        raise HTTPException(404, "Ovoz topilmadi")
+    return ai_voice(sertifikat.LANG_CODE.get(p["subject"], "en"), chunks[n])
+
+
+def _warm_voices() -> None:
+    """Sertifikat Listening ovozlarini oldindan tayyorlaydi: sekin, AI limitini o‘quvchilardan olib qo‘ymaslik uchun."""
+    with db() as c:
+        rows = c.execute("SELECT subject, body FROM passages WHERE section='listening' AND IFNULL(part,'')<>'' AND IFNULL(audio,'')='' "
+                         "AND IFNULL(archived,0)=0 ORDER BY part").fetchall()
+    for lang, text in [(sertifikat.LANG_CODE[r["subject"]], t) for r in rows for t in sertifikat.voice_chunks(r["body"])]:
+        while True:
+            started = time.monotonic()
+            try:
+                ai_voice(lang, text)
+            except (HTTPException, OSError, sqlite3.Error):
+                time.sleep(3600)
+                continue
+            if time.monotonic() - started > 1:      # yangi yaratildi (saqlangani darhol qaytadi)
+                time.sleep(180)
+            break
+
+
 class SpeakingStart(BaseModel):
     lang: Literal["en", "de", "zh"] = "en"
+    attempt_id: Optional[int] = None        # Multilevel imtihonining Speaking qismi
 
 
 class SpokenAnswer(BaseModel):
@@ -3308,7 +3410,7 @@ def speaking_left(c, uid: int) -> int:
 
 def speaking_out(r) -> dict:
     return {"id": r["id"], "lang": r["lang"], "status": r["status"], "percent": r["percent"], "level": r["level"],
-            "created_at": r["created_at"], "tasks": json.loads(r["tasks"]),
+            "created_at": r["created_at"], "attempt_id": r["attempt_id"], "tasks": json.loads(r["tasks"]),
             "result": json.loads(r["result"]) if r["result"] else None}
 
 
@@ -3345,9 +3447,17 @@ def speaking_start(x: SpeakingStart, u: dict = Depends(student_only)):
         speaking_ready(c, u)
         if not speaking_left(c, u["id"]):
             raise HTTPException(429, f"Bugungi {speaking.DAILY_LIMIT} ta imtihon tugadi. Ertaga yana urinib ko‘ring")
-        sid = c.execute("INSERT INTO speakings(user_id,lang,tasks,created_at) VALUES(?,?,?,?)",
+        if x.attempt_id:
+            a = own_attempt(c, x.attempt_id, u)
+            part = speaking_info(c, a, u)
+            if not part or a["status"] != "submitted" or part["lang"] != x.lang:
+                raise HTTPException(400, "Speaking qismi faqat topshirilgan to‘liq Multilevel imtihoni uchun")
+            if part["done"]:
+                raise HTTPException(409, "Bu imtihonning Speaking qismi topshirilgan")
+        spets.SEEN.set(seen_before(c, u["id"]))
+        sid = c.execute("INSERT INTO speakings(user_id,lang,tasks,created_at,attempt_id) VALUES(?,?,?,?,?)",
                         (u["id"], x.lang, json.dumps(speaking.build_tasks(x.lang), ensure_ascii=False),
-                         ts(now()))).lastrowid
+                         ts(now()), x.attempt_id)).lastrowid
         return speaking_out(own_speaking(c, sid, u))
 
 
@@ -3392,6 +3502,8 @@ def speaking_submit(sid: int, x: SpeakingSubmit, u: dict = Depends(student_only)
     with db() as c:
         c.execute("UPDATE speakings SET status='done', percent=?, level=?, result=?, submitted_at=? WHERE id=?",
                   (result["percent"], exams.cefr_level(result["percent"]), json.dumps(result, ensure_ascii=False), ts(now()), sid))
+        if r["attempt_id"]:
+            recompute_with_writing(c, r["attempt_id"])
         return speaking_out(own_speaking(c, sid, u))
 
 
@@ -3836,7 +3948,7 @@ def add_subject(x: SubjectIn, u: dict = Depends(admin_only)):
     name = " ".join(x.subject.split())
     name = name[0].upper() + name[1:]
     with db() as c:
-        taken = {_subject_key(s) for s in all_subjects(c)} | {_subject_key(exams.label(s)) for s in all_subjects(c)}
+        taken = {_subject_key(s) for s in all_subjects(c)} | {_subject_key(exams.label(s, True)) for s in all_subjects(c)}
         if _subject_key(name) in taken:
             raise HTTPException(409, f"«{name}» fani allaqachon bor")
         custom = custom_subjects(c) + [name]

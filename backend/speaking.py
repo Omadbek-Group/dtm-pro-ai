@@ -7,11 +7,11 @@ import hashlib
 import hmac
 import json
 import os
-import random
 import time
 import urllib.error
 import urllib.request
 
+import spets
 from speaking_bank import BANK
 
 URL = os.environ.get("GAPIR_URL", "https://gapir-production.up.railway.app").strip().rstrip("/")
@@ -75,8 +75,10 @@ def voice(name: str, text: str) -> bytes:
 def build_tasks(lang: str) -> list[dict]:
     """Rasmiy «Ko‘p darajali» gapirish formati: 1.1 — 3×30 s; 1.2 — 45/30/30 s; 2 va 3 — 1 daq. tayyorgarlik + 2 daq."""
     b = BANK[lang]
-    p12, p2, p3 = random.choice(b["1.2"]), random.choice(b["2"]), random.choice(b["3"])
-    tasks = [{"part": "1.1", "prep": 0, "secs": 30, "say": q} for q in random.sample(b["1.1"], 3)]
+    p12 = spets.fresh(b["1.2"], 1, lambda x: x["questions"][0])[0]
+    p2 = spets.fresh(b["2"], 1, lambda x: "\n".join(x["questions"]))[0]
+    p3 = spets.fresh(b["3"], 1, lambda x: x["topic"])[0]
+    tasks = [{"part": "1.1", "prep": 0, "secs": 30, "say": q} for q in spets.fresh(b["1.1"], 3)]
     tasks += [{"part": "1.2", "prep": 0, "secs": s, "say": q, "pictures": p12["pictures"]}
               for q, s in zip(p12["questions"], (45, 30, 30))]
     tasks.append({"part": "2", "prep": 60, "secs": 120, "say": "\n".join(p2["questions"]), "pictures": [p2["picture"]]})

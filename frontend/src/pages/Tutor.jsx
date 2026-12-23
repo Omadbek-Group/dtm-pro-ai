@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock, Mic, MessagesSquare, ClipboardList, Play } from 'lucide-react';
 import { call, post } from '../api';
 import { Empty } from '../ui';
-import { useLoad, subjLabel, TopicChips } from './Student';
+import { useLoad, TopicChips } from './Student';
 import { BoardLesson, Owl } from './Board';
 import { LiveTalk, SpeakingExam } from './Speaking';
 
@@ -159,7 +159,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
   if (!data.enabled) return <Empty>AI ustoz tez orada ishga tushadi. Hozircha DTM testlarni yeching.</Empty>;
 
   const { subject, code, lessons, pass_percent: pass } = data;
-  const name = subjLabel(subject);
+  const name = subject;
   const next = lessons.find((l) => l.open && (l.percent ?? 0) < pass);
   const leave = () => { reload(); show('home'); };
   const talk = (lesson) => { setAbout(lesson); show('talk'); };
@@ -176,7 +176,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
   }
   if (view === 'board') {
     return <BoardLesson key={`${cur.code}-${cur.n}`} code={cur.code} n={cur.n} byAi={cur.code === TOPIC} lesson={cur.lesson} onExit={leave} onHomework={() => show('homework')} onTalk={() => talk(cur)}
-      label={subjLabel(cur.lesson.subject) + (cur.code === TOPIC ? '' : ` · ${cur.n}-dars`)} />;
+      label={cur.lesson.subject + (cur.code === TOPIC ? '' : ` · ${cur.n}-dars`)} />;
   }
   if (view === 'homework') {
     return <Homework key={`${cur.code}-${cur.n}`} code={cur.code} n={cur.n} lesson={cur.lesson} pass={pass} hasNext={cur.code !== TOPIC && cur.n < lessons.length}
@@ -204,7 +204,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
 
       <section className="tcard ttalk">
         <h3>Ovozli ustozlar</h3>
-        <p>{name} bo‘yicha mikrofonda jonli gaplashing. Har bir ustozning o‘z xarakteri bor: savol beradi, xatoni darrov tuzatadi.</p>
+        <p>{name} bo‘yicha mikrofonda jonli gaplashing. Har bir ustozning o‘z xarakteri bor: savol beradi, xatoni darrov tuzatadi.{data.talk && ' DTMda gapirish yo‘q, bu til va sertifikat uchun mashq.'}</p>
         <ul className="faces">{TEACHERS.map(([face, who]) => <li key={who}><span aria-hidden="true">{face}</span>{who}</li>)}</ul>
         <button className="big" onClick={() => talk(null)}><MessagesSquare size={18} /> Ustozni tanlash</button>
         {data.talk && <button className="big dim" onClick={() => show('exam')}><Mic size={18} /> Speaking imtihoni · 12 daqiqa</button>}

@@ -1,0 +1,123 @@
+@33 | Planimetriya
+Uchburchakning tomonlari 13, 14 va 15 ga teng. Kattaliklarni qiymatlari bilan moslang.
+% 4
+% 7,5
+% 8,125
+% 12
+% 42
+% 84
+? 33. Uchburchakning yuzi => F
+? 34. Ichki chizilgan aylana radiusi => A
+? 35. Tashqi chizilgan aylana radiusi => C
+
+@33 | Stereometriya
+Muntazam to‘rtburchakli piramida asosining tomoni 6 ga, balandligi 4 ga teng. Kattaliklarni qiymatlari bilan moslang.
+% 5
+% 24
+% 48
+% 60
+% 96
+% 144
+? 33. Piramidaning hajmi => C
+? 34. Yon yog‘ining apofemasi => A
+? 35. Yon sirtining yuzi => D
+
+@36 | Tenglama
+x² − 2(a − 1)x + a² − 5 = 0 tenglama berilgan (a — parametr).
+? a) Tenglama haqiqiy ildizlarga ega bo‘ladigan eng katta butun a ni toping. => 3
+? b) a = 1 bo‘lganda ildizlar ko‘paytmasini toping. => -4
+
+@36 | Tenglama
+4ˣ − 10 · 2ˣ + 16 = 0 tenglama berilgan.
+? a) Tenglamaning kichik ildizini toping. => 1
+? b) Ildizlar yig‘indisini toping. => 4
+
+@37 | Modulli tenglama
+|x − 3| + |x + 1| = 6 tenglama berilgan.
+? a) Tenglamaning katta ildizini toping. => 4
+? b) Ildizlar yig‘indisini toping. => 2
+
+@37 | Tenglamalar sistemasi
+x + y = 7 va xy = 12, bunda x > y.
+? a) x² + y² ni toping. => 25
+? b) x³ − y³ ni toping. => 37
+
+@38 | Funksiya
+f(x) = x² − 6x + 11 funksiya berilgan.
+? a) Funksiyaning eng kichik qiymatini toping. => 2
+? b) f(f(3)) ni hisoblang. => 3
+
+@38 | Funksiya
+f(x) = (2x + 3) / (x − 1) funksiya berilgan.
+? a) Funksiya x ning qaysi qiymatida aniqlanmagan? => 1
+? b) f(x) = 7 bo‘ladigan x ni toping. => 2
+
+@39 | Hosila
+f(x) = x³ − 3x² − 9x + 5 funksiya berilgan.
+? a) Funksiyaning minimum nuqtasini toping. => 3
+? b) Funksiyaning maksimum qiymatini toping. => 10
+
+@39 | Urinma
+f(x) = x² − 4x + 7 funksiya grafigiga abssissasi x₀ = 3 bo‘lgan nuqtada urinma o‘tkazilgan.
+? a) Urinmaning burchak koeffitsiyentini toping. => 2
+? b) Urinma Oy o‘qini kesgan nuqtaning ordinatasini toping. => -2
+
+@40 | Integral
+y = x² parabola va y = 2x + 3 to‘g‘ri chiziq berilgan.
+? a) Kesishish nuqtalari abssissalarining yig‘indisini toping. => 2
+? b) Ular chegaralagan shaklning yuzini toping (kasr ko‘rinishida yozish mumkin). => 32/3|10 2/3|10,67|10,7
+
+@40 | Integral
+Aniq integrallarni hisoblang.
+? a) 3x² + 2x funksiyaning 0 dan 2 gacha integrali => 12
+? b) cos x funksiyaning 0 dan π/2 gacha integrali => 1
+
+@41 | Planimetriya
+To‘g‘ri burchakli uchburchakning katetlari 9 va 12 ga teng.
+? a) Gipotenuzaga tushirilgan balandlikni toping. => 7,2|36/5
+? b) Gipotenuzaga o‘tkazilgan medianani toping. => 7,5|15/2
+
+@41 | Planimetriya
+Rombning diagonallari 10 va 24 ga teng.
+? a) Rombning tomonini toping. => 13
+? b) Rombning yuzini toping. => 120
+
+@42 | Ko‘pburchaklar
+Teng yonli trapetsiyaning asoslari 6 va 16, yon tomoni 13 ga teng.
+? a) Trapetsiyaning balandligini toping. => 12
+? b) Trapetsiyaning yuzini toping. => 132
+
+@42 | Planimetriya
+Uchburchakning ikki tomoni 5 va 8 ga, ular orasidagi burchak 60° ga teng.
+? a) Uchinchi tomonini toping. => 7
+? b) Uchburchak yuzining kvadratini toping. => 300
+
+@43 | Stereometriya
+Konusning yasovchisi 10 ga, asosining radiusi 6 ga teng.
+? a) Konusning balandligini toping. => 8
+? b) Konusning hajmi V bo‘lsa, V/π ni toping. => 96
+
+@43 | Stereometriya
+Radiusi 5 ga teng shar markazidan 3 masofada tekislik bilan kesilgan.
+? a) Kesimdagi doiraning radiusini toping. => 4
+? b) Kesim yuzi S bo‘lsa, S/π ni toping. => 16
+
+@44 | Koordinatalar
+Uchburchakning uchlari A(1; 2), B(5; 5), C(1; 10).
+? a) AB kesma uzunligini toping. => 5
+? b) Uchburchakning yuzini toping. => 16
+
+@44 | Vektorlar
+a(3; −4) va b(6; 8) vektorlar berilgan.
+? a) a vektorning uzunligini toping. => 5
+? b) a va b vektorlarning skalyar ko‘paytmasini toping. => -14
+
+@45 | Kombinatorika
+Qutida 5 ta oq, 4 ta qora va 3 ta qizil shar bor. Undan tavakkaliga 2 ta shar olindi.
+? a) 2 ta sharni necha xil usulda olish mumkin? => 66
+? b) Ikkala shar ham oq bo‘lish ehtimolini kasr ko‘rinishida yozing. => 5/33|10/66|20/132
+
+@45 | Ehtimollik
+1 dan 20 gacha bo‘lgan natural sonlardan bittasi tavakkaliga tanlandi.
+? a) Bu sonlar ichida 3 ga karralilari nechta? => 6
+? b) Tanlangan son 2 ga ham, 3 ga ham bo‘linmaslik ehtimolini toping. => 7/20|0,35|35%

@@ -18,7 +18,7 @@ export const fmtMoney = (n) => (n ? `${Number(n).toLocaleString('ru-RU').replace
 export const KIND = {
   dtm: { label: 'DTM mock', color: 'indigo' },
   cefr: { label: 'Multilevel', color: 'teal' },
-  subject: { label: 'Fan mock', color: 'orange' },
+  subject: { label: 'Fan sertifikati', color: 'orange' },
   ielts: { label: 'IELTS', color: 'indigo' },
 };
 
@@ -114,12 +114,12 @@ export const PARTS = [['full', 'To‘liq test'], ['listening', 'Listening'], ['r
 export const PART_LABEL = Object.fromEntries(PARTS);
 
 /* IELTS / Multilevel: to‘liq test yoki bitta bo‘limni tanlash */
-export function PartPick({ value, onChange, prices, disabled = [] }) {
+export function PartPick({ value, onChange, prices, disabled = [], skills }) {
   return (
     <div className="partpick">
-      {PARTS.map(([v, l]) => (
+      {PARTS.map(([v, l], i) => (
         <button type="button" key={v} className={value === v ? 'on' : ''} disabled={disabled.includes(v)} onClick={() => onChange(v)}>
-          {l}{prices?.[v] != null && <small>{fmtMoney(prices[v])}</small>}
+          {(i && skills?.[i - 1]) || l}{prices?.[v] != null && <small>{fmtMoney(prices[v])}</small>}
         </button>
       ))}
     </div>

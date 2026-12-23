@@ -137,7 +137,7 @@ export function TeacherResults({ openAttempt, notify }) {
                     {open === r.id && (
                       <tr className="subrow"><td colSpan={sort === 'rank' ? 10 : 9}>
                         <div className="blockchips">
-                          {r.breakdown.map((b) => <span key={b.name}>{b.name}: <b>{b.correct}/{b.total}</b> → {num(b.score)} ball</span>)}
+                          {r.breakdown.map((b) => <span key={b.name}>{b.name}: {b.total != null && <b>{b.correct}/{b.total}</b>} {b.ball != null ? `${num(b.ball)} / 75` : b.band != null ? `Band ${num(b.band)}` : `${num(b.score)} ball`}</span>)}
                         </div>
                       </td></tr>
                     )}
@@ -158,6 +158,7 @@ const toLocal = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
+const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili'];
 const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)'], ['ikki', 'Ikki fan (60 savol)']];
 
 /* mock berilsa — tahrirlash: turi va fani o‘zgarmaydi */
@@ -177,7 +178,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
   const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
   const save = async (e) => {
     e.preventDefault();
-    const subject = f.kind === 'ielts' ? f.module : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
+    const subject = f.kind === 'ielts' ? f.module : f.kind === 'cefr' ? (user.is_admin ? f.lang || LANGS[0] : user.subject) : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
     try {
       if (mock) await put(`/teacher/mocks/${mock.id}`, { ...f, price: Number(f.price) });
       else await post('/teacher/mocks', { ...f, subject, price: Number(price) });
@@ -189,10 +190,11 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
       <h3>{mock ? `Tahrirlash: ${mock.title}` : 'Yangi mock sessiyasi'}</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
+        {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && !LANGS.includes(user.subject)}>
           {user.is_admin && <option value="dtm">DTM test</option>}
-          {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">Multilevel (Ingliz tili)</option></>}
-          <option value="subject">Fan mock (35 savol, Rasch)</option>
+          {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option></>}
+          {(user.is_admin || LANGS.includes(user.subject)) && <option value="cefr">Multilevel (til sertifikati)</option>}
+          <option value="subject">Fan sertifikati (rasmiy tuzilish, Rasch)</option>
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
         {f.kind === 'dtm' && <label>DTM turi<select value={f.part} onChange={(e) => setF({ ...f, part: e.target.value })}>
@@ -205,7 +207,9 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
-        {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}</>}
+        {f.kind === 'cefr' && <label>Til{user.is_admin
+          ? <select value={f.lang || LANGS[0]} onChange={set('lang')}>{LANGS.map((x) => <option key={x}>{x}</option>)}</select>
+          : <input disabled value={user.subject} />}</label>}</>}
       </div>
       {!mock && (f.kind === 'ielts' || f.kind === 'cefr') && (
         <div className="partfield"><span>Bo‘lim — to‘liq test yoki faqat bittasi (narx avtomatik qo‘yiladi)</span>
@@ -220,7 +224,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
       <div className="row3">
         <label>Narxi (so‘m, 0 = bepul){!user.is_admin && ' — faqat admin'}<input type="number" required min={0} step={mock ? 1 : 1000} value={price} onChange={set('price')} disabled={!user.is_admin} /></label>
         <label>Joy<input value={f.location} onChange={set('location')} placeholder="Onlayn yoki manzil" /></label>
-        <label>Savollar to‘plami (yuklangan fayl)<select value={f.source} onChange={set('source')}>
+        <label>Savollar to‘plami (yuklangan fayl; fan sertifikatida 35 ta test bo‘ladi)<select value={f.source} onChange={set('source')}>
           <option value="">Butun baza (tasodifiy)</option>
           {sources.map((x) => <option key={x.source + x.subject} value={x.source}>{x.source} — {x.subject} ({x.count} ta)</option>)}
         </select></label>

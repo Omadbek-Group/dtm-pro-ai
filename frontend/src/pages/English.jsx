@@ -11,10 +11,12 @@ export const readFile = (file) => new Promise((res, rej) => {
   r.readAsDataURL(file);
 });
 
-/* ───────── Listening: audio fayl yoki (audio bo‘lmasa) brauzer ovozi bilan skriptni o‘qish ───────── */
+/* ───────── Listening: audio fayl, AI ovozi yoki (ular bo‘lmasa) brauzer ovozi ───────── */
+const VOICE_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN' };
+const VOICE_WAIT = 60000;      // AI ovozi shuncha kutiladi, keyin brauzer ovozi
 function speakers(text) {
   return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
-    const m = l.match(/^([A-Z][\w .'-]{0,24}):\s*(.+)$/);
+    const m = l.match(/^(\p{Lu}[\p{L}\p{N} .'-]{0,24}(?=:)|\p{Script=Han}{1,5}(?=：))[:：]\s*(.+)$/u);
     return m ? { who: m[1], say: m[2] } : { who: '', say: l };
   });
 }
@@ -23,43 +25,65 @@ export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
   const key = `plays_${storeKey}_${passage.id}`;
   const [plays, setPlays] = useState(() => Number(localStorage.getItem(key) || 0));
   const [playing, setPlaying] = useState(false);
+  const [files, setFiles] = useState(passage.audio ? [passage.audio] : passage.voices ? null : []);   // null — tayyorlanmoqda, [] — brauzer ovozi
+  const [err, setErr] = useState('');
   const audio = useRef(null);
   const left = maxPlays - plays;
+  const lang = passage.lang || 'en';
 
   useEffect(() => () => { window.speechSynthesis?.cancel(); audio.current?.pause(); }, []);
+  useEffect(() => {
+    if (passage.audio || !passage.voices) return undefined;
+    let live = true;
+    const late = setTimeout(() => { live = false; setFiles([]); }, VOICE_WAIT);
+    (async () => {
+      const names = [];
+      for (let n = 0; n < passage.voices && live; n += 1) names.push((await call(`/attempts/${storeKey}/voice/${passage.id}/${n}`)).name);
+      if (live) setFiles(names);
+    })().catch(() => { if (live) setFiles([]); }).finally(() => clearTimeout(late));
+    return () => { live = false; clearTimeout(late); };
+  }, [passage.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const count = () => { const n = plays + 1; setPlays(n); localStorage.setItem(key, String(n)); };
   const stop = () => { window.speechSynthesis?.cancel(); audio.current?.pause(); setPlaying(false); };
+  const fail = (text) => { stop(); setErr(text); };
 
-  const play = () => {
-    if (left <= 0 || playing) return;
-    count();
-    setPlaying(true);
-    if (passage.audio) {
-      const a = new Audio(`${API}/media/${passage.audio}`);
-      audio.current = a;
-      a.onended = () => setPlaying(false);
-      a.onerror = () => setPlaying(false);
-      a.play().catch(() => setPlaying(false));
-      return;
-    }
+  const playFiles = () => {
+    const a = new Audio();
+    audio.current = a;
+    let i = 0;
+    const next = () => { a.src = `${API}/media/${files[i]}`; return a.play(); };
+    a.onended = () => { i += 1; if (i < files.length) next().catch(() => setPlaying(false)); else setPlaying(false); };
+    next().then(count).catch(() => fail('Audio ochilmadi. Internetni tekshirib, qayta bosing.'));
+  };
+  const playBrowser = () => {
+    const none = 'Bu qurilmada shu til uchun ovoz yo‘q. Saytni Chrome yoki Safari’da oching.';
     const synth = window.speechSynthesis;
-    if (!synth) { setPlaying(false); return; }
-    const voices = synth.getVoices().filter((v) => /^en/i.test(v.lang));
-    const pick = (i) => voices.length ? voices[i % voices.length] : null;
+    const every = synth?.getVoices() || [];
+    const voices = every.filter((v) => v.lang.toLowerCase().startsWith(lang));
+    if (!synth || (every.length && !voices.length)) { fail(none); return; }
     const who = {};
     const lines = speakers(passage.body);
+    let started = false;
     lines.forEach((ln, i) => {
       if (!(ln.who in who)) who[ln.who] = Object.keys(who).length;
       const u = new SpeechSynthesisUtterance(ln.say);
-      const v = pick(who[ln.who] * 3);
+      const v = voices[(who[ln.who] * 3) % voices.length];
       if (v) u.voice = v;
-      u.lang = v?.lang || 'en-GB';
+      u.lang = v?.lang || VOICE_LANG[lang];
       u.rate = 0.92;
       u.pitch = who[ln.who] % 2 ? 1.15 : 0.95;
+      if (i === 0) u.onstart = () => { started = true; count(); };
       if (i === lines.length - 1) u.onend = () => setPlaying(false);
       synth.speak(u);
     });
+    setTimeout(() => { if (!started) fail(none); }, 5000);
+  };
+  const play = () => {
+    if (left <= 0 || playing || !files) return;
+    setErr('');
+    setPlaying(true);
+    if (files.length) playFiles(); else playBrowser();
   };
 
   return (
@@ -68,12 +92,13 @@ export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
       <div>
         <b>{passage.title}</b>
         <small className="muted">
-          {passage.audio ? 'Audio yozuv' : 'Matnni brauzer ovoz chiqarib o‘qiydi (ingliz tili)'} · {left > 0 ? `yana ${left} marta tinglash mumkin` : 'tinglash imkoniyati tugadi'}
+          {!files ? 'Ovoz tayyorlanmoqda, bir necha soniya kuting' : files.length ? 'Audio yozuv' : 'Matnni brauzer ovoz chiqarib o‘qiydi'} · {left > 0 ? `yana ${left} marta tinglash mumkin` : 'tinglash imkoniyati tugadi'}
         </small>
+        {err && <small className="error" role="alert">{err}</small>}
       </div>
       {playing
         ? <button className="ghost" onClick={stop}><Square size={14} /> To‘xtatish</button>
-        : <button className="primary" onClick={play} disabled={left <= 0}><Play size={14} /> Tinglash</button>}
+        : <button className="primary" onClick={play} disabled={left <= 0 || !files}><Play size={14} /> Tinglash</button>}
     </div>
   );
 }
@@ -82,7 +107,7 @@ export function ReadingText({ passage }) {
   return (
     <div className="passage">
       <div className="passagehead"><BookOpen size={16} /> <b>{passage.title}</b>{passage.level && <Badge>{passage.level}</Badge>}</div>
-      <RichText as="div" className="passagebody" text={passage.body} />
+      {passage.body && <RichText as="div" className="passagebody" text={passage.body} />}
     </div>
   );
 }
@@ -94,8 +119,8 @@ export function AutoEstimate({ auto, kind }) {
     <div className="autoest">
       <div className="autohead">
         <Sparkles size={16} />
-        <b>Avtomatik taxmin: {kind === 'ielts' ? `Band ${num(auto.band)}` : `${auto.score} / 100`}</b>
-        <small className="muted">{auto.stats.words} so‘z · {auto.stats.paragraphs} paragraf · {auto.stats.sentences} gap</small>
+        <b>Avtomatik taxmin: {kind === 'ielts' ? `Band ${num(auto.band)}` : auto.max ? `${auto.points} / ${auto.max} ball` : `${num(auto.score)} / 100`}</b>
+        <small className="muted">{auto.stats.words} {auto.lang === 'zh' ? 'belgi' : 'so‘z'} · {auto.stats.paragraphs} paragraf · {auto.stats.sentences} gap</small>
       </div>
       <div className="critrow">
         {auto.criteria.map((c) => <span key={c.key}><small>{c.name}</small><b>{num(c.band)}</b></span>)}
@@ -238,7 +263,7 @@ export function PassagesAdmin({ notify }) {
                 <td><b>{p.title}</b>{p.source === 'namuna' && <small className="muted"> · namuna</small>}</td>
                 <td>{p.level || '—'}</td>
                 <td>{p.questions.length}</td>
-                <td>{p.section === 'listening' ? (p.audio ? 'MP3' : 'brauzer ovozi') : '—'}</td>
+                <td>{p.section === 'listening' ? (p.audio ? 'MP3' : 'AI yoki brauzer ovozi') : '—'}</td>
                 <td><button className="ghost sm danger" onClick={() => remove(p)}><Trash2 size={13} /></button></td>
               </tr>
             ))}

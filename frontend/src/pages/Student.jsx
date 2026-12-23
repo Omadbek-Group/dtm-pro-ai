@@ -23,13 +23,13 @@ export function PairSelect({ pairs, value, onChange }) {
       <optgroup label="Oliy ta’lim yo‘nalishlari">
         {dirs.map((p) => <option key={p.value} value={p.value} disabled={!p.available}>{p.directions.join(' / ')} — {p.label}{p.available ? '' : ' (savollar yetarli emas)'}</option>)}
       </optgroup>
-      {other.length > 0 && <optgroup label="Boshqa fan juftliklari">{other.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</optgroup>}
+      {other.length > 0 && <optgroup label="Rasmiy yo‘nalishi yo‘q juftliklar (mashq uchun)">{other.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}</optgroup>}
     </select>
   );
 }
 
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
-export const subjLabel = (s) => (s === 'Tarix' ? 'O‘zbekiston tarixi' : s);
+const isLang = (s) => s.endsWith(' tili') && s !== 'Ona tili';
 
 /* O‘quvchining bitta yoki ikkita fani; birinchisi — hozir ochiq turgani */
 const mySubjects = (u) => [u.study_subject, u.study_subject2].filter(Boolean);
@@ -102,7 +102,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
             </fieldset>}
             {f.mode === 'center' && f.center_id && f.subjects.map((s) => (
               <fieldset className="picks" key={s}>
-                <legend>{subjLabel(s)} o‘qituvchim</legend>
+                <legend>{s} o‘qituvchim</legend>
                 {teachersOf(s).length ? (
                   <>
                     {teachersOf(s).map((t) => (
@@ -141,7 +141,7 @@ export function SubjectSwitch({ user, onSaved, notify }) {
     <label className="subjswitch">
       <BookOpen size={17} /><span>Fanim</span>
       <select value={user.study_subject} disabled={busy || !d} onChange={change}>
-        <optgroup label="Mening fanlarim">{options(mine.map((s) => ({ value: s, label: subjLabel(s) })))}</optgroup>
+        <optgroup label="Mening fanlarim">{options(mine.map((s) => ({ value: s, label: s })))}</optgroup>
         <optgroup label="Boshqa fanlar">{options((d?.subjects || []).filter((s) => !mine.includes(s.value)))}</optgroup>
       </select>
     </label>
@@ -197,7 +197,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
       <div className="tiles">
         <button className="tile tiletest" onClick={() => nav('exams')}>
-          <small><ClipboardList size={17} /> {subjLabel(subj)}</small>
+          <small><ClipboardList size={17} /> {subj}</small>
           <b>DTM test</b>
           <span>Natija va xatolar tahlili darrov chiqadi</span>
           <i className="go"><Play size={18} /></i>
@@ -251,7 +251,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
       )}
 
       <div className="mysetup">
-        <div><BookOpen size={18} /><span>{user.study_subject2 ? 'Fanlarim' : 'Fanim'}</span><b>{mySubjects(user).map(subjLabel).join(', ')}</b></div>
+        <div><BookOpen size={18} /><span>{user.study_subject2 ? 'Fanlarim' : 'Fanim'}</span><b>{mySubjects(user).join(', ')}</b></div>
         <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{[user.teacher_name, user.teacher2_name].filter(Boolean).join(', ') || 'tanlanmagan'}</b></div>
         <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || (user.solo ? 'Mustaqil' : '—')}</b></div>
         <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
@@ -278,7 +278,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const [pick, setPick] = useState('');
   const [module, setModule] = useState('academic');
   const [ieltsPart, setIeltsPart] = useState('full');
-  const [cefrPart, setCefrPart] = useState('full');
+  const [cefrPart, setCefrPart] = useState({});      // {til: bo‘lim}
   const [busy, setBusy] = useState('');
   const [certs, setCerts] = useState(() => { try { return JSON.parse(localStorage.getItem('dtm_certs')) || {}; } catch { return {}; } });
   const saveCerts = (v) => { setCerts(v); localStorage.setItem('dtm_certs', JSON.stringify(v)); };
@@ -294,13 +294,21 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
   const isEng = subjs.includes('Ingliz tili');
+  const certSize = (s) => s.sections.map((x) => `${x.name.replace(/ \(.*/, '')}: ${x.count} ta`).join(' · ');
+  const certRules = (s) => [`${certSize(s)}. Vaqt: ${s.duration} daqiqa.`,
+    ...(s.sections.length > 1 ? ['Ochiq savolda javobning o‘zi yoziladi: son, so‘z yoki sana.'] : []),
+    ...(s.sections.some((x) => /^(Esse|Yozma)/.test(x.name)) ? ['Yozma qismga darhol taxminiy baho chiqadi, keyin o‘qituvchi tekshiradi. Yakuniy ball test va yozma qism o‘rtachasi.'] : []),
+    'Natija Rasch modeli bo‘yicha 75 ballik shkalada: C ≥ 46, C+ ≥ 50, B ≥ 55, B+ ≥ 60, A ≥ 65, A+ ≥ 70.'];
   const part = (v) => f.dtm.parts.find((x) => x.value === v);
   const size = (p) => `${p.questions} savol · ${p.duration >= 120 ? p.duration / 60 + ' soat' : p.duration + ' daqiqa'} · maksimal ${String(p.max_score).replace('.', ',')} ball`;
   // to‘liq DTM: tanlangan fan qatnashgan yo‘nalishlar; majburiy fan har qanday yo‘nalishda bor
   const mine = f.dtm.pairs.filter((p) => subjs.some((s) => p.value.split('|').includes(s)));
   const pairs = mine.some((p) => p.available) ? mine : subjs.some((s) => MANDATORY.includes(s)) ? f.dtm.pairs : [];
   // ikkala fan qatnashgan yo‘nalish; ochiq turgan fan 1-mutaxassislik (3,1 ball) bo‘lgani afzal
-  const both = subjs[1] && (pairs.find((p) => p.available && p.value === subjs.join('|')) || pairs.find((p) => p.available && subjs.every((s) => p.value.split('|').includes(s))));
+  // ikkala fan: avval rasmiy yo‘nalishi bor tartib, keyin o‘quvchi tanlagan tartib
+  const twos = subjs[1] ? pairs.filter((p) => p.available && subjs.every((s) => p.value.split('|').includes(s))) : [];
+  const chosen = twos.find((p) => p.value === subjs.join('|'));
+  const both = (chosen?.group === 'direction' && chosen) || twos.find((p) => p.group === 'direction') || chosen || twos[0];
   const pair = pick || (both || pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
   const certTests = f.subject.subjects.filter((s) => subjs.includes(s.value));
   // faqat tanlangan yo‘nalish fanlariga tegishli sertifikatlar yuboriladi, qolganlari eslab qolinadi
@@ -323,22 +331,24 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <div className="ticket lead" key={s}>
             <div>
               <p className="chips"><span><ClipboardList size={14} /> {part('fan').questions} savol</span><span><Clock size={14} /> {part('fan').duration} daqiqa</span></p>
-              <h3>{subjLabel(s)} testi</h3>
+              <h3>{s} testi</h3>
+              <p className="small">{f.dtm.single_subjects.find((x) => x.value === s).sections.map((x) => `${x.name}: ${x.count} ta`).join(' · ')}</p>
+              {isLang(s) && <p className="small">Haqiqiy DTMda ham shunday: tinglash, gapirish va yozish yo‘q.</p>}
               <Ic className="ghosticon" size={88} />
             </div>
             <div className="tear"><span><b>{String(part('fan').max_score).replace('.', ',')}</b> ball</span>{start('fan ' + s, { kind: 'dtm', part: 'fan', subject: s })}</div>
           </div>
         ) : (
-          <div className="info slim wide2" key={s}><div><b>{subjLabel(s)} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
+          <div className="info slim wide2" key={s}><div><b>{s} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
         ); })}
 
         {subjs[1] && subjs.every((s) => f.dtm.single_subjects.some((x) => x.value === s)) && (
           <div className="examcard">
             <div className="featureicon purple"><ClipboardList /></div>
             <div className="ecbody">
-              <h3>{subjs.map(subjLabel).join(' + ')}</h3>
+              <h3>{subjs.join(' + ')}</h3>
               <p>{size(part('ikki'))}</p>
-              <p className="muted small">Majburiy fanlarsiz. {subjLabel(subjs[0])} 3,1 balldan, {subjLabel(subjs[1])} 2,1 balldan.</p>
+              <p className="muted small">Majburiy fanlarsiz. {subjs[0]} 3,1 balldan, {subjs[1]} 2,1 balldan.{!f.dtm.pairs.some((p) => p.group === 'direction' && p.value === subjs.join('|')) && ' Rasmiy ro‘yxatda bu juftlik bilan yo‘nalish yo‘q, test mashq uchun.'}</p>
             </div>
             {start('ikki', { kind: 'dtm', part: 'ikki', pair: subjs.join('|') })}
           </div>
@@ -368,20 +378,21 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <div className="ecbody">
             <h3>Majburiy fanlar</h3>
             <p>{size(part('majburiy'))}</p>
-            <div className="levels">{MANDATORY.map((m) => <span key={m}>{subjLabel(m)}</span>)}</div>
+            <div className="levels">{MANDATORY.map((m) => <span key={m}>{m === 'Tarix' ? 'O‘zbekiston tarixi' : m}</span>)}</div>
           </div>
           {start('majburiy', { kind: 'dtm', part: 'majburiy' })}
         </div>
 
+        <h3 className="wide2">DTMdan tashqari: sertifikat va mashqlar</h3>
         {certTests.map((cert) => (
           <div className="examcard" key={cert.value}>
             <div className={'featureicon ' + look(cert.value)[1]}><Trophy /></div>
             <div className="ecbody">
               <h3>{cert.label}: milliy sertifikat</h3>
-              <p>{f.subject.questions} savol · {f.subject.duration} daqiqa</p>
+              <p>{certSize(cert)} · {cert.duration} daqiqa</p>
               <div className="levels">{f.subject.grades.map((l) => <span key={l}>{l}</span>)}</div>
             </div>
-            {start('cert ' + cert.value, { kind: 'subject', subject: cert.value }, !cert.available)}
+            {start('cert ' + cert.value, { kind: 'subject', subject: cert.value, rules: certRules(cert) }, !cert.available)}
           </div>
         ))}
 
@@ -403,18 +414,18 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           </div>
         )}
 
-        {isEng && (
-          <div className="examcard">
+        {f.cefr.langs.filter((l) => subjs.includes(l.value)).map((l) => { const p = cefrPart[l.value] || 'full'; return (
+          <div className="examcard" key={l.value}>
             <div className="featureicon teal"><Languages /></div>
             <div className="ecbody">
-              <h3>Multilevel</h3>
-              <p>{cefrPart === 'full' ? `${(f.cefr.sections || ['Writing']).join(' · ')} · ${f.cefr.duration} daqiqa · 75 ballik shkala` : `Faqat ${PART_LABEL[cefrPart]}`}</p>
-              <PartPick value={cefrPart} onChange={setCefrPart} disabled={(f.cefr.sections || []).includes('Listening') ? [] : ['listening', 'reading']} />
-              <div className="levels">{f.cefr.levels.map((l) => <span key={l}>{l}</span>)}</div>
+              <h3>{l.value}: Multilevel sertifikati</h3>
+              <p>{p === 'full' ? `${l.skills.join(' · ')} · ${l.duration} daqiqa va 15 daqiqa gapirish` : `Faqat ${l.skills[['listening', 'reading', 'writing'].indexOf(p)]}`}</p>
+              <PartPick value={p} onChange={(v) => setCefrPart({ ...cefrPart, [l.value]: v })} skills={l.skills} disabled={l.available ? [] : ['full', 'listening', 'reading']} />
+              <div className="levels">{f.cefr.levels.map((x) => <span key={x}>{x}</span>)}</div>
             </div>
-            {start('cefr', { kind: 'cefr', part: cefrPart }, cefrPart !== 'writing' && !f.cefr.available)}
+            {start('cefr ' + l.value, { kind: 'cefr', subject: l.value, part: p }, p !== 'writing' && !l.available)}
           </div>
-        )}
+        ); })}
 
         <div className="examcard">
           <div className="featureicon orange"><PenLine /></div>
@@ -425,8 +436,8 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <button className="ghost" onClick={() => nav('writing')}>Ochish</button>
         </div>
       </div>
-      {subjs.some((s) => s.endsWith(' tili') && s !== 'Ona tili') && (
-        <p className="muted small">Chet tili bo‘yicha rasmiy namuna testlar (nemis, xitoy, ingliz va boshqalar): <a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi sayti</a></p>
+      {subjs.some(isLang) && (
+        <p className="muted small">Til sertifikati (Multilevel) uchun rasmiy namunalar: <a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi sayti</a>. Bu DTM emas: sertifikat imtihonida tinglash, yozish va gapirish ham bor.</p>
       )}
       <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
@@ -452,7 +463,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
                     <td><b>{r.rank <= 3 ? ['🥇', '🥈', '🥉'][r.rank - 1] : r.rank}</b></td>
                     <td>{r.name}{r.me && ' (siz)'}</td>
                     <td>{r.group_name || '—'}</td>
-                    <td>{d.mock.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</>}</td>
+                    <td>{['cefr', 'subject'].includes(d.mock.kind) ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</>}</td>
                     <td>{r.percent}%</td>
                     <td><Badge color={levelTone(d.mock.kind, r.level)}>{r.level}</Badge></td>
                     <td>{r.rasch_ball != null && d.mock.kind === 'subject' ? <><b>{String(r.rasch_ball).replace('.', ',')}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
@@ -485,7 +496,7 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
     <section className="mocksec">
       <h3>Rejalashtirilgan mocklar</h3>
       <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
-      {!shown.length && <Empty>{mySubjects(user).map(subjLabel).join(' va ')} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
+      {!shown.length && <Empty>{mySubjects(user).join(' va ')} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
       <div className="mocklist">
         {shown.map((m) => {
           const done = m.attempt?.status === 'submitted';
@@ -547,7 +558,7 @@ export function MyResults({ openAttempt, resume, user }) {
     {best && <Sheet text={Math.round(best.percent) + '%'} label={`Eng yaxshi natijangiz: ${best.title}`} value={fmtDate(best.submitted_at, false)} />}
     <div className="panel">
       <div className="panelhead">
-        <h3>{all ? 'Hamma fanlar' : mySubjects(user).map(subjLabel).join(', ')}</h3>
+        <h3>{all ? 'Hamma fanlar' : mySubjects(user).join(', ')}</h3>
         {every.length > mine.length && <button className="link" onClick={() => setAll(!all)}>{all ? 'Faqat o‘z fanlarim' : `Boshqa fanlardan yana ${every.length - mine.length} ta`}</button>}
       </div>
       {!rows.length && <Empty>Bu fandan hali test yechmagansiz.</Empty>}
@@ -580,7 +591,7 @@ export function MyResults({ openAttempt, resume, user }) {
   );
 }
 
-const SUBJECTS = [['Ona tili', 'Ona tili'], ['Adabiyot', 'Adabiyot'], ['Ingliz tili', 'Ingliz tili'], ['Tarix', 'O‘zbekiston tarixi'],
+const SUBJECTS = [['Ona tili', 'Ona tili'], ['Adabiyot', 'Adabiyot'], ['Ingliz tili', 'Ingliz tili'], ['Tarix', 'Tarix'],
   ['Matematika', 'Matematika'], ['Fizika', 'Fizika'], ['Kimyo', 'Kimyo'], ['Biologiya', 'Biologiya']];
 
 function WritingPractice({ notify, onSent }) {
@@ -714,7 +725,7 @@ export function StudentWritings({ notify, user }) {
 /* IELTS / Multilevel bo‘limlari alohida narxda; to‘liq test — tejamkor */
 const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 function SectionPrices({ sp }) {
-  const rows = [['ielts', 'IELTS', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (Ingliz tili)', '75 ballik shkala · B1, B2, C1']];
+  const rows = [['ielts', 'IELTS', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (ingliz, nemis, xitoy)', '75 ballik shkala · B1, B2, C1']];
   return (
     <div className="panel">
       <h3>IELTS va Multilevel — bo‘limlarni alohida topshiring</h3>
@@ -737,7 +748,7 @@ function SectionPrices({ sp }) {
         <div className="secprice">
           <div className="sechead"><b>DTM va fan mocklari</b><small>Bir martalik</small></div>
           <div className="secrow"><span>DTM mock (90 savol)</span><b>{so(sp.dtm.full)} so‘m</b></div>
-          <div className="secrow"><span>Fan mock (35 savol)</span><b>{so(sp.subject.full)} so‘m</b></div>
+          <div className="secrow"><span>Fan sertifikati</span><b>{so(sp.subject.full)} so‘m</b></div>
           <div className="secrow full"><span>Amaliy testlar</span><b>Bepul</b></div>
         </div>
       </div>

@@ -1,0 +1,531 @@
+@L1 | Teil 1: passende Antwort | A2
+Nummer eins. Entschuldigung, ist der Platz noch frei?
+Nummer zwei. Wie lange lernst du schon Deutsch?
+Nummer drei. Kannst du mir bitte beim Tragen helfen?
+Nummer vier. Ich habe die Prüfung leider nicht bestanden.
+Nummer fünf. Wollen wir uns um sechs vor dem Kino treffen?
+? Satz 1. Welche Antwort passt?
++ Ja, setzen Sie sich ruhig.
+- Nein, ich habe heute frei.
+- Der Platz liegt im Zentrum.
+? Satz 2. Welche Antwort passt?
++ Seit zwei Jahren.
+- Vor zwei Jahren.
+- Zweimal pro Woche.
+? Satz 3. Welche Antwort passt?
++ Natürlich, gib mir die Tasche.
+- Ja, ich trage gern Blau.
+- Nein, sie hat mir geholfen.
+? Satz 4. Welche Antwort passt?
++ Das tut mir leid. Beim nächsten Mal klappt es.
+- Herzlichen Glückwunsch!
+- Ja, die Prüfung ist am Montag.
+? Satz 5. Welche Antwort passt?
++ Lieber um halb sieben, ich arbeite noch.
+- Ja, der Film war langweilig.
+- Ich habe sie vor dem Kino gesehen.
+
+@L1 | Teil 1: passende Antwort | A2
+Nummer eins. Wie komme ich am besten zum Bahnhof?
+Nummer zwei. Warst du schon einmal im Ausland?
+Nummer drei. Warum bist du gestern nicht gekommen?
+Nummer vier. Kann ich hier mit Karte bezahlen?
+Nummer fünf. Hast du Lust, am Samstag schwimmen zu gehen?
+? Satz 1. Welche Antwort passt?
++ Nehmen Sie den Bus Nummer vier.
+- Der Zug kommt um acht.
+- Ich fahre morgen nach Berlin.
+? Satz 2. Welche Antwort passt?
++ Ja, letztes Jahr in Österreich.
+- Ja, ich fahre morgen.
+- Nein, ich bin draußen.
+? Satz 3. Welche Antwort passt?
++ Weil ich krank war.
+- Um zehn Uhr.
+- Mit dem Fahrrad.
+? Satz 4. Welche Antwort passt?
++ Nein, leider nur bar.
+- Die Karte zeigt die Stadt.
+- Ja, das ist sehr teuer.
+? Satz 5. Welche Antwort passt?
++ Gute Idee! Wann treffen wir uns?
+- Ja, ich war am Samstag dort.
+- Nein, das Wasser ist blau.
+
+@L2 | Teil 2: kurze Durchsagen, richtig oder falsch | A2
+Durchsage eins. Achtung am Gleis sieben! Der Zug nach München hat heute etwa zwanzig Minuten Verspätung. Wir bitten um Entschuldigung.
+Durchsage zwei. Liebe Kundinnen und Kunden, unser Geschäft schließt in zehn Minuten. Bitte gehen Sie jetzt zur Kasse. Morgen sind wir ab acht Uhr wieder für Sie da.
+Durchsage drei. Guten Tag, hier ist die Praxis Doktor Weber. Ihr Termin am Dienstag muss leider ausfallen. Bitte rufen Sie uns an, damit wir einen neuen Termin finden.
+Durchsage vier. Und nun das Wetter. Im Norden regnet es den ganzen Tag, im Süden scheint die Sonne. Die Temperaturen steigen auf zweiundzwanzig Grad.
+Durchsage fünf. Hallo Lisa, hier ist Jan. Ich habe die Karten für das Konzert bekommen. Sie waren billiger als gedacht, nur fünfzehn Euro. Bring bitte etwas zu trinken mit.
+? Durchsage 1: Der Zug nach München kommt pünktlich. => F
+? Durchsage 2: Das Geschäft öffnet morgen um acht Uhr. => T
+? Durchsage 3: Der Arzttermin findet am Dienstag statt. => F
+? Durchsage 4: Im Süden ist das Wetter schön. => T
+? Durchsage 5: Die Karten waren teurer, als Jan dachte. => F
+
+@L2 | Teil 2: kurze Durchsagen, richtig oder falsch | A2
+Durchsage eins. Liebe Fahrgäste, wegen Bauarbeiten hält die Straßenbahn heute nicht am Rathaus. Bitte steigen Sie am Marktplatz aus.
+Durchsage zwei. Guten Tag, hier ist die Stadtbibliothek. Das Buch, das Sie bestellt haben, liegt jetzt für Sie bereit. Sie können es bis Freitag abholen.
+Durchsage drei. Hallo Mama, ich bin es, Felix. Ich komme heute später, weil unser Training länger dauert. Ihr könnt ohne mich essen.
+Durchsage vier. Sehr geehrte Fluggäste, der Flug nach Wien startet heute nicht von Ausgang A drei, sondern von Ausgang B zwölf.
+Durchsage fünf. Heute im Angebot: ein Kilo Äpfel für nur einen Euro neunzig. Das Angebot gilt nur bis achtzehn Uhr.
+? Durchsage 1: Die Straßenbahn hält heute am Rathaus. => F
+? Durchsage 2: Das Buch kann man bis Freitag abholen. => T
+? Durchsage 3: Felix möchte, dass die Familie mit dem Essen wartet. => F
+? Durchsage 4: Der Flug nach Wien startet von Ausgang B 12. => T
+? Durchsage 5: Das Angebot gilt die ganze Woche. => F
+
+@L3 | Teil 3: Wer sagt was? Sechs Personen | B1
+Person eins. Ich fahre jeden Tag mit dem Rad zur Arbeit, auch im Winter. Nicht wegen der Umwelt, ehrlich gesagt. Ich bleibe so einfach gesund und brauche kein Fitnessstudio.
+Person zwei. Ohne Auto geht es bei uns nicht. Wir wohnen auf dem Land, und der Bus fährt nur zweimal am Tag.
+Person drei. Ich nehme immer den Zug. Da kann ich in Ruhe lesen oder meine E-Mails schreiben. Im Auto wäre das verlorene Zeit.
+Person vier. Ich hatte früher ein Auto, aber ich habe es verkauft. Versicherung, Benzin, Parkplatz, das war mir alles zu teuer.
+Person fünf. Ich gehe zu Fuß. Mein Büro ist nur zwei Straßen weiter. Für diese Wohnung bezahle ich mehr, aber das ist es mir wert.
+Person sechs. Wir sind vier Kollegen und fahren zusammen in einem Auto. Jeder fährt eine Woche, und wir haben unterwegs viel Spaß.
+% Diese Person teilt sich das Auto mit anderen.
+% Diese Person wohnt ganz nah an der Arbeit.
+% Diese Person bewegt sich für die Gesundheit.
+% Diese Person hat kein Auto mehr, weil es zu viel kostet.
+% Diese Person nutzt die Fahrzeit zum Lesen und Schreiben.
+% Diese Person braucht ein Auto, weil der Bus selten fährt.
+% Diese Person hat Angst vor dem Fliegen.
+% Diese Person arbeitet zu Hause.
+? Person 1 => C
+? Person 2 => F
+? Person 3 => E
+? Person 4 => D
+? Person 5 => B
+? Person 6 => A
+
+@L3 | Teil 3: Wer sagt was? Sechs Personen | B1
+Person eins. Ich habe mit vierzig angefangen, Klavier zu spielen. Meine Kinder haben gelacht, aber jetzt spielen wir zusammen.
+Person zwei. In meiner Freizeit helfe ich im Tierheim. Ich füttere die Hunde und gehe mit ihnen spazieren. Geld bekomme ich dafür nicht.
+Person drei. Früher habe ich viel gelesen. Heute höre ich Bücher, und zwar beim Kochen und Putzen. So schaffe ich zwei im Monat.
+Person vier. Mein Hobby ist mein Garten. Wir essen im Sommer fast nur eigenes Gemüse, das spart viel Geld.
+Person fünf. Ich sammle alte Postkarten. Die schönste ist von 1905. Ich habe sie auf einem Flohmarkt für fünfzig Cent gefunden.
+Person sechs. Hobbys? Dafür fehlt mir die Zeit. Ich arbeite, und abends lerne ich für mein Studium.
+% Diese Person arbeitet ohne Bezahlung mit Tieren.
+% Diese Person interessiert sich für alte Dinge.
+% Diese Person hat zurzeit kein Hobby.
+% Diese Person hat erst als Erwachsener ein Instrument gelernt.
+% Diese Person verbindet Bücher mit Hausarbeit.
+% Diese Person baut selbst Lebensmittel an.
+% Diese Person treibt jeden Tag Sport.
+% Diese Person verdient mit dem Hobby viel Geld.
+? Person 1 => D
+? Person 2 => A
+? Person 3 => E
+? Person 4 => F
+? Person 5 => B
+? Person 6 => C
+
+@L4 | Teil 4: ein Interview, richtig oder falsch | B1
+Moderator: Frau Keller, Sie backen seit dreißig Jahren Brot. Wollten Sie immer Bäckerin werden?
+Frau Keller: Nein, überhaupt nicht. Ich wollte Lehrerin werden. Aber mein Vater wurde krank, und jemand musste die Bäckerei übernehmen. Zuerst dachte ich, es sei nur für ein Jahr.
+Moderator: Wann stehen Sie auf?
+Frau Keller: Um halb drei. Daran gewöhnt man sich nie ganz. Dafür habe ich am Nachmittag Zeit für meine Enkel.
+Moderator: Viele kleine Bäckereien schließen. Warum Ihre nicht?
+Frau Keller: Wir haben etwas geändert. Früher hatten wir vierzig Sorten Brot, heute sind es nur noch acht. Aber die sind richtig gut. Und wir verkaufen jetzt auch über das Internet, vor allem an Restaurants.
+Moderator: Finden Sie genug Mitarbeiter?
+Frau Keller: Das ist das größte Problem. Junge Leute wollen nicht so früh aufstehen. Deshalb beginnt bei uns ein Teil des Teams erst um sieben. Seitdem haben wir wieder zwei Lehrlinge.
+Moderator: Und wer übernimmt einmal Ihre Bäckerei?
+Frau Keller: Meine Tochter ist Ärztin, die kommt nicht in Frage. Aber einer unserer Bäcker möchte es versuchen. Darüber freue ich mich sehr.
+? Frau Keller wollte schon als Kind Bäckerin werden. => F
+? Sie hat die Bäckerei übernommen, weil ihr Vater krank wurde. => T
+? Am Nachmittag verbringt sie Zeit mit ihren Enkeln. => T
+? Die Bäckerei verkauft heute mehr Brotsorten als früher. => F
+? Restaurants bestellen das Brot im Internet. => T
+? Alle Mitarbeiter beginnen um halb drei. => F
+? Ihre Tochter wird die Bäckerei weiterführen. => F
+
+@L4 | Teil 4: ein Interview, richtig oder falsch | B1
+Moderatorin: Herr Brandt, Sie sind mit dem Fahrrad von Hamburg nach Samarkand gefahren. Wie lange waren Sie unterwegs?
+Herr Brandt: Fast sieben Monate. Geplant waren fünf, aber in Georgien habe ich mir den Fuß verletzt und musste sechs Wochen warten.
+Moderatorin: Sind Sie allein gefahren?
+Herr Brandt: Die erste Hälfte mit einem Freund. In der Türkei musste er zurück zur Arbeit. Danach war ich allein, aber einsam war ich selten. Überall wurde ich zum Tee eingeladen.
+Moderatorin: Was war am schwierigsten?
+Herr Brandt: Nicht die Berge, wie viele denken, sondern der Wind in der Steppe. An manchen Tagen bin ich nur zwanzig Kilometer weit gekommen.
+Moderatorin: Und wie haben Sie sich verständigt?
+Herr Brandt: Mit Händen, mit ein paar Wörtern Russisch und mit Fotos von meiner Familie. Fotos öffnen jede Tür.
+Moderatorin: Was hat die Reise gekostet?
+Herr Brandt: Weniger als mein normales Leben in Hamburg. Ich habe meine Wohnung vermietet und meistens im Zelt geschlafen.
+Moderatorin: Planen Sie schon die nächste Reise?
+Herr Brandt: Zuerst schreibe ich ein Buch. Danach möchte ich nach Norwegen, aber diesmal zu Fuß.
+? Die Reise dauerte länger als geplant. => T
+? Herr Brandt war in Georgien krank, weil er etwas Falsches gegessen hatte. => F
+? Ein Freund hat ihn bis Samarkand begleitet. => F
+? Der Wind war für ihn schwieriger als die Berge. => T
+? Fotos haben ihm bei der Verständigung geholfen. => T
+? Er hat meistens in Hotels übernachtet. => F
+? Nach Norwegen möchte er mit dem Fahrrad fahren. => F
+
+@L5 | Teil 5: eine Diskussion. Wer sagt das? | B2
+Moderatorin: Sollen Schulen Handys verbieten? Darüber diskutieren die Lehrerin Anna Wolf, der Vater Boris Lang und die Schülerin Clara Neumann. Frau Wolf, wie sehen Sie das?
+Anna Wolf: Ich bin für ein klares Verbot im Unterricht. Seit wir die Handys morgens einsammeln, sprechen die Kinder in der Pause wieder miteinander.
+Moderatorin: Herr Lang?
+Boris Lang: Ich verstehe das, aber ich möchte meinen Sohn erreichen können. Sein Schulweg ist lang, und im Winter ist es dunkel. Ein Handy bedeutet für mich Sicherheit.
+Moderatorin: Clara, was meinst du?
+Clara Neumann: Ein Verbot löst das Problem nicht. Wir müssen lernen, richtig mit dem Handy umzugehen, und wo sollen wir das lernen, wenn nicht in der Schule?
+Moderatorin: Frau Wolf, hat Clara recht?
+Anna Wolf: Zum Teil. Aber dafür haben wir Computer in der Schule. Niemand braucht dafür sein privates Telefon.
+Moderatorin: Herr Lang, wie ist es bei Ihnen zu Hause?
+Boris Lang: Schwierig, das gebe ich zu. Ich schaue selbst beim Essen auf das Telefon. Da bin ich kein gutes Vorbild.
+Moderatorin: Und Clara, dein Vorschlag?
+Clara Neumann: Die Schüler sollten die Regeln selbst mitbestimmen. An Regeln, die man selbst gemacht hat, hält man sich eher.
+% Anna Wolf
+% Boris Lang
+% Clara Neumann
+? Ein Handy macht den Schulweg sicherer. => B
+? Ohne Handys reden die Kinder mehr miteinander. => A
+? Die Schule soll den richtigen Umgang mit dem Handy lehren. => C
+? Für das Lernen reichen die Computer der Schule. => A
+? Auch Erwachsene benutzen das Handy zu oft. => B
+? Schüler sollen bei den Regeln mitentscheiden. => C
+
+@L5 | Teil 5: eine Diskussion. Wer sagt das? | B2
+Moderator: Arbeiten von zu Hause: Traum oder Problem? Bei mir sind die Programmiererin Anna Vogel, der Chef einer kleinen Firma, Boris Hahn, und die Psychologin Clara Stein. Frau Vogel, Sie arbeiten seit drei Jahren zu Hause.
+Anna Vogel: Ja, und ich möchte nicht mehr zurück. Ich spare jeden Tag zwei Stunden Fahrt. Diese Zeit gehört jetzt meinen Kindern.
+Moderator: Herr Hahn, sind Sie auch so begeistert?
+Boris Hahn: Nur zum Teil. Die Leute arbeiten gut, da gibt es keinen Zweifel. Aber neue Mitarbeiter lernen die Firma nicht richtig kennen. Gute Ideen entstehen oft an der Kaffeemaschine.
+Moderator: Frau Stein, was sagt die Psychologin?
+Clara Stein: Viele Menschen können zu Hause schlecht abschalten. Sie lesen noch um zehn Uhr abends E-Mails. Das macht auf Dauer krank.
+Moderator: Frau Vogel, kennen Sie das?
+Anna Vogel: Am Anfang schon. Dann habe ich mir ein eigenes Arbeitszimmer eingerichtet. Um fünf mache ich die Tür zu, und dann ist Schluss.
+Moderator: Herr Hahn, was ist Ihre Lösung?
+Boris Hahn: Zwei Tage im Büro, drei Tage zu Hause. Am Dienstag und Mittwoch sind bei uns alle da. Und ich brauche nur noch halb so viele Räume, das senkt die Kosten.
+Moderator: Frau Stein, ein Rat zum Schluss?
+Clara Stein: Gehen Sie vor der Arbeit einmal um den Block. Der Körper braucht ein Zeichen, dass der Arbeitstag beginnt.
+% Anna Vogel
+% Boris Hahn
+% Clara Stein
+? Zu Hause hat man mehr Zeit für die Familie. => A
+? Neue Kollegen finden schwerer Kontakt zur Firma. => B
+? Wer abends noch Nachrichten liest, kann krank werden. => C
+? Ein eigenes Zimmer hilft, Arbeit und Freizeit zu trennen. => A
+? Die Firma muss weniger Geld für Büros ausgeben. => B
+? Ein kurzer Spaziergang am Morgen ist sinnvoll. => C
+
+@L6 | Teil 6: ein Vortrag | C1
+Meine Damen und Herren, ich möchte heute über ein Thema sprechen, das uns alle betrifft: das Vergessen. Die meisten Menschen halten das Vergessen für einen Fehler des Gehirns. Neue Forschungen zeigen jedoch, dass es eine wichtige Aufgabe hat. Ein Gehirn, das alles behält, kann das Wichtige nicht mehr vom Unwichtigen unterscheiden.
+Schon 1885 untersuchte Hermann Ebbinghaus, wie schnell wir vergessen. Er lernte sinnlose Silben auswendig und prüfte sich selbst. Das Ergebnis: Nach einer Stunde war bereits mehr als die Hälfte verschwunden. Danach aber wurde die Kurve flacher. Was nach einer Woche noch da war, blieb meistens lange erhalten.
+Was bedeutet das für das Lernen? Es ist wenig sinnvoll, einen Text fünfmal hintereinander zu lesen. Viel besser ist es, ihn in größer werdenden Abständen zu wiederholen, also nach einem Tag, nach drei Tagen und nach einer Woche. Noch wirksamer ist es, sich selbst Fragen zu stellen, denn das Erinnern macht die Spur im Gehirn stärker.
+Auch Gefühle spielen eine Rolle. An den ersten Schultag erinnern sich viele, an den zweiten fast niemand. Lehrer, die eine Geschichte erzählen, haben deshalb mehr Erfolg als solche, die nur Fakten nennen.
+Zum Schluss eine Warnung: Unser Gedächtnis ist kein Film. Jedes Mal, wenn wir uns erinnern, verändern wir die Erinnerung ein wenig. Das erklärt, warum zwei ehrliche Zeugen denselben Unfall ganz verschieden beschreiben können.
+? Was sagt der Redner über das Vergessen?
++ Es hilft dem Gehirn, Wichtiges auszuwählen.
+- Es ist eine Krankheit des Gehirns.
+- Es beginnt erst im Alter.
+? Was fand Ebbinghaus heraus?
++ Am Anfang vergisst man besonders schnell.
+- Nach einer Woche ist alles vergessen.
+- Sinnlose Silben behält man am besten.
+? Wie soll man einen Text wiederholen?
++ in immer größeren Abständen
+- fünfmal direkt hintereinander
+- nur am Abend vor der Prüfung
+? Was ist laut Vortrag am wirksamsten?
++ sich selbst Fragen zu stellen
+- den Text laut vorzulesen
+- den Text abzuschreiben
+? Warum sind Geschichten im Unterricht nützlich?
++ weil Gefühle das Erinnern erleichtern
+- weil sie kürzer als Fakten sind
+- weil Schüler sie schon kennen
+? Was erklärt das Beispiel mit den Zeugen?
++ Erinnerungen verändern sich.
+- Zeugen lügen häufig.
+- Unfälle vergisst man nie.
+
+@L6 | Teil 6: ein Vortrag | C1
+Guten Abend und herzlich willkommen zu meinem Vortrag über den Wald in der Stadt. Wenn Stadtplaner früher Bäume pflanzten, ging es vor allem um Schönheit. Heute wissen wir, dass Bäume für eine Stadt so wichtig sind wie Straßen oder Wasserleitungen.
+Ein großer Baum verdunstet an einem heißen Tag bis zu vierhundert Liter Wasser. Dadurch kühlt er die Luft wie mehrere Klimaanlagen, nur ohne Strom. In Straßen mit alten Bäumen ist es im Sommer bis zu fünf Grad kühler als in Straßen ohne Grün.
+Allerdings haben es Stadtbäume schwer. Ihre Wurzeln finden unter dem Asphalt wenig Platz und kaum Wasser. Während eine Linde im Wald mehrere hundert Jahre alt werden kann, stirbt sie an einer Hauptstraße oft schon nach sechzig Jahren. Dazu kommt das Salz, das im Winter gestreut wird.
+Viele Städte suchen deshalb nach neuen Arten. Bäume aus Südeuropa vertragen Hitze gut, aber manche überleben einen kalten Winter nicht. Deshalb testet man in einem Projekt dreißig Arten gleichzeitig. Die Forscher raten, nie nur eine einzige Art zu pflanzen. Wenn dann eine Krankheit kommt, bleiben die anderen Bäume gesund.
+Und was können die Bürger tun? In Berlin hat man eine einfache Idee gehabt: Auf einer Karte im Internet sieht jeder, welcher Baum vor seinem Haus Wasser braucht. Tausende gießen seitdem freiwillig. Das schützt nicht nur die Bäume. Nachbarn, die sich vorher nie gegrüßt haben, kommen dabei ins Gespräch.
+? Wie sieht man Stadtbäume heute?
++ als notwendigen Teil der Stadt
+- nur als Schmuck
+- als Problem für den Verkehr
+? Wie kühlt ein Baum die Luft?
++ indem er Wasser verdunstet
+- indem er Strom erzeugt
+- indem er den Wind stoppt
+? Warum sterben Bäume an Hauptstraßen früher?
++ Die Wurzeln haben zu wenig Platz und Wasser.
+- Sie bekommen zu viel Sonne.
+- Man fällt sie nach sechzig Jahren.
+? Welches Problem haben manche Bäume aus Südeuropa?
++ Sie vertragen keine kalten Winter.
+- Sie brauchen zu viel Wasser.
+- Sie wachsen zu schnell.
+? Warum soll man verschiedene Arten pflanzen?
++ damit eine Krankheit nicht alle Bäume trifft
+- damit die Stadt schöner aussieht
+- weil das billiger ist
+? Was ist ein zusätzlicher Vorteil der Berliner Idee?
++ Die Nachbarn lernen sich kennen.
+- Die Bürger verdienen Geld.
+- Die Stadt braucht kein Internet.
+
+@R1 | Teil 1: Textteile ordnen | A2
+Bringen Sie die Textteile in die richtige Reihenfolge.
+A. Dort sagte mir eine freundliche Frau, dass jemand meine Tasche gefunden hatte.
+B. Gestern bin ich mit dem Zug zu meiner Tante nach Bonn gefahren.
+C. Zum Schluss habe ich dem ehrlichen Finder einen Brief geschrieben und mich bedankt.
+D. Als ich ausgestiegen war, merkte ich plötzlich, dass meine Tasche noch im Zug lag.
+E. Ich lief sofort zum Informationsschalter im Bahnhof.
+% A
+% B
+% C
+% D
+% E
+? 1. Textteil => B
+? 2. Textteil => D
+? 3. Textteil => E
+? 4. Textteil => A
+? 5. Textteil => C
+
+@R1 | Teil 1: Textteile ordnen | A2
+Bringen Sie die Textteile in die richtige Reihenfolge.
+A. Danach haben wir den Teig in den Ofen geschoben und eine Stunde gewartet.
+B. Am Ende war nur noch ein kleines Stück übrig, so gut hat er geschmeckt.
+C. Meine Schwester hatte am Sonntag Geburtstag, und ich wollte ihr einen Kuchen backen.
+D. Als er fertig war, haben alle Gäste davon probiert.
+E. Zuerst habe ich mit meinem Bruder Mehl, Eier und Zucker eingekauft.
+% A
+% B
+% C
+% D
+% E
+? 1. Textteil => C
+? 2. Textteil => E
+? 3. Textteil => A
+? 4. Textteil => D
+? 5. Textteil => B
+
+@R2 | Teil 2: eine E-Mail | B1
+Liebe Mitglieder,
+wie Sie wissen, feiert unser Sportverein im September sein fünfzigjähriges Bestehen. Das Fest sollte eigentlich im Stadtpark stattfinden. Weil der Park bis Oktober umgebaut wird, haben wir uns nun für den Schulhof der Goethe-Schule entschieden. Der Termin bleibt gleich: Samstag, der 14. September, ab 15 Uhr.
+Für Musik ist gesorgt, die Schulband spielt kostenlos. Getränke kauft der Verein. Beim Essen brauchen wir aber Ihre Hilfe: Bitte bringen Sie einen Salat oder einen Kuchen mit. Tragen Sie sich dafür in die Liste im Büro ein, damit wir nicht zwanzig Kuchen und keinen Salat haben.
+Eintritt müssen Sie nicht bezahlen. Wir freuen uns aber über Spenden, denn die Jugendmannschaft braucht neue Trikots.
+Wer beim Aufbau helfen kann, kommt bitte schon um 12 Uhr.
+Herzliche Grüße
+Martina Schulz
+? Warum findet das Fest nicht im Stadtpark statt?
++ Dort wird gebaut.
+- Der Park ist zu klein.
+- Das Wetter ist zu schlecht.
+? Was sollen die Mitglieder mitbringen?
++ etwas zu essen
+- Getränke
+- Musikinstrumente
+? Wozu dient die Liste im Büro?
++ um das Essen zu planen
+- um Eintrittskarten zu bestellen
+- um die Gäste zu zählen
+? Wofür ist das gespendete Geld?
++ für Sportkleidung der Jugend
+- für die Schulband
+- für den Umbau des Parks
+? Wer soll um 12 Uhr kommen?
++ wer bei den Vorbereitungen hilft
+- alle Gäste
+- nur die Musiker
+
+@R2 | Teil 2: eine E-Mail | B1
+Sehr geehrte Frau Rahimova,
+vielen Dank für Ihre Anmeldung zum Sommerkurs „Deutsch und Theater“. Wir freuen uns, dass Sie vom 5. bis 23. August bei uns in Leipzig sind.
+Der Unterricht findet von Montag bis Freitag zwischen 9 und 12.30 Uhr statt. Am Nachmittag proben Sie in kleinen Gruppen ein Theaterstück, das am letzten Abend vor Publikum gezeigt wird. Theatererfahrung ist nicht nötig, nur ein wenig Mut.
+Sie wohnen in einem Studentenwohnheim, zehn Minuten zu Fuß von der Schule. Frühstück ist im Preis inbegriffen, Mittag- und Abendessen bezahlen Sie selbst. Eine Küche steht allen zur Verfügung.
+Bitte überweisen Sie bis zum 1. Juli 200 Euro. Den Rest zahlen Sie bei der Ankunft. Wenn Sie nach dem 1. Juli absagen, können wir Ihnen diese 200 Euro leider nicht zurückgeben.
+Für das Visum schicken wir Ihnen die nötigen Papiere mit der Post.
+Mit freundlichen Grüßen
+Tobias Lindner
+? Was machen die Teilnehmer am Nachmittag?
++ Sie üben ein Theaterstück.
+- Sie haben Deutschunterricht.
+- Sie besuchen Theater in Leipzig.
+? Wer kann am Kurs teilnehmen?
++ auch Leute ohne Theatererfahrung
+- nur Schauspieler
+- nur Studenten aus Leipzig
+? Was ist im Preis enthalten?
++ das Frühstück
+- alle Mahlzeiten
+- das Abendessen
+? Was passiert, wenn Frau Rahimova im Juli absagt?
++ Sie bekommt die 200 Euro nicht zurück.
+- Sie muss den ganzen Kurs bezahlen.
+- Sie bekommt das ganze Geld zurück.
+? Wie bekommt sie die Papiere für das Visum?
++ per Post
+- bei der Ankunft
+- im Wohnheim
+
+@R3 | Teil 3: Überschriften und Texte | B1
+Text 1. Seit gestern dürfen in der Innenstadt keine Autos mehr fahren. Die Händler sind unsicher, ob nun weniger Kunden kommen.
+Text 2. Ein zwölfjähriger Junge hat am Rhein eine 300 Jahre alte Münze entdeckt. Das Stadtmuseum zeigt sie ab Montag.
+Text 3. Wer täglich 7000 Schritte geht, lebt laut einer Studie länger. Mehr Schritte schaden nicht, bringen aber kaum zusätzlichen Nutzen.
+Text 4. Die Stadt sucht dringend Busfahrer. Wer sich jetzt meldet, bekommt den Führerschein bezahlt.
+Text 5. Im Zoo sind drei kleine Löwen zur Welt gekommen. Besucher können sie frühestens in acht Wochen sehen.
+Text 6. Nach dem starken Regen stehen viele Keller unter Wasser. Die Feuerwehr war die ganze Nacht im Einsatz.
+Text 7. Die Eintrittspreise der Schwimmbäder steigen ab Januar um einen Euro. Grund sind die hohen Energiekosten.
+% Nachwuchs bei den Raubtieren
+% Baden wird teurer
+% Kind macht wertvollen Fund
+% Zentrum ohne Verkehr
+% Neue Arbeitsplätze am Steuer
+% Gehen hält gesund
+% Hochwasser nach Unwetter
+% Museum schließt für immer
+% Zoo sucht Tierpfleger
+% Schwimmkurse für Kinder
+? Text 1 => D
+? Text 2 => C
+? Text 3 => F
+? Text 4 => E
+? Text 5 => A
+? Text 6 => G
+? Text 7 => B
+
+@R3 | Teil 3: Überschriften und Texte | B1
+Text 1. Immer mehr Familien leihen Spielzeug, statt es zu kaufen. In Köln gibt es dafür schon vier Geschäfte.
+Text 2. Wegen eines Streiks fahren am Freitag keine Züge. Reisende können ihre Fahrkarten kostenlos zurückgeben.
+Text 3. Eine 82-jährige Frau hat ihr Studium abgeschlossen. Ihre Enkelin sitzt noch im zweiten Semester.
+Text 4. Forscher warnen: Wer abends lange auf den Bildschirm schaut, schläft schlechter ein.
+Text 5. Das neue Krankenhaus wird später fertig als geplant. Statt im Mai öffnet es erst im Dezember.
+Text 6. Auf dem Dach der Schule am Markt leben jetzt Bienen. Den Honig verkaufen die Schüler selbst.
+Text 7. In kleinen Dörfern bringt ab sofort ein Bus die Bücher zu den Lesern, weil es dort keine Bibliothek gibt.
+% Bahnverkehr steht still
+% Lernen kennt kein Alter
+% Bücher auf Rädern
+% Leihen statt kaufen
+% Bau dauert länger
+% Süßes Projekt über dem Klassenzimmer
+% Handy stört den Schlaf
+% Dorfschule wird geschlossen
+% Neue Züge für die Stadt
+% Honig wird knapp
+? Text 1 => D
+? Text 2 => A
+? Text 3 => B
+? Text 4 => G
+? Text 5 => E
+? Text 6 => F
+? Text 7 => C
+
+@R4 | Teil 4: richtig, falsch oder nicht im Text | B2
+EIN DORF KAUFT SEINEN LADEN
+Als in Altenau vor acht Jahren der letzte Laden schloss, mussten die 620 Einwohner für jedes Brot in die zwölf Kilometer entfernte Stadt fahren. Besonders für ältere Leute ohne Auto war das ein großes Problem. Zwei Jahre lang suchte der Bürgermeister vergeblich nach einem neuen Besitzer. Den großen Supermarktketten war das Dorf zu klein.
+Dann hatte die Rentnerin Hilde Brenner eine Idee. Wenn jeder Haushalt 100 Euro gibt, könnten die Bewohner den Laden selbst kaufen. Viele lachten darüber. Doch nach drei Monaten waren 41 000 Euro zusammen, denn manche Familien gaben mehr als verlangt, und auch ehemalige Altenauer aus anderen Städten schickten Geld.
+Heute gehört der Laden 260 Menschen. Zwei Verkäuferinnen sind fest angestellt, alles andere machen Freiwillige: Sie räumen Regale ein, putzen und bringen kranken Nachbarn die Einkäufe nach Hause. Das Gemüse kommt von Bauern aus der Umgebung. Es ist ein wenig teurer als im Supermarkt, aber frischer.
+Gewinn macht der Laden kaum. Im ersten Jahr gab es sogar einen Verlust. Erst als man in einer Ecke drei Tische und eine Kaffeemaschine aufstellte, änderte sich das. Seitdem kommen viele auch dann, wenn sie nichts brauchen. „Wir wollten einen Laden und haben einen Treffpunkt bekommen“, sagt Hilde Brenner.
+Inzwischen haben mehr als dreißig Gemeinden in Altenau nachgefragt, wie so etwas funktioniert. Die Rentnerin antwortet jeder einzelnen persönlich.
+? Der letzte Laden in Altenau schloss vor acht Jahren. => T
+? Eine Supermarktkette wollte den Laden übernehmen. => F
+? Hilde Brenner war früher selbst Verkäuferin. => N
+? Alle Haushalte haben genau 100 Euro bezahlt. => F
+? Auch Menschen, die nicht mehr im Dorf wohnen, haben Geld gegeben. => T
+? Im Laden arbeiten nur Freiwillige. => F
+? Das Gemüse ist billiger als im Supermarkt. => F
+? Im ersten Jahr verlor der Laden Geld. => T
+? Der Laden ist auch am Sonntag geöffnet. => N
+? Andere Gemeinden interessieren sich für das Projekt. => T
+
+@R4 | Teil 4: richtig, falsch oder nicht im Text | B2
+DIE UHRMACHERIN VON GLASHÜTTE
+Lena Hoffmann ist 26 Jahre alt und übt einen Beruf aus, von dem viele glauben, dass es ihn nicht mehr gibt: Sie ist Uhrmacherin. Nach dem Abitur begann sie zuerst ein Medizinstudium, merkte aber nach einem Jahr, dass sie lieber mit den Händen arbeiten wollte. Ihre Eltern waren enttäuscht. Heute trägt ihr Vater jeden Tag eine Uhr, die sie gebaut hat.
+Die Ausbildung dauerte drei Jahre. In den ersten Monaten durfte sie keine einzige Uhr öffnen. Sie musste Metall feilen, bis die Teile auf ein hundertstel Millimeter genau waren. Von zwölf Lehrlingen gaben vier in dieser Zeit auf.
+An einer komplizierten Uhr arbeitet Lena bis zu sechs Monate. Sie besteht aus mehr als dreihundert Teilen, von denen einige kleiner sind als ein Sandkorn. Vor der Arbeit trinkt sie keinen Kaffee, damit ihre Hände ruhig bleiben, und Musik hört sie nur, wenn sie sauber macht.
+Dass Uhren im Zeitalter des Smartphones überflüssig sind, hört sie oft. Sie widerspricht nicht. „Niemand braucht eine mechanische Uhr, um pünktlich zu sein“, sagt sie. „Aber ein Handy vererbt man nicht seinen Enkeln.“ Tatsächlich verkaufen die Werkstätten der Stadt mehr Uhren als vor zwanzig Jahren, die meisten ins Ausland.
+In zwei Jahren will Lena die Meisterprüfung machen. Danach möchte sie eine eigene kleine Werkstatt eröffnen, in der alte Uhren nicht ersetzt, sondern repariert werden.
+? Lena hat ein Medizinstudium abgeschlossen. => F
+? Ihre Eltern waren zuerst gegen ihre Entscheidung. => T
+? Schon in der ersten Woche durfte sie Uhren reparieren. => F
+? Nicht alle Lehrlinge haben die Ausbildung beendet. => T
+? Lena verdient mehr als eine Ärztin. => N
+? An einer schwierigen Uhr arbeitet sie bis zu einem halben Jahr. => T
+? Beim Bauen der Uhren hört sie immer Musik. => F
+? Lena meint, dass man für die Pünktlichkeit eine mechanische Uhr braucht. => F
+? Die Werkstätten verkaufen heute weniger Uhren als früher. => F
+? Ihr Bruder arbeitet in derselben Werkstatt. => N
+
+@R5 | Teil 5: ein Sachtext | C1
+WARUM WIR AUFSCHIEBEN
+Die Steuererklärung, der Anruf beim Zahnarzt, die Hausarbeit für die Universität: Fast jeder schiebt unangenehme Aufgaben auf. Lange hielt man das für ein Problem der Zeitplanung. Neuere Untersuchungen legen eine andere Erklärung nahe. Wir schieben nicht die Aufgabe auf, sondern das Gefühl, das mit ihr verbunden ist, etwa Langeweile, Unsicherheit oder die Angst zu versagen. Wer stattdessen die Küche putzt, fühlt sich sofort besser. Genau darin liegt die Falle: Das Gehirn lernt, dass Aufschieben belohnt wird.
+Dass strenge Selbstkritik hilft, ist ein weit verbreiteter Irrtum. In einer kanadischen Studie wurden Studenten beobachtet, die vor der ersten Prüfung zu spät mit dem Lernen begonnen hatten. Diejenigen, die sich das verziehen, bereiteten sich auf die zweite Prüfung deutlich früher vor als jene, die sich Vorwürfe machten. Wer sich schuldig fühlt, verbindet mit der Aufgabe nämlich noch ein weiteres unangenehmes Gefühl.
+Was also tun? Psychologen empfehlen, den ersten Schritt lächerlich klein zu machen. Man nimmt sich nicht vor, die Arbeit zu schreiben, sondern nur, die Datei zu öffnen und einen Satz zu tippen. Erstaunlich oft macht man dann weiter, denn das Anfangen ist schwerer als das Arbeiten selbst. Hilfreich ist es auch, Ort und Zeit genau festzulegen. „Morgen um neun am Küchentisch“ wirkt besser als „bald“.
+Nicht jedes Aufschieben ist übrigens schlecht. Wer eine Entscheidung überschläft, sammelt manchmal wichtige Informationen. Der Unterschied ist einfach: Wer bewusst wartet, ist dabei ruhig. Wer aufschiebt, hat ein schlechtes Gewissen.
+? Was ist nach neueren Untersuchungen der Grund für das Aufschieben?
++ unangenehme Gefühle
+- schlechte Zeitplanung
+- zu viele Aufgaben
+? Warum ist das Putzen der Küche eine „Falle“?
++ Man fühlt sich kurz besser und schiebt deshalb wieder auf.
+- Man wird dabei zu müde zum Arbeiten.
+- Man braucht dafür zu viel Zeit.
+? Welche Studenten lernten beim zweiten Mal früher?
++ diejenigen, die sich selbst verziehen hatten
+- diejenigen, die sich Vorwürfe machten
+- diejenigen mit den besten Noten
+? Was bewirken Schuldgefühle laut Text?
++ Sie machen die Aufgabe noch unangenehmer.
+- Sie helfen beim Anfangen.
+- Sie verschwinden nach der Prüfung.
+? Welchen Rat geben die Psychologen?
++ mit einem sehr kleinen Schritt zu beginnen
+- die ganze Arbeit an einem Tag zu schreiben
+- jemanden um Hilfe zu bitten
+? Was ist laut Text am schwersten?
++ das Anfangen
+- das Weiterarbeiten
+- das Beenden
+? Welcher Plan ist am besten?
++ ein Plan mit genauem Ort und genauer Zeit
+- ein Plan ohne feste Uhrzeit
+- ein Plan für das ganze Jahr
+? Wann ist Warten sinnvoll?
++ wenn man es bewusst und ruhig tut
+- wenn man ein schlechtes Gewissen hat
+- wenn die Aufgabe langweilig ist
+
+@R5 | Teil 5: ein Sachtext | C1
+DER WERT DER LANGEWEILE
+Kaum steht der Aufzug still oder verspätet sich der Bus um zwei Minuten, greifen wir zum Telefon. Langeweile gilt als Feind, den man sofort bekämpfen muss. Dabei gibt es gute Gründe, sie auszuhalten.
+In einem britischen Experiment musste eine Gruppe zunächst eine Viertelstunde lang Nummern aus einem Telefonbuch abschreiben. Danach sollten alle Teilnehmer möglichst viele Verwendungen für zwei Plastikbecher finden. Die gelangweilte Gruppe hatte mehr und originellere Ideen als die Vergleichsgruppe, die sofort beginnen durfte. Die Forscher erklären das so: Wenn das Gehirn von außen nichts bekommt, beginnt es, im Inneren zu suchen, und verbindet dabei Gedanken, die sonst getrennt bleiben.
+Allerdings ist Langeweile nicht gleich Langeweile. Wer jahrelang in einem Beruf arbeitet, der ihn unterfordert, wird davon nicht kreativ, sondern krank. Nützlich ist nur die kurze, freiwillige Leere, zum Beispiel ein Spaziergang ohne Kopfhörer.
+Besonders wichtig ist sie offenbar für Kinder. Viele Eltern füllen jeden Nachmittag mit Kursen, weil sie nichts versäumen wollen. Kinder, die auch einmal nichts vorhaben, lernen jedoch, sich selbst zu beschäftigen, eine Fähigkeit, die später mit größerer Ausdauer verbunden ist. Der Satz „Mir ist langweilig“ ist also kein Notruf. Manchmal ist die beste Antwort darauf ein freundliches Nicken.
+Es wäre freilich falsch, dem Smartphone allein die Schuld zu geben. Schon im 19. Jahrhundert klagten Ärzte, das ständige Zeitunglesen in der Eisenbahn ruiniere die Nerven. Neu ist nicht der Wunsch nach Ablenkung, sondern die Tatsache, dass sie nie mehr aufhört.
+? Wie sehen die meisten Menschen Langeweile laut Text?
++ als etwas, das man schnell beenden muss
+- als Zeichen von Intelligenz
+- als seltenes Gefühl
+? Was machte die erste Gruppe im Experiment zuerst?
++ eine eintönige Arbeit
+- ein Spiel mit Bechern
+- einen Spaziergang
+? Welches Ergebnis hatte das Experiment?
++ Nach der Langeweile kamen bessere Ideen.
+- Gelangweilte Menschen machten mehr Fehler.
+- Beide Gruppen waren gleich gut.
+? Wie erklären die Forscher das Ergebnis?
++ Das Gehirn verbindet dann neue Gedanken.
+- Das Gehirn ruht sich dann aus.
+- Die Teilnehmer wollten schnell fertig werden.
+? Welche Langeweile ist schädlich?
++ jahrelange Unterforderung im Beruf
+- ein Spaziergang ohne Musik
+- das Warten auf den Bus
+? Was lernen Kinder ohne festes Programm?
++ sich allein zu beschäftigen
+- schneller zu lesen
+- Kurse selbst zu bezahlen
+? Wie sollen Eltern auf „Mir ist langweilig“ reagieren?
++ gelassen bleiben
+- sofort ein Spiel vorschlagen
+- einen Kurs suchen
+? Was ist laut Text heute wirklich neu?
++ Die Ablenkung hört nie auf.
+- Die Menschen lesen keine Zeitung.
+- Ärzte warnen vor der Eisenbahn.

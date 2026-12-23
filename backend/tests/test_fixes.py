@@ -153,7 +153,10 @@ def test_mock_set_is_hidden_from_practice_until_mock_ends(client, main, S, T):
     assert all(p.startswith("Maxfiy") for p in prompts(client, S, {"mock_id": m}))
     with main.db() as c:
         c.execute("UPDATE mocks SET ends_at=? WHERE id=?", (now_, m))
-    assert any(p.startswith("Maxfiy") for _ in range(5) for p in prompts(client, S, practice))
+    # mockni ishlagan o‘quvchiga avval ko‘rmagan savollari tushadi, shuning uchun boshqa o‘quvchi bilan tekshiriladi
+    client.post("/api/auth/register", json={"name": "Yangi", "username": "yangi_oquvchi", "password": "secret123"})
+    tok = client.post("/api/auth/login", json={"username": "yangi_oquvchi", "password": "secret123"}).json()["token"]
+    assert any(p.startswith("Maxfiy") for _ in range(5) for p in prompts(client, {"Authorization": "Bearer " + tok}, practice))
 
 
 def test_centers_do_not_see_each_other(client, main, T):
@@ -182,7 +185,8 @@ def test_double_start_makes_one_attempt(client, main, S):
 def test_origin_names_the_program_of_the_exam(client, S):
     a = client.post("/api/attempts/start", json={"kind": "dtm", "pair": "Kimyo|Biologiya"}, headers=S).json()
     r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S).json()
-    assert all("DTM taqsimoti" in q["origin"] for b in r["blocks"] for q in b["questions"])
+    assert all(("kirish imtihoni test tafsiloti" if b["subject"] in ("Kimyo", "Tarix") else "DTM taqsimoti") in q["origin"]
+               for b in r["blocks"] for q in b["questions"])
     a = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=S).json()
     r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S).json()
     assert all("BMBA" in q["origin"] for b in r["blocks"] for q in b["questions"])

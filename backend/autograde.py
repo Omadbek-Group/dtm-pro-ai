@@ -14,6 +14,8 @@ import re
 
 WORD_RE = re.compile(r"[^\W\d_]+(?:['‘’ʻʼ`][^\W\d_]+)*", re.UNICODE)
 
+HAN_RE = re.compile(r"[\u4e00-\u9fff]")
+
 EN_STOP = set("""a an the and or but if of to in on at for with by from as is are was were be been being it its this that
 these those i you he she we they me him her us them my your his our their not no do does did have has had will would
 can could should may might must so than then there here what which who whom whose when where why how all any some
@@ -28,6 +30,16 @@ EN_LINKERS = ["however", "moreover", "furthermore", "in addition", "therefore", 
 UZ_LINKERS = ["chunki", "shuning uchun", "biroq", "lekin", "ammo", "avvalo", "birinchidan", "ikkinchidan",
               "uchinchidan", "xulosa", "natijada", "masalan", "bundan tashqari", "shuningdek", "aksincha",
               "demak", "nihoyat", "fikrimcha", "menimcha", "boshqacha aytganda", "shu bilan birga", "garchi"]
+DE_LINKERS = ["außerdem", "deshalb", "trotzdem", "zum beispiel", "erstens", "zweitens", "einerseits", "andererseits", "weil",
+              "obwohl", "dann", "danach", "zuerst", "schließlich", "meiner meinung nach", "zusammenfassend", "denn", "jedoch", "aber", "daher"]
+ZH_LINKERS = ["因为", "所以", "但是", "可是", "虽然", "而且", "如果", "首先", "其次", "最后", "比如", "另外", "因此", "总之", "我认为", "我觉得",
+              "一方面", "不过", "然后", "除了"]
+DE_STOP = set("""der die das den dem des ein eine einen einem einer und oder aber ich du er sie es wir ihr ihnen ist sind war waren
+hat haben in im an am auf mit von zu zum zur für nicht auch als wie so bei nach aus um""".split())
+DE_COMPLEX = ["weil", "dass", "wenn", "obwohl", "damit", "als", "ob", "die", "der", "das", "nachdem", "bevor"]
+# til: (yordamchi so‘zlar, bog‘lovchilar, ergash gap belgilari, maslahatdagi misollar)
+LANGS = {"de": (DE_STOP, DE_LINKERS, DE_COMPLEX, "zuerst, außerdem, deshalb, zusammenfassend"),
+         "zh": (set("的了是在我你他她们这那有不也都很就和"), ZH_LINKERS, [], "首先, 另外, 因此, 总之")}
 EN_COMPLEX = ["which", "that", "who", "although", "because", "if", "when", "while", "whereas", "unless",
               "since", "whose", "where"]
 UZ_COMPLEX = ["chunki", "agar", "garchi", "qachonki", "-ki", "shuning", "sababli", "uchun", "holda", "gan"]
@@ -55,35 +67,43 @@ def detect_lang(words: list[str]) -> str:
 
 def analyze(text: str, min_words: int = 150, prompt: str = "", lang: str = "auto") -> dict | None:
     text = (text or "").replace("\r", "")
-    words = WORD_RE.findall(text)
+    if lang == "zh":
+        return _analyze(text, HAN_RE, min_words, prompt, lang)
+    return _analyze(text, WORD_RE, min_words, prompt, lang)
+
+
+def _analyze(text: str, word_re, min_words: int, prompt: str, lang: str) -> dict | None:
+    unit = "belgi" if lang == "zh" else "so‘z"        # xitoycha matn hajmi belgilar bilan o‘lchanadi
+    words = word_re.findall(text)
     n = len(words)
     if n < 5:
         return None
     lang = detect_lang(words) if lang == "auto" else lang
-    stop = EN_STOP if lang == "en" else UZ_STOP
+    stop, linker_list, complex_words, linker_hint = LANGS.get(lang) or (
+        (EN_STOP, EN_LINKERS, EN_COMPLEX, ", ".join(EN_LINKERS[:4])) if lang == "en" else
+        (UZ_STOP, UZ_LINKERS, UZ_COMPLEX, "birinchidan, bundan tashqari, shuning uchun, xulosa qilib"))
     low_text = " " + re.sub(r"\s+", " ", text.lower()) + " "
     low = [w.lower() for w in words]
 
-    sentences = [s for s in re.split(r"(?<=[.!?…])\s+|\n+", text.strip()) if len(WORD_RE.findall(s)) >= 2]
+    sentences = [s for s in re.split(r"(?<=[.!?…])\s+|(?<=[。！？])|\n+", text.strip()) if len(word_re.findall(s)) >= 2]
     n_sent = max(1, len(sentences))
-    sl = [len(WORD_RE.findall(s)) for s in sentences] or [n]
+    sl = [len(word_re.findall(s)) for s in sentences] or [n]
     avg_sl = n / n_sent
     sd_sl = math.sqrt(sum((x - avg_sl) ** 2 for x in sl) / len(sl)) if len(sl) > 1 else 0.0
-    paragraphs = len([p for p in re.split(r"\n\s*\n|\n", text) if len(WORD_RE.findall(p)) >= 8]) or 1
+    paragraphs = len([p for p in re.split(r"\n\s*\n|\n", text) if len(word_re.findall(p)) >= 8]) or 1
     unique = len(set(low))
     guiraud = unique / math.sqrt(n)
-    long_ratio = sum(len(w) >= 7 for w in words) / n
-    linkers = [l for l in (EN_LINKERS if lang == "en" else UZ_LINKERS) if f" {l}" in low_text]
-    complex_words = EN_COMPLEX if lang == "en" else UZ_COMPLEX
-    complex_hits = sum(1 for w in low if w in complex_words or (lang == "uz" and w.endswith(("ki", "gan"))))
-    caps = sum(1 for s in sentences if s.strip()[:1].isupper()) / n_sent
-    content = [w for w in low if w not in stop and len(w) > 3]
+    long_ratio = 0.15 if lang == "zh" else sum(len(w) >= 7 for w in words) / n
+    linkers = [l for l in linker_list if (l if lang == "zh" else f" {l}") in low_text]
+    complex_hits = sum(1 for w in low if w in complex_words or (lang == "uz" and w.endswith(("ki", "gan")))) or (len(linkers) if lang == "zh" else 0)
+    caps = 1 if lang == "zh" else sum(1 for s in sentences if s.strip()[:1].isupper()) / n_sent
+    content = [w for w in low if w not in stop and (len(w) > 3 or lang == "zh")]
     top_share = 0.0
     if content:
         top = max(set(content), key=content.count)
         top_share = content.count(top) / len(content)
 
-    pwords = {w.lower() for w in WORD_RE.findall(prompt or "") if len(w) > 3 and w.lower() not in stop}
+    pwords = {w.lower() for w in word_re.findall(prompt or "") if (len(w) > 3 or lang == "zh") and w.lower() not in stop}
     pwords -= {"write", "words", "least", "your", "give", "discuss", "opinion", "letter", "summarise",
                "information", "selecting", "reporting", "features", "comparisons", "relevant", "below", "shows"}
     stem = lambda w: w[:5] if len(w) > 5 else w[:4]     # o‘zak: «suvning» ≈ «suvni», «education» ≈ «educated»
@@ -98,7 +118,7 @@ def analyze(text: str, min_words: int = 150, prompt: str = "", lang: str = "auto
     tr = 2.5 if ratio < 0.3 else 3.5 if ratio < 0.5 else 4.5 if ratio < 0.8 else 5.5 if ratio < 1 else 6.0
     tr += min(1.0, overlap) * 2 if overlap is not None else 1.0
     if ratio < 1:
-        tips.append(f"Hajm yetarli emas: {n} so‘z, kamida {min_words} so‘z kerak.")
+        tips.append(f"Hajm yetarli emas: {n} {unit}, kamida {min_words} {unit} kerak.")
     if overlap is not None and overlap < 0.4:
         tips.append("Mavzudan chetga chiqmang: topshiriqdagi asosiy tushunchalarga to‘liq javob bering.")
 
@@ -111,7 +131,7 @@ def analyze(text: str, min_words: int = 150, prompt: str = "", lang: str = "auto
         tips.append("Matnni paragraflarga ajrating: kirish, asosiy qism va xulosa.")
     if len(linkers) < 3:
         tips.append("Bog‘lovchi so‘zlarni ko‘proq ishlating (" +
-                    (", ".join(EN_LINKERS[:4]) if lang == "en" else "birinchidan, bundan tashqari, shuning uchun, xulosa qilib") + "…).")
+                    linker_hint + "…).")
 
     # LR — so‘z boyligi
     lr = 3.8 + (guiraud - 4) * 0.6 + max(-1.0, min(1.0, (long_ratio - 0.15) * 5))
@@ -156,3 +176,33 @@ def analyze(text: str, min_words: int = 150, prompt: str = "", lang: str = "auto
         "tips": tips[:5],
         "note": "Avtomatik taxmin: matn ko‘rsatkichlari bo‘yicha. Yakuniy ballni o‘qituvchi qo‘yadi.",
     }
+
+
+_SUB = str.maketrans("₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹ᴴʰ", "01234567890123456789hh")
+
+
+def _plain(text: str) -> str:
+    """Formula va hisobni solishtirish uchun: kichik harf, bo‘shliqsiz, 0,5 = 0.5, H₂O = h2o."""
+    text = re.sub(r"\s+", "", (text or "").translate(_SUB).lower().replace("−", "-"))
+    return re.sub(r"(?<=\d),(?=\d)", ".", text)
+
+
+def _found(alt: str, text: str) -> bool:
+    left = r"(?<![\d.])" if alt[0].isdigit() else ""
+    right = r"(?!\d|\.\d)" if alt[-1].isdigit() else ""
+    return re.search(left + re.escape(alt) + right, text) is not None
+
+
+def check_points(text: str, keys: list) -> dict | None:
+    """Masala yechimi: har band uchun to‘g‘ri natija yozilganmi. keys — [(ball, band nomi, «|» bilan variantlar)].
+    shortcut: faqat natijalarni qidiradi, yechish yo‘lini o‘qituvchi tekshiradi."""
+    plain = _plain(text)
+    if not plain:
+        return None
+    got = [(name, ball if any(_found(a, plain) for a in alts.split("|")) else 0, ball) for ball, name, alts in keys]
+    total, mx = sum(g for _, g, _ in got), sum(m for _, _, m in got)
+    return {"band": round(total / mx * 9, 1), "score": round(total / mx * 100, 1), "lang": "uz", "points": total, "max": mx,
+            "criteria": [{"key": f"b{i}", "name": name, "band": g} for i, (name, g, _) in enumerate(got)],
+            "stats": {"words": len(text.split()), "paragraphs": len([x for x in text.split("\n") if x.strip()]), "sentences": len(keys)},
+            "tips": [f"«{name}» natijasi topilmadi: yechimni namuna bilan solishtiring." for name, g, _ in got if not g],
+            "note": "Avtomatik taxmin: har bandning natijasi bo‘yicha. Yechish yo‘lini va yakuniy ballni o‘qituvchi tekshiradi."}

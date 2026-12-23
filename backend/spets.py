@@ -3,10 +3,12 @@ Imtihon dasturi: qaysi fanda qaysi bo‘limdan qancha savol tushadi va bu ma’l
 
   cert     — Milliy sertifikat: BMBA (Bilim va malakalarni baholash agentligi) e’lon qilgan fan spetsifikatsiyalaridagi
              bo‘limlar va topshiriqlar soni.
-  majburiy — DTM majburiy bloki, dtm — DTM mutaxassislik bloki: DTM e’lon qilgan foiz taqsimoti (abt.uz orqali).
+  majburiy — DTM majburiy bloki, dtm — DTM mutaxassislik bloki: Tarix, Kimyo va chet tillarida agentlikning rasmiy
+             test tafsilotidagi savollar soni, qolganlarida DTM e’lon qilgan foiz taqsimoti (abt.uz orqali).
 
 Savollarning o‘zi rasmiy variantlardan ko‘chirilmagan: platforma tuzgan, faqat bo‘limi va ulushi dasturga mos.
 """
+import contextvars
 import random
 
 SOURCES = {
@@ -17,16 +19,17 @@ SOURCES = {
     "dtm": {"title": "DTM: fan bo‘limlarining foiz taqsimoti", "short": "DTM taqsimoti",
             "url": "https://abt.uz/blog/mutaxassislik-fanlar-blokidagi-testlar-qaysi-mavzular-boyicha-tuziladi",
             "note": "Mutaxassislik va majburiy fanlar bo‘limlari ulushi. abt.uz va infoedu.uz saytlari DTM ma’lumoti sifatida bergan."},
-    "tillar": {"title": "Kirish imtihoni: nemis tili test varianti tafsiloti", "short": "kirish imtihoni test tafsiloti (chet tili)",
-               "url": "https://yep.uz/wp-content/uploads/2021/10/jazyk-1-3.pdf",
-               "note": "30 savol: 14 grammatika, 4 leksika, 12 o‘qib tushunish. Xitoy tili uchun alohida hujjat topilmadi, "
-                       "shuning uchun unda ham shu ulush olingan."},
+    "tafsilot": {"title": "Kirish imtihoni: fanlar bo‘yicha test varianti tafsilotlari", "short": "kirish imtihoni test tafsiloti",
+                 "url": "https://yep.uz/ru/2021/10/p448/",
+                 "note": "Bo‘limlardagi savollar soni Davlat test markazi hujjatidan (2021). Chet tillarida 14 grammatika, 4 leksika, "
+                         "12 o‘qib tushunish; tinglash, gapirish va yozish yo‘q (uzbmb.uz/post/view/chet-tili-test). "
+                         "Xitoy tili uchun alohida hujjat topilmadi, unda ham shu ulush olingan."},
     "format": {"title": "2026/2027 qabul: savollar soni va ballar", "short": "Qabul mezoni",
                "url": "https://talimxabarlari.uz/69060/",
-               "note": "90 savol, 189 ball: majburiy fanlar 1,1 balldan, mutaxassislik 3,1 va 2,1 balldan."},
+               "note": "Vazirlikning 2026-yil 13-martdagi 105-son buyrug‘i. 90 savol, 189 ball: majburiy fanlar 1,1 balldan, mutaxassislik 3,1 va 2,1 balldan."},
 }
 
-# DTM foizlari yig‘indisi 100 dan kam bo‘lsa, qolgani manbada «aralash/amaliy» savollar: ular bo‘limlarga ulushicha tarqaladi.
+# Ulush — foiz yoki rasmiy tafsilotdagi savollar soni.
 # (dastur, fan): [(bo‘lim, ulush, {bazadagi mavzular})]
 PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
     ("majburiy", "Ona tili"): [
@@ -39,10 +42,11 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
                                              "Tenglamalar sistemasi", "Ish masalasi", "Harakat masalasi"}),
         ("Geometriya", 30, {"Planimetriya", "Stereometriya"})],
     ("majburiy", "Tarix"): [
-        ("Qadimgi davr va o‘rta asrlar", 40, {"Qadimgi davr", "Arablar davri", "Ilk o‘rta asrlar", "Mo‘g‘ullar bosqini",
-                                              "Temuriylar davri"}),
-        ("XVI asr – XX asr boshi", 40, {"Shayboniylar va Boburiylar", "Xonliklar davri", "Rossiya istilosi", "Jadidchilik"}),
-        ("Sovet va mustaqillik davri", 20, {"Sovet davri", "Mustaqillik davri"})],
+        ("Qadimgi davr", 2, {"Qadimgi davr"}),
+        ("O‘rta asrlar", 4, {"Arablar davri", "Ilk o‘rta asrlar", "Mo‘g‘ullar bosqini", "Temuriylar davri"}),
+        ("Xonliklar davri", 4, {"Shayboniylar va Boburiylar", "Xonliklar davri"}),
+        ("Chor Rossiyasi davri", 3, {"Rossiya istilosi", "Jadidchilik"}),
+        ("Sovet va mustaqillik davri", 2, {"Sovet davri", "Mustaqillik davri"})],
     ("dtm", "Ona tili"): [
         ("Ona tili", 60, {"Leksikologiya", "Leksika", "Frazeologiya", "Morfemika", "Fonetika", "Imlo", "Morfologiya",
                           "Sintaksis", "Punktuatsiya", "Uslubiyat", "So‘z yasalishi", "Yordamchi so‘zlar", "Undov so‘zlar",
@@ -58,11 +62,12 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
         ("Hosila va integral", 10, {"Hosila", "Integral", "Limit"}),
         ("Geometriya", 30, {"Planimetriya", "Stereometriya", "Vektorlar", "Koordinatalar"})],
     ("dtm", "Tarix"): [
-        ("Siyosiy tarix", 55, {"Qadimgi davr", "Arablar davri", "Ilk o‘rta asrlar", "Mo‘g‘ullar bosqini", "Temuriylar davri",
+        ("Siyosiy tarix", 18, {"Jahon tarixi", "Qadimgi davr", "Arablar davri", "Ilk o‘rta asrlar", "Mo‘g‘ullar bosqini", "Temuriylar davri",
                                "Shayboniylar va Boburiylar", "Xonliklar davri", "Rossiya istilosi", "Jadidchilik",
                                "Sovet davri", "Mustaqillik davri"}),
-        ("Ijtimoiy-iqtisodiy tarix", 15, {"Ijtimoiy-iqtisodiy tarix"}),
-        ("Madaniy hayot", 12, {"Madaniyat tarixi"})],
+        ("Ijtimoiy-iqtisodiy tarix", 4, {"Ijtimoiy-iqtisodiy tarix"}),
+        ("Madaniyat tarixi", 4, {"Madaniyat tarixi"}),
+        ("Amaliy topshiriqlar", 4, {"Amaliy topshiriqlar"})],
     ("dtm", "Fizika"): [
         ("Mexanika", 35, {"Kinematika", "Dinamika", "Statika", "Saqlanish qonunlari", "Ish va quvvat", "Gidrostatika",
                           "Tebranishlar", "To‘lqinlar"}),
@@ -75,33 +80,34 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
                                                      "Fotosintez"}),
         ("Evolyutsiya, ekologiya va biosfera", 30, {"Evolyutsiya", "Ekologiya"})],
     ("dtm", "Kimyo"): [
-        ("Umumiy kimyo", 40, {"Mol tushunchasi", "Gaz qonunlari", "Eritmalar", "Massa ulushi", "Oksidlanish darajasi",
+        ("Umumiy kimyo", 12, {"Mol tushunchasi", "Gaz qonunlari", "Eritmalar", "Massa ulushi", "Oksidlanish darajasi",
                               "Atom tuzilishi", "Kimyoviy bog‘", "Gidroliz", "Reaksiya bo‘yicha hisob", "Kimyoviy muvozanat",
                               "Reaksiya tezligi", "Elektroliz"}),
-        ("Anorganik kimyo", 25, {"Anorganik birikmalar", "Metallar", "Metallmaslar", "Neytrallanish", "Kimyoviy tahlil"}),
-        ("Organik kimyo", 15, {"Organik kimyo", "Uglevodlar", "Izomeriya", "Oqsillar"})],
+        ("Anorganik kimyo", 9, {"Anorganik birikmalar", "Metallar", "Metallmaslar", "Neytrallanish"}),
+        ("Organik kimyo", 5, {"Organik kimyo", "Uglevodlar", "Izomeriya", "Oqsillar"}),
+        ("Amaliy mashg‘ulot", 4, {"Kimyoviy tahlil"})],
     ("dtm", "Ingliz tili"): [
-        ("Grammatika", 45, {"Tenses", "Conditionals", "Passive voice", "Gerund / infinitive", "Articles", "Comparison",
+        ("Grammatika", 14, {"Tenses", "Conditionals", "Passive voice", "Gerund / infinitive", "Articles", "Comparison",
                             "Reported speech", "Modal verbs", "Agreement", "Wishes", "Relative clauses", "Quantifiers",
-                            "Prepositions", "Inversion", "Subjunctive", "Grammar"}),
-        ("O‘qib tushunish", 45, {"Reading"}),
-        ("Leksika", 10, {"Vocabulary", "Phrasal verbs", "Word formation", "Spelling"})],
+                            "Prepositions", "Grammar"}),
+        ("Leksika", 4, {"Vocabulary", "Phrasal verbs", "Word formation", "Spelling"}),
+        ("O‘qib tushunish", 12, {"Reading"})],
     ("dtm", "Nemis tili"): [
-        ("Grammatika", 47, {"Ot va artikl", "Predloglar", "Olmoshlar", "Sifat va ravish", "Fe’l", "Gap qurilishi", "Infinitiv"}),
-        ("Leksika", 13, {"Leksika", "So‘z yasalishi"}),
-        ("O‘qib tushunish", 40, {"O‘qib tushunish"})],
+        ("Grammatika", 14, {"Ot va artikl", "Predloglar", "Olmoshlar", "Sifat va ravish", "Fe’l", "Gap qurilishi", "Infinitiv"}),
+        ("Leksika", 4, {"Leksika", "So‘z yasalishi"}),
+        ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
     ("dtm", "Xitoy tili"): [
-        ("Grammatika", 47, {"Hisob so‘zlar", "Yuklamalar", "Fe’l", "Gap qurilishi", "Predloglar", "Qiyoslash"}),
-        ("Leksika", 13, {"Leksika"}),
-        ("O‘qib tushunish", 40, {"O‘qib tushunish"})],
+        ("Grammatika", 14, {"Hisob so‘zlar", "Yuklamalar", "Fe’l", "Gap qurilishi", "Predloglar", "Qiyoslash"}),
+        ("Leksika", 4, {"Leksika"}),
+        ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
     ("cert", "Kimyo"): [
-        ("Umumiy kimyo", 15, {"Mol tushunchasi", "Asosiy tushunchalar", "Gaz qonunlari", "Gaz aralashmalari", "Eritmalar",
+        ("Umumiy kimyo", 13, {"Mol tushunchasi", "Asosiy tushunchalar", "Gaz qonunlari", "Gaz aralashmalari", "Eritmalar",
                               "Massa ulushi", "Oksidlanish darajasi", "Oksidlanish-qaytarilish", "Atom tuzilishi",
                               "Davriy qonun", "Davriy sistema", "Kimyoviy bog‘", "Gidroliz", "Reaksiya bo‘yicha hisob",
                               "Reaksiya turlari", "Kimyoviy muvozanat", "Reaksiya tezligi", "Elektroliz", "Elektrokimyo"}),
-        ("Anorganik kimyo", 7, {"Anorganik birikmalar", "Metallar", "Metallmaslar", "Neytrallanish", "Kislota va asoslar",
+        ("Anorganik kimyo", 6, {"Anorganik birikmalar", "Metallar", "Metallmaslar", "Neytrallanish", "Kislota va asoslar",
                                 "Oksidlar", "Tuzlar", "Kimyoviy ishlab chiqarish", "Suvning qattiqligi"}),
-        ("Organik kimyo", 12, {"Organik kimyo", "Uglevodlar", "Izomeriya", "Oqsillar", "Nomenklatura"}),
+        ("Organik kimyo", 10, {"Organik kimyo", "Uglevodlar", "Izomeriya", "Oqsillar", "Nomenklatura"}),
         ("Kimyoviy tahlil", 3, {"Kimyoviy tahlil"})],
     ("cert", "Biologiya"): [
         ("Tiriklik xilma-xilligi, o‘simlik va hayvonot dunyosi", 9, {"Mikrobiologiya", "Mikologiya", "Botanika", "Zoologiya"}),
@@ -115,30 +121,38 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
         ("Algebraik shakl almashtirishlar", 11, {"Ildiz", "Foiz", "Foizlar", "Proporsiya", "Matnli masala", "Ish masalasi",
                                                 "Harakat masalasi", "Algebraik ifoda", "Ko‘rsatkichli ifoda", "Logarifm",
                                                 "Logarifmlar", "Progressiya", "Progressiyalar", "Trigonometriya"}),
-        ("Tenglama va tengsizliklar", 8, {"Tenglama", "Kvadrat tenglama", "Tenglamalar sistemasi", "Tengsizlik", "Tengsizliklar",
+        ("Tenglama va tengsizliklar", 6, {"Tenglama", "Kvadrat tenglama", "Tenglamalar sistemasi", "Tengsizlik", "Tengsizliklar",
                                          "Modul", "Modulli tenglama", "Parametr", "Ko‘rsatkichli tenglama",
                                          "Ko‘rsatkichli tengsizlik", "Logarifmik tenglama", "Trigonometrik tenglama"}),
-        ("Funksiyalar", 3, {"Funksiya", "Kvadrat funksiya", "Funksiya xossalari", "Aniqlanish sohasi"}),
-        ("Matematik analiz asoslari", 4, {"Hosila", "Integral", "Limit", "Urinma"}),
-        ("Geometriya", 14, {"Planimetriya", "Stereometriya", "Vektorlar", "Koordinatalar", "Analitik geometriya",
+        ("Funksiyalar", 2, {"Funksiya", "Kvadrat funksiya", "Funksiya xossalari", "Aniqlanish sohasi"}),
+        ("Matematik analiz asoslari", 2, {"Hosila", "Integral", "Limit", "Urinma"}),
+        ("Geometriya", 7, {"Planimetriya", "Stereometriya", "Vektorlar", "Koordinatalar", "Analitik geometriya",
                             "Ko‘pburchaklar", "Aylana"}),
-        ("To‘plam, kombinatorika va ehtimollik", 3, {"To‘plamlar", "Kombinatorika", "Ehtimollik"})],
+        ("To‘plam, kombinatorika va ehtimollik", 2, {"To‘plamlar", "Kombinatorika", "Ehtimollik"})],
     ("cert", "Fizika"): [
-        ("Mexanika", 13, {"Kinematika", "Dinamika", "Statika", "Energiya", "Impuls", "Quvvat", "Aylanma harakat", "Tortishish",
+        ("Mexanika", 10, {"Kinematika", "Dinamika", "Statika", "Energiya", "Impuls", "Quvvat", "Aylanma harakat", "Tortishish",
                           "Saqlanish qonunlari", "Ish va quvvat", "Gidrostatika", "Tebranishlar", "To‘lqinlar"}),
-        ("Molekulyar fizika va termodinamika", 7, {"Molekulyar fizika", "Termodinamika", "Gaz qonunlari", "Issiqlik miqdori"}),
-        ("Elektr va magnetizm", 12, {"Elektrostatika", "O‘zgarmas tok", "Elektr zanjiri", "Elektr quvvati", "Kondensator",
+        ("Molekulyar fizika va termodinamika", 5, {"Molekulyar fizika", "Termodinamika", "Gaz qonunlari", "Issiqlik miqdori"}),
+        ("Elektr va magnetizm", 10, {"Elektrostatika", "O‘zgarmas tok", "Elektr zanjiri", "Elektr quvvati", "Kondensator",
                                      "Magnetizm", "Magnit maydon", "O‘zinduksiya", "Transformator",
                                      "Elektromagnit tebranishlar"}),
-        ("Optika va nisbiylik nazariyasi", 5, {"Optika", "Linzalar"}),
-        ("Kvant, atom va yadro fizikasi", 4, {"Kvant fizikasi", "Atom yadrosi", "Yadro fizikasi"})],
+        ("Optika va nisbiylik nazariyasi", 3, {"Optika", "Linzalar"}),
+        ("Kvant, atom va yadro fizikasi", 3, {"Kvant fizikasi", "Atom yadrosi", "Yadro fizikasi"})],
+    ("cert", "Ona tili"): [
+        ("Imlo qoidalari", 2, {"Imlo"}),
+        ("Lug‘at boyligi", 2, {"Leksikologiya", "Leksika", "Frazeologiya"}),
+        ("Til birliklari uslubiyati", 2, {"Uslubiyat"}),
+        ("Grammatika", 5, {"Fonetika", "So‘z yasalishi", "Juft so‘zlar", "Fe’lning vazifa shakllari", "Fe’l nisbatlari", "Kelishiklar",
+                           "Yordamchi so‘zlar", "Undov so‘zlar", "Gap bo‘laklari", "Qo‘shma gap"}),
+        ("Punktuatsiya", 1, {"Punktuatsiya"}),
+        ("Adabiyot nazariyasi va adabiyot tarixi", 5, {"Adabiyot", "Adabiyot nazariyasi", "Mumtoz adabiyot"})],
     ("cert", "Tarix"): [
-        ("Siyosiy tarix", 29, {"Qadimgi davr", "Arablar davri", "Arab istilosi", "Ilk o‘rta asrlar", "Somoniylar",
+        ("Siyosiy tarix", 20, {"Siyosiy tarix", "Qadimgi davr", "Arablar davri", "Arab istilosi", "Ilk o‘rta asrlar", "Somoniylar",
                                "Mo‘g‘ul bosqini", "Mo‘g‘ullar bosqini", "Sarbadorlar", "Amir Temur", "Temuriylar",
                                "Temuriylar davri", "Boburiylar", "Shayboniylar", "Shayboniylar va Boburiylar", "Xonliklar",
                                "Xonliklar davri", "Rossiya istilosi", "Milliy ozodlik harakatlari", "Jadidchilik",
                                "Sovet davri", "Mustaqillik davri"}),
-        ("Ijtimoiy-iqtisodiy tarix", 7, {"Ijtimoiy-iqtisodiy tarix"}),
+        ("Ijtimoiy-iqtisodiy tarix", 6, {"Ijtimoiy-iqtisodiy tarix"}),
         ("Madaniy tarix", 6, {"Madaniyat tarixi"})],
 }
 
@@ -163,35 +177,55 @@ def _quotas(weights: list[float], n: int) -> list[int]:
     return out
 
 
+# {savol id yoki yozma topshiriq matni: nechanchi urinishda tushgan} — shu o‘quvchining avvalgi imtihonlari
+SEEN: contextvars.ContextVar = contextvars.ContextVar("dtm_seen", default={})
+
+
+def fresh(items, n: int, key=lambda x: x) -> list:
+    """Tasodifiy n ta: avval o‘quvchiga hali tushmaganlari, tugasa eng oldin tushganlari."""
+    seen = SEEN.get()
+    return sorted(random.sample(list(items), len(items)), key=lambda x: seen.get(key(x), 0))[:n]
+
+
+def layout(subject: str, n: int) -> list[dict]:
+    """O‘quvchiga: DTMning n savollik fan blokida har bo‘limdan nechta savol tushadi."""
+    secs = PROFILES.get(("dtm", subject), [])
+    return [{"name": name, "count": k} for (name, _, _), k in zip(secs, _quotas([w for _, w, _ in secs], n))]
+
+
 def pick(rows: list[tuple[int, str]], n: int, profile: str | None, subject: str) -> list[int]:
     """rows — (savol id, mavzu). Rasmiy bo‘lim ulushiga mos n ta savol. Mavzusi dasturda yo‘q savollar (o‘qituvchi
     qo‘shgan) bazadagi ulushicha tushadi; bo‘limda savol yetmasa qolgan joy boshqa bo‘limlardan to‘ladi."""
     secs = PROFILES.get((profile, subject))
     if not secs:
-        return random.sample([i for i, _ in rows], min(n, len(rows)))
+        return fresh([i for i, _ in rows], n)
     own = [i for i, t in rows if t not in _KNOWN[subject]]
     groups = [[i for i, t in rows if t in topics] for _, _, topics in secs]
     inside = sum(map(len, groups))
     n_own = round(n * len(own) / (len(own) + inside)) if own else 0
-    picked = random.sample(own, min(n_own, len(own)))
+    picked = fresh(own, n_own)
     for g, k in zip(groups, _quotas([w for _, w, _ in secs], n - len(picked))):
-        picked += random.sample(g, min(k, len(g)))
+        picked += fresh(g, k)
     # yetmagan joy: avval dastur ichidagi bo‘limlar, keyin o‘qituvchi savollari, oxirida shu fanning qolgan mavzulari
     for reserve in ([i for g in groups for i in g], own, [i for i, _ in rows]):
         have = set(picked)
         rest = [i for i in reserve if i not in have]
-        picked += random.sample(rest, min(n - len(picked), len(rest)))
+        picked += fresh(rest, n - len(picked))
     return picked
 
 
+# bo‘lim ulushi foiz emas, rasmiy tafsilotdagi savollar soni bo‘lgan bloklar
+_TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Ingliz tili", "Nemis tili", "Xitoy tili"))}
+
+
 def source_key(profile: str, subject: str) -> str:
-    return "bmba" if profile == "cert" else "tillar" if subject in ("Nemis tili", "Xitoy tili") else "dtm"
+    return "bmba" if profile == "cert" else "tafsilot" if (profile, subject) in _TAFSILOT else "dtm"
 
 
 def sources(subjects) -> list[dict]:
     """Natija sahifasi uchun: shu imtihondagi fanlar dasturlarining manbalari."""
     used = {source_key(p, s) for s in subjects for p, s2 in PROFILES if s2 == s}
-    return [SOURCES[k] for k in ("dtm", "tillar", "bmba") if k in used]
+    return [SOURCES[k] for k in ("dtm", "tafsilot", "bmba") if k in used]
 
 
 def origin(q, profile: str | None = None) -> str:
@@ -213,10 +247,7 @@ def programs(subject: str) -> list[dict]:
     for p in ("majburiy", "dtm", "cert"):
         secs = PROFILES.get((p, subject))
         if secs:
-            total = sum(w for _, w, _ in secs) if p == "cert" else 100     # cert — savollar soni, qolganlari — foiz
+            total = sum(w for _, w, _ in secs)
             sections = [{"name": n, "percent": round(w / total * 100)} for n, w, _ in secs]
-            rest = 100 - sum(s["percent"] for s in sections)
-            if p != "cert" and rest > 0:
-                sections.append({"name": "Aralash va amaliy savollar", "percent": rest})
             out.append({"title": title[p], "source": SOURCES[source_key(p, subject)], "sections": sections})
     return out

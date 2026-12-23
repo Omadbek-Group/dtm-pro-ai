@@ -1,0 +1,123 @@
+@33 | Kinematika
+Jism yer sirtidan 20 m/s tezlik bilan tik yuqoriga otildi (g = 10 m/s²). Kattaliklarni XBSdagi qiymatlari bilan moslang.
+% 2
+% 4
+% 10
+% 15
+% 20
+% 40
+? 33. Eng yuqori nuqtagacha ko‘tarilish vaqti => A
+? 34. Eng katta ko‘tarilish balandligi => E
+? 35. Otilganidan 1 s keyingi tezligi => C
+
+@33 | Magnit maydon
+Fizik kattaliklarni birliklari bilan moslang.
+% tesla
+% veber
+% farad
+% genri
+% kulon
+% om
+? 33. Magnit maydon induksiyasi => A
+? 34. Induktivlik => D
+? 35. Elektr sig‘imi => C
+
+@36 | Kinematika
+Avtomobil tinch holatdan 2 m/s² tezlanish bilan harakatlana boshladi.
+? a) 5 s dan keyingi tezligi necha m/s? => 10
+? b) 5 s da necha metr yo‘l bosadi? => 25
+
+@36 | Kinematika
+Tosh 45 m balandlikdan 20 m/s tezlik bilan gorizontal otildi (g = 10 m/s²).
+? a) Tosh necha sekundda yerga tushadi? => 3
+? b) Gorizontal yo‘nalishda necha metr uzoqqa tushadi? => 60
+
+@37 | Dinamika
+Gorizontal sirtdagi 4 kg massali jismga 20 N gorizontal kuch ta’sir qilmoqda. Ishqalanish koeffitsiyenti 0,2; g = 10 m/s².
+? a) Ishqalanish kuchi necha nyuton? => 8
+? b) Jismning tezlanishi necha m/s²? => 3
+
+@37 | Dinamika
+Massasi 60 kg bo‘lgan odam liftda turibdi (g = 10 m/s²).
+? a) Lift yuqoriga 2 m/s² tezlanish bilan ko‘tarilsa, odamning og‘irligi necha nyuton bo‘ladi? => 720
+? b) Lift tekis harakat qilsa-chi, necha nyuton? => 600
+
+@38 | Saqlanish qonunlari
+3 m/s tezlik bilan kelayotgan 2 kg massali aravacha tinch turgan 1 kg massali aravachaga urilib, unga yopishib qoldi.
+? a) Aravachalarning umumiy tezligi necha m/s? => 2
+? b) Necha joul mexanik energiya issiqlikka aylandi? => 3
+
+@38 | Energiya
+Massasi 2 kg bo‘lgan jism 5 m balandlikdan erkin tushmoqda (g = 10 m/s²).
+? a) Yerga urilish tezligi necha m/s? => 10
+? b) 3 m balandlikdagi kinetik energiyasi necha joul? => 40
+
+@39 | Gaz qonunlari
+Hajmi 24,93 l bo‘lgan yopiq idishdagi ideal gazning bosimi 200 kPa, harorati 300 K (R = 8,31 J/(mol·K)).
+? a) Gaz 450 K gacha isitilsa, bosimi necha kPa bo‘ladi? => 300
+? b) Idishda necha mol gaz bor? => 2
+
+@39 | Gaz qonunlari
+Ideal gaz 100 kPa o‘zgarmas bosimda 300 K dan 450 K gacha isitildi. Boshlang‘ich hajmi 4 l edi.
+? a) Gazning keyingi hajmi necha litr? => 6
+? b) Gaz necha joul ish bajardi? => 200
+
+@40 | Termodinamika
+Ideal issiqlik mashinasi isitgichining harorati 500 K, sovitgichiniki 300 K.
+? a) Mashinaning FIK necha foiz? => 40|40%
+? b) Isitgichdan 2000 J issiqlik olsa, necha joul foydali ish bajaradi? => 800
+
+@40 | Issiqlik miqdori
+2 kg suv 20 °C dan 70 °C gacha isitildi. Suvning solishtirma issiqlik sig‘imi 4200 J/(kg·°C).
+? a) Necha kJ issiqlik kerak bo‘ldi? => 420
+? b) Quvvati 2,1 kVt bo‘lgan choynak buni necha sekundda bajaradi (yo‘qotishlar hisobga olinmasin)? => 200
+
+@41 | Elektr zanjiri
+6 Ω va 3 Ω li qarshiliklar parallel, ularga 2 Ω li qarshilik ketma-ket ulangan. Zanjir uchlaridagi kuchlanish 12 V.
+? a) Umumiy qarshilik necha om? => 4
+? b) Zanjirdagi umumiy tok necha amper? => 3
+
+@41 | O‘zgarmas tok
+EYuK 12 V, ichki qarshiligi 1 Ω bo‘lgan manbaga 5 Ω qarshilik ulandi.
+? a) Zanjirdagi tok kuchi necha amper? => 2
+? b) Tashqi qarshilikdagi kuchlanish necha volt? => 10
+
+@42 | Kondensator
+Sig‘imi 5 mkF bo‘lgan kondensator 200 V kuchlanishgacha zaryadlandi.
+? a) Kondensator zaryadi necha mC? => 1
+? b) Kondensator energiyasi necha joul? => 0,1
+
+@42 | Magnit maydon
+Induksiyasi 0,5 T bo‘lgan bir jinsli magnit maydonda uzunligi 0,4 m bo‘lgan o‘tkazgichdan 10 A tok o‘tmoqda.
+? a) O‘tkazgich maydonga perpendikulyar bo‘lsa, Amper kuchi necha nyuton? => 2
+? b) O‘tkazgich maydon chiziqlari bilan 30° burchak hosil qilsa-chi, necha nyuton? => 1
+
+@43 | Linzalar
+Buyum fokus masofasi 20 cm bo‘lgan yig‘uvchi linzadan 30 cm masofaga qo‘yildi.
+? a) Tasvir linzadan necha cm masofada hosil bo‘ladi? => 60
+? b) Tasvir buyumdan necha marta katta? => 2
+
+@43 | Optika
+Odam yassi ko‘zgudan 2 m masofada turibdi.
+? a) Odam bilan uning tasviri orasidagi masofa necha metr? => 4
+? b) Odam ko‘zguga 0,5 m yaqinlashsa, bu masofa necha metr bo‘ladi? => 3
+
+@44 | Optika
+Yorug‘lik havodan sindirish ko‘rsatkichi 1,5 bo‘lgan muhitga o‘tdi. Yorug‘likning havodagi tezligi 300 000 km/s.
+? a) Muhitdagi tezligi necha km/s? => 200000|200 000
+? b) Havodagi to‘lqin uzunligi 600 nm bo‘lsa, muhitda necha nm bo‘ladi? => 400
+
+@44 | Optika
+Davri 2 mkm bo‘lgan difraksion panjaraga to‘lqin uzunligi 500 nm bo‘lgan yorug‘lik tik tushmoqda.
+? a) Ikkinchi tartibli maksimum uchun sin φ ni toping. => 0,5|1/2
+? b) Bu maksimum necha gradus burchak ostida kuzatiladi? => 30|30°
+
+@45 | Kvant fizikasi
+Metall sirtiga energiyasi 5 eV bo‘lgan fotonlar tushmoqda. Elektronning chiqish ishi 3,1 eV; hc = 1240 eV·nm.
+? a) Uchib chiqqan elektronlarning eng katta kinetik energiyasi necha eV? => 1,9
+? b) Fotoeffektning qizil chegarasi necha nm? => 400
+
+@45 | Yadro fizikasi
+Radioaktiv izotopning yarim yemirilish davri 8 kun. Boshida uning massasi 800 mg edi.
+? a) 24 kundan keyin necha mg qoladi? => 100
+? b) Shu vaqtda necha foizi yemirilgan bo‘ladi? => 87,5|87,5%

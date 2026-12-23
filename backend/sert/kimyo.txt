@@ -1,0 +1,63 @@
+@33 | Organik kimyo
+Moddalarni sinflari bilan moslang.
+% spirt
+% aldegid
+% keton
+% karbon kislota
+% oddiy efir
+% murakkab efir
+? 33. CH₃CHO => B
+? 34. CH₃COOH => D
+? 35. C₂H₅–O–C₂H₅ => E
+
+@33 | Anorganik birikmalar
+Moddalarni kundalik nomlari bilan moslang.
+% osh tuzi
+% ichimlik sodasi
+% o‘yuvchi natriy
+% ohaktosh
+% so‘ndirilgan ohak
+% so‘ndirilmagan ohak
+? 33. NaHCO₃ => B
+? 34. NaOH => C
+? 35. CaCO₃ => D
+
+@36 | Eritmalar
+4 g NaOH suvda eritilib, 200 ml eritma tayyorlandi. M(NaOH) = 40 g/mol.
+? Eritmaning molyar konsentratsiyasini toping (mol/l). => 0,5
+
+@36 | Eritmalar
+200 g 10% li eritmaga 50 g suv qo‘shildi.
+? Hosil bo‘lgan eritmaning massa ulushi necha foiz? => 8|8%
+
+@37 | Reaksiya tezligi
+2A + B → C reaksiyaning tezligi v = k[A]²[B] qonunga bo‘ysunadi.
+? A moddaning konsentratsiyasi 3 marta oshirilsa, reaksiya tezligi necha marta ortadi? => 9|9 marta
+
+@37 | Eritmalar
+Xlorid kislotaning 0,01 M eritmasi berilgan. Kislota to‘liq dissotsilanadi.
+? Eritmaning pH qiymatini toping. => 2
+
+@38 | Metallar
+10,8 g alyuminiy mo‘l xlorid kislotada to‘liq eritildi. M(Al) = 27 g/mol.
+? Necha litr (n.sh.) vodorod ajraladi? => 13,44
+
+@38 | Metallar
+Kaliy permanganat KMnO₄ kuchli oksidlovchidir.
+? Undagi marganesning oksidlanish darajasini yozing. => +7|7
+
+@39 | Organik kimyo
+Alkan bug‘ining vodorodga nisbatan zichligi 29 ga teng.
+? Alkan molekulasida nechta uglerod atomi bor? => 4
+
+@39 | Organik kimyo
+0,1 mol propen to‘liq yondirildi.
+? Necha litr (n.sh.) karbonat angidrid hosil bo‘ladi? => 6,72
+
+@40 | Organik kimyo
+4,6 g natriy mo‘l etanol bilan to‘liq reaksiyaga kirishdi. M(Na) = 23 g/mol.
+? Necha litr (n.sh.) vodorod ajraladi? => 2,24
+
+@40 | Izomeriya
+Tarkibi C₅H₁₂ bo‘lgan alkan berilgan.
+? Uning nechta tuzilish izomeri bor? => 3

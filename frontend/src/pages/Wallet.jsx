@@ -75,7 +75,7 @@ export function WalletPage({ notify }) {
             </tbody>
           </Table>
           <div className="cheatrow"><span>DTM testi (90 savol)</span><b>{som(p.dtm?.full)}</b></div>
-          <div className="cheatrow"><span>Fan testi (35 savol)</span><b>{som(p.subject?.full)}</b></div>
+          <div className="cheatrow"><span>Fan sertifikati</span><b>{som(p.subject?.full)}</b></div>
         </div>
       </div>
 

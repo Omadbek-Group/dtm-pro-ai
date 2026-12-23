@@ -140,7 +140,7 @@ def test_expired_attempt_is_auto_finalized(client, main, S, monkeypatch):
     key = answer_key(main, att)
     client.put(f"/api/attempts/{att['id']}/answers", json={"answers": {qid: key[qid]}}, headers=S)
     real_now = main.now
-    monkeypatch.setattr(main, "now", lambda: real_now() + timedelta(hours=3))
+    monkeypatch.setattr(main, "now", lambda: real_now() + timedelta(hours=4))
     r = client.get(f"/api/attempts/{att['id']}", headers=S).json()
     assert r["status"] == "submitted" and r["correct"] == 1
     # vaqt tugagach yuborilgan javoblar hisobga olinmaydi
@@ -164,13 +164,13 @@ def test_cefr_with_writing_graded_by_teacher(client, main, S, T):
                     headers=S).json()
     assert r["level"] in {"B1 dan past", "B1", "B2", "C1"} and r["writing"]["status"] == "pending"
     assert r["writing"]["auto"]["score"] > 0                      # avtomatik taxmin bor
-    secs = [b["correct"] / b["total"] * 100 for b in r["breakdown"] if b.get("total")]
+    secs = [b["ball"] for b in r["breakdown"] if b.get("total")]
     ws = [x for x in client.get("/api/writings", headers=T).json() if x["kind"] == "cefr"]
     assert len(ws) == 3
     for w in ws:
         assert client.post(f"/api/writings/{w['id']}/grade", json={"score": 100, "feedback": "Good"}, headers=T).status_code == 200
     r2 = client.get(f"/api/attempts/{att['id']}", headers=S).json()
-    assert r2["percent"] == round((sum(secs) + 100) / (len(secs) + 1), 1)
+    assert r2["percent"] == round((sum(secs) + 75) / 3 / 0.75, 2)
     assert r2["writing"]["status"] == "checked"
 
 

@@ -1,6 +1,6 @@
 # DTM PRO AI — DTM mock, IELTS, Multilevel va fan mocklari platformasi
 
-Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz tili)**, **fan mocklari** (Milliy sertifikat uslubida), o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
+Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz, nemis, xitoy tili)**, **fan sertifikati** (Milliy sertifikat tuzilishida), o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
 
 > Ball va darajalar **taxminiy**. Platforma rasmiy DTM, IELTS, Multilevel yoki Milliy sertifikat natijasini bermaydi.
 
@@ -22,7 +22,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - **Sertifikat va kirish balli** — to‘liq DTM oldidan o‘quvchi sertifikatini tanlaydi: o‘sha fandan savol berilmaydi, balli 578-son qaror bo‘yicha qo‘shiladi. Natijada umumiy ball va u qaysi universitet yo‘nalishlariga yetishi ko‘rinadi (`backend/otish.py`). Sertifikat haqiqiyligi tekshirilmaydi.
 - **Do‘stni bellashuvga chorlash** — do‘st aynan o‘sha savollarni ishlaydi, natijalar yonma-yon chiqadi (`backend/duel.py`).
 - **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
-- **Fan mocki** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
+- **Fan sertifikati** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — rasmiy tuzilishda: test, moslashtirish, ochiq savollar, Ona tilida esse, Kimyo va Biologiyada yozma masalalar (`backend/sertifikat.py`); 75 ballik natija va daraja (A+ … C). O‘qituvchi yuklagan to‘plamdan yaratilgan mock: 35 savol, 90 daqiqa.
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
 - **Rejalashtirilgan mocklar**: ro‘yxatdan o‘tish → to‘lov tasdiqlanadi → belgilangan oraliqda bir marta topshirish → natija va reyting **e’lon qilingan sanada** ochiladi.

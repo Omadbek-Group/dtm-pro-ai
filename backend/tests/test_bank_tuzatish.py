@@ -47,7 +47,8 @@ def test_existing_site_is_fixed_once(client, main):
             assert set(opts.values()) <= set(o) and not set(opts) & set(o)
         for s, old, new in bt.ALMASH[1:]:
             assert c.execute("SELECT pool FROM questions WHERE subject=? AND prompt=?", (s, old)).fetchone()[0] == "archive"
-            assert c.execute("SELECT pool FROM questions WHERE subject=? AND prompt=?", (s, new)).fetchone()[0] != "archive"
+            if not old.startswith("Hardly"):      # Inversion DTM dasturida yo‘q: savol allaqachon arxivda, o‘rniga yangisi qo‘shilmaydi
+                assert c.execute("SELECT pool FROM questions WHERE subject=? AND prompt=?", (s, new)).fetchone()[0] != "archive"
         n = active()
         main.migrate_bank_fixes(c)
         assert active() == n
