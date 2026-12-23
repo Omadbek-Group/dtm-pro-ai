@@ -154,7 +154,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 ## Kirish: email / telefon va Google
 
 - Login sifatida lotin harfli nom, email yoki telefon raqam (`+998 90 123-45-67` → `998901234567`) qabul qilinadi.
-- Xatolar o‘zbekcha chiqadi. Ro‘yxatdan o‘tishda parol kamida 6 belgi, almashtirishda kamida 8 belgi (harf va raqam).
+- Xatolar o‘zbekcha chiqadi. Parol kamida 8 belgi, harf va raqam (ro‘yxatdan o‘tishda ham, almashtirishda ham).
 - **Google orqali kirish**: Railway’da `GOOGLE_CLIENT_ID` o‘zgaruvchisi qo‘yilsa, kirish oynasida «Google bilan davom etish» tugmasi chiqadi.
   Token Google’ning `tokeninfo` manzilida tekshiriladi (auditoriya, emitent, tasdiqlangan email). Yangi foydalanuvchi o‘quvchi sifatida ochiladi.
 
@@ -178,8 +178,9 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - Birinchi markaz — **Saminov school** (avtomatik yaratiladi; avvalgi fan o‘qituvchilari va mocklar unga biriktirilgan).
 - **Markaz admini** faqat o‘z markazini ko‘radi: o‘z fan o‘qituvchilarini ochadi, o‘z o‘quvchilari natijalari,
   yozma ishlari, mock to‘lovlari va jonli kuzatuvi. Boshqa markaz ma’lumotlari ko‘rinmaydi.
-- **O‘quvchi** birinchi kirganda (Google orqali ham) majburiy tanlaydi: o‘quv markazi (ro‘yxatda Saminov school birinchi)
-  → asosiy fan → shu markazdagi shu fan o‘qituvchisi. Birinchi imtihondan keyin markazni faqat dasturchi almashtiradi («O‘quvchilar»). Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
+- **O‘quvchi** birinchi kirganda (Google va Telegram orqali ham) majburiy tanlaydi: **mustaqil** yoki **o‘quv markazida**
+  → asosiy fan → markazda bo‘lsa, markazi va shu fan o‘qituvchisi. Mustaqil o‘quvchiga umumiy savollar va umumiy mocklar ochiq,
+  natijasini faqat dasturchi ko‘radi, to‘lov platforma kartasiga tushadi. Birinchi imtihondan keyin markazni faqat dasturchi almashtiradi («O‘quvchilar»). Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
 - Markaz yaratgan mock faqat shu markaz o‘quvchilariga ko‘rinadi. Umumiy savollar bazasini faqat dasturchi o‘chiradi;
   markaz xodimlari o‘zlari qo‘shgan savollarni boshqaradi.
 

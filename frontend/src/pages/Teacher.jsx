@@ -609,7 +609,7 @@ export function StudentsList({ user, notify }) {
   const [rows, reload] = useLoad(() => call('/teacher/students'));
   const [ch] = useLoad(() => (user?.is_dev ? call('/choices') : Promise.resolve(null)));
   const move = async (r, id) => {
-    try { const x = await put(`/admin/students/${r.id}/center`, { center_id: Number(id) }); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
+    try { const x = await put(`/admin/students/${r.id}/center`, { center_id: id === 'solo' ? null : Number(id) }); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
   };
   const remove = async (r) => {
     if (!window.confirm(`${r.name} (${r.username}) butunlay o‘chirilsinmi? Natijalari va yozma ishlari ham o‘chadi.`)) return;
@@ -628,7 +628,7 @@ export function StudentsList({ user, notify }) {
                 <tr key={r.id}>
                   <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted">{r.username}</small></td>
                   <td>{r.study_subject || <span className="muted">tanlanmagan</span>}{r.teacher_name && <><br /><small className="muted">{r.teacher_name}</small></>}</td>
-                  <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || ''} onChange={(e) => move(r, e.target.value)}><option value="" disabled>—</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
+                  <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || (r.solo ? 'solo' : '')} onChange={(e) => move(r, e.target.value)}><option value="" disabled>tanlamagan</option><option value="solo">Mustaqil</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
                   <td>{r.phone || '—'}</td><td>{user?.is_admin || r.mine ? <GroupCell student={r} notify={notify} onDone={reload} /> : r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>
                   <td>{r.last ? fmtDate(r.last) : <span className="muted"><Activity size={13} /> hali yo‘q</span>}</td>

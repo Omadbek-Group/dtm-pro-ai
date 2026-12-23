@@ -18,7 +18,7 @@ export async function call(path, opts = {}) {
   try {
     res = await fetch(API + path, { ...opts, headers });
   } catch {
-    throw new Error('Server bilan aloqa yo‘q. Backend ishga tushganini tekshiring.');
+    throw new Error('Server bilan aloqa yo‘q. Internetni tekshirib, sahifani yangilang.');
   }
   let data = {};
   try {

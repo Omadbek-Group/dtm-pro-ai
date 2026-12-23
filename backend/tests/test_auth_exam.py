@@ -23,7 +23,7 @@ def test_register_with_email_phone_and_clear_errors(client):
     short = reg(client, "al", "123", "A")
     assert short.status_code == 422
     msg = short.json()["detail"]
-    assert "Parol kamida 6" in msg and "Login kamida 3" in msg and "Ism-familiya kamida 2" in msg
+    assert "Parol kamida 8" in msg and "Login kamida 3" in msg and "Ism-familiya kamida 2" in msg
     assert reg(client, "student").status_code == 409
 
 

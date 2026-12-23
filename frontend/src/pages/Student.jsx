@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Globe2, Paperclip, X,
-  Building2, BookOpen, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -46,24 +46,23 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ center_id: user.center_id || '', subject: user.study_subject || '', teacher_id: user.teacher_id || '' });
+  const [f, setF] = useState({ mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subject: user.study_subject || '', teacher_id: user.teacher_id || '' });
   useEffect(() => {
-    call('/choices').then((x) => {
-      setD(x);
-      setF((cur) => (cur.center_id || !x.centers.length ? cur : { ...cur, center_id: String(x.centers[0].id) }));
-    }).catch((e) => setErr(e.message));
+    call('/choices').then(setD).catch((e) => setErr(e.message));
   }, []);
   const teachers = (d?.teachers || []).filter((t) => t.subject === f.subject && t.center_id === Number(f.center_id));
   // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
-  useEffect(() => { if (d) setErr(''); }, [f.center_id, f.subject, f.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (d) setErr(''); }, [f.mode, f.center_id, f.subject, f.teacher_id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (f.teacher_id && d && !teachers.some((t) => t.id === Number(f.teacher_id))) setF((x) => ({ ...x, teacher_id: '' })); }, [f.subject, f.center_id, d]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
     e.preventDefault();
-    if (!f.center_id) { setErr('O‘quv markazini tanlang'); return; }
+    if (!f.mode) { setErr('Mustaqil yoki o‘quv markazida tayyorlanishingizni tanlang'); return; }
+    const solo = f.mode === 'solo';
+    if (!solo && !f.center_id) { setErr('O‘quv markazini tanlang'); return; }
     if (!f.subject) { setErr('Fanni tanlang'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await put('/me/choice', { subject: f.subject, center_id: Number(f.center_id), teacher_id: f.teacher_id ? Number(f.teacher_id) : null });
+      const r = await put('/me/choice', { subject: f.subject, center_id: solo ? null : Number(f.center_id), teacher_id: !solo && f.teacher_id ? Number(f.teacher_id) : null });
       onSaved(r.user, r.message);
     } catch (er) { setErr(er.message); }
     setBusy(false);
@@ -71,26 +70,31 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   return (
     <div className="modalbg">
       <form className="modal choicemodal" onSubmit={save}>
-        <h2>{user.needs_setup ? 'Qaysi fanga tayyorlanasiz?' : 'Fan, markaz va o‘qituvchi'}</h2>
+        <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Markaz, fan va o‘qituvchi'}</h2>
         <p className="muted">Testlar va AI ustoz shu fanga moslashadi. Keyin istalgan payt almashtirasiz.</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
           <>
+            <fieldset className="picks">
+              <legend className="sr">Mustaqil yoki o‘quv markazida</legend>
+              <Pick name="mode" icon={UserRound} title="Mustaqil" sub="Umumiy testlar va mocklar" checked={f.mode === 'solo'} onChange={() => setF({ ...f, mode: 'solo' })} />
+              <Pick name="mode" icon={Building2} title="O‘quv markazida" sub="Markazim mocklari va o‘qituvchim ham qo‘shiladi" checked={f.mode === 'center'} onChange={() => setF({ ...f, mode: 'center' })} />
+            </fieldset>
             <fieldset className="picks tiles3">
-              <legend className="sr">Fan</legend>
+              <legend>Fanim</legend>
               {d.subjects.map((s) => (
                 <Pick key={s.value} name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
                   checked={f.subject === s.value} onChange={() => setF({ ...f, subject: s.value })} />
               ))}
             </fieldset>
-            <fieldset className="picks">
+            {f.mode === 'center' && <fieldset className="picks">
               <legend>O‘quv markazim</legend>
               {d.centers.map((c) => (
                 <Pick key={c.id} name="center" icon={Building2} title={c.name} sub={c.city}
                   checked={String(f.center_id) === String(c.id)} onChange={() => setF({ ...f, center_id: String(c.id) })} />
               ))}
-            </fieldset>
-            {f.subject && (
+            </fieldset>}
+            {f.mode === 'center' && f.center_id && f.subject && (
               <fieldset className="picks">
                 <legend>O‘qituvchim</legend>
                 {teachers.length ? (
@@ -153,7 +157,8 @@ const mockMatches = (m, subj) => m.registered || (m.subjects || []).includes(sub
 export function useLoad(fn, deps = []) {
   const [data, setData] = useState(null);
   const [err, setErr] = useState('');
-  const reload = () => fn().then(setData).catch((e) => setErr(e.message));
+  // xato bosh oynada ham ko‘rinadi: sahifa «Yuklanmoqda…»da jim qolib ketmasin
+  const reload = () => fn().then(setData).catch((e) => { setErr(e.message); window.dispatchEvent(new CustomEvent('load-error', { detail: e.message })); });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { reload(); }, deps);
   return [data, reload, err, setData];
@@ -238,7 +243,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
       <div className="mysetup">
         <div><UserCheck size={18} /><span>O‘qituvchim</span><b>{user.teacher_name || 'tanlanmagan'}</b></div>
-        <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || '—'}</b></div>
+        <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || (user.solo ? 'Mustaqil' : '—')}</b></div>
         <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
       </div>
     </>

@@ -386,6 +386,7 @@ MIGRATIONS = [
     ("attempts", "certs", "TEXT"),                      # DTM: o‘quvchi ko‘rsatgan sertifikatlar {fan: {level, percent, use}}
     ("tokens", "expires_at", "TEXT"),                   # sessiya muddati (sirpanuvchi)
     ("attempts", "duel_of", "INTEGER"),                 # bellashuv: do‘stining shu urinishidagi savollar
+    ("users", "solo", "INTEGER DEFAULT 0"),             # o‘quvchi «mustaqil» deb tanlagan (o‘quv markazisiz)
     ("users", "source", "TEXT DEFAULT ''"),             # qayerdan kelgan: yt, tg, duel ...
 ]
 TOKEN_DAYS = int(os.environ.get("TOKEN_DAYS", "30"))
@@ -582,7 +583,7 @@ def pay_settings(c) -> dict:
 def price_for(c, kind: str, part: str = "full") -> int:
     sp = section_prices(c)
     if kind in ("ielts", "cefr", "dtm"):
-        return int(sp[kind].get(part) or sp[kind]["full"])
+        return int(sp[kind].get(part, sp[kind]["full"]))      # 0 — bepul bo‘lim
     return int(sp.get(kind, {}).get("full", 0))
 
 
@@ -755,7 +756,7 @@ app.add_middleware(
 
 # ───────────────────────────── Auth ─────────────────────────────
 USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,"
-             "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,"
+             "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,IFNULL(u.solo,0) AS solo,"
              "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
              "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name")
 
@@ -791,7 +792,8 @@ def user_out(row) -> dict:
     d["is_admin"] = d["role"] == "teacher" and not d["subject"]
     d["is_dev"] = d["is_admin"] and not d.get("center_id")       # dasturchi — barcha markazlar
     d["study_subject"] = d.get("study_subject") or ""
-    d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not d.get("center_id"))
+    d["solo"] = bool(d.get("solo")) and not d.get("center_id")
+    d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not (d.get("center_id") or d["solo"]))
     d.setdefault("must_change_password", False)
     return d
 
@@ -911,6 +913,12 @@ async def validation_uz(_: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": "; ".join(dict.fromkeys(msgs)) or "Ma’lumot noto‘g‘ri"})
 
 
+@app.exception_handler(OverflowError)
+async def too_big_number(_: Request, __: OverflowError):
+    """Manzildagi raqam baza sig‘imidan katta: bunday yozuv yo‘q."""
+    return JSONResponse(status_code=404, content={"detail": "Topilmadi"})
+
+
 def norm_login(raw: str) -> str:
     """Login: lotin harflari/raqam yoki email yoki telefon (+998 90 123-45-67 → 998901234567)."""
     s = (raw or "").strip().lower()
@@ -922,7 +930,7 @@ def norm_login(raw: str) -> str:
 class Register(BaseModel):
     name: str = Field(min_length=2, max_length=80)
     username: str = Field(min_length=3, max_length=64)
-    password: str = Field(min_length=6, max_length=128)
+    password: str = Field(min_length=8, max_length=128)
     phone: str = Field(default="", max_length=30)
     group_name: str = Field(default="", max_length=40)
     source: str = ""
@@ -1837,6 +1845,12 @@ def draft_json(writings: Optional[dict]) -> Optional[str]:
     return json.dumps({k[:20]: v[:20000] for k, v in list(writings.items())[:6]}, ensure_ascii=False) if writings else None
 
 
+def clean_answers(a, answers: dict) -> dict:
+    """Faqat shu imtihon savollariga javoblar: begona kalitlar bazani shishirmasin."""
+    ids = {str(q) for b in json.loads(a["blocks"]) for q in b["question_ids"]}
+    return {k: v[:200] for k, v in answers.items() if k in ids}
+
+
 @app.put("/api/attempts/{attempt_id}/answers")
 def save_answers(attempt_id: int, x: AnswersIn, u: dict = Depends(student_only)):
     with db() as c:
@@ -1847,7 +1861,7 @@ def save_answers(attempt_id: int, x: AnswersIn, u: dict = Depends(student_only))
             raise HTTPException(409, "Vaqt tugagan")
         c.execute("UPDATE attempts SET answers=?, leaves=MAX(IFNULL(leaves,0), ?), draft=COALESCE(?, draft) "
                   "WHERE id=? AND status='in_progress'",
-                  (json.dumps({k: v[:200] for k, v in x.answers.items()}), x.leaves or 0, draft_json(x.writings), attempt_id))
+                  (json.dumps(clean_answers(a, x.answers)), x.leaves or 0, draft_json(x.writings), attempt_id))
     return {"ok": True, "saved_at": ts(now())}
 
 
@@ -1884,8 +1898,7 @@ def attempt_event(attempt_id: int, x: EventIn, tasks: BackgroundTasks, u: dict =
             c.execute("INSERT INTO attempt_events(attempt_id,kind,detail,created_at) VALUES(?,?,?,?)",
                       (attempt_id, "auto_finish", f"leaves={leaves}", ts(n)))
             late = n > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS)
-            fresh = {k: v[:200] for k, v in (x.answers or {}).items()}
-            answers = json.loads(a["answers"] or "{}") if late or x.answers is None else fresh
+            answers = json.loads(a["answers"] or "{}") if late or x.answers is None else clean_answers(a, x.answers)
             _finish(c, a, answers, writings=None if late else x.writings, submitted_at=a["deadline"] if late else None)
             if (news := duel_news(c, attempt_id, u["name"])):
                 tasks.add_task(telegram.send, *news)
@@ -1899,7 +1912,7 @@ def submit_attempt(attempt_id: int, x: SubmitIn, tasks: BackgroundTasks, u: dict
         if a["status"] == "in_progress":
             late = now() > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS)
             # vaqtdan keyin kelgan javoblar qabul qilinmaydi — oxirgi saqlangan javoblar baholanadi
-            answers = json.loads(a["answers"] or "{}") if late else x.answers
+            answers = json.loads(a["answers"] or "{}") if late else clean_answers(a, x.answers)
             texts = None if late else (x.writings or ({"w1": x.writing} if x.writing else None))
             if x.leaves:
                 c.execute("UPDATE attempts SET leaves=MAX(IFNULL(leaves,0), ?) WHERE id=?", (x.leaves, attempt_id))
@@ -2042,9 +2055,9 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
         for i, r in enumerate(rows, 1):
             d = dict(r)
             d["rank"] = i
-            # umumiy mockda boshqa markaz o‘quvchilarining ismi ko‘rsatilmaydi
-            if hide and d["user_id"] != u["id"] and d.pop("center_id") != mine:
-                d.update(name="Boshqa markaz o‘quvchisi", group_name="", user_id=None)
+            # umumiy mockda begona o‘quvchining ismi ko‘rsatilmaydi; mustaqillar bir-biriga ham begona
+            if hide and d["user_id"] != u["id"] and (mine is None or d["center_id"] != mine):
+                d.update(name="Boshqa ishtirokchi", group_name="", user_id=None)
             d.pop("center_id", None)
             d["breakdown"] = json.loads(d["breakdown"] or "[]")
             d["me"] = d["user_id"] == u["id"]
@@ -2114,6 +2127,7 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
              else ((x.subject if x.subject in exams.IELTS_MODULES else "academic") if x.kind == "ielts" else None),
              s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), ts(now()), center_of(u), part),
         )
+        audit(c, u, "mock.create", cur.lastrowid, f"{x.title.strip()}; {fmt_som(x.price)}; {s} – {e}, natija {r}")
         return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (cur.lastrowid,)).fetchone())
 
 
@@ -2133,7 +2147,11 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
             (x.title.strip(), s, e, r, x.price, x.location.strip() or "Onlayn", x.source.strip(), mock_id))
         if not cur.rowcount:
             raise HTTPException(404, "Mock topilmadi")
-        return mock_public(c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone())
+        new = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        diff = "; ".join(f"{k}: {m[k]} → {new[k]}" for k in ("title", "price", "starts_at", "ends_at", "results_at", "source") if m[k] != new[k])
+        if diff:
+            audit(c, u, "mock.update", mock_id, diff)
+        return mock_public(new)
 
 
 @app.delete("/api/teacher/mocks/{mock_id}")
@@ -2511,7 +2529,9 @@ def teacher_stats(u: dict = Depends(teacher_only)):
                 weak.append({"subject": exams.label(subj), "percent": round(ok / tot * 100, 1), "answers": tot})
         weak.sort(key=lambda x: x["percent"])
         wsql, wargs = writing_scope(u)
-        q_sql, q_args = ("", []) if u["is_admin"] else (" WHERE subject=?", [u["subject"]])
+        q_sql, q_args = ("", []) if u["is_admin"] else (" AND subject=?", [u["subject"]])
+        if center_of(u) is not None:
+            q_sql, q_args = q_sql + " AND (center_id IS NULL OR center_id=?)", q_args + [center_of(u)]
         return {
             "role": "admin" if u["is_admin"] else "subject", "subject": u["subject"],
             "students": one("SELECT COUNT(*) FROM users WHERE role='student'"
@@ -2523,7 +2543,7 @@ def teacher_stats(u: dict = Depends(teacher_only)):
             "unpaid": one("SELECT COUNT(*) FROM registrations r JOIN mocks m ON m.id=r.mock_id WHERE r.paid=0 AND m.price>0"
                           + student_center_sql(u, "r.user_id")[0], *student_center_sql(u, "r.user_id")[1])
             if u["is_admin"] else 0,
-            "questions": one("SELECT COUNT(*) FROM questions" + q_sql, *q_args),
+            "questions": one("SELECT COUNT(*) FROM questions WHERE IFNULL(pool,'')<>'archive'" + q_sql, *q_args),
             "by_kind": by_kind, "top": top, "subjects": weak,
         }
 
@@ -2535,7 +2555,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
     cols = """u.id, u.name, u.username, u.phone, u.group_name, u.created_at, IFNULL(u.study_subject,'') AS study_subject,
               (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,
               (SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name, u.teacher_id,
-              IFNULL(u.balance,0) AS balance,
+              IFNULL(u.balance,0) AS balance, (u.center_id IS NULL AND IFNULL(u.solo,0)=1) AS solo,
               COUNT(a.id) AS attempts, ROUND(AVG(a.percent),1) AS avg, MAX(a.submitted_at) AS last"""
     with db() as c:
         cs, ca = student_center_sql(u, "u.id")
@@ -2985,6 +3005,7 @@ def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
         if not u["is_dev"]:
             sql, args = sql + " AND center_id=?", args + [u.get("center_id")]
         n, kept = remove_questions(c, [r[0] for r in c.execute(sql, args)])
+        audit(c, u, "questions.delete_source", x.source, f"{x.source}: o‘chirildi {n}, arxivga {kept}")
     return {"deleted": n, "archived": kept, "message": f"{n} ta savol o‘chirildi" + (
         f", imtihonda ishlatilgan {kept} tasi arxivga olindi" if kept else "")}
 
@@ -3008,7 +3029,9 @@ def set_section_prices(x: SectionPricesIn, u: dict = Depends(dev_only)):
     for kind, parts in x.prices.items():
         if kind not in SECTION_PRICES:
             continue
-        clean[kind] = {p: int(v) for p, v in parts.items() if p in SECTION_PRICES[kind] and 0 <= int(v) <= 100_000_000}
+        clean[kind] = {p: v for p, v in parts.items() if p in SECTION_PRICES[kind]}
+        if any(not 0 <= v <= 100_000_000 for v in clean[kind].values()):
+            raise HTTPException(422, "Narx 0 dan 100 000 000 so‘mgacha bo‘lsin")
     with db() as c:
         c.execute("INSERT INTO meta(key,value) VALUES('section_prices',?) "
                   "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(clean),))
@@ -3389,6 +3412,18 @@ def use_daily(c, uid: int, what: str, limit: int, message: str) -> None:
         raise HTTPException(429, message)
 
 
+@contextmanager
+def daily_back(uid: int, what: str) -> Iterator[None]:
+    """AI ishlamay qolsa, use_daily hisoblagan imkoniyat qaytariladi: bizning xatomiz uchun o‘quvchiniki kuymasin."""
+    day = what + now().strftime("%Y-%m-%d")
+    try:
+        yield
+    except Exception:
+        with db() as c:
+            c.execute("UPDATE lesson_asks SET used=used-1 WHERE user_id=? AND day=?", (uid, day))
+        raise
+
+
 def weak_topics(c, u: dict, subject: str) -> list[dict]:
     """So‘nggi 10 ta testda shu fandan xato qilingan mavzular, eng ko‘p xatodan boshlab."""
     rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND blocks LIKE ? ORDER BY id DESC LIMIT 10",
@@ -3448,13 +3483,8 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
             i = ord(r["answer"][:1] or "?") - 65
             if 0 <= i < len(opts):
                 samples.append(f"{r['prompt']} | to‘g‘ri javob: {opts[i]}")
-    try:
-        with ai_slot():
-            made = lessons.make(x.subject, topic, samples)
-    except Exception:   # bizning xatomiz uchun o‘quvchining kunlik imkoniyati kuymasin
-        with db() as c:
-            c.execute("UPDATE lesson_asks SET used=used-1 WHERE user_id=? AND day=?", (u["id"], "topic:" + now().strftime("%Y-%m-%d")))
-        raise
+    with daily_back(u["id"], "topic:"), ai_slot():
+        made = lessons.make(x.subject, topic, samples)
     if not made:
         raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
     with db() as c:   # ikki kishi bir vaqtda so‘rasa, birinchisi qoladi
@@ -3489,7 +3519,7 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
     with db() as c:
         lesson = open_lesson(c, u, code, n)
         use_daily(c, u["id"], "", lessons.DAILY_ASKS, f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz")
-    with ai_slot():
+    with daily_back(u["id"], ""), ai_slot():
         return lessons.ask(lesson, x.step, text, mime, audio)
 
 
@@ -3704,16 +3734,21 @@ def set_teacher_center(tid: int, x: CenterAssignIn, u: dict = Depends(dev_only))
     return {"ok": True, "message": "O‘qituvchi markazi yangilandi"}
 
 
+class StudentCenterIn(BaseModel):
+    center_id: Optional[int]        # null — mustaqil
+
+
 @app.put("/api/admin/students/{sid}/center")
-def set_student_center(sid: int, x: CenterAssignIn, u: dict = Depends(dev_only)):
+def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)):
     with db() as c:
         r = c.execute("SELECT name FROM centers WHERE id=?", (x.center_id,)).fetchone()
-        if not r:
+        if x.center_id is not None and not r:
             raise HTTPException(404, "O‘quv markazi topilmadi")
-        if not c.execute("UPDATE users SET center_id=?, teacher_id=NULL WHERE id=? AND role='student'", (x.center_id, sid)).rowcount:
+        if not c.execute("UPDATE users SET center_id=?, solo=?, teacher_id=NULL WHERE id=? AND role='student'",
+                         (x.center_id, int(x.center_id is None), sid)).rowcount:
             raise HTTPException(404, "O‘quvchi topilmadi")
-        audit(c, u, "student.center", sid, r["name"])
-    return {"ok": True, "message": f"O‘quvchi «{r['name']}» markaziga o‘tkazildi"}
+        audit(c, u, "student.center", sid, r["name"] if r else "mustaqil")
+    return {"ok": True, "message": f"O‘quvchi «{r['name']}» markaziga o‘tkazildi" if r else "O‘quvchi endi mustaqil"}
 
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
@@ -3874,7 +3909,7 @@ def choices(u: dict = Depends(current_user)):
 
 class ChoiceIn(BaseModel):
     subject: str = Field(min_length=2, max_length=60)
-    center_id: int
+    center_id: Optional[int]        # null — mustaqil tayyorlanadi (maydonning o‘zi majburiy: tanlov ataylab qilinsin)
     teacher_id: Optional[int] = None
 
 
@@ -3883,7 +3918,7 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
     with db() as c:
         if x.subject not in all_subjects(c):
             raise HTTPException(422, "Bunday fan yo‘q")
-        if not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
+        if x.center_id is not None and not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
         # imtihon topshirgan yoki mockka yozilgan o‘quvchi boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi
         if u.get("center_id") and x.center_id != u["center_id"] and c.execute(
@@ -3896,8 +3931,8 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                 raise HTTPException(422, "Bu o‘qituvchi tanlangan fandan dars bermaydi")
             if t["center_id"] != x.center_id:
                 raise HTTPException(422, "Bu o‘qituvchi boshqa o‘quv markazida ishlaydi")
-        c.execute("UPDATE users SET study_subject=?, center_id=?, teacher_id=? WHERE id=?",
-                  (x.subject, x.center_id, x.teacher_id or None, u["id"]))
+        c.execute("UPDATE users SET study_subject=?, center_id=?, solo=?, teacher_id=? WHERE id=?",
+                  (x.subject, x.center_id, int(x.center_id is None), x.teacher_id or None, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
 

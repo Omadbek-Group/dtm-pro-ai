@@ -140,6 +140,12 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const fail = (e) => notify(e.detail, true);
+    window.addEventListener('load-error', fail);
+    return () => window.removeEventListener('load-error', fail);
+  }, [notify]);
+
+  useEffect(() => {
     if (!notice || notice.error) return;
     const t = setTimeout(() => setNotice(null), 4500);
     return () => clearTimeout(t);
