@@ -39,7 +39,6 @@ DIRECTIONS = [
     ("Psixologiya, maktabgacha ta’lim", "Biologiya", "Ona tili"),
     ("Boshlang‘ich ta’lim", "Ona tili", "Matematika"),
 ]
-DTM_PAIRS = list(dict.fromkeys((a, b) for _, a, b in DIRECTIONS))  # eski kod bilan moslik uchun
 MIN_SPEC_QUESTIONS = 10
 DTM_DURATION = 180
 
@@ -408,15 +407,10 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     elif kind == "cefr" and (passage_counts(c).get("listening") or passage_counts(c).get("reading")):
         L = _sample_passages(c, CEFR_SUBJECT, "listening", CEFR_SECTION_COUNT, source)
         R = _sample_passages(c, CEFR_SUBJECT, "reading", CEFR_SECTION_COUNT, source)
-        G = []   # Multilevel’da alohida Grammar bo‘limi yo‘q
-        order = {r[0]: (r[1] or "", r[2]) for r in c.execute(
-            f"SELECT id, level, difficulty FROM questions WHERE id IN ({','.join('?' * len(G))})", G)} if G else {}
-        G.sort(key=lambda i: order.get(i, ("", 0)))
         blocks = [b for b in (
             {"name": "Listening", "subject": CEFR_SUBJECT, "section": "listening", "weight": 1.0, "question_ids": L},
             {"name": "Reading", "subject": CEFR_SUBJECT, "section": "reading", "weight": 1.0, "question_ids": R},
-            {"name": "Grammar · Vocabulary", "subject": CEFR_SUBJECT, "section": "grammar", "weight": 1.0,
-             "question_ids": G}) if b["question_ids"]]
+        ) if b["question_ids"]]
     elif kind == "cefr":
         ids = _sample(c, CEFR_SUBJECT, CEFR_COUNT, used, source)
         # CEFR savollari osondan qiyinga qarab beriladi

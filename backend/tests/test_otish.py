@@ -184,7 +184,6 @@ def test_results_pages_formula_names_and_price_audit(client, main, T):
     ws = load_workbook(io.BytesIO(client.get("/api/teacher/results/export?fmt=xlsx", headers=T).content)).active
     cell = next(x for row in ws.iter_rows() for x in row if x.value == "=1+1")
     assert cell.data_type == "s"
-    assert "'=1+1" in client.get("/api/teacher/results.csv", headers=T).text
     client.put("/api/teacher/section_prices", json={"prices": {"dtm": {"full": 5000}}}, headers=T)
     with main.db() as c:
         assert c.execute("SELECT 1 FROM audit_log WHERE action='price.sections'").fetchone()

@@ -164,9 +164,3 @@ QUESTIONS = [
      "Read the text: “Although remote work saves commuting time, many employees report that the boundary between their professional and private lives has become blurred.” — What problem does the text mention?",
      ["Long commutes", "Work and private life mixing together", "Low salaries", "Too many meetings"], "B", 0.5),
 ]
-
-CEFR_WRITING_TASKS = [
-    "Write an essay (150–200 words): Some people think that students should learn online at home. Others believe that school classrooms are better. Discuss both views and give your opinion.",
-    "Write a letter (120–150 words) to a friend inviting them to visit your city. Describe what you will do together.",
-    "Write an essay (150–200 words): Is it important to learn a foreign language at an early age? Give reasons and examples.",
-]

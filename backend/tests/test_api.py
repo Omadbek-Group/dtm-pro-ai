@@ -219,13 +219,11 @@ def test_teacher_creates_mock_and_validates_dates(client, T):
 
 
 # ─── teacher dashboard ───
-def test_teacher_results_csv_stats(client, main, S, T):
+def test_teacher_results_stats(client, main, S, T):
     att = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=S).json()
     client.post(f"/api/attempts/{att['id']}/submit", json={"answers": {}}, headers=S)
     rows = client.get("/api/teacher/results?kind=subject", headers=T).json()
     assert len(rows) == 1 and rows[0]["student_name"] == "Demo O‘quvchi"
-    csv_r = client.get("/api/teacher/results.csv", headers=T)
-    assert csv_r.status_code == 200 and "Demo O‘quvchi" in csv_r.text
     st = client.get("/api/teacher/stats", headers=T).json()
     assert st["attempts"] == 1 and st["students"] == 1
 

@@ -13,9 +13,9 @@
 
 @media (max-width: 860px) {
   .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard,
-  .stats, .stats.three, .modal, .lockbox, .question, .qgridpanel, .flash, .hwopt, .empty, .notice, .profile, .demo { border-radius: 18px; }
-  .shero, .scorecard, .stats, .stats.three { overflow: hidden; }
-  .panel, .stats, .stats.three, .shero, .twocol, .plans, .walletgrid, .mysetup { margin-top: 0; margin-bottom: 14px; }
+  .stats, .modal, .lockbox, .question, .qgridpanel, .flash, .hwopt, .empty, .notice, .profile, .demo { border-radius: 18px; }
+  .shero, .scorecard, .stats { overflow: hidden; }
+  .panel, .stats, .shero, .twocol, .plans, .walletgrid, .mysetup { margin-top: 0; margin-bottom: 14px; }
   .twocol > .panel, .walletgrid > .panel { margin-bottom: 0; }
   .examgrid, .mocklist, .twocol, .tutor, .plans, .walletgrid { gap: 14px; }
   .iconbtn.burger, .lhead .iconbtn { width: 44px; height: 44px; margin-left: -12px; color: var(--ink); }
@@ -25,8 +25,8 @@
 @media (max-width: 860px) {
   .app, .runner { --r: 24px; --line: #e7eaf3; background: #f1f3f9; }
   .app .main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-  .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .unit, .shero, .stats, .stats.three { border: 0; }
-  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .stats.three, .question, .qgridpanel, .unit { border-radius: var(--r, 18px); }
+  .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .unit, .shero, .stats { border: 0; }
+  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .question, .qgridpanel, .unit { border-radius: var(--r, 18px); }
   .shero, .examcard, .mockitem, .unit, .stat, .plan, .empty { background: #fff; }
   .unit { padding: 18px; } .unit h3 { margin-top: 0; } .unit .lpair:nth-child(2) { border-top: 0; }
   .ticket { outline: 0; }
@@ -90,7 +90,6 @@
   .miactions .primary { flex: 1; min-height: 44px; }
   .minirow { align-items: flex-start; } .minirow > div { min-width: 0; } .minirow:last-child { border-bottom: 0; padding-bottom: 0; }
   .twocol .minirow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .twocol .minirow > div { display: contents; } .twocol .minirow p { grid-column: 1 / -1; grid-row: 2; margin: 0; }
-  .stats.three .stat { align-items: stretch; } .stats.three .stat > div:last-child { display: flex; flex-direction: column; } .stats.three .stat small { flex: 1; }
   .mysetup { display: grid; gap: 10px; padding: 18px; } .mysetup > div { min-width: 0; }
   .trend { height: 130px; } .quick { display: grid; } .quick > button { width: 100%; }
   .plan.hot { margin-top: 10px; }

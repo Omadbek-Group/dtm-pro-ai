@@ -1,6 +1,6 @@
 # DTM PRO AI — DTM mock, IELTS, Multilevel va fan mocklari platformasi
 
-Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz tili)**, **Kimyo** va **Biologiya** fan mocklari, o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
+Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz tili)**, **fan mocklari** (Milliy sertifikat uslubida), o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
 
 > Ball va darajalar **taxminiy**. Platforma rasmiy DTM, IELTS, Multilevel yoki Milliy sertifikat natijasini bermaydi.
 
@@ -18,8 +18,10 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
   | 1-mutaxassislik fani (masalan, Kimyo) | 30 | × 3,1 |
   | 2-mutaxassislik fani (masalan, Biologiya) | 30 | × 2,1 |
 
+- **Sertifikat va kirish balli** — to‘liq DTM oldidan o‘quvchi sertifikatini tanlaydi: o‘sha fandan savol berilmaydi, balli 578-son qaror bo‘yicha qo‘shiladi. Natijada umumiy ball va u qaysi universitet yo‘nalishlariga yetishi ko‘rinadi (`backend/otish.py`). Sertifikat haqiqiyligi tekshirilmaydi.
+- **Do‘stni bellashuvga chorlash** — do‘st aynan o‘sha savollarni ishlaydi, natijalar yonma-yon chiqadi (`backend/duel.py`).
 - **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
-- **Kimyo / Biologiya fan mocki** — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
+- **Fan mocki** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — 35 savol, 90 daqiqa, Milliy sertifikat uslubidagi daraja (A+, A, B+, B, C+, C).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
 - **Rejalashtirilgan mocklar**: ro‘yxatdan o‘tish → to‘lov tasdiqlanadi → belgilangan oraliqda bir marta topshirish → natija va reyting **e’lon qilingan sanada** ochiladi.
@@ -27,10 +29,10 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 
 ### O‘qituvchi / administrator
 - Boshqaruv paneli: o‘quvchilar, topshirilgan imtihonlar, zaif fanlar, eng yaxshi o‘quvchilar.
-- **Natijalar**: filtr (tur, mock, ism/guruh), blok bo‘yicha batafsil, har bir ishning tahlili, **Excel (CSV) eksport**.
+- **Natijalar**: filtr (tur, mock, ism/guruh), blok bo‘yicha batafsil, har bir ishning tahlili, **PDF, Excel, Word yuklab olish**.
 - **Mock va to‘lovlar**: mock yaratish (tur, fan juftligi, boshlanish/tugash, **natija e’lon qilinadigan sana**, narx, joy), ro‘yxatdan o‘tganlar, to‘lovni tasdiqlash, reyting.
 - **Yozma ishlar** va Multilevel Writing’ni 100 ballik tizimda baholash.
-- **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (Fizika savollari qo‘shilsa “Matematika + Fizika” juftligi avtomatik ochiladi).
+- **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (fanda savol yetarli bo‘lsa, o‘sha fanli DTM yo‘nalishi avtomatik ochiladi).
 - **Narxlar (tariflar)**ni tahrirlash — bosh sahifada ko‘rinadi.
 
 ### Ochiq (landing) sahifa
@@ -81,6 +83,7 @@ Server muhit o‘zgaruvchilari:
 | `DEMO_ACCOUNTS=0` | Demo parollar ishlamaydi: demo parolda turgan akkauntlar tasodifiy parol bilan yopiladi, kirish oynasidagi demo yozuvi yashiriladi. |
 | `ADMIN_PASSWORD` | O‘qituvchi/administrator paroli. Server har ishga tushganda shu parolni qo‘llaydi. |
 | `ADMIN_USERNAME` | Administrator logini (standart: `teacher`). |
+| `MEDIA_SECRET` | Ixtiyoriy: maxfiy fayl havolalarini imzolash kaliti. Berilmasa, bazada bir marta yaratiladi. |
 
 Har bir foydalanuvchi parolini saytda **“Parolni o‘zgartirish”** (chap menyu) orqali almashtira oladi. Shunda boshqa qurilmalardagi sessiyalar yopiladi.
 `ADMIN_PASSWORD` o‘rnatilgan bo‘lsa, administrator paroli saytda o‘zgartirilsa ham keyingi qayta ishga tushishda shu qiymatga qaytadi — uni Railway’da almashtiring.
@@ -91,14 +94,14 @@ cd backend
 pip install pytest httpx
 python -m pytest -q
 ```
-20 ta test: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, CSV eksport, savollar bazasi, tariflar.
+Asosiy qamrov: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, natijani yuklab olish, savollar bazasi, tariflar, hamyon va pul qaytarish, markazlar chegarasi, sertifikat balli, bellashuv.
 
 ## Keyingi qadamlar
-1. Savollar bazasini kengaytirish (har bir fanda 300+ savol) va CSV/Excel’dan import.
-2. Onlayn to‘lov integratsiyasi (hozir to‘lovni administrator qo‘lda tasdiqlaydi).
-3. PostgreSQL + migratsiyalar, HTTPS bilan deploy.
-4. Rasch kalibrlash (yetarli javoblar yig‘ilgach), savollar sifati tahlili.
-5. Guruhlar/sinflar bo‘yicha o‘qituvchilarni ajratish.
+1. Savollar bazasini kengaytirish: yangi bazada 936 ta ochiq savol bor (har fanda taxminan 105–150 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
+2. Onlayn to‘lov integratsiyasi (hozir hamyonni to‘ldirish chekini administrator qo‘lda tasdiqlaydi).
+3. PostgreSQL’ga o‘tish.
+4. Savollar sifati tahlili.
+5. Har yili qabuldan keyin `backend/otish_ballari.json` dagi o‘tish ballarini yangilash.
 
 ## Rollar
 - **Bosh administrator** (`ADMIN_PASSWORD` bilan kiradigan `teacher`): hamma natijalar, to‘lovlar, narxlar, barcha mocklar va **O‘qituvchilar** bo‘limi (fan o‘qituvchisini qo‘shish, parolini tiklash, o‘chirish).
@@ -151,7 +154,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 ## Kirish: email / telefon va Google
 
 - Login sifatida lotin harfli nom, email yoki telefon raqam (`+998 90 123-45-67` → `998901234567`) qabul qilinadi.
-- Xatolar o‘zbekcha: «Parol kamida 6 ta belgidan iborat bo‘lsin» va h.k.
+- Xatolar o‘zbekcha chiqadi. Ro‘yxatdan o‘tishda parol kamida 6 belgi, almashtirishda kamida 8 belgi (harf va raqam).
 - **Google orqali kirish**: Railway’da `GOOGLE_CLIENT_ID` o‘zgaruvchisi qo‘yilsa, kirish oynasida «Google bilan davom etish» tugmasi chiqadi.
   Token Google’ning `tokeninfo` manzilida tekshiriladi (auditoriya, emitent, tasdiqlangan email). Yangi foydalanuvchi o‘quvchi sifatida ochiladi.
 
@@ -176,15 +179,15 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - **Markaz admini** faqat o‘z markazini ko‘radi: o‘z fan o‘qituvchilarini ochadi, o‘z o‘quvchilari natijalari,
   yozma ishlari, mock to‘lovlari va jonli kuzatuvi. Boshqa markaz ma’lumotlari ko‘rinmaydi.
 - **O‘quvchi** birinchi kirganda (Google orqali ham) majburiy tanlaydi: o‘quv markazi (ro‘yxatda Saminov school birinchi)
-  → asosiy fan → shu markazdagi shu fan o‘qituvchisi. Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
+  → asosiy fan → shu markazdagi shu fan o‘qituvchisi. Birinchi imtihondan keyin markazni faqat dasturchi almashtiradi («O‘quvchilar»). Imtihon, mock va yozma ishlar uning fani bo‘yicha ko‘rsatiladi.
 - Markaz yaratgan mock faqat shu markaz o‘quvchilariga ko‘rinadi. Umumiy savollar bazasini faqat dasturchi o‘chiradi;
   markaz xodimlari o‘zlari qo‘shgan savollarni boshqaradi.
 
 ## Xodim login-paroli va yozma ish bahosi
 
 - O‘qituvchi yoki markaz admini qo‘shilayotganda login (`fan_ism`, masalan `kimyo_nodira`) va 8 belgili parol avtomatik
-  taklif qilinadi (qo‘lda o‘zgartirsa bo‘ladi). Admin bergan parol xodim o‘zi o‘zgartirguncha adminga jadvalda ko‘rinib turadi
-  («parolni ko‘rsatish», «nusxa»). Xodim parolni o‘zgartirsa — «o‘zi o‘zgartirgan» deb chiqadi; admin yangi parol berishi mumkin.
+  taklif qilinadi (qo‘lda o‘zgartirsa bo‘ladi). Parol adminga faqat bir marta ko‘rsatiladi,
+  shu payt nusxa olish kerak. Xodimga kirganda uni almashtirish eslatiladi; yo‘qolsa, admin yangi parol beradi.
 - Yozma ishni fan o‘qituvchisi baholaydi: **«Taxminni tasdiqlash»** (avtomatik bahoni bir bosishda qo‘yadi) yoki o‘z bahosi.
   O‘quvchiga kim baholagani va qanday (o‘qituvchi bahosi / taxmin tasdiqlangan) ko‘rinadi.
 
@@ -244,8 +247,8 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - **Maxfiy fayllar** (to‘lov cheki, yozma ish surati) faqat 1 soatlik imzolangan havola bilan ochiladi; havolani API faqat ruxsati bor foydalanuvchiga beradi. Savol rasmlari va audio ochiq.
 - **Sessiyalar**: bazada tokenning faqat xeshi. Muddati 30 kun (`TOKEN_DAYS`), faol foydalanuvchida o‘zi uzayadi.
 - **Parollar**: xodimga berilgan parol faqat bir marta ko‘rsatiladi. Yangi parol — kamida 8 belgi, harf va raqam.
-- **Kirish cheklovi**: bitta login 15 daqiqada 8 xato urinishdan keyin vaqtincha yopiladi (`main.py`, `LOGIN_FAIL_*`).
+- **Kirish cheklovi**: bitta login bir manzildan 15 daqiqada 8 xato urinishdan keyin vaqtincha yopiladi; begona manzildagi urinishlar egasini to‘smaydi (`main.py`, `LOGIN_FAIL_*`).
 - **Demo akkauntlar**: `DEMO_ACCOUNTS` berilmagan bo‘lsa, serverda `ADMIN_PASSWORD` o‘rnatilganda o‘zi o‘chadi.
 - **Imtihondan chiqish**: server sanaydi, 3-chiqishda ishni o‘zi yakunlaydi. Cheklov: o‘quvchi ikkinchi telefondan foydalansa, sayt buni bila olmaydi.
-- **Zaxira nusxa**: har ishga tushishda (migratsiyadan oldin) va har kuni `/data/backups` ga, oxirgi 10 tasi (`BACKUP_KEEP`). «Tizim va audit» sahifasidan yuklab olinadi. Nusxa serverning o‘zida turadi, shuning uchun vaqti-vaqti bilan kompyuterga ham yuklab oling. Rasm va audio (`/data/media`) nusxaga kirmaydi.
+- **Zaxira nusxa**: har ishga tushishda (migratsiyadan oldin) va har kuni `/data/backups` ga; har turdan oxirgi 10 tasi (`BACKUP_KEEP`) saqlanadi. «Tizim va audit» sahifasidan yuklab olinadi. Nusxa serverning o‘zida turadi, shuning uchun vaqti-vaqti bilan kompyuterga ham yuklab oling. Rasm va audio (`/data/media`) nusxaga kirmaydi.
 - **Tiklash**: serverni to‘xtating, `dtm_pro.db`, `dtm_pro.db-wal`, `dtm_pro.db-shm` fayllarini boshqa joyga ko‘chiring, kerakli nusxani `dtm_pro.db` nomi bilan qo‘ying va serverni yoqing.

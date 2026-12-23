@@ -18,7 +18,6 @@ SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
 SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
 PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE)
-POOLS = ("", "dtm", "cert")
 POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "archive": "Arxiv"}
 
 BY_SUBJECT = {

@@ -3,7 +3,6 @@ from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Iterator, Literal, Optional
 import base64
-import csv
 import hashlib
 import hmac
 import io
@@ -40,7 +39,7 @@ import spets
 import telegram
 import threading
 from collections import Counter
-from bank import CEFR_WRITING_TASKS, QUESTIONS
+from bank import QUESTIONS
 import bank_dtm
 import guruh
 
@@ -2482,30 +2481,6 @@ def teacher_results_export(fmt: str = "xlsx", kind: Optional[str] = None, mock_i
     make, mime = EXPORT_TYPES[fmt]
     return Response(make(title, rows), media_type=mime,
                     headers={"Content-Disposition": f'attachment; filename="natijalar.{fmt}"'})
-
-
-@app.get("/api/teacher/results.csv")
-def teacher_results_csv(kind: Optional[str] = None, mock_id: Optional[int] = None, q: Optional[str] = None,
-                        u: dict = Depends(teacher_only)):
-    with db() as c:
-        refresh_rasch(c)
-        rows = _results_query(c, u, kind, mock_id, q)
-        buf = io.StringIO()
-        w = csv.writer(buf, delimiter=";")
-        w.writerow(["ID", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Maksimal", "Foiz", "Daraja",
-                    "To‘g‘ri", "Savollar", "Bloklar", "Rasch ball (75)", "Rasch daraja", "Variant",
-                    "Vaqt (daq.)", "Topshirilgan"])
-        for a in rows:
-            blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']} ({b['score']} b)"
-                               for b in json.loads(a["breakdown"] or "[]"))
-            name, group = ("'" + s if s[:1] in ("=", "+", "-", "@") else s for s in (a["student_name"], a["group_name"] or ""))
-            w.writerow([a["id"], name, a["username"], group, a["title"], a["score"],
-                        a["max_score"], a["percent"], a["level"], a["correct"], a["total"], blocks,
-                        a["rasch_ball"], a["rasch_grade"], json.loads(a["variant"] or "{}").get("code"),
-                        _minutes(a), (a["submitted_at"] or "").replace("T", " ")])
-    data = "﻿" + buf.getvalue()  # Excel o‘zbek harflarini to‘g‘ri o‘qishi uchun BOM
-    return Response(data, media_type="text/csv; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="natijalar.csv"'})
 
 
 @app.get("/api/teacher/stats")
