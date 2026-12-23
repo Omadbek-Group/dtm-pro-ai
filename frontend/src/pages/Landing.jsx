@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
-import { call, post, setToken } from '../api';
+import { call, post, setToken, source } from '../api';
 import { fmtDate, fmtMoney, STATE, Logo } from '../ui';
 import BubbleField from '../BubbleField';
 import { calm, useScrollScenes } from '../motion';
@@ -57,7 +57,7 @@ function GoogleButton({ onAuth, onError }) {
         client_id: cid,
         callback: async (resp) => {
           try {
-            const r = await post('/auth/google', { credential: resp.credential });
+            const r = await post('/auth/google', { credential: resp.credential, source });
             setToken(r.token);
             onAuth(r.user);
           } catch (e) { onError(e.message); }
@@ -104,7 +104,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
     try {
       const r = mode === 'login'
         ? await post('/auth/login', { username: f.username, password: f.password })
-        : await post('/auth/register', f);
+        : await post('/auth/register', { ...f, source });
       setToken(r.token);
       onAuth(r.user);
     } catch (e2) {

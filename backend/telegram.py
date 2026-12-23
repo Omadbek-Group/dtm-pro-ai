@@ -135,13 +135,18 @@ def verify_init_data(init_data: str) -> Optional[dict]:
         return None
 
 
-def app_menu(public_url: str) -> Optional[dict]:
+def app_buttons(public_url: str, buttons) -> Optional[dict]:
     """Bot xabari ostidagi tugmalar: ilova Telegram ichida ochiladi (faqat https manzilda ishlaydi)."""
     if not public_url.startswith("https://"):
         return None
-    return {"inline_keyboard": [[{"text": text, "web_app": {"url": f"{public_url}/?page={page}"}}] for text, page in (
-        ("🎙 Ovozli ustozlar", "speaking&talk=1"), ("👨‍🏫 AI ustoz: darslar", "speaking"),
-        ("📝 DTM test", "exams"), ("🏆 Natijalarim", "results"))]}
+    return {"inline_keyboard": [[{"text": text, "web_app": {"url": f"{public_url}/?{query}"}}] for text, query in buttons]}
+
+
+def app_menu(public_url: str, source: str = "") -> Optional[dict]:
+    src = f"&src={source}" if source else ""
+    return app_buttons(public_url, (
+        ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
+        ("📝 DTM test", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
 
 
 def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:

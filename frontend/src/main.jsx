@@ -7,7 +7,7 @@ import {
 import './style.css';
 import './app.css';
 import './phone.css';
-import { call, post, getToken, setToken } from './api';
+import { call, post, getToken, setToken, duelToken, source } from './api';
 import { Logo } from './ui';
 import { wipe } from './motion';
 import Landing from './pages/Landing';
@@ -19,6 +19,7 @@ import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBan
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
 import { SystemPage } from './pages/System';
+import { DuelInvite } from './pages/Duel';
 import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
@@ -64,7 +65,7 @@ const askedPage = query.get('page');
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
 const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
-const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData }).then((r) => { setToken(r.token); return r.user; });
+const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData, source }).then((r) => { setToken(r.token); return r.user; });
 
 function PasswordModal({ onClose, notify, onChanged }) {
   const [f, setF] = useState({ old_password: '', new_password: '', repeat: '' });
@@ -172,6 +173,13 @@ function App() {
   };
 
   const learnTopic = (t) => { setLearn(t); nav('speaking'); };
+  const [duel, setDuel] = useState(duelToken ? {} : null);   // do‘st chorlovi: {} — yuklanmoqda
+  useEffect(() => {
+    if (!duel || !user) return;
+    call('/duels/' + encodeURIComponent(duelToken))
+      .then((d) => (d.done ? openAttempt(d.done).then(() => setDuel(null)) : setDuel(d)))
+      .catch((e) => { setDuel(null); notify(e.message, true); });
+  }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
   const startExam = (body) => new Promise((resolve) => setRules({ body, resolve }));
   const refreshUser = () => call('/auth/me').then(setUser).catch(() => {});
@@ -185,6 +193,7 @@ function App() {
       notify(e.message, true);
       if (e.status === 402 && !body.mock_id) { setPage('wallet'); setResult(null); }
     }
+    setDuel(null);
   };
 
   const openAttempt = async (id) => {
@@ -243,11 +252,14 @@ function App() {
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
       {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} onChanged={refreshUser} />}
-      {user.role === 'student' && (user.needs_setup || choiceOpen) && (
+      {duel?.title && !rules && <DuelInvite duel={duel} onClose={() => setDuel(null)}
+        onStart={() => startExam({ duel: duelToken, kind: duel.kind, part: duel.part, cost: duel.cost })} />}
+      {/* chorlangan do‘st avval testni ishlab natijasini ko‘radi, fan va markazni keyin tanlaydi */}
+      {user.role === 'student' && ((user.needs_setup && !duel && !result) || choiceOpen) && (
         <ChoiceModal user={user} onClose={() => setChoiceOpen(false)}
           onSaved={(u, msg) => { setUser(u); setChoiceOpen(false); notify(msg); }} />
       )}
-      {user.role === 'student' && !user.needs_setup && !choiceOpen && <SubscribeGate user={user} notify={notify} />}
+      {user.role === 'student' && (!user.needs_setup || duel) && !choiceOpen && <SubscribeGate user={user} notify={notify} />}
 
       <main className="main">
         <header>
