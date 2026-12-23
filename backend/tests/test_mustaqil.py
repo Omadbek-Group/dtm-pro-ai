@@ -128,3 +128,15 @@ def test_failed_ai_answer_does_not_burn_daily_limit(client, main, S, monkeypatch
 def test_short_password_message_is_consistent(client):
     r = client.post("/api/auth/register", json={"name": "Ali", "username": "ali_x", "password": "a1"})
     assert r.status_code == 422 and "kamida 8 ta" in r.json()["detail"]
+
+
+def test_deleting_student_and_adding_admin_are_in_audit(client, main, T):
+    a, A = center(client, T, "Alfa markaz", "alfa_admin")
+    h, u = fresh(client, "Mustaqil_9")
+    choose(client, h, a)
+    client.post(f"/api/teacher/students/{u['id']}/balance", json={"amount": 5000}, headers=A)
+    assert client.delete(f"/api/teacher/students/{u['id']}", headers=A).status_code == 200
+    log = {r["action"]: r["detail"] for r in client.get("/api/admin/audit", headers=A).json()["rows"]}
+    assert "mustaqil_9" in log["student.delete"] and "5 000" in log["student.delete"].replace("\u00a0", " ")
+    client.post(f"/api/admin/centers/{a}/admins", json={"admin_name": "Ikkinchi", "admin_username": "ikkinchi"}, headers=T)
+    assert any("ikkinchi" in r["detail"] for r in client.get("/api/admin/audit", headers=T).json()["rows"] if r["action"] == "staff.create")

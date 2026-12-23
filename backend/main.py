@@ -3873,7 +3873,8 @@ def add_center_admin(cid: int, x: CenterAdminIn, u: dict = Depends(dev_only)):
         ce = c.execute("SELECT * FROM centers WHERE id=?", (cid,)).fetchone()
         if not ce:
             raise HTTPException(404, "O‘quv markazi topilmadi")
-        _, login, pw = _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+        tid, login, pw = _new_staff(c, x.admin_name, x.admin_username, x.admin_password, "", x.admin_phone, cid)
+        audit(c, u, "staff.create", tid, f"login={login} markaz admini center={cid}")
     return {"ok": True, "username": login, "password": pw,
             "message": f"«{ce['name']}» uchun admin qo‘shildi. Login: {login}, parol: {pw}"}
 
@@ -4156,9 +4157,10 @@ def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
 def delete_student(sid: int, u: dict = Depends(admin_only)):
     """O‘quvchini (masalan sinov akkauntini) butunlay o‘chirish — natijalari va yozma ishlari bilan."""
     with db() as c:
-        st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
-        if not st or not (u["is_dev"] or st["center_id"] == u["center_id"]):
-            raise HTTPException(404, "O‘quvchi topilmadi")
+        st = _student_in_scope(c, u, sid)
+        gone = c.execute("SELECT username, IFNULL(balance,0) AS balance, (SELECT COUNT(*) FROM attempts WHERE user_id=users.id) AS n "
+                         "FROM users WHERE id=?", (sid,)).fetchone()
+        audit(c, u, "student.delete", sid, f"{st['name']} ({gone['username']}); hamyon {fmt_som(gone['balance'])}; imtihonlar {gone['n']} ta")
         c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
         for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
             c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))

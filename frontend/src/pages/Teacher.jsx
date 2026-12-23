@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  Users, ClipboardCheck, PenLine, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
+  Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
@@ -160,30 +160,36 @@ const toLocal = (d) => {
 
 const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)']];
 
-function MockForm({ onSaved, notify, pairs, dtmSubjects, subjects, sources, user }) {
+/* mock berilsa — tahrirlash: turi va fani o‘zgarmaydi */
+function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources, user }) {
   const base = new Date(); base.setDate(base.getDate() + 7); base.setHours(9, 0, 0, 0);
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
-  const [f, setF] = useState({
+  const [f, setF] = useState(mock ? { ...mock, starts_at: mock.starts_at.slice(0, 16), ends_at: mock.ends_at.slice(0, 16), results_at: mock.results_at.slice(0, 16), source: mock.source || '' } : {
     title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo', module: 'academic',
-    starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? 29000 : 0, location: 'Onlayn', source: '', part: 'full',
+    starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? null : 0, location: 'Onlayn', source: '', part: 'full',
   });
   const [sp] = useLoad(() => call('/public/overview').then((d) => d.section_prices));
-  const priceOf = (kind, part) => (sp ? (sp[kind]?.[(kind === 'ielts' || kind === 'cefr') ? part : 'full'] ?? f.price) : f.price);
+  const priceOf = (kind, part) => sp?.[kind]?.[(kind === 'ielts' || kind === 'cefr') ? part : 'full'] ?? '';
+  const price = f.price ?? priceOf(f.kind, f.part);   // null — hali tegilmagan: «Narxlar»dagi tavsiya
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // tur yoki bo‘lim o‘zgarsa — tavsiya etilgan narx qo‘yiladi (admin o‘zgartirishi mumkin)
   const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
   const save = async (e) => {
     e.preventDefault();
     const subject = f.kind === 'ielts' ? f.module : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
-    try { await post('/teacher/mocks', { ...f, subject, price: Number(f.price) }); notify('Mock yaratildi.'); onSaved(); } catch (er) { notify(er.message, true); }
+    try {
+      if (mock) await put(`/teacher/mocks/${mock.id}`, { ...f, price: Number(f.price) });
+      else await post('/teacher/mocks', { ...f, subject, price: Number(price) });
+      notify(mock ? 'O‘zgarishlar saqlandi.' : 'Mock yaratildi.'); onSaved();
+    } catch (er) { notify(er.message, true); }
   };
   return (
     <form className="form panel" onSubmit={save}>
-      <h3>Yangi mock sessiyasi</h3>
+      <h3>{mock ? `Tahrirlash: ${mock.title}` : 'Yangi mock sessiyasi'}</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        <label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
+        {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && user.subject !== 'Ingliz tili'}>
           {user.is_admin && <option value="dtm">DTM test</option>}
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option><option value="cefr">Multilevel (Ingliz tili)</option></>}
           <option value="subject">Fan mock (35 savol, Rasch)</option>
@@ -199,9 +205,9 @@ function MockForm({ onSaved, notify, pairs, dtmSubjects, subjects, sources, user
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
-        {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}
+        {f.kind === 'cefr' && <label>Fan<input disabled value="Ingliz tili" /></label>}</>}
       </div>
-      {(f.kind === 'ielts' || f.kind === 'cefr') && (
+      {!mock && (f.kind === 'ielts' || f.kind === 'cefr') && (
         <div className="partfield"><span>Bo‘lim — to‘liq test yoki faqat bittasi (narx avtomatik qo‘yiladi)</span>
           <PartPick value={f.part} onChange={(p) => setKindPart(f.kind, p)} prices={sp?.[f.kind]} />
         </div>
@@ -212,7 +218,7 @@ function MockForm({ onSaved, notify, pairs, dtmSubjects, subjects, sources, user
         <label>Natija e’lon qilinadi<input type="datetime-local" required value={f.results_at} onChange={set('results_at')} /></label>
       </div>
       <div className="row3">
-        <label>Narxi (so‘m, 0 = bepul){!user.is_admin && ' — faqat admin'}<input type="number" min={0} step={1000} value={f.price} onChange={set('price')} disabled={!user.is_admin} /></label>
+        <label>Narxi (so‘m, 0 = bepul){!user.is_admin && ' — faqat admin'}<input type="number" required min={0} step={mock ? 1 : 1000} value={price} onChange={set('price')} disabled={!user.is_admin} /></label>
         <label>Joy<input value={f.location} onChange={set('location')} placeholder="Onlayn yoki manzil" /></label>
         <label>Savollar to‘plami (yuklangan fayl)<select value={f.source} onChange={set('source')}>
           <option value="">Butun baza (tasodifiy)</option>
@@ -264,7 +270,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
   const [mocks, reload] = useLoad(() => call('/mocks'));
   const [fmt] = useLoad(() => call('/formats'));
   const [qb] = useLoad(() => call('/teacher/questions?subject=__none__'));
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);   // true — yangi mock, mock — tahrirlash
   const [regs, setRegs] = useState(null);
   const [rank, setRank] = useState(null);
   const remove = async (m) => {
@@ -277,7 +283,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
         <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana. Mock tugagach Rasch avtomatik hisoblanadi; «Rasch» tugmasi bilan hoziroq oraliq natijani ko‘rasiz, «Asl holiga» — bekor qiladi.{!user.is_admin && ` Siz faqat «${user.subject}» fan mocklarini boshqarasiz.`}</p>
         <button className="primary" onClick={() => setShowForm(!showForm)}><Plus size={15} /> {showForm ? 'Yopish' : 'Yangi mock'}</button>
       </div>
-      {showForm && fmt && <MockForm pairs={fmt.dtm.pairs} dtmSubjects={fmt.dtm.single_subjects || []} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
+      {showForm && fmt && <MockForm key={showForm.id || 'yangi'} mock={showForm.id ? showForm : null} pairs={fmt.dtm.pairs} dtmSubjects={fmt.dtm.single_subjects || []} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
       <div className="panel">
         {mocks?.length ? (
           <div className="tablewrap">
@@ -298,6 +304,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
                       {user.is_admin && <><button className="link" onClick={() => setRegs(m)}>Ro‘yxat</button>{' · '}</>}
                       <button className="link" onClick={() => setRank(m.id)}>Reyting</button>{' · '}
                       {m.can_manage && <><RaschButtons mock={m} notify={notify} reload={reload} />{' '}
+                        <button className="iconbtn" title="Tahrirlash" onClick={() => { setShowForm(m); window.scrollTo(0, 0); }}><Pencil size={15} /></button>
                         <button className="iconbtn" title="O‘chirish" onClick={() => remove(m)}><Trash2 size={15} /></button></>}
                     </td>
                   </tr>
