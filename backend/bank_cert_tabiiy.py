@@ -68,7 +68,7 @@ KIMYO = [
      ["75 %", "50 %", "25 %", "65 %"], 0.9),
     ("Atom tuzilishi", "Fe²⁺ ionida nechta elektron bor?", ["24", "26", "28", "56"], 0.4),
     ("Davriy qonun", "Uchinchi davr elementlari orasida eng elektromanfiy element qaysi?", ["xlor", "natriy", "oltingugurt", "fosfor"], 0.2),
-    ("Anorganik birikmalar", "Kislotali oksidni toping.", ["SO₃", "CaO", "Na₂O", "ZnO"], -0.2),
+    ("Anorganik birikmalar", "Amfoter oksidni toping.", ["ZnO", "CaO", "SO₃", "Na₂O"], -0.2),
     ("Gaz aralashmalari", "2 mol vodorod va 1 mol kisloroddan iborat aralashmaning o‘rtacha molyar massasini toping.",
      ["12 g/mol", "17 g/mol", "18 g/mol", "34 g/mol"], 0.9),
 ]

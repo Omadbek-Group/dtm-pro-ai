@@ -41,6 +41,7 @@ import threading
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
+import bank_tuzatish
 import guruh
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -532,6 +533,32 @@ def migrate_spets_bank(c) -> None:
         c.execute("INSERT INTO meta(key,value) VALUES(?,'1')", (key,))
 
 
+def migrate_bank_fixes(c) -> None:
+    """Bir martalik: tekshiruvda topilgan noaniq va takror platforma savollari tuzatiladi (bank_tuzatish.py).
+    Admin o‘chirgan savol qaytarilmaydi, o‘qituvchilarning o‘z savollariga tegilmaydi."""
+    if c.execute("SELECT 1 FROM meta WHERE key='bank_fix_v1'").fetchone():
+        return
+    own = f"subject=? AND prompt=? AND center_id IS NULL AND source IN ({','.join('?' * len(bank_dtm.PLATFORM_SOURCES))})"
+    for subject, old, new, opts in bank_tuzatish.TAHRIR:
+        for r in c.execute(f"SELECT id, options FROM questions WHERE {own}", (subject, old, *bank_dtm.PLATFORM_SOURCES)).fetchall():
+            fixed = [opts.get(o, o) for o in json.loads(r["options"])]
+            c.execute("UPDATE questions SET prompt=?, options=? WHERE id=?",
+                      (new or old, json.dumps(fixed, ensure_ascii=False), r["id"]))
+    bank = {(s, p): (t, o, a, d) for b in (None, bank_dtm.CERT_BY_SUBJECT, bank_dtm.SPETS_BY_SUBJECT, bank_dtm.YANGI_BY_SUBJECT)
+            for s, t, p, o, a, d in bank_dtm.rows(b)}
+    for subject, old, new in bank_tuzatish.ALMASH:
+        r = c.execute(f"SELECT id, source, pool FROM questions WHERE {own}", (subject, old, *bank_dtm.PLATFORM_SOURCES)).fetchone()
+        if not r or r["pool"] == "archive":
+            continue
+        c.execute("UPDATE questions SET pool='archive' WHERE id=?", (r["id"],))
+        if not c.execute("SELECT 1 FROM questions WHERE subject=? AND prompt=?", (subject, new)).fetchone():
+            t, o, a, d = bank[(subject, new)]
+            c.execute("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) "
+                      "VALUES(?,?,'',?,?,?,?,?,?)",
+                      (subject, t, new, json.dumps(o, ensure_ascii=False), a, d, r["source"], r["pool"]))
+    c.execute("INSERT INTO meta(key,value) VALUES('bank_fix_v1', ?)", (ts(now()),))
+
+
 def migrate_multilevel(c) -> None:
     """Bir marta: «CEFR mock» / «Multilevel mock» nomlari shunchaki «Multilevel»ga almashtiriladi."""
     if c.execute("SELECT 1 FROM meta WHERE key='multilevel_v3'").fetchone():
@@ -641,6 +668,7 @@ def init_db() -> None:
         migrate_bank(c)
         migrate_cert_bank(c)
         migrate_spets_bank(c)
+        migrate_bank_fixes(c)
         migrate_security(c)
         apply_account_policy(c)
         c.execute("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (ts(now()),))

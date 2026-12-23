@@ -195,7 +195,7 @@ ONA_TILI += [
     ("Morfemika", "Qaysi so‘z tarkibida ikkita so‘z yasovchi qo‘shimcha bor?", ["paxtakorlik", "kitoblar", "maktabimiz", "uyda"], 0.6),
     ("Leksikologiya", "Sinonimlar berilgan qatorni toping.",
      ["jasur – botir – qo‘rqmas", "issiq – sovuq – iliq", "katta – kichik – o‘rta", "oq – qora – kulrang"], -0.6),
-    ("Leksikologiya", "Qaysi so‘z boshqa tildan o‘zlashgan?", ["kompyuter", "non", "suv", "tog‘"], -0.8),
+    ("Leksikologiya", "Qaysi so‘z boshqa tildan o‘zlashgan?", ["kompyuter", "yer", "suv", "tog‘"], -0.8),
     ("Leksikologiya", "«Oltin» so‘zi qaysi gapda ko‘chma ma’noda qo‘llangan?",
      ["Oltin qo‘llar hamma joyda qadrlanadi.", "Oltin uzuk sotib oldi.", "Oltin qimmatbaho metall.", "Konda oltin topildi."], 0.1),
     ("Sintaksis", "Egasi olmosh bilan ifodalangan gapni toping.",
@@ -237,7 +237,7 @@ MATEMATIKA += [
 TARIX += [
     ("Ilk o‘rta asrlar", "Ismoil Somoniy maqbarasi qaysi shaharda joylashgan?", ["Buxoro", "Samarqand", "Termiz", "Urganch"], -0.6),
     ("Ilk o‘rta asrlar", "Qoraxoniylar davrida yaratilgan «Qutadg‘u bilig» asarining muallifi kim?",
-     ["Yusuf Xos Hojib", "Mahmud Koshg‘ariy", "Ahmad Yugnakiy", "Abu Nasr Forobiy"], 0.4),
+     ["Yusuf Xos Hojib", "Mahmud Koshg‘ariy", "Ahmad Yugnakiy", "Abu Nasr Farobiy"], 0.4),
     ("Ilk o‘rta asrlar", "«Devonu lug‘otit turk» asarining muallifi kim?",
      ["Mahmud Koshg‘ariy", "Yusuf Xos Hojib", "Alisher Navoiy", "Abu Rayhon Beruniy"], 0.1),
     ("Mo‘g‘ullar bosqini", "Chingizxon yuborgan savdo karvoni qaysi shaharda talon-taroj qilinib, savdogarlar o‘ldirilgan?",
