@@ -420,7 +420,7 @@ export default function Landing({ onAuth }) {
             <button className="xbtn line" onClick={start}>Yozilish <ArrowUpRight size={18} /></button>
           </article>
         ))}
-        {data && !data.mocks.length && <p>Hozircha rejalashtirilgan mock yo‘q.</p>}
+        {data && !data.mocks.length && <p>Hozircha hamma uchun ochiq mock yo‘q. O‘quv markazingiz mocklari ro‘yxatdan o‘tganingizdan keyin ko‘rinadi.</p>}
       </section>
 
       <section id="pricing" className="xband">

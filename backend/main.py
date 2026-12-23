@@ -96,17 +96,17 @@ def check_pw(pw: str, stored: str) -> bool:
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users(
-    id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL,
     name TEXT NOT NULL, role TEXT NOT NULL, phone TEXT DEFAULT '', group_name TEXT DEFAULT '',
     created_at TEXT);
 CREATE TABLE IF NOT EXISTS tokens(
     token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TEXT);
 CREATE TABLE IF NOT EXISTS questions(
-    id INTEGER PRIMARY KEY, subject TEXT NOT NULL, topic TEXT DEFAULT '', level TEXT DEFAULT '',
+    id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, topic TEXT DEFAULT '', level TEXT DEFAULT '',
     prompt TEXT NOT NULL, options TEXT NOT NULL, answer TEXT NOT NULL, difficulty REAL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS mocks(
-    id INTEGER PRIMARY KEY, title TEXT NOT NULL, kind TEXT NOT NULL, pair TEXT, subject TEXT,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, kind TEXT NOT NULL, pair TEXT, subject TEXT,
     starts_at TEXT NOT NULL, ends_at TEXT NOT NULL, results_at TEXT NOT NULL,
     price INTEGER DEFAULT 0, location TEXT DEFAULT 'Onlayn', created_at TEXT);
 CREATE TABLE IF NOT EXISTS registrations(
@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS registrations(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, paid INTEGER DEFAULT 0,
     created_at TEXT, UNIQUE(mock_id, user_id));
 CREATE TABLE IF NOT EXISTS attempts(
-    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind TEXT NOT NULL, pair TEXT, subject TEXT, mock_id INTEGER, title TEXT,
     blocks TEXT NOT NULL, answers TEXT DEFAULT '{}', status TEXT DEFAULT 'in_progress',
     started_at TEXT, deadline TEXT, submitted_at TEXT,
@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS attempts(
     correct INTEGER, total INTEGER, breakdown TEXT, detail TEXT,
     writing_prompt TEXT, writing_id INTEGER);
 CREATE TABLE IF NOT EXISTS writings(
-    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     kind TEXT DEFAULT 'free', attempt_id INTEGER, subject TEXT, title TEXT, body TEXT,
     status TEXT DEFAULT 'pending', score REAL, feedback TEXT, created_at TEXT, checked_at TEXT);
 CREATE TABLE IF NOT EXISTS speakings(
@@ -138,18 +138,18 @@ CREATE TABLE IF NOT EXISTS lesson_asks(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL,
     PRIMARY KEY(user_id, day));
 CREATE TABLE IF NOT EXISTS passages(
-    id INTEGER PRIMARY KEY, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE TABLE IF NOT EXISTS topups(
-    id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, receipt TEXT DEFAULT '',
+    id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, receipt TEXT DEFAULT '',
     note TEXT DEFAULT '', status TEXT DEFAULT 'pending', reason TEXT DEFAULT '', created_at TEXT,
     decided_at TEXT, decided_by INTEGER);
 CREATE TABLE IF NOT EXISTS wallet_tx(
     id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, amount INTEGER NOT NULL, balance_after INTEGER,
     kind TEXT NOT NULL, note TEXT DEFAULT '', ref INTEGER, by_user INTEGER, created_at TEXT);
 CREATE TABLE IF NOT EXISTS centers(
-    id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL, city TEXT DEFAULT '', created_at TEXT);
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, city TEXT DEFAULT '', created_at TEXT);
 CREATE TABLE IF NOT EXISTS question_stats(
     qid INTEGER PRIMARY KEY, n INTEGER DEFAULT 0, ok INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS login_log(
@@ -356,6 +356,7 @@ MIGRATIONS = [
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
     ("passages", "center_id", "INTEGER"),
+    ("passages", "archived", "INTEGER DEFAULT 0"),    # imtihonda ishlatilgan, o‘chirilgan matn: faqat eski natijalar uchun
     ("users", "issued_password", "TEXT DEFAULT ''"),  # admin bergan parol (xodim o‘zi o‘zgartirguncha adminga ko‘rinadi)
     ("writings", "checked_by", "INTEGER"),            # baholagan o‘qituvchi
     ("writings", "graded_from", "TEXT DEFAULT ''"),   # 'teacher' — o‘z bahosi, 'auto' — taxminni tasdiqlagan
@@ -388,6 +389,67 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+
+
+# O‘chirilgan yozuv raqami (id) yangisiga berilmasligi kerak: jadval → shu raqam saqlangan boshqa joylar
+AUTO_IDS = {
+    "users": ["SELECT MAX(user_id) FROM wallet_tx", "SELECT MAX(user_id) FROM login_log", "SELECT MAX(user_id) FROM audit_log",
+              "SELECT MAX(teacher_id) FROM users", "SELECT MAX(checked_by) FROM writings"],
+    "questions": ["SELECT MAX(qid) FROM question_stats",
+                  "SELECT MAX(q.value) FROM attempts a, json_each(a.blocks) b, json_each(b.value,'$.question_ids') q"],
+    "mocks": ["SELECT MAX(mock_id) FROM attempts", "SELECT MAX(ref) FROM wallet_tx WHERE kind IN ('mock','refund')"],
+    "attempts": ["SELECT MAX(attempt_id) FROM attempt_events", "SELECT MAX(attempt_id) FROM writings",
+                 "SELECT MAX(ref) FROM wallet_tx WHERE kind IN ('exam','free')"],
+    "writings": ["SELECT MAX(writing_id) FROM attempts"],
+    "passages": ["SELECT MAX(passage_id) FROM questions"],
+    "topups": ["SELECT MAX(ref) FROM wallet_tx WHERE kind='topup'"],
+    "centers": ["SELECT MAX(center_id) FROM questions", "SELECT MAX(center_id) FROM passages",
+                "SELECT MAX(center_id) FROM audit_log"],
+}
+
+
+def migrate_autoincrement() -> None:
+    """Eski bazadagi jadvallarni AUTOINCREMENT bilan qayta quradi (sqlite.org/lang_altertable.html dagi tartib).
+    Hammasi bitta tranzaksiyada: biror yozuv kam chiqsa, baza eski holida qoladi."""
+    c = sqlite3.connect(DB, timeout=30, isolation_level=None)
+    try:
+        c.execute("PRAGMA foreign_keys=OFF")      # aks holda DROP TABLE bog‘liq yozuvlarni ham o‘chiradi
+        c.execute("BEGIN IMMEDIATE")
+        sqls = {t: c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (t,)).fetchone()[0] for t in AUTO_IDS}
+        old = [t for t in AUTO_IDS if "AUTOINCREMENT" not in sqls[t].upper()]
+        broken = len(c.execute("PRAGMA foreign_key_check").fetchall())
+        for t in old:
+            n = c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+            extra = [r[0] for r in c.execute("SELECT sql FROM sqlite_master WHERE tbl_name=? AND type IN ('index','trigger') "
+                                             "AND sql IS NOT NULL", (t,))]
+            new_sql, k = re.subn(r"\bid INTEGER PRIMARY KEY\b", "id INTEGER PRIMARY KEY AUTOINCREMENT", sqls[t], count=1)
+            new_sql, k2 = re.subn(rf'^CREATE TABLE\s+"?{t}"?', f"CREATE TABLE {t}_new", new_sql, count=1)
+            if not (k and k2):
+                raise RuntimeError(f"{t}: jadval tuzilishi kutilganidek emas")
+            c.execute(new_sql)
+            c.execute(f"INSERT INTO {t}_new SELECT * FROM {t}")
+            if c.execute(f"SELECT COUNT(*) FROM {t}_new").fetchone()[0] != n:
+                raise RuntimeError(f"{t}: yozuvlar soni mos kelmadi")
+            c.execute(f"DROP TABLE {t}")
+            c.execute(f"ALTER TABLE {t}_new RENAME TO {t}")
+            for s in extra:
+                c.execute(s)
+        for t in old:
+            top = max(c.execute(q).fetchone()[0] or 0 for q in [f"SELECT MAX(id) FROM {t}", *AUTO_IDS[t]])
+            c.execute("DELETE FROM sqlite_sequence WHERE name=?", (t,))
+            c.execute("INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)", (t, top))
+        if "attempts" in old:      # o‘chirilgan urinishdan qolgan, endi begona urinishga yopishib turgan hodisalar
+            c.execute("DELETE FROM attempt_events WHERE NOT EXISTS(SELECT 1 FROM attempts a WHERE a.id=attempt_id "
+                      "AND a.started_at<=attempt_events.created_at)")
+        if len(c.execute("PRAGMA foreign_key_check").fetchall()) > broken:
+            raise RuntimeError("jadvallar orasidagi bog‘lanish buzildi")
+        c.execute("COMMIT")
+    except Exception:
+        if c.in_transaction:
+            c.execute("ROLLBACK")
+        raise
+    finally:
+        c.close()
 
 
 def migrate_prices(c) -> None:
@@ -532,6 +594,17 @@ def wallet_move(c, user_id: int, amount: int, kind: str, note: str, ref=None, by
     return bal
 
 
+def refund_mock(c, reg, title: str, by: int) -> int:
+    """Mock uchun hamyondan yechilgan pulni qaytaradi. Faqat shu ro‘yxatga tegishli, hali qaytarilmagan summa
+    (naqd to‘langan bo‘lsa — 0)."""
+    due = -(c.execute("SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE user_id=? AND ref=? AND kind IN ('mock','refund') AND created_at>=?",
+                      (reg["user_id"], reg["mock_id"], reg["created_at"] or "")).fetchone()[0])
+    if due <= 0:
+        return 0
+    wallet_move(c, reg["user_id"], due, "refund", f"Qaytarildi: {title}", ref=reg["mock_id"], by=by)
+    return due
+
+
 def fmt_som(n) -> str:
     return f"{int(n or 0):,}".replace(",", " ") + " so‘m"
 
@@ -558,6 +631,7 @@ def init_db() -> None:
         apply_account_policy(c)
         c.execute("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (ts(now()),))
         c.execute("DELETE FROM login_log WHERE created_at < ?", (ts(now() - timedelta(days=90)),))
+    migrate_autoincrement()
 
 
 # ───────────────────────────── Zaxira nusxa (backup) ─────────────────────────────
@@ -1052,8 +1126,9 @@ def mock_subjects(m: dict) -> list:
 @app.get("/api/public/overview")
 def overview():
     with db() as c:
-        mocks = [mock_public(m) for m in c.execute(
-            "SELECT * FROM mocks WHERE results_at >= ? ORDER BY starts_at", (ts(now() - timedelta(days=7)),))]
+        # markaz mocklari faqat o‘sha markaz o‘quvchisiga (/api/mocks) ko‘rinadi
+        mocks = [{**mock_public(m), "source": ""} for m in c.execute(
+            "SELECT * FROM mocks WHERE center_id IS NULL AND results_at >= ? ORDER BY starts_at", (ts(now() - timedelta(days=7)),))]
         stats = {
             "questions": c.execute("SELECT COUNT(*) FROM questions WHERE IFNULL(pool,'')<>'archive'").fetchone()[0],
             "students": c.execute("SELECT COUNT(*) FROM users WHERE role='student'").fetchone()[0],
@@ -1078,7 +1153,7 @@ def optional_user(authorization: Optional[str] = Header(default=None)) -> Option
 def get_formats(u: Optional[dict] = Depends(optional_user)):
     """O‘quvchi — umumiy baza + o‘z markazi; markaz xodimi — o‘z markazi; dasturchi va mehmon — umumiy baza."""
     cid = (u.get("center_id") if u["role"] == "student" else center_of(u)) if u else None
-    with db() as c, exams.center_scope(cid):
+    with db() as c, exams.center_scope(cid, ts(now()) if u and u["role"] == "student" else None):
         return exams.formats(c)
 
 
@@ -1314,7 +1389,7 @@ def results_visible(c, a, viewer: dict) -> tuple[bool, Optional[str]]:
     return parse_ts(m["results_at"]) <= now(), m["results_at"]
 
 
-def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dict] = None) -> list[dict]:
+def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dict] = None, kind: str = "") -> list[dict]:
     perm = perm or {}
     ids = [q for b in blocks for q in b["question_ids"]]
     rows = {}
@@ -1339,7 +1414,7 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
             if with_answers:
                 q["answer"] = (r["answer"].replace("|", " / ") if q["qtype"] == "text"
                                else exams.to_display(r["answer"], order))
-                q["origin"] = spets.origin(r)
+                q["origin"] = spets.origin(r, exams.profile_of(kind, b))
             qs.append(q)
         out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs,
                     "section": b.get("section")})
@@ -1413,7 +1488,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         refresh_rasch(c)
         a = c.execute("SELECT * FROM attempts WHERE id=?", (a["id"],)).fetchone()
     detail = json.loads(a["detail"] or "{}")
-    blocks = load_questions(c, json.loads(a["blocks"]), with_answers=True, perm=perm)
+    blocks = load_questions(c, json.loads(a["blocks"]), with_answers=True, perm=perm, kind=a["kind"])
     for b in blocks:
         for q in b["questions"]:
             d = detail.get(str(q["id"]), {})
@@ -1469,6 +1544,8 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
     with db() as c:
         ensure_subscribed(c, u)
         finalize_expired(c)
+        c.commit()
+        c.execute("BEGIN IMMEDIATE")      # savol tanlash va yozish orasida savol o‘chirilmasin, ikkinchi «Boshlash» navbat kutsin
         kind, pair, subject, mock_id, title, source, part = x.kind, x.pair, x.subject, None, None, None, x.part
         if x.mock_id:
             m = get_mock_for(c, x.mock_id, u)
@@ -1514,7 +1591,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
                 return attempt_payload(c, open_a, u)
         try:
             # o‘quvchiga faqat umumiy baza va o‘z markazi savollari tushadi (mockda — mockni yaratgan markaz)
-            with exams.center_scope(m["center_id"] if mock_id else u.get("center_id")):
+            with exams.center_scope(m["center_id"] if mock_id else u.get("center_id"), ts(now()), mock_id):
                 blocks = exams.build_blocks(c, kind, pair, subject, source, part)
         except ValueError as e:
             raise HTTPException(400, str(e))
@@ -1908,13 +1985,23 @@ def update_mock(mock_id: int, x: MockIn, u: dict = Depends(teacher_only)):
 @app.delete("/api/teacher/mocks/{mock_id}")
 def delete_mock(mock_id: int, u: dict = Depends(teacher_only)):
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")      # hisoblash va o‘chirish orasida yangi to‘lov kirib qolmasin
         m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
         if m and not can_manage_mock(u, m["kind"], m["subject"], m["center_id"]):
             raise HTTPException(403, "Bu mockni faqat bosh administrator o‘chira oladi")
         if c.execute("SELECT 1 FROM attempts WHERE mock_id=?", (mock_id,)).fetchone():
             raise HTTPException(409, "Bu mockda topshirilgan ishlar bor — o‘chirib bo‘lmaydi")
+        paid = c.execute("SELECT * FROM registrations WHERE mock_id=? AND paid=1", (mock_id,)).fetchall() if m and m["price"] else []
+        back = [s for s in (refund_mock(c, r, m["title"], u["id"]) for r in paid) if s]
         c.execute("DELETE FROM mocks WHERE id=?", (mock_id,))
-    return {"ok": True}
+        if m:
+            audit(c, u, "mock.delete", mock_id, f"{m['title']}; hamyonga qaytarildi: {len(back)} kishi, {sum(back)} so‘m")
+    msg = "Mock o‘chirildi"
+    if back:
+        msg += f". {len(back)} o‘quvchining hamyoniga {fmt_som(sum(back))} qaytarildi"
+    if len(paid) > len(back):
+        msg += f". {len(paid) - len(back)} o‘quvchi hamyonsiz to‘lagan, ularning pulini o‘zingiz qaytaring"
+    return {"ok": True, "message": msg, "refunded": sum(back)}
 
 
 @app.post("/api/teacher/mocks/{mock_id}/rasch")
@@ -1922,8 +2009,11 @@ def mock_rasch(mock_id: int, u: dict = Depends(teacher_only)):
     """Rasch’ni hoziroq (mock tugashini kutmasdan) hisoblash — oraliq natija."""
     with db() as c:
         finalize_expired(c)
-        if not c.execute("SELECT 1 FROM mocks WHERE id=?", (mock_id,)).fetchone():
+        m = c.execute("SELECT * FROM mocks WHERE id=?", (mock_id,)).fetchone()
+        if not m:
             raise HTTPException(404, "Mock topilmadi")
+        if not can_manage_mock(u, m["kind"], m["subject"], m["center_id"]):
+            raise HTTPException(403, "Bu mockni faqat bosh administrator boshqaradi")
         res = compute_mock_rasch(c, mock_id)
     if not res["participants"]:
         return {**res, "message": "Hali topshirilgan ish yo‘q"}
@@ -2000,11 +2090,21 @@ class PaidIn(BaseModel):
 @app.post("/api/teacher/registrations/{reg_id}/paid")
 def set_paid(reg_id: int, x: PaidIn, u: dict = Depends(admin_only)):
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         sc, sa = student_center_sql(u, "user_id")
-        cur = c.execute("UPDATE registrations SET paid=? WHERE id=?" + sc, [int(x.paid), reg_id] + sa)
-        if not cur.rowcount:
+        reg = c.execute("SELECT * FROM registrations WHERE id=?" + sc, [reg_id] + sa).fetchone()
+        if not reg:
             raise HTTPException(404, "Ro‘yxat topilmadi")
-    return {"ok": True, "paid": x.paid}
+        back = 0
+        if not x.paid and reg["paid"]:
+            m = c.execute("SELECT title FROM mocks WHERE id=?", (reg["mock_id"],)).fetchone()
+            back = refund_mock(c, reg, m["title"], u["id"])
+            if back and c.execute("SELECT 1 FROM attempts WHERE mock_id=? AND user_id=?", (reg["mock_id"], reg["user_id"])).fetchone():
+                raise HTTPException(409, "O‘quvchi bu mockni boshlagan, hamyondan to‘langan pulni bekor qilib bo‘lmaydi")
+        c.execute("UPDATE registrations SET paid=? WHERE id=?", (int(x.paid), reg_id))
+        audit(c, u, "mock.paid", reg_id, f"paid={int(x.paid)}; hamyonga qaytarildi: {back} so‘m")
+    return {"ok": True, "paid": x.paid, "message": f"To‘lov bekor qilindi, {fmt_som(back)} o‘quvchi hamyoniga qaytarildi" if back
+            else "To‘lov tasdiqlandi" if x.paid else "To‘lov belgisi olib tashlandi"}
 
 
 # ───────────────────────────── Teacher: results & stats ─────────────────────────────
@@ -2463,16 +2563,30 @@ def set_question_pool(qid: int, x: PoolIn, u: dict = Depends(teacher_only)):
     return {"ok": True, "pool": x.pool, "message": f"Savol: {bank_dtm.POOL_LABEL[x.pool]}"}
 
 
+def remove_questions(c, ids: list[int]) -> tuple[int, int]:
+    """(o‘chirildi, arxivga olindi). Biror imtihonda tushgan savol o‘chirilmaydi: usiz to‘g‘ri javob 0 ball bo‘lib qoladi
+    va eski natijalarda savol ko‘rinmaydi. Arxivdagi savol yangi imtihonga tushmaydi."""
+    used = {r[0] for r in c.execute("SELECT DISTINCT q.value FROM attempts a, json_each(a.blocks) b, "
+                                    "json_each(b.value,'$.question_ids') q")} & set(ids)
+    c.executemany("UPDATE questions SET pool='archive' WHERE id=?", [(i,) for i in used])
+    gone = [(i,) for i in ids if i not in used]
+    c.executemany("DELETE FROM questions WHERE id=?", gone)
+    c.executemany("DELETE FROM question_stats WHERE qid=?", gone)
+    return len(gone), len(used)
+
+
 @app.delete("/api/teacher/questions/{qid}")
 def delete_question(qid: int, u: dict = Depends(teacher_only)):
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         q = c.execute("SELECT subject, center_id FROM questions WHERE id=?", (qid,)).fetchone()
         if q and not u["is_admin"] and q["subject"] != u["subject"]:
             raise HTTPException(403, "Bu savol boshqa fanga tegishli")
         if q and not owns(u, q["center_id"]):
             raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning savolini o‘chirib bo‘lmaydi")
-        c.execute("DELETE FROM questions WHERE id=?", (qid,))
-    return {"ok": True}
+        kept = remove_questions(c, [qid])[1]
+    return {"ok": True, "archived": bool(kept),
+            "message": "Savol imtihonda ishlatilgan, natijalar buzilmasligi uchun arxivga olindi" if kept else "Savol o‘chirildi"}
 
 
 MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp|mp3|m4a|ogg|wav)$")
@@ -2611,9 +2725,9 @@ def english_teacher(u: dict) -> None:
 @app.get("/api/teacher/passages")
 def list_passages(u: dict = Depends(teacher_only)):
     english_teacher(u)
-    with db() as c:
+    with db() as c, exams.center_scope(center_of(u) or "all"):
         out = []
-        for p in c.execute("SELECT * FROM passages ORDER BY section, id"):
+        for p in c.execute(f"SELECT * FROM passages WHERE IFNULL(archived,0)=0 AND {exams.center_sql()} ORDER BY section, id"):
             qs = c.execute("SELECT id, qtype, prompt, options, answer FROM questions WHERE passage_id=? ORDER BY id",
                            (p["id"],)).fetchall()
             out.append({**dict(p), "questions": [{**dict(q), "options": json.loads(q["options"])} for q in qs]})
@@ -2656,12 +2770,13 @@ def create_passage(x: PassageIn, u: dict = Depends(teacher_only)):
 def delete_passage(pid: int, u: dict = Depends(teacher_only)):
     english_teacher(u)
     with db() as c:
+        c.execute("BEGIN IMMEDIATE")
         p_ = c.execute("SELECT center_id FROM passages WHERE id=?", (pid,)).fetchone()
         if p_ and not owns(u, p_["center_id"]):
             raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning matnini o‘chirib bo‘lmaydi")
-        c.execute("DELETE FROM questions WHERE passage_id=?", (pid,))
-        c.execute("DELETE FROM passages WHERE id=?", (pid,))
-    return {"ok": True}
+        kept = remove_questions(c, [r[0] for r in c.execute("SELECT id FROM questions WHERE passage_id=?", (pid,))])[1]
+        c.execute("UPDATE passages SET archived=1 WHERE id=?" if kept else "DELETE FROM passages WHERE id=?", (pid,))
+    return {"ok": True, "message": "Matn o‘chirildi. Topshirilgan imtihonlarda u saqlanib qoladi" if kept else "Matn o‘chirildi"}
 
 
 class ImportIn(BaseModel):
@@ -2726,13 +2841,15 @@ def delete_source(x: SourceDel, u: dict = Depends(teacher_only)):
         raise HTTPException(403, "Platformaning savollar to‘plamini butunlay o‘chirib bo‘lmaydi. "
                                  "Keraksiz savolni alohida o‘chiring yoki «Arxiv»ga o‘tkazing")
     with db() as c:
-        sql, args = "DELETE FROM questions WHERE source=?", [x.source]
+        c.execute("BEGIN IMMEDIATE")
+        sql, args = "SELECT id FROM questions WHERE source=?", [x.source]
         if not u["is_admin"]:
             sql, args = sql + " AND subject=?", args + [u["subject"]]
         if not u["is_dev"]:
             sql, args = sql + " AND center_id=?", args + [u.get("center_id")]
-        n = c.execute(sql, args).rowcount
-    return {"deleted": n}
+        n, kept = remove_questions(c, [r[0] for r in c.execute(sql, args)])
+    return {"deleted": n, "archived": kept, "message": f"{n} ta savol o‘chirildi" + (
+        f", imtihonda ishlatilgan {kept} tasi arxivga olindi" if kept else "")}
 
 
 # ───────────────────────────── Plans ─────────────────────────────
@@ -3175,7 +3292,7 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
     """Istalgan mavzuga dars. Birinchi so‘raganda AI tayyorlaydi, keyin hammaga tayyor turadi."""
     topic = " ".join(x.topic.split())
     key = lessons.topic_key(topic)
-    with db() as c, exams.center_scope(u.get("center_id")):
+    with db() as c, exams.center_scope(u.get("center_id"), ts(now())):
         speaking_ready(c, u)
         if x.subject not in all_subjects(c) or not key:
             raise HTTPException(422, "Fan yoki mavzu noto‘g‘ri")
@@ -3185,9 +3302,9 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
         use_daily(c, u["id"], "topic:", lessons.DAILY_TOPICS,
                   f"Bugungi {lessons.DAILY_TOPICS} ta yangi mavzu tugadi. Tayyor darslarni o‘qing yoki ertaga davom eting")
         samples = []
-        # faqat umumiy bazadagi savollar: markazning o‘z savollari boshqalarga ketmasin
+        # faqat umumiy bazadagi savollar: markazning o‘z savollari va bo‘lajak mock to‘plamlari boshqalarga ketmasin
         for r in c.execute("SELECT prompt, options, answer FROM questions WHERE subject=? AND topic=? AND passage_id IS NULL "
-                           "AND center_id IS NULL AND IFNULL(qtype,'mcq')='mcq' LIMIT 8", (x.subject, topic)):
+                           f"AND {exams.open_sql()} AND center_id IS NULL AND IFNULL(qtype,'mcq')='mcq' LIMIT 8", (x.subject, topic)):
             opts = json.loads(r["options"])
             i = ord(r["answer"][:1] or "?") - 65
             if 0 <= i < len(opts):
@@ -3844,6 +3961,7 @@ def delete_student(sid: int, u: dict = Depends(admin_only)):
         st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (sid,)).fetchone()
         if not st or not (u["is_dev"] or st["center_id"] == u["center_id"]):
             raise HTTPException(404, "O‘quvchi topilmadi")
+        c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
         for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
             c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
         c.execute("DELETE FROM users WHERE id=?", (sid,))
@@ -3961,7 +4079,7 @@ def list_topups(status: str = "pending", u: dict = Depends(admin_only)):
                 f"SELECT IFNULL(SUM(amount),0) FROM topups WHERE status='approved' AND decided_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
             "month_spent": -c.execute(
-                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE amount<0 AND created_at LIKE ?{msql}",
+                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE (amount<0 OR kind='refund') AND created_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
         }
     return {"rows": [topup_out(r) for r in rows], "summary": summary}

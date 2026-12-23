@@ -172,12 +172,12 @@ def pick(rows: list[tuple[int, str]], n: int, profile: str | None, subject: str)
     return picked
 
 
-def origin(q) -> str:
-    """Savol manbasi, o‘quvchi va o‘qituvchi ko‘radigan bir qator matn."""
+def origin(q, profile: str | None = None) -> str:
+    """Savol manbasi, o‘quvchi va o‘qituvchi ko‘radigan bir qator matn. profile — savol tushgan imtihon dasturi."""
     if q["center_id"]:
         return "O‘quv markazi savoli"
     order = ("dtm", "majburiy", "cert") if q["pool"] == "dtm" else ("cert", "dtm", "majburiy")
-    for p in order:
+    for p in (profile, *order):
         name = section(p, q["subject"], q["topic"] or "")
         if name:
             return f"DTM PRO savoli. Dastur: {SOURCES['bmba' if p == 'cert' else 'dtm']['short']}, «{name}» bo‘limi"

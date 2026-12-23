@@ -222,7 +222,8 @@ function MockForm({ onSaved, notify, pairs, dtmSubjects, subjects, sources, user
 function Registrations({ mock, onClose, notify }) {
   const [rows, reload] = useLoad(() => call(`/teacher/mocks/${mock.id}/registrations`));
   const toggle = async (r) => {
-    try { await post(`/teacher/registrations/${r.id}/paid`, { paid: !r.paid }); reload(); } catch (e) { notify(e.message, true); }
+    if (r.paid && !window.confirm(`${r.name}: to‘lov bekor qilinsinmi? Hamyondan to‘langan bo‘lsa, pul hamyonga qaytadi.`)) return;
+    try { const x = await post(`/teacher/registrations/${r.id}/paid`, { paid: !r.paid }); notify(x.message); reload(); } catch (e) { notify(e.message, true); }
   };
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
@@ -263,7 +264,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
   const [rank, setRank] = useState(null);
   const remove = async (m) => {
     if (!window.confirm(`“${m.title}” o‘chirilsinmi?`)) return;
-    try { await del(`/teacher/mocks/${m.id}`); notify('Mock o‘chirildi.'); reload(); } catch (e) { notify(e.message, true); }
+    try { const r = await del(`/teacher/mocks/${m.id}`); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
   return (
     <>
@@ -398,7 +399,7 @@ export function QuestionBank({ notify, user }) {
     : [user.subject];
   const removeSource = async (src) => {
     if (!window.confirm(`«${src}» to‘plamidagi barcha savollar o‘chirilsinmi?`)) return;
-    try { const r = await post('/teacher/questions/delete_source', { source: src }); notify(`${r.deleted} ta savol o‘chirildi.`); reload(); } catch (e) { notify(e.message, true); }
+    try { const r = await post('/teacher/questions/delete_source', { source: src }); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
 
   const save = async (e) => {
@@ -407,7 +408,7 @@ export function QuestionBank({ notify, user }) {
   };
   const remove = async (id) => {
     if (!window.confirm('Savol o‘chirilsinmi?')) return;
-    await del('/teacher/questions/' + id); reload();
+    try { const r = await del('/teacher/questions/' + id); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
 
   return (

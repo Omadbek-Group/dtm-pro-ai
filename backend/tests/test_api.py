@@ -93,7 +93,7 @@ def test_roles(client, S, T):
 # ─── public ───
 def test_public_overview(client):
     d = client.get("/api/public/overview").json()
-    assert len(d["plans"]) == 4 and d["mocks"]
+    assert len(d["plans"]) == 4 and d["mocks"] == []      # namuna mocklar markazniki, mehmonga ko‘rinmaydi
     pairs = {p["value"]: p["available"] for p in d["formats"]["dtm"]["pairs"]}
     assert pairs["Kimyo|Biologiya"] is True and pairs["Matematika|Fizika"] is True  # DTM bankida Fizika ham bor
 

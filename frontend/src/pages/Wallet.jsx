@@ -13,6 +13,7 @@ const TX = {
   admin: ['Administrator', 'indigo', ArrowDownLeft],
   exam: ['Imtihon', 'gray', ArrowUpRight],
   mock: ['Mock to‘lovi', 'gray', ArrowUpRight],
+  refund: ['Pul qaytarildi', 'green', ArrowDownLeft],
   free: ['Bepul sinov', 'teal', Gift],
 };
 const TSTATE = { pending: ['Tekshirilmoqda', 'amber', Clock], approved: ['Tasdiqlandi', 'green', Check], rejected: ['Rad etildi', 'red', XCircle] };

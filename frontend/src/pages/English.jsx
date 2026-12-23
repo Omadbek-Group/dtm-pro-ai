@@ -167,7 +167,7 @@ export function PassagesAdmin({ notify }) {
   };
   const remove = async (p) => {
     if (!window.confirm(`«${p.title}» matni va uning ${p.questions.length} ta savoli o‘chirilsinmi?`)) return;
-    await del('/teacher/passages/' + p.id); load();
+    try { const r = await del('/teacher/passages/' + p.id); notify(r.message); load(); } catch (e) { notify(e.message, true); }
   };
 
   return (

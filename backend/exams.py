@@ -103,15 +103,19 @@ def text_ok(chosen: str | None, answer: str) -> bool:
 # ─── O‘quv markazi chegarasi: har bir markaz o‘quvchisiga faqat umumiy baza + o‘z markazi savollari ───
 _ALL = "all"
 _CENTER: contextvars.ContextVar = contextvars.ContextVar("dtm_center", default=_ALL)
+_EXAM: contextvars.ContextVar = contextvars.ContextVar("dtm_exam", default=(None, None))    # (hozirgi vaqt, mock id)
 
 
 @contextlib.contextmanager
-def center_scope(center_id):
-    """center_id — markaz (umumiy + shu markaz savollari); None — faqat umumiy (platforma) bazasi."""
+def center_scope(center_id, at: str | None = None, mock_id: int | None = None):
+    """center_id — markaz (umumiy + shu markaz savollari); None — faqat umumiy (platforma) bazasi.
+    at berilsa — shu paytda tugamagan mocklar to‘plami yopiq (mock_id ning o‘z to‘plami bundan mustasno)."""
     tok = _CENTER.set(_ALL if center_id == _ALL else (int(center_id) if center_id else None))
+    tok2 = _EXAM.set((at, mock_id))
     try:
         yield
     finally:
+        _EXAM.reset(tok2)
         _CENTER.reset(tok)
 
 
@@ -121,6 +125,26 @@ def center_sql(alias: str = "") -> str:
     if cid == _ALL:
         return "1=1"
     return f"({p}center_id IS NULL OR {p}center_id={int(cid)})" if cid else f"{p}center_id IS NULL"
+
+
+def open_sql() -> str:
+    """Tugamagan mockning yuklangan to‘plami mashqda (javobi bilan) ko‘rinib qolmasin. Platforma to‘plamlari
+    umumiy baza, ular yopilmaydi."""
+    at, mock_id = _EXAM.get()
+    if not at:
+        return "1=1"
+    own = f"AND source<>IFNULL((SELECT source FROM mocks WHERE id={int(mock_id)}),'')" if mock_id else ""
+    return (f"IFNULL(source,'') NOT IN (SELECT source FROM mocks WHERE ends_at>='{at}' AND IFNULL(source,'')<>'' "
+            f"AND source NOT LIKE 'DTM PRO:%' AND {center_sql()} {own})")
+
+
+def profile_of(kind: str, block: dict) -> str | None:
+    """Blok savollari qaysi rasmiy dastur (spets.PROFILES) bo‘yicha tanlangan."""
+    if kind == "subject":
+        return "cert"
+    if kind == "dtm":
+        return "majburiy" if block["weight"] == MANDATORY[0][2] else "dtm"
+    return None
 
 
 DTM_PARTS = ("full", "majburiy", "fan")
@@ -144,7 +168,7 @@ def pool_sql(pool: str | None) -> str:
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
     return {r[0]: r[1] for r in c.execute(
-        f"SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL AND {pool_sql(pool)} AND {center_sql()} "
+        f"SELECT subject, COUNT(*) FROM questions WHERE passage_id IS NULL AND {pool_sql(pool)} AND {center_sql()} AND {open_sql()} "
         "GROUP BY subject")}
 
 
@@ -152,7 +176,7 @@ def passage_counts(c: sqlite3.Connection, subject: str = CEFR_SUBJECT) -> dict:
     """{'reading': savollar soni, 'listening': ...} — matnga bog‘langan savollar."""
     return {r[0]: r[1] for r in c.execute(
         "SELECT p.section, COUNT(q.id) FROM passages p JOIN questions q ON q.passage_id=p.id "
-        f"WHERE p.subject=? AND {center_sql('p')} GROUP BY p.section", (subject,))}
+        f"WHERE p.subject=? AND IFNULL(p.archived,0)=0 AND {center_sql('p')} GROUP BY p.section", (subject,))}
 
 
 def valid_pair(c: sqlite3.Connection, s1: str, s2: str) -> bool:
@@ -265,7 +289,7 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
     """Fan bo‘yicha savollar, rasmiy dastur (spets.PROFILES) bo‘limlari ulushida. source berilsa — avval shu yuklangan
     to‘plamdan, yetmasa bazadan to‘ldiradi."""
     rows = c.execute(f"SELECT id, IFNULL(source,''), IFNULL(topic,'') FROM questions WHERE subject=? AND passage_id IS NULL "
-                     f"AND {pool_sql(pool)} AND {center_sql()} ORDER BY id", (subject,)).fetchall()
+                     f"AND {pool_sql(pool)} AND {center_sql()} AND {open_sql()} ORDER BY id", (subject,)).fetchall()
     pool = [r[0] for r in rows if r[0] not in exclude and source and r[1] == source]
     rest = [(r[0], r[2]) for r in rows if r[0] not in exclude and r[0] not in set(pool)]
     picked = random.sample(pool, min(n, len(pool)))
@@ -280,7 +304,7 @@ def _sample_passages(c: sqlite3.Connection, subject: str, section: str, target: 
                      source: str | None = None) -> list[int]:
     """Butun matnlarni (savollari bilan) tanlaydi, savollar soni target ga yetguncha. Tartib — osondan qiyinga."""
     ps = [dict(r) for r in c.execute(
-        f"SELECT id, level, IFNULL(source,'') AS source FROM passages WHERE subject=? AND section=? AND {center_sql()}",
+        f"SELECT id, level, IFNULL(source,'') AS source FROM passages WHERE subject=? AND section=? AND IFNULL(archived,0)=0 AND {center_sql()}",
         (subject, section))]
     random.shuffle(ps)
     ps.sort(key=lambda p: 0 if source and p["source"] == source else 1)
