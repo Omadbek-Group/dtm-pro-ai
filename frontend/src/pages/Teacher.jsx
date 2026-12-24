@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AiUsage } from './AiUsage';
 import {
   Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
 } from 'lucide-react';
@@ -11,7 +12,7 @@ import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 
-export function TeacherHome({ nav, user }) {
+export function TeacherHome({ nav, user, notify }) {
   const [s] = useLoad(() => call('/teacher/stats'));
   if (!s) return <p className="muted">Yuklanmoqda…</p>;
   const kinds = Object.values(s.by_kind);
@@ -28,6 +29,7 @@ export function TeacherHome({ nav, user }) {
           ? <Stat icon={Wallet} tone="amber" label="To‘lovi tasdiqlanmagan" value={s.unpaid} />
           : <Stat icon={Database} tone="amber" label={`${user.subject} savollari`} value={s.questions} />}
       </div>
+      {user.is_dev && <AiUsage notify={notify} />}
       <div className="twocol">
         <div className="panel">
           <h3>Imtihon turlari bo‘yicha o‘rtacha</h3>

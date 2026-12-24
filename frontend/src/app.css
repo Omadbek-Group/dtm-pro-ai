@@ -349,3 +349,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
   .coaches { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .coach { min-height: 172px; } .coach::before { width: 118px; height: 118px; } .coach > span { font-size: 46px; right: 12px; top: 12px; }
   .lpath { grid-template-columns: minmax(0, 1fr); } .lnow > div > button { flex: 1 1 140px; } .spkexam { flex-wrap: wrap; } .spkexam b { flex: 1; min-width: 0; } .spkexam small { order: 5; flex-basis: 100%; margin: -8px 0 0 32px; }
 }
+.airow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 14px 0; border-top: 1.5px solid var(--line); }
+.airow small { display: block; }
+.airow > :first-child { flex: 1 1 240px; } .aileft, .airow form { flex: 1 1 300px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+.airow input { flex: 1 1 130px; min-width: 0; padding: 10px 14px; font: inherit; border: 1.5px solid var(--line); border-radius: 12px; }

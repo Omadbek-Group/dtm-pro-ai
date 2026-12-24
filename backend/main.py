@@ -25,6 +25,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+import ai_limit
 import autograde
 import daraja
 import duel
@@ -801,6 +802,27 @@ def _daily_backup_loop():
         _t.sleep(3600)
 
 
+def _sync_ai_usage() -> bool:
+    """Gapirdagi Gemini hisobini bazaga ko‘chiradi. False — Gapir javob bermadi."""
+    try:
+        snap = ai_limit.fetch()
+        with db() as c:
+            ai_limit.save(c, ai_limit.merge(ai_limit.load(c), snap))
+        return True
+    except (speaking.GapirError, ValueError, KeyError, TypeError) as e:
+        print("Gemini hisobi olinmadi:", repr(e))
+        return False
+
+
+def _ai_usage_loop():
+    while True:
+        try:
+            _sync_ai_usage()
+        except sqlite3.Error as e:
+            print("Gemini hisobi saqlanmadi:", e)
+        time.sleep(300)
+
+
 def public_url() -> str:
     """Saytning ochiq manzili (Railway domeni avtomatik olinadi)."""
     return (os.environ.get("PUBLIC_URL") or (
@@ -819,6 +841,7 @@ async def lifespan(_: FastAPI):
             print("OGOHLANTIRISH: productionda demo akkauntlar yoqiq. ADMIN_PASSWORD va DEMO_ACCOUNTS=0 ni o‘rnating.")
     if is_production() and speaking.enabled():
         threading.Thread(target=_warm_voices, daemon=True).start()
+        threading.Thread(target=_ai_usage_loop, daemon=True).start()
     # Telegram bot webhook; ishga tushishni kutib turmaydi
     domain = public_url()
     if telegram.enabled() and domain:
@@ -4760,6 +4783,30 @@ def system_status(u: dict = Depends(dev_only)):
         "railway": {k: bool(os.environ.get(k)) for k in ("RAILWAY_ENVIRONMENT", "RAILWAY_VOLUME_MOUNT_PATH",
                                                           "TELEGRAM_BOT_TOKEN", "GOOGLE_CLIENT_ID")},
     }
+
+
+class AiLimitIn(BaseModel):
+    model: str = Field(min_length=1, max_length=80)
+    limit: int = Field(ge=1, le=10_000_000)
+
+
+@app.get("/api/admin/ai")
+def ai_usage(u: dict = Depends(dev_only)):
+    """Gemini API: har model bo‘yicha bugungi so‘rovlar va qolgan foiz."""
+    if not speaking.enabled():
+        return {"enabled": False}
+    fresh = _sync_ai_usage()
+    with db() as c:
+        return {"enabled": True, "fresh": fresh, **ai_limit.report(ai_limit.load(c))}
+
+
+@app.post("/api/admin/ai/limit")
+def set_ai_limit(x: AiLimitIn, u: dict = Depends(dev_only)):
+    with db() as c:
+        data = ai_limit.load(c)
+        ai_limit.save(c, {**data, "limits": {**data["limits"], x.model: x.limit}})
+        audit(c, u, "ai.limit", x.model, str(x.limit))
+    return {"ok": True, "message": "Kunlik chegara saqlandi"}
 
 
 @app.post("/api/admin/backup")

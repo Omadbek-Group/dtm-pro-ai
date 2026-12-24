@@ -10,7 +10,7 @@ const ACTIONS = {
   'pay.center_card': 'Markaz kartasi o‘zgardi', 'db.backup': 'Zaxira nusxa olindi', 'db.download': 'Zaxira nusxa yuklab olindi',
   'mock.create': 'Mock yaratildi', 'mock.update': 'Mock o‘zgartirildi', 'mock.delete': 'Mock o‘chirildi', 'mock.paid': 'Mock to‘lovi belgilandi',
   'price.sections': 'Bo‘lim narxlari o‘zgardi', 'price.plan': 'Tarif o‘zgardi', 'student.center': 'O‘quvchi markazi o‘zgardi', 'student.delete': 'O‘quvchi o‘chirildi',
-  'questions.delete_source': 'Savollar to‘plami o‘chirildi',
+  'ai.limit': 'Gemini chegarasi o‘zgardi', 'questions.delete_source': 'Savollar to‘plami o‘chirildi',
 };
 const SOURCES = { '': 'Belgisiz havola', duel: 'Do‘sti chorlagan', yt: 'YouTube', tg: 'Telegram guruh', ig: 'Instagram', tt: 'TikTok' };
 const size = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`);

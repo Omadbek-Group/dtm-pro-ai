@@ -309,7 +309,7 @@ function App() {
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 
-            {page === 't_home' && <TeacherHome nav={nav} user={user} />}
+            {page === 't_home' && <TeacherHome nav={nav} user={user} notify={notify} />}
             {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
             {page === 't_results' && <TeacherResults openAttempt={openAttempt} notify={notify} />}
             {page === 't_groups' && <GroupsPage nav={nav} notify={notify} />}
