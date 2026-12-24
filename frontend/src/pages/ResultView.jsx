@@ -209,7 +209,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
             <div className={'rq ' + (q.is_correct ? 'ok' : q.chosen ? 'bad' : 'skip')}>
               <div className="rqhead">
                 {q.is_correct ? <CheckCircle2 size={17} /> : q.chosen ? <XCircle size={17} /> : <MinusCircle size={17} />}
-                <small>{q.blockName}{q.topic ? ' · ' + q.topic : ''}</small>
+                <small>{q.blockName}{q.topic ? ' · ' + q.topic : ''}{q.ball ? ` · ${q.is_correct ? num(q.ball) : 0} / ${num(q.ball)} ball` : ''}</small>
                 {q.diff_w != null && (
                   <small className="diffchip" title="Kam topilgan savol ko‘proq ball beradi">
                     {q.solved}% {q.solved_real ? 'topgan' : 'taxm.'} · ×{String(q.diff_w).replace('.', ',')}
@@ -237,7 +237,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
             </React.Fragment>
           ))}
         </div>
-        {all.length > 0 && <p className="muted small">Savollarni DTM PRO tuzgan, ular rasmiy variant emas. Bo‘limlar va ulushlar manbasi: {(result.sources || []).map((s, i) => (
+        {all.some((q) => q.ball) ? <p className="muted small">Savollar va ballarni o‘qituvchi belgilagan. Ball rasmiy DTM baliga teng emas.</p> : all.length > 0 && <p className="muted small">Savollarni DTM PRO tuzgan, ular rasmiy variant emas. Bo‘limlar va ulushlar manbasi: {(result.sources || []).map((s, i) => (
           <React.Fragment key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></React.Fragment>))}.</p>}
       </div>
     </div>

@@ -322,6 +322,14 @@ def _sample(c: sqlite3.Connection, subject: str, n: int, exclude: set, source: s
     return picked
 
 
+def own_test(c: sqlite3.Connection, subject: str | None, source: str | None) -> dict[int, float]:
+    """O‘qituvchi ball qo‘yib tuzgan to‘plam: {savol id: ball}. Bali yozilmagan savol — rasmiy 3,1.
+    To‘plamda bironta ham ball bo‘lmasa bo‘sh: u oddiy to‘plam, 30 tagacha bazadan to‘ldiriladi."""
+    rows = c.execute(f"SELECT id, ball FROM questions WHERE subject=? AND source=? AND passage_id IS NULL AND {pool_sql('dtm')} "
+                     f"AND {center_sql()} AND {open_sql()} ORDER BY id", (subject, source)).fetchall() if source else []
+    return {r[0]: r[1] or DTM_SINGLE[1] for r in rows} if any(r[1] for r in rows) else {}
+
+
 def passage_questions(c: sqlite3.Connection, pid: int) -> list[int]:
     return [r[0] for r in c.execute("SELECT id FROM questions WHERE passage_id=? ORDER BY id", (pid,))]
 
@@ -416,6 +424,12 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     if kind == "dtm" and part == "majburiy":
         blocks = [{"name": label(subj, True), "subject": subj, "weight": w, "question_ids": _sample(c, subj, n, used, source, "dtm", "majburiy")}
                   for subj, n, w in MANDATORY]
+    elif kind == "dtm" and part == "fan" and (balls := own_test(c, subject, source)):
+        # ballar urinish ichida saqlanadi: o‘qituvchi keyin o‘zgartirsa ham boshlangan va topshirilgan ishlar buzilmaydi
+        ids = list(balls)
+        random.shuffle(ids)
+        blocks = [{"name": label(subject), "subject": subject, "weight": 1.0, "question_ids": ids,
+                   "balls": {str(i): b for i, b in balls.items()}}]
     elif kind == "dtm" and part == "fan":
         counts = subject_counts(c, "dtm")
         if not subject or counts.get(subject, 0) < MIN_SPEC_QUESTIONS:
@@ -585,6 +599,7 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
     correct_total = 0
     for b in blocks:
         ok = 0
+        got, balls = 0.0, b.get("balls") or {}
         for qid in b["question_ids"]:
             order = perm.get(str(qid))
             chosen = answers.get(str(qid))
@@ -596,10 +611,11 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
                 is_ok = right is not None and chosen is not None and from_display(chosen, order) == right
                 shown = to_display(right, order)
             ok += is_ok
+            got += is_ok * balls.get(str(qid), b["weight"])
             detail[str(qid)] = {"chosen": chosen, "correct": shown, "is_correct": is_ok}
         total = len(b["question_ids"])
-        bs = round(ok * b["weight"], 2)
-        bm = round(total * b["weight"], 2)
+        bs = round(got, 2)
+        bm = round(sum(balls.get(str(i), b["weight"]) for i in b["question_ids"]), 2)
         entry = {"name": b["name"], "subject": b["subject"], "weight": b["weight"],
                  "correct": ok, "total": total, "score": bs, "max": bm}
         if b.get("section"):

@@ -93,7 +93,7 @@ function taskNo(attempt, block, q, n) {
 export default function ExamRunner({ attempt, onFinish }) {
   const flat = useMemo(() => {
     const out = [];
-    attempt.blocks.forEach((b, bi) => b.questions.forEach((q) => out.push({ ...q, block: bi, blockName: b.name, weight: b.weight, no: taskNo(attempt, b, q, out.length) })));
+    attempt.blocks.forEach((b, bi) => b.questions.forEach((q) => out.push({ ...q, block: bi, blockName: b.name, weight: q.ball || b.weight, no: taskNo(attempt, b, q, out.length) })));
     return out;
   }, [attempt]);
   const isCefr = attempt.kind === 'cefr';
@@ -358,7 +358,7 @@ export default function ExamRunner({ attempt, onFinish }) {
               <div className="qside">
               <div className="qmeta">
                 <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${from + 1}–${next} / ${flat.length}` : `Savol ${idx + 1} / ${flat.length}`}</span>
-                <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
+                <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={o} /></li>)}</ol>}
               {group.map((q) => <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>

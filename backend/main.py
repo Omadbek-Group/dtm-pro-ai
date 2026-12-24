@@ -337,6 +337,7 @@ MIGRATIONS = [
     ("users", "subject", "TEXT DEFAULT ''"),        # '' = bosh admin, aks holda fan o‘qituvchisi
     ("questions", "source", "TEXT DEFAULT ''"),     # yuklangan test to‘plami nomi
     ("mocks", "source", "TEXT DEFAULT ''"),
+    ("questions", "ball", "REAL"),                  # o‘qituvchi qo‘ygan ball, faqat o‘z to‘plamidan tuzilgan DTM testida
     ("mocks", "rasch_at", "TEXT"),
     ("mocks", "rasch_n", "INTEGER DEFAULT 0"),
     ("mocks", "rasch_off", "INTEGER DEFAULT 0"),    # 1 = Rasch bekor qilingan (asl holi)
@@ -1619,6 +1620,8 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
                 order = None
             q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": r["level"],
                  "qtype": r["qtype"] or "mcq", "passage_id": r["passage_id"]}
+            if b.get("balls"):
+                q["ball"] = b["balls"].get(str(qid))
             if with_answers:
                 q["answer"] = (r["answer"].replace("|", " / ") if q["qtype"] == "text"
                                else exams.to_display(r["answer"], order))
@@ -2265,11 +2268,11 @@ class MockIn(BaseModel):
 
 
 def can_manage_mock(u: dict, kind: str, subject: Optional[str], center=False) -> bool:
-    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock»; ingliz tili o‘qituvchisi — Multilevel/IELTS.
+    """Bosh admin — hamma mocklar; fan o‘qituvchisi — o‘z fanidan «Fan mock» va bitta fanlik DTM; ingliz tili o‘qituvchisi — Multilevel/IELTS.
     Markaz xodimi faqat o‘z markazining mocklarini boshqaradi (center=False — yangi mock)."""
     if center is not False and not owns(u, center):
         return False
-    return (u["is_admin"] or (kind == "subject" and subject == u["subject"])
+    return (u["is_admin"] or (kind in ("subject", "dtm") and subject and subject == u["subject"])
             or (kind in ("cefr", "ielts", "daraja") and u["subject"] == language_of({"kind": kind, "subject": subject})))
 
 
@@ -2283,8 +2286,8 @@ def _norm_ts(s: str) -> str:
 
 @app.post("/api/teacher/mocks")
 def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
-    if not can_manage_mock(u, x.kind, x.subject):
-        raise HTTPException(403, "Siz faqat o‘z faningiz bo‘yicha «Fan mock» yarata olasiz")
+    if not can_manage_mock(u, x.kind, x.subject if x.kind != "dtm" or x.part == "fan" else None):
+        raise HTTPException(403, "Siz faqat o‘z faningiz bo‘yicha «Fan mock» yoki bitta fanlik DTM yarata olasiz")
     s, e, r = _norm_ts(x.starts_at), _norm_ts(x.ends_at), _norm_ts(x.results_at)
     if not s < e:
         raise HTTPException(422, "Tugash vaqti boshlanish vaqtidan keyin bo‘lishi kerak")
@@ -2296,7 +2299,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
         if x.kind == "dtm" and part in exams.DTM_PAIR_PARTS and (not x.pair or "|" not in x.pair
                                                                  or not exams.valid_pair(c, *x.pair.split("|", 1))):
             raise HTTPException(422, "DTM uchun fan juftligini tanlang (har fanda kamida 10 ta savol bo‘lishi kerak)")
-        if x.kind == "dtm" and part == "fan" and exams.subject_counts(c, "dtm").get(x.subject or "", 0) < exams.MIN_SPEC_QUESTIONS:
+        if x.kind == "dtm" and part == "fan" and exams.subject_counts(c, "dtm").get(x.subject or "", 0) < exams.MIN_SPEC_QUESTIONS \
+                and not exams.own_test(c, x.subject, x.source.strip()):
             raise HTTPException(422, "Bitta fan testi uchun fanni tanlang (bazada kamida 10 ta DTM savoli bo‘lishi kerak)")
         if x.kind == "ielts" and part == "full" and not exams.ielts_available(c):
             raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
@@ -2813,6 +2817,8 @@ class QuestionIn(BaseModel):
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
     pool: str = Field(default="", pattern=r"^(|dtm|cert)$")
+    source: str = Field(default="", max_length=120)
+    ball: Optional[float] = Field(default=None, gt=0, le=100)
 
 
 def own_subject(u: dict, subject: str) -> str:
@@ -2847,11 +2853,12 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
         else:
             sql += " AND IFNULL(pool,'')<>'archive'"
         rows = c.execute(sql + " ORDER BY (center_id IS NULL), subject, id", args).fetchall()   # o‘z markazi savollari tepada
-        src_sql = "SELECT source, subject, COUNT(*) n FROM questions WHERE IFNULL(source,'')<>'' AND passage_id IS NULL" + cen
-        src_args: list = []
+        src_sql = ("SELECT source, subject, COUNT(*) n, ROUND(CASE WHEN COUNT(ball) THEN SUM(IFNULL(ball,?)) END, 2) AS balls FROM questions "
+                   "WHERE IFNULL(source,'')<>'' AND IFNULL(pool,'')<>'archive' AND passage_id IS NULL" + cen)
+        src_args: list = [exams.DTM_SINGLE[1]]
         if not u["is_admin"]:
-            src_sql, src_args = src_sql + " AND subject=?", [u["subject"]]
-        sources = [{"source": r["source"], "subject": r["subject"], "count": r["n"]}
+            src_sql, src_args = src_sql + " AND subject=?", src_args + [u["subject"]]
+        sources = [{"source": r["source"], "subject": r["subject"], "count": r["n"], "balls": r["balls"]}
                    for r in c.execute(src_sql + " GROUP BY source, subject ORDER BY source", src_args)]
         counts = exams.subject_counts(c)
         pools: dict = {}
@@ -2868,26 +2875,31 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
 
 
 def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
-                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "") -> int:
+                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "",
+                     ball: Optional[float] = None) -> int:
     opts = [o.strip() for o in options]
     if len(opts) < 2 or any(not o for o in opts):
         raise HTTPException(422, "Barcha variantlarni to‘ldiring (kamida 2 ta)")
     if not answer or ord(answer) - 65 >= len(opts) or ord(answer) < 65:
         raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
     cur = c.execute(
-        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else ""))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else "", ball))
     return cur.lastrowid
 
 
 @app.post("/api/teacher/questions")
 def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
-    subject = own_subject(u, x.subject)
+    subject, source = own_subject(u, x.subject), x.source.strip()
+    if source in bank_dtm.PLATFORM_SOURCES:
+        raise HTTPException(422, "Bu nom platforma to‘plamiga tegishli. Boshqa nom yozing")
+    if x.ball and not source:
+        raise HTTPException(422, "Ball qo‘yish uchun test (to‘plam) nomini yozing")
     with db() as c:
-        return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty,
-                                       center_id=center_of(u), pool=x.pool)}
+        return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty, source,
+                                       center_of(u), x.pool, x.ball)}
 
 
 class PoolIn(BaseModel):
@@ -2898,15 +2910,35 @@ class PoolIn(BaseModel):
 def set_question_pool(qid: int, x: PoolIn, u: dict = Depends(teacher_only)):
     """Savol qaysi imtihonga tushishini belgilash: DTM, sertifikat, umumiy yoki arxiv."""
     with db() as c:
-        q = c.execute("SELECT subject, center_id FROM questions WHERE id=?", (qid,)).fetchone()
-        if not q:
-            raise HTTPException(404, "Savol topilmadi")
-        if not u["is_admin"] and q["subject"] != u["subject"]:
-            raise HTTPException(403, "Bu savol boshqa fanga tegishli")
-        if not owns(u, q["center_id"]):
-            raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning savolini o‘zgartirib bo‘lmaydi")
+        editable_question(c, u, qid)
         c.execute("UPDATE questions SET pool=? WHERE id=?", (x.pool, qid))
     return {"ok": True, "pool": x.pool, "message": f"Savol: {bank_dtm.POOL_LABEL[x.pool]}"}
+
+
+def editable_question(c, u: dict, qid: int) -> sqlite3.Row:
+    q = c.execute("SELECT subject, center_id, source FROM questions WHERE id=?", (qid,)).fetchone()
+    if not q:
+        raise HTTPException(404, "Savol topilmadi")
+    if not u["is_admin"] and q["subject"] != u["subject"]:
+        raise HTTPException(403, "Bu savol boshqa fanga tegishli")
+    if not owns(u, q["center_id"]):
+        raise HTTPException(403, "Umumiy bazadagi yoki boshqa markazning savolini o‘zgartirib bo‘lmaydi")
+    return q
+
+
+class BallIn(BaseModel):
+    ball: Optional[float] = Field(default=None, gt=0, le=100)
+
+
+@app.put("/api/teacher/questions/{qid}/ball")
+def set_question_ball(qid: int, x: BallIn, u: dict = Depends(teacher_only)):
+    """Savol balini o‘zgartirish. Boshlangan va topshirilgan ishlarga ta’sir qilmaydi (ball urinish ichida saqlangan)."""
+    with db() as c:
+        q = editable_question(c, u, qid)
+        if not q["source"] or q["source"] in bank_dtm.PLATFORM_SOURCES:
+            raise HTTPException(422, "Ball faqat o‘zingiz tuzgan test (to‘plam) savoliga qo‘yiladi")
+        c.execute("UPDATE questions SET ball=? WHERE id=?", (x.ball, qid))
+    return {"ok": True, "message": "Ball saqlandi"}
 
 
 def remove_questions(c, ids: list[int]) -> tuple[int, int]:

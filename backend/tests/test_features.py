@@ -123,7 +123,7 @@ def test_import_docx_highlight_and_save(client, T):
     r = client.post("/api/teacher/questions/bulk", json=body, headers=T)
     assert r.status_code == 200 and r.json()["saved"] == 2
     lst = client.get("/api/teacher/questions?source=bio-1", headers=T).json()
-    assert len(lst["questions"]) == 2 and {"source": "bio-1", "subject": "Biologiya", "count": 2} in lst["sources"]
+    assert len(lst["questions"]) == 2 and {"source": "bio-1", "subject": "Biologiya", "count": 2, "balls": None} in lst["sources"]
     assert client.post("/api/teacher/questions/delete_source", json={"source": "bio-1"}, headers=T).json()["deleted"] == 2
 
 

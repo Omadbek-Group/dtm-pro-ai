@@ -466,7 +466,7 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
                 ) : m.state === 'upcoming' ? (
                   <span className="okline"><Check size={15} /> Yozilgansiz — {fmtDate(m.starts_at)} da ochiladi</span>
                 ) : m.state === 'open' ? (
-                  <button className="primary sm" onClick={() => startExam({ mock_id: m.id, kind: m.kind, part: m.part })}><Play size={14} /> {inprog ? 'Davom ettirish' : 'Boshlash'}</button>
+                  <button className="primary sm" onClick={() => startExam({ mock_id: m.id, kind: m.kind, part: m.part, rules: m.source && m.kind === 'dtm' && m.part === 'fan' ? ['O‘qituvchi tuzgan test. Har savolning bali savol ustida yozilgan.', 'Vaqt — 60 daqiqa.'] : undefined })}><Play size={14} /> {inprog ? 'Davom ettirish' : 'Boshlash'}</button>
                 ) : <span className="muted">Muddati tugagan</span>}
               </div>
             </div>

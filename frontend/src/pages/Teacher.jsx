@@ -167,7 +167,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
   const [f, setF] = useState(mock ? { ...mock, starts_at: mock.starts_at.slice(0, 16), ends_at: mock.ends_at.slice(0, 16), results_at: mock.results_at.slice(0, 16), source: mock.source || '' } : {
-    title: '', kind: user.is_admin ? 'dtm' : 'subject', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo', module: 'academic',
+    title: '', kind: user.is_admin ? 'dtm' : 'subject', dtmSubject: user.subject || '', pair: 'Kimyo|Biologiya', subject: user.subject || 'Kimyo', module: 'academic',
     starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? null : 0, location: 'Onlayn', source: '', part: 'full',
   });
   const [sp] = useLoad(() => call('/public/overview').then((d) => d.section_prices));
@@ -178,10 +178,15 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
   const dl = own.find((l) => l.value === f.lang) || own[0];
   const lv = dl?.levels.find((l) => l.value === f.level) || dl?.levels[0];
   // tur yoki bo‘lim o‘zgarsa — tavsiya etilgan narx qo‘yiladi (admin o‘zgartirishi mumkin)
-  const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
+  const setKindPart = (kind, part) => setF({ ...f, kind, part: kind === 'dtm' && !user.is_admin ? 'fan' : part, price: user.is_admin ? priceOf(kind, part) : 0 });
+  // bitta fanlik DTMda o‘qituvchi tuzgan test ham tanlanadi: bazada shu fan savoli kam bo‘lsa ham
+  const single = f.kind === 'dtm' && f.part === 'fan';
+  const fans = Array.from(new Set([...dtmSubjects.map((x) => x.value), ...sources.filter((x) => x.balls).map((x) => x.subject)]));
+  const dtmSubject = mock ? mock.subject : f.dtmSubject || fans[0] || '';
+  const ownTest = single && sources.find((x) => x.source === f.source && x.subject === dtmSubject && x.balls);
   const save = async (e) => {
     e.preventDefault();
-    const subject = f.kind === 'ielts' ? f.module : f.kind === 'cefr' ? LANGS[0] : f.kind === 'daraja' ? dl.value : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
+    const subject = f.kind === 'ielts' ? f.module : f.kind === 'cefr' ? LANGS[0] : f.kind === 'daraja' ? dl.value : single ? dtmSubject : f.subject;
     try {
       if (mock) await put(`/teacher/mocks/${mock.id}`, { ...f, price: Number(f.price) });
       else await post('/teacher/mocks', { ...f, subject, pair: f.kind === 'daraja' ? lv.value : f.pair, price: Number(price) });
@@ -193,8 +198,8 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
       <h3>{mock ? `Tahrirlash: ${mock.title}` : 'Yangi mock sessiyasi'}</h3>
       <div className="row3">
         <label>Nomi<input required minLength={3} value={f.title} onChange={set('title')} placeholder="DTM Mock №3 — Kimyo + Biologiya" /></label>
-        {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && !LANGS.includes(user.subject)}>
-          {user.is_admin && <option value="dtm">DTM test</option>}
+        {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')}>
+          <option value="dtm">DTM test</option>
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option></>}
           {(user.is_admin || user.subject === LANGS[0]) && <option value="cefr">Multilevel (ingliz tili)</option>}
           {own.length > 0 && <option value="daraja">Til sertifikati: {own.map((l) => l.levels[0].name.replace(/ \S+$/, '')).join(', ')}</option>}
@@ -202,12 +207,12 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
         {f.kind === 'dtm' && <label>DTM turi<select value={f.part} onChange={(e) => setF({ ...f, part: e.target.value })}>
-          {DTM_KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          {DTM_KINDS.filter(([v]) => user.is_admin || v === 'fan').map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select></label>}
         {f.kind === 'dtm' && ['full', 'ikki'].includes(f.part) && <label>Yo‘nalish / fan juftligi<PairSelect pairs={pairs} value={f.pair} onChange={(v) => setF({ ...f, pair: v })} /></label>}
-        {f.kind === 'dtm' && f.part === 'fan' && <label>Fan<select value={f.dtmSubject || dtmSubjects[0]?.value || ''} onChange={(e) => setF({ ...f, dtmSubject: e.target.value })}>
-          {dtmSubjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}
-        </select></label>}
+        {single && <label>Fan{user.is_admin
+          ? <select value={dtmSubject} onChange={(e) => setF({ ...f, dtmSubject: e.target.value, source: '' })}>{fans.map((x) => <option key={x}>{x}</option>)}</select>
+          : <input disabled value={user.subject} />}</label>}
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
@@ -231,10 +236,10 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
         <label>Joy<input value={f.location} onChange={set('location')} placeholder="Onlayn yoki manzil" /></label>
         <label>Savollar to‘plami (yuklangan fayl; fan sertifikatida 35 ta test bo‘ladi)<select value={f.source} onChange={set('source')}>
           <option value="">Butun baza (tasodifiy)</option>
-          {sources.map((x) => <option key={x.source + x.subject} value={x.source}>{x.source} — {x.subject} ({x.count} ta)</option>)}
+          {sources.filter((x) => !single || x.subject === dtmSubject).map((x) => <option key={x.source + x.subject} value={x.source}>{x.source} — {x.subject} ({x.count} ta{x.balls ? `, ${num(x.balls)} ball` : ''})</option>)}
         </select></label>
       </div>
-      <div className="formfoot"><small>Har bir o‘quvchiga savollar va variantlar tartibi alohida aralashtiriladi. To‘plam yetmasa, savollar umumiy bazadan to‘ldiriladi.</small><button className="primary">Saqlash</button></div>
+      <div className="formfoot"><small>Har bir o‘quvchiga savollar va variantlar tartibi alohida aralashtiriladi. {ownTest ? `Testda faqat shu to‘plamning ${ownTest.count} ta savoli bo‘ladi, jami ${num(ownTest.balls)} ball, vaqt 60 daqiqa.` : 'To‘plam yetmasa, savollar umumiy bazadan to‘ldiriladi.'}</small><button className="primary">Saqlash</button></div>
     </form>
   );
 }
@@ -409,12 +414,18 @@ export function QuestionBank({ notify, user }) {
   const canTexts = user.is_admin || user.subject === 'Ingliz tili';
   const [pool, setPool] = useState('all');
   const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool]);
-  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, pool: pool === 'cert' ? 'cert' : pool === 'dtm' ? 'dtm' : '' };
+  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: pool === 'cert' ? 'cert' : pool === 'dtm' ? 'dtm' : '' };
   const pc = d?.pools?.[subject] || {};
   const setQPool = async (q, value) => {
     try { const r = await put(`/teacher/questions/${q.id}/pool`, { pool: value }); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
+  const setBall = async (q, value) => {
+    if ((value ? Number(value) : null) === (q.ball ?? null)) return;
+    try { const r = await put(`/teacher/questions/${q.id}/ball`, { ball: value ? Number(value) : null }); notify(r.message); } catch (e) { notify(e.message, true); }
+    reload();
+  };
   const [f, setF] = useState(null);
+  const inSet = f && (d?.sources || []).find((x) => x.source === f.source.trim() && x.subject === f.subject);
   const subjects = user.is_admin
     ? Array.from(new Set(['Ona tili', 'Matematika', 'Tarix', 'Kimyo', 'Biologiya', 'Fizika', 'Ingliz tili', ...(d?.subject_list || []), ...Object.keys(d?.subjects || {})]))
     : [user.subject];
@@ -425,7 +436,7 @@ export function QuestionBank({ notify, user }) {
 
   const save = async (e) => {
     e.preventDefault();
-    try { await post('/teacher/questions', { ...f, difficulty: Number(f.difficulty) }); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic }); reload(); } catch (er) { notify(er.message, true); }
+    try { await post('/teacher/questions', { ...f, difficulty: Number(f.difficulty), ball: f.source.trim() && f.ball ? Number(f.ball) : null }); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic, source: f.source, ball: f.ball, pool: f.pool }); reload(); } catch (er) { notify(er.message, true); }
   };
   const remove = async (id) => {
     if (!window.confirm('Savol o‘chirilsinmi?')) return;
@@ -440,7 +451,7 @@ export function QuestionBank({ notify, user }) {
         </div>
         <div className="quick">
           <button className="primary" onClick={() => { setImp(!imp); setF(null); }}>{imp ? 'Yopish' : 'PDF / Word yuklash'}</button>
-          <button className="ghost" onClick={() => { setF(f ? null : { ...empty }); setImp(false); }}><Plus size={15} /> {f ? 'Yopish' : 'Savol qo‘shish'}</button>
+          <button className="ghost" onClick={() => { setF(f ? null : { ...empty }); setImp(false); }}><Plus size={15} /> {f ? 'Yopish' : 'Savolni qo‘lda yozish'}</button>
           {canTexts && <button className={texts ? 'primary' : 'ghost'} onClick={() => setTexts(!texts)}>Reading / Listening</button>}
         </div>
       </div>
@@ -456,7 +467,7 @@ export function QuestionBank({ notify, user }) {
       {d?.sources?.length > 0 && (
         <div className="blockchips">
           {d.sources.filter((x) => x.subject === subject).map((x) => (
-            <span key={x.source}>To‘plam «{x.source}»: <b>{x.count}</b> ta {!x.source.startsWith('DTM PRO:') && <button className="iconbtn" title="To‘plamni o‘chirish" onClick={() => removeSource(x.source)}><Trash2 size={13} /></button>}</span>
+            <span key={x.source}>To‘plam «{x.source}»: <b>{x.count}</b> ta{x.balls ? <>, jami <b>{num(x.balls)}</b> ball</> : null} {!x.source.startsWith('DTM PRO:') && <button className="iconbtn" title="To‘plamni o‘chirish" onClick={() => removeSource(x.source)}><Trash2 size={13} /></button>}</span>
           ))}
         </div>
       )}
@@ -484,6 +495,12 @@ export function QuestionBank({ notify, user }) {
             <label>Mavzu<input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Masalan: Organik kimyo" /></label>
             <label>Qiyinlik (−3 oson … +3 qiyin)<input type="number" step="0.1" min={-4} max={4} value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })} /></label>
           </div>
+          <div className="row2">
+            <label>Test (to‘plam) nomi, ixtiyoriy<input maxLength={120} list="tests" value={f.source} onChange={(e) => setF({ ...f, source: e.target.value })} placeholder="Masalan: Kimyo, 1-chorak DTM" /></label>
+            <datalist id="tests">{(d?.sources || []).filter((x) => x.subject === f.subject && !x.source.startsWith('DTM PRO:')).map((x) => <option key={x.source} value={x.source} />)}</datalist>
+            <label>Shu savol uchun ball<input type="number" step="0.1" min={0.1} max={100} disabled={!f.source.trim()} value={f.ball} onChange={(e) => setF({ ...f, ball: e.target.value })} placeholder={f.source.trim() ? '3,1 (DTM bali)' : 'Avval test nomini yozing'} /></label>
+          </div>
+          <p className="muted small">{inSet ? `«${inSet.source}» testida hozir ${inSet.count} ta savol${inSet.balls ? `, jami ${num(inSet.balls)} ball` : ''}. ` : ''}Tayyor testni o‘quvchilarga ochish: {user.is_admin ? '«Mock va to‘lovlar»' : '«Fan mocklari»'} sahifasida «Yangi mock», turi «DTM test», «Bitta fan» va shu to‘plam. To‘liq DTM va mashqda rasmiy ballar qoladi.</p>
           <label className="inline">Qaysi imtihon uchun<select value={f.pool} onChange={(e) => setF({ ...f, pool: e.target.value })}>
             <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>
           </select></label>
@@ -523,6 +540,7 @@ export function QuestionBank({ notify, user }) {
             </div>
             <div className="qactions">
               {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
+                {q.source && !q.source.startsWith('DTM PRO:') && <input className="smallinput" type="number" step="0.1" min={0.1} max={100} key={q.ball ?? ''} defaultValue={q.ball ?? ''} placeholder="Ball" aria-label="Savol bali" title="Savol bali (bitta fanlik DTM testida)" onBlur={(e) => setBall(q, e.target.value)} />}
                 <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
                   <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option><option value="archive">Arxiv</option>
                 </select>

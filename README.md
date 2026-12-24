@@ -34,7 +34,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - **Natijalar**: filtr (tur, mock, ism/guruh), blok bo‘yicha batafsil, har bir ishning tahlili, **PDF, Excel, Word yuklab olish**.
 - **Mock va to‘lovlar**: mock yaratish (tur, fan juftligi, boshlanish/tugash, **natija e’lon qilinadigan sana**, narx, joy), ro‘yxatdan o‘tganlar, to‘lovni tasdiqlash, reyting.
 - **Yozma ishlar** va Multilevel Writing’ni 100 ballik tizimda baholash.
-- **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (fanda savol yetarli bo‘lsa, o‘sha fanli DTM yo‘nalishi avtomatik ochiladi).
+- **Savollar bazasi**: fan bo‘yicha savol qo‘shish/o‘chirish (fanda savol yetarli bo‘lsa, o‘sha fanli DTM yo‘nalishi avtomatik ochiladi). Savolni qo‘lda yozganda test nomi va har savolga ball beriladi; shu testni fan o‘qituvchisi «Fan mocklari»da «DTM test, Bitta fan» qilib o‘quvchilariga ochadi. To‘liq DTM va mashqda rasmiy ballar o‘zgarmaydi.
 - **Narxlar (tariflar)**ni tahrirlash — bosh sahifada ko‘rinadi.
 
 ### Ochiq (landing) sahifa
