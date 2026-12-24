@@ -438,7 +438,14 @@ export function QuestionBank({ notify, user }) {
 
   const save = async (e) => {
     e.preventDefault();
-    try { await post('/teacher/questions', { ...f, difficulty: Number(f.difficulty), ball: f.source.trim() && f.ball ? Number(f.ball) : null }); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic, source: f.source, ball: f.ball, pool: f.pool }); reload(); } catch (er) { notify(er.message, true); }
+    try {
+      const body = { ...f, difficulty: Number(f.difficulty), ball: f.source.trim() && f.ball ? Number(f.ball) : null };
+      if (f.id) { notify((await put('/teacher/questions/' + f.id, body)).message); setF(null); reload(); return; }
+      await post('/teacher/questions', body); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic, source: f.source, ball: f.ball, pool: f.pool }); reload(); } catch (er) { notify(er.message, true); }
+  };
+  const edit = (q) => {
+    setF({ id: q.id, subject: q.subject, topic: q.topic || '', level: q.level || '', prompt: q.prompt, options: q.options, answer: q.answer, difficulty: q.difficulty, source: q.source || '', ball: q.ball ?? '', pool: q.pool || '' });
+    setImp(false); window.scrollTo(0, 0);
   };
   const remove = async (id) => {
     if (!window.confirm('Savol o‘chirilsinmi?')) return;
@@ -492,6 +499,7 @@ export function QuestionBank({ notify, user }) {
       )}
       {f && (
         <form className="form panel" onSubmit={save}>
+          {f.id && <h3>Savolni tahrirlash</h3>}
           <div className="row3">
             <label>Fan<select value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })}>{subjects.map((s) => <option key={s}>{s}</option>)}</select></label>
             <label>Mavzu<input value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} placeholder="Masalan: Organik kimyo" /></label>
@@ -546,6 +554,7 @@ export function QuestionBank({ notify, user }) {
                 <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
                   <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option><option value="archive">Arxiv</option>
                 </select>
+              {q.pool !== 'archive' && !q.source?.startsWith('DTM PRO:') && <button className="iconbtn" title="Tahrirlash" onClick={() => edit(q)}><Pencil size={15} /></button>}
               <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
               </> : <Badge color="gray">Platforma</Badge>}
             </div>

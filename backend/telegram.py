@@ -108,6 +108,16 @@ ABOUT = """DTM PRO AI: fanni tanlang, hamma narsa shu fanga moslashadi.
 📝 Imtihonlar: sertifikat, DTM va xato qilgan mavzularingiz"""
 
 
+def download(file_id: str) -> bytes:
+    """Botga yuborilgan fayl (Telegram 20 MB gacha beradi)."""
+    path = api("getFile", file_id=file_id)["file_path"]
+    try:
+        with urllib.request.urlopen(f"https://api.telegram.org/file/bot{TOKEN}/{path}", timeout=30) as r:
+            return r.read()
+    except Exception as e:  # tarmoq; manzilda token bor, xabarga chiqmasin
+        raise TgError(f"Faylni olib bo‘lmadi: {e.__class__.__name__}")
+
+
 def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
@@ -165,6 +175,15 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     return app_buttons(public_url, (
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
+
+
+def send_file(chat_id: int, url: str) -> None:
+    """Telegram faylni havoladan o‘zi oladi: rasm va PDF. Boshqa fayl yoki xato bo‘lsa havola yuboriladi."""
+    kind = "photo" if url.endswith((".png", ".jpg", ".gif", ".webp")) else "document"
+    try:
+        api("send" + kind.capitalize(), chat_id=chat_id, **{kind: url})
+    except TgError:
+        send(chat_id, url)
 
 
 def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:

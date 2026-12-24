@@ -354,3 +354,16 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .airow > :first-child { flex: 1 1 240px; } .aileft, .airow form { flex: 1 1 300px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .airow input { flex: 1 1 130px; min-width: 0; padding: 10px 14px; font: inherit; border: 1.5px solid var(--line); border-radius: 12px; }
 .lvls { display: flex; flex-wrap: wrap; gap: 8px; } .lvls button { min-height: 44px; padding: 0 18px; border-radius: 99px; background: #ffffff24; color: #fff; font: 600 16px Onest, sans-serif; } .lvls button:hover { background: #ffffff3d; } .lvls button[aria-pressed=true] { background: #ffd873; color: var(--ink); }
+/* Kalitli test */
+.keytest { border-top: 1.5px solid var(--line); padding: 16px 0; } .keytest .form { margin-top: 16px; } .dropzone.small + .formfoot { margin-top: 14px; }
+.keyhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; } .keyhead p { margin: 2px 0 0; }
+.keycode { font: 600 24px/1 var(--display); letter-spacing: .02em; color: var(--mark); }
+.keyimg { display: block; max-width: 100%; margin: 14px 0; border: 1.5px solid var(--line); }
+.keyform { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; } .keyform input { width: 150px; font: 600 24px/1 var(--display); letter-spacing: .12em; padding: 12px 14px; border: 1.5px solid var(--mark); border-radius: 0; }
+.keyrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: 0; border-top: 1.5px solid var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; } .keyrow small { display: block; }
+.keyscore { font-size: 18px; } .keyscore b { font: 600 32px/1 var(--display); color: var(--mark); }
+.keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 28px; margin: 14px 0; }
+.keyline { display: flex; align-items: center; gap: 8px; } .keyline > span { width: 32px; font-weight: 600; }
+.keyline button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--mark); background: none; color: var(--mark); font: 600 16px/1 Onest, sans-serif; cursor: pointer; padding: 0; } .keyline button.on { background: var(--mark); color: #fff; }
+.keycell { padding: 8px 0; border-bottom: 1.5px solid var(--line); } .keycell.ok small { color: #17704a; } .keycell.bad small { color: var(--mark); } .keycell.none small { color: var(--mute); }
+@media (max-width: 640px) { .keyhead { grid-template-columns: auto minmax(0, 1fr); } .keyhead .qactions { grid-column: 1 / -1; } .keyline button { width: 40px; height: 40px; } }

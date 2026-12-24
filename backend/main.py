@@ -32,6 +32,7 @@ import duel
 import english
 import exams
 import importer
+import kalit
 import rasch
 import lessons
 import level_topics
@@ -411,6 +412,8 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
+    for sql in kalit.SCHEMA.split(";"):
+        c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
 
@@ -2903,14 +2906,19 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
                 "questions": [{**dict(r), "options": json.loads(r["options"]), "origin": spets.origin(r)} for r in rows]}
 
 
-def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
-                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "",
-                     ball: Optional[float] = None) -> int:
+def clean_options(options: list[str], answer: str) -> list[str]:
     opts = [o.strip() for o in options]
     if len(opts) < 2 or any(not o for o in opts):
         raise HTTPException(422, "Barcha variantlarni to‘ldiring (kamida 2 ta)")
     if not answer or ord(answer) - 65 >= len(opts) or ord(answer) < 65:
         raise HTTPException(422, "To‘g‘ri javob variantlar ichida bo‘lishi kerak")
+    return opts
+
+
+def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
+                     difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "",
+                     ball: Optional[float] = None) -> int:
+    opts = clean_options(options, answer)
     cur = c.execute(
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -2919,13 +2927,18 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
     return cur.lastrowid
 
 
-@app.post("/api/teacher/questions")
-def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
-    subject, source = own_subject(u, x.subject), x.source.strip()
+def question_source(x: QuestionIn) -> str:
+    source = x.source.strip()
     if source in bank_dtm.PLATFORM_SOURCES:
         raise HTTPException(422, "Bu nom platforma to‘plamiga tegishli. Boshqa nom yozing")
     if x.ball and not source:
         raise HTTPException(422, "Ball qo‘yish uchun test (to‘plam) nomini yozing")
+    return source
+
+
+@app.post("/api/teacher/questions")
+def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
+    subject, source = own_subject(u, x.subject), question_source(x)
     with db() as c:
         return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty, source,
                                        center_of(u), x.pool, x.ball)}
@@ -2945,7 +2958,7 @@ def set_question_pool(qid: int, x: PoolIn, u: dict = Depends(teacher_only)):
 
 
 def editable_question(c, u: dict, qid: int) -> sqlite3.Row:
-    q = c.execute("SELECT subject, center_id, source FROM questions WHERE id=?", (qid,)).fetchone()
+    q = c.execute("SELECT subject, center_id, source, passage_id FROM questions WHERE id=?", (qid,)).fetchone()
     if not q:
         raise HTTPException(404, "Savol topilmadi")
     if not u["is_admin"] and q["subject"] != u["subject"]:
@@ -2970,11 +2983,39 @@ def set_question_ball(qid: int, x: BallIn, u: dict = Depends(teacher_only)):
     return {"ok": True, "message": "Ball saqlandi"}
 
 
+@app.put("/api/teacher/questions/{qid}")
+def edit_question(qid: int, x: QuestionIn, u: dict = Depends(teacher_only)):
+    """Savolni tahrirlash. Imtihonda tushgan savolning eskisi arxivda qoladi (eski natijalar o‘zgarmaydi), o‘rniga
+    tuzatilgan nusxasi qo‘yiladi."""
+    subject, source, opts = own_subject(u, x.subject), question_source(x), clean_options(x.options, x.answer)
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        q = editable_question(c, u, qid)
+        if q["passage_id"] or q["source"] in bank_dtm.PLATFORM_SOURCES:
+            raise HTTPException(422, "Matnga bog‘langan yoki platforma savolini bu yerda tahrirlab bo‘lmaydi")
+        copied = used_questions(c, [qid])
+        if copied:
+            cols = ",".join(r[1] for r in c.execute("PRAGMA table_info(questions)") if r[1] != "id")
+            new = c.execute(f"INSERT INTO questions({cols}) SELECT {cols} FROM questions WHERE id=?", (qid,)).lastrowid
+            c.execute("UPDATE questions SET pool='archive' WHERE id=?", (qid,))
+            qid = new
+        c.execute("UPDATE questions SET subject=?, topic=?, level=?, prompt=?, options=?, answer=?, difficulty=?, "
+                  "base_difficulty=NULL, source=?, pool=?, ball=? WHERE id=?",
+                  (subject, x.topic.strip(), x.level.strip(), x.prompt.strip(), json.dumps(opts, ensure_ascii=False), x.answer,
+                   x.difficulty, source, x.pool, x.ball, qid))
+    return {"id": qid, "message": "Savol saqlandi. Oldingi natijalar o‘zgarmaydi, eski nusxa arxivda" if copied else "Savol saqlandi"}
+
+
+def used_questions(c, ids: list[int]) -> set:
+    """Biror imtihonda tushgan savollar."""
+    return {r[0] for r in c.execute("SELECT DISTINCT q.value FROM attempts a, json_each(a.blocks) b, "
+                                    "json_each(b.value,'$.question_ids') q")} & set(ids)
+
+
 def remove_questions(c, ids: list[int]) -> tuple[int, int]:
     """(o‘chirildi, arxivga olindi). Biror imtihonda tushgan savol o‘chirilmaydi: usiz to‘g‘ri javob 0 ball bo‘lib qoladi
     va eski natijalarda savol ko‘rinmaydi. Arxivdagi savol yangi imtihonga tushmaydi."""
-    used = {r[0] for r in c.execute("SELECT DISTINCT q.value FROM attempts a, json_each(a.blocks) b, "
-                                    "json_each(b.value,'$.question_ids') q")} & set(ids)
+    used = used_questions(c, ids)
     c.executemany("UPDATE questions SET pool='archive' WHERE id=?", [(i,) for i in used])
     gone = [(i,) for i in ids if i not in used]
     c.executemany("DELETE FROM questions WHERE id=?", gone)
@@ -2996,7 +3037,8 @@ def delete_question(qid: int, u: dict = Depends(teacher_only)):
             "message": "Savol imtihonda ishlatilgan, natijalar buzilmasligi uchun arxivga olindi" if kept else "Savol o‘chirildi"}
 
 
-MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp|mp3|m4a|ogg|wav)$")
+MEDIA_RE = re.compile(r"^[a-f0-9]{20}\.(png|jpg|gif|webp|mp3|m4a|ogg|wav|pdf|docx|doc)$")
+DOC_EXT = {"pdf": b"%PDF", "docx": b"PK\x03\x04", "doc": b"\xd0\xcf\x11\xe0"}      # kalitli test fayli va uning boshidagi belgisi
 AUDIO_EXT = ("mp3", "m4a", "ogg", "wav")
 MAX_AUDIO = 20 * 1024 * 1024
 
@@ -3010,7 +3052,7 @@ def media_dir() -> str:
 def save_media(blob: bytes, ext: str, private: bool = False) -> Optional[str]:
     """Faylni saqlaydi (nomi — mazmun xeshi, takrorlar bir marta saqlanadi). private — o‘quvchi yuklagan rasm:
     nomi boshqacha, shuning uchun savolning ochiq rasmini yozma ishga yuklab yopib qo‘yib bo‘lmaydi."""
-    if ext not in ("png", "jpg", "gif", "webp") + AUDIO_EXT or not blob:
+    if ext not in ("png", "jpg", "gif", "webp", *AUDIO_EXT, *DOC_EXT) or not blob:
         return None
     name = hashlib.sha1((b"yopiq:" if private else b"") + blob).hexdigest()[:20] + "." + ext
     path = os.path.join(media_dir(), name)
@@ -3066,6 +3108,8 @@ def get_media(name: str, exp: Optional[int] = None, sig: Optional[str] = None):
         if not security.check_signature(media_secret(), name, exp, sig):
             raise HTTPException(403, "Bu faylni ko‘rish uchun ruxsat yo‘q yoki havola muddati tugagan")
         return FileResponse(path, headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+    if name.endswith((".doc", ".docx")):
+        return FileResponse(path, filename="test" + os.path.splitext(name)[1], headers={"X-Content-Type-Options": "nosniff"})
     return FileResponse(path, headers={"Cache-Control": "public, max-age=31536000, immutable",
                                        "X-Content-Type-Options": "nosniff"})
 
@@ -4431,7 +4475,7 @@ def confirm_subscriptions(u: dict = Depends(student_only)):
 
 
 @app.post("/api/me/telegram/link")
-def telegram_link(u: dict = Depends(student_only)):
+def telegram_link(u: dict = Depends(current_user)):
     if not telegram.enabled():
         raise HTTPException(400, "Telegram bot ulanmagan")
     try:
@@ -4459,15 +4503,21 @@ def telegram_update(upd: dict) -> None:
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
         return
     code = text[7:].strip() if text.startswith("/start ") else ""
+    if not text.startswith("/") and key_test_message(msg):
+        return
     with db() as c:
-        row = c.execute("SELECT id, name FROM users WHERE tg_code=? AND role='student'", (code,)).fetchone() if code else None
+        row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
         if row:
+            if row["role"] == "teacher":       # botda ustoz bitta akkaunt nomidan ishlaydi
+                c.execute("UPDATE users SET tg_id=NULL, tg_username='' WHERE tg_id=? AND role='teacher'", (frm["id"],))
             c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='' WHERE id=?",
                       (frm["id"], frm.get("username") or "", row["id"]))
         rival = duel.find(c, media_secret(), code[5:]) if code.startswith("duel_") else None
     if rival:
         telegram.send(frm["id"], duel.invite_text(rival),
                       telegram.app_buttons(public_url(), [("⚔️ Bellashuvni qabul qilish", "duel=" + code[5:])]))
+    elif row and row["role"] == "teacher":
+        telegram.send(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.\n\n{KEY_HELP}")
     elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
                                  "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
@@ -4475,8 +4525,245 @@ def telegram_update(upd: dict) -> None:
     else:
         telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + "\n\n"
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
-                                 "kiring. Keyingi safar o‘sha akkaunt ochiladi.",
+                                 "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
+                                 "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345",
                       telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else ""))
+
+
+# ───────────────────────────── Kalitli test (bot va sayt) ─────────────────────────────
+KEY_HELP = ("Test yaratish: savollar rasmi, PDF yoki Word faylini yuboring va izohiga test nomi bilan kalitni yozing:\n\n"
+            "Kimyo, 5-mavzu\n1a2b3c4d\n\n"
+            "Savollar qog‘ozda bo‘lsa, faylsiz shu ikki qatorni yozing. Yana bet qo‘shish: rasm izohiga test kodini yozing. "
+            "Natijalarni ko‘rish: test kodini yuboring.")
+
+
+def save_test_file(filename: str, raw: bytes) -> str:
+    ext = os.path.splitext(filename.lower())[1].lstrip(".")
+    if ext in DOC_EXT:
+        conv = (raw, ext) if raw.startswith(DOC_EXT[ext]) else None
+    else:
+        conv = importer.to_web_image(raw, ext)
+    name = save_media(*conv) if conv else None
+    if not name:
+        raise HTTPException(422, "Savollarni rasm (PNG, JPG), PDF yoki Word fayl qilib yuboring")
+    return name
+
+
+def submit_key_answers(c, u: dict, code: str, text: str) -> dict:
+    t = kalit.find(c, code)
+    if not t:
+        raise HTTPException(404, "Bunday kodli test topilmadi. Kodni tekshiring")
+    ensure_subscribed(c, u)
+    if t["closed"]:
+        raise HTTPException(409, "Bu test yopilgan, javob qabul qilinmaydi")
+    try:
+        answers = kalit.parse(text, len(t["key"]))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    new = c.execute("INSERT OR IGNORE INTO key_answers(test_id,user_id,answers,created_at) VALUES(?,?,?,?)",
+                    (t["id"], u["id"], answers, ts(now()))).rowcount
+    row = c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], u["id"])).fetchone()
+    res = kalit.mine(t, row)
+    if not new:
+        raise HTTPException(409, f"Siz bu testni topshirgansiz: {res['correct']}/{res['total']}. Javob bir marta qabul qilinadi")
+    return res
+
+
+def manages_key_test(u: dict, t: dict) -> bool:
+    return t["owner_id"] == u["id"] or bool(u["is_admin"] and owns(u, t["center_id"]))
+
+
+def bot_account(c, tg_id: int, role: str) -> Optional[dict]:
+    r = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.tg_id=? AND u.role=? ORDER BY IFNULL(u.tg_login,0)=u.tg_id DESC, u.id DESC",
+                  (tg_id, role)).fetchone()
+    return user_out(r) if r else None
+
+
+def key_test_message(msg: dict) -> bool:
+    """Botga yozilgan xabar kalitli testga tegishli bo‘lsa bajaradi va True qaytaradi."""
+    chat = msg["from"]["id"]
+    text = (msg.get("text") or msg.get("caption") or "").strip()
+    photo, doc = (msg.get("photo") or [None])[-1], msg.get("document")
+    m = re.fullmatch(r"(\d{5})(?:[\s*:#]+(.+))?", text, re.S)
+    code, answers = m.groups() if m else (None, None)
+    with db() as c:
+        teacher, student = bot_account(c, chat, "teacher"), bot_account(c, chat, "student")
+    if not (m or teacher or photo or doc):
+        return False
+    try:
+        if photo or doc:
+            if not teacher:
+                telegram.send(chat, "Javobni rasm emas, matn qilib yuboring: test kodi va javoblar. Masalan: 12345 1a2b3c\n\n"
+                                    "Ustoz bo‘lsangiz, avval saytda «Kalitli testlar» bo‘limidan Telegram’ni ulang.")
+            elif code and not answers:
+                with db() as c:
+                    staff_key_test(c, teacher, code)       # begona test uchun fayl olinmaydi
+                name = bot_file(photo, doc)
+                with db() as c:
+                    c.execute("BEGIN IMMEDIATE")           # ikki bet birdan kelsa, biri yo‘qolmasin
+                    t = staff_key_test(c, teacher, code)
+                    if len(t["files"]) >= kalit.MAX_FILES:
+                        raise HTTPException(422, f"Bitta testga {kalit.MAX_FILES} tagacha fayl qo‘shiladi")
+                    c.execute("UPDATE key_tests SET files=? WHERE id=?", (json.dumps(t["files"] + [name]), t["id"]))
+                telegram.send(chat, f"✅ Bet {code} testiga qo‘shildi")
+            else:
+                title, key = kalit.title_and_key(text)
+                bot_new_test(chat, teacher, title, key, [bot_file(photo, doc)])
+        elif code and answers:
+            if not student:
+                telegram.send(chat, "Javobni o‘quvchi akkaunti yuboradi. Ilovani bir marta oching, so‘ng javobni qayta yuboring.",
+                              telegram.app_menu(public_url()))
+                return True
+            with db() as c:
+                r = submit_key_answers(c, student, code, answers)
+            telegram.send(chat, f"✅ {r['title']}\n{student['name']}: {r['correct']}/{r['total']} ({r['percent']}%)"
+                          + (f"\n❌ Xato: {', '.join(map(str, r['wrong']))}" if r["wrong"] else "")
+                          + (f"\n➖ Javobsiz: {', '.join(map(str, r['empty']))}" if r["empty"] else ""))
+        elif code:
+            with db() as c:
+                t = kalit.find(c, code)
+                rows = kalit.results(c, t) if t and teacher and manages_key_test(teacher, t) else None
+            if not t:
+                telegram.send(chat, "Bunday kodli test topilmadi. Kodni tekshiring")
+            elif rows is not None:
+                telegram.send(chat, f"📊 {t['title']} ({code}): {len(rows)} ta javob\n" + "\n".join(
+                    f"{i}. {r['name']}: {r['correct']}/{r['total']}" for i, r in enumerate(rows[:50], 1))
+                    + ("\nQolganlari saytda" if len(rows) > 50 else ""))
+            else:
+                for f in t["files"]:
+                    telegram.send_file(chat, f"{public_url()}/api/media/{f}")
+                telegram.send(chat, bot_invite(t))
+        elif "\n" in text or re.search(r"\d", text):
+            bot_new_test(chat, teacher, *kalit.title_and_key(text), [])
+        else:
+            telegram.send(chat, KEY_HELP)
+    except HTTPException as e:
+        telegram.send(chat, f"⚠️ {e.detail}")
+    except (ValueError, telegram.TgError) as e:
+        telegram.send(chat, f"⚠️ {e}\n\n{KEY_HELP}")
+    return True
+
+
+def bot_file(photo: Optional[dict], doc: Optional[dict]) -> str:
+    return save_test_file("rasm.jpg" if photo else doc.get("file_name") or "", telegram.download((photo or doc)["file_id"]))
+
+
+def bot_invite(t: dict) -> str:
+    if t["closed"]:
+        return f"📝 {t['title']}\nBu test yopilgan, javob qabul qilinmaydi."
+    return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol\n\n"
+            f"Javobni shu botga bitta xabar qilib yuboring:\n{t['code']} 1a2b3c…\n\nJavob bir marta qabul qilinadi.")
+
+
+def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str]) -> None:
+    with db() as c:
+        t = kalit.create(c, u, title, key, files, ts(now()))
+    telegram.send(chat, f"✅ Test yaratildi. Kalitni tekshirib oling ({len(key)} ta savol):\n{kalit.pretty(key)}\n\n"
+                        "Xato bo‘lsa, saytda «Kalitli testlar» bo‘limida tuzating. Keyingi xabarni o‘quvchilarga yuboring 👇")
+    telegram.send(chat, bot_invite(t))
+
+
+class KeyTestIn(BaseModel):
+    title: str = Field(min_length=2, max_length=120)
+    key: str = Field(min_length=1, max_length=3000)
+    files: list[FileIn] = Field(default=[], max_length=5)
+
+
+class KeyTestEditIn(BaseModel):
+    title: str = Field(min_length=2, max_length=120)
+    key: str = Field(min_length=1, max_length=3000)
+    closed: bool = False
+
+
+class KeyAnswersIn(BaseModel):
+    answers: str = Field(min_length=1, max_length=3000)
+
+
+def read_key(text: str) -> str:
+    try:
+        return kalit.parse(text)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+def staff_key_test(c, u: dict, code: str) -> dict:
+    t = kalit.find(c, code)
+    if not t or not manages_key_test(u, t):
+        raise HTTPException(404, "Test topilmadi")
+    return t
+
+
+@app.get("/api/teacher/keytests")
+def list_key_tests(u: dict = Depends(teacher_only)):
+    bot = telegram._me.get("username", "") if telegram.enabled() else ""
+    with db() as c:
+        me = c.execute("SELECT tg_id, tg_username FROM users WHERE id=?", (u["id"],)).fetchone()
+        rows = c.execute(
+            "SELECT k.*, (SELECT name FROM users WHERE id=k.owner_id) AS owner, "
+            "(SELECT COUNT(*) FROM key_answers WHERE test_id=k.id) AS n FROM key_tests k WHERE owner_id=? OR (? AND (? OR center_id=?)) "
+            "ORDER BY k.id DESC", (u["id"], u["is_admin"], u["is_dev"], u["center_id"])).fetchall()
+    return {"bot": bot, "linked": bool(me["tg_id"]), "tg_username": me["tg_username"] or "",
+            "tests": [{**dict(r), "files": json.loads(r["files"]), "closed": bool(r["closed"])} for r in rows]}
+
+
+@app.post("/api/teacher/keytests")
+def add_key_test(x: KeyTestIn, u: dict = Depends(teacher_only)):
+    key, names = read_key(x.key), []
+    for f in x.files:
+        try:
+            names.append(save_test_file(f.filename, base64.b64decode(f.data.split(",", 1)[-1])))
+        except (ValueError, TypeError):
+            raise HTTPException(422, f"«{f.filename}» fayli buzilgan")
+    with db() as c:
+        t = kalit.create(c, u, x.title, key, names, ts(now()))
+    return {"code": t["code"], "message": f"Test yaratildi. Kodi: {t['code']}"}
+
+
+@app.get("/api/teacher/keytests/{code}")
+def key_test_results(code: str, u: dict = Depends(teacher_only)):
+    with db() as c:
+        return kalit.results(c, staff_key_test(c, u, code))
+
+
+@app.put("/api/teacher/keytests/{code}")
+def edit_key_test(code: str, x: KeyTestEditIn, u: dict = Depends(teacher_only)):
+    key = read_key(x.key)
+    with db() as c:
+        t = staff_key_test(c, u, code)
+        c.execute("UPDATE key_tests SET title=?, key=?, closed=? WHERE id=?", (x.title.strip(), key, x.closed, t["id"]))
+    return {"message": "Saqlandi. Natijalar yangi kalit bilan qayta hisoblandi" if key != t["key"] else "Saqlandi"}
+
+
+@app.delete("/api/teacher/keytests/{code}")
+def delete_key_test(code: str, u: dict = Depends(teacher_only)):
+    with db() as c:
+        c.execute("DELETE FROM key_tests WHERE id=?", (staff_key_test(c, u, code)["id"],))
+    return {"message": "Test va uning natijalari o‘chirildi"}
+
+
+@app.get("/api/keytests")
+def my_key_tests(u: dict = Depends(student_only)):
+    with db() as c:
+        return [kalit.mine(dict(r), r) for r in c.execute(
+            "SELECT k.code, k.title, k.key, k.closed, a.answers, a.created_at FROM key_answers a JOIN key_tests k ON k.id=a.test_id "
+            "WHERE a.user_id=? ORDER BY a.created_at DESC", (u["id"],))]
+
+
+@app.get("/api/keytests/{code}")
+def open_key_test(code: str, u: dict = Depends(student_only)):
+    with db() as c:
+        t = kalit.find(c, code)
+        if not t:
+            raise HTTPException(404, "Bunday kodli test topilmadi. Kodni tekshiring")
+        a = c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], u["id"])).fetchone()
+    return {"code": code, "title": t["title"], "owner": t["owner"], "files": t["files"], "closed": bool(t["closed"]),
+            "total": len(t["key"]), "letters": "ABCDEF"[:max(4, ord(max(t["key"])) - 64)], "result": kalit.mine(t, a) if a else None}
+
+
+@app.post("/api/keytests/{code}")
+def answer_key_test(code: str, x: KeyAnswersIn, u: dict = Depends(student_only)):
+    with db() as c:
+        return submit_key_answers(c, u, code, x.answers)
 
 
 class ChannelIn(BaseModel):

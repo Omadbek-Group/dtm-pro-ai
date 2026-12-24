@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3,
+  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3, ListChecks,
 } from 'lucide-react';
 import './style.css';
 import './app.css';
@@ -15,6 +15,7 @@ import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch } from './pages/Student';
 import { GroupsPage } from './pages/Groups';
+import { KeyTestsAdmin } from './pages/KeyTests';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
@@ -39,6 +40,7 @@ const TEACHER_NAV = [
   ['t_writings', 'Yozma ishlar', PenLine],
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
+  ['t_keys', 'Kalitli testlar', ListChecks],
   ['t_teachers', 'O‘qituvchilar', UserCog],
   ['t_telegram', 'Telegram kanal', Send],
   ['t_plans', 'Narxlar', Wallet],
@@ -318,6 +320,7 @@ function App() {
             {page === 't_writings' && <TeacherWritings notify={notify} />}
             {page === 't_students' && <StudentsList user={user} notify={notify} />}
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
+            {page === 't_keys' && <KeyTestsAdmin notify={notify} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
             {page === 't_payments' && user.is_admin && <PaymentsAdmin user={user} notify={notify} />}
             {page === 't_system' && user.is_admin && <SystemPage user={user} notify={notify} />}
