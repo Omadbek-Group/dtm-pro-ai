@@ -2,8 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { call, post, setToken, source } from '../api';
 import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
-import Intro from '../Intro';
-import { season } from '../Winter';
+import Intro, { introDue } from '../Intro';
 import BubbleField from '../BubbleField';
 import { calm, useScrollScenes } from '../motion';
 import '../landing.css';
@@ -302,7 +301,8 @@ export default function Landing({ onAuth }) {
 
   const formats = data?.formats;
   const root = useRef(null);
-  const go = useScrollScenes(root, !!auth);
+  const [intro, setIntro] = useState(introDue);
+  const go = useScrollScenes(root, !!auth || intro);
   const start = () => setAuth('register');
   const pairs = (formats?.dtm.pairs || []).filter((p) => p.group === 'direction');
   const subjects = (formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya';
@@ -324,7 +324,7 @@ export default function Landing({ onAuth }) {
           <button className="xbtn" onClick={start}>Ro‘yxatdan o‘tish</button>
         </div>
       </nav>
-      {season && <Intro />}
+      {intro && <Intro onDone={() => setIntro(false)} />}
 
       <Hero data={data} directions={pairs.length || 10} onStart={start} onSchedule={() => go('schedule')} />
       {err && <p className="error center">{err}</p>}

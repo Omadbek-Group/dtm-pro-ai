@@ -1,43 +1,54 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Play, RotateCcw, Pause, Volume2, VolumeX } from 'lucide-react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { SkipForward, Play, Volume2, VolumeX } from 'lucide-react';
 import film from './assets/yangi-yil.mp4';
 import first from './assets/yangi-yil-boshi.webp';
-import last from './assets/yangi-yil.webp';
 import { calm } from './motion';
+import { season } from './Winter';
 
-/* Bosh sahifa tepasidagi yangi yil videosi: avval sahifa to‘liq ochiladi, keyin video boshlanadi. Brauzer ovozli videoni o‘zi boshlatmaydi, shuning uchun ovoz tugmada. */
-export default function Intro() {
-  const ref = useRef(null);
-  const [state, setState] = useState('paused');
-  const [muted, setMuted] = useState(true);
-  const play = () => ref.current.play().catch(() => {}); // quvvat tejash rejimida rad etiladi: «Ko‘rish» tugmasi qoladi
-  useEffect(() => {
-    const v = ref.current;
-    v.muted = true;
-    if (calm()) return undefined;
-    let t;
-    const later = (ms) => { clearTimeout(t); t = setTimeout(() => { if (v.currentTime === 0) play(); }, ms); };
-    const ready = () => later(1200);
-    later(5000); // iPhone video yuklanganini bosilmaguncha aytmaydi
-    if (v.readyState === 4) ready();
-    v.addEventListener('canplaythrough', ready, { once: true });
-    return () => { clearTimeout(t); v.removeEventListener('canplaythrough', ready); };
-  }, []);
-  const sound = () => {
-    ref.current.muted = !muted;
-    setMuted(!muted);
-    if (muted && state !== 'playing') play();
+/* Sayt ochilganda butun ekranda bir marta o‘ynaydi, tugagach yo‘qoladi. Chiqib qayta kirganda takrorlanmaydi. */
+let seen = false;
+export const introDue = () => season && !seen && !calm();
+
+export default function Intro({ onDone }) {
+  const box = useRef(null);
+  const video = useRef(null);
+  const [muted, setMuted] = useState(true); // brauzer ovozli videoni o‘zi boshlatmaydi
+  const [blocked, setBlocked] = useState(false);
+  const [titles, setTitles] = useState(false);
+  const [bye, setBye] = useState(false);
+
+  const finish = () => {
+    if (seen) return;
+    seen = true;
+    video.current?.pause();
+    setBye(true);
+    setTimeout(onDone, 600);
   };
-  const [Icon, label] = { playing: [Pause, 'To‘xtatish'], paused: [Play, 'Ko‘rish'], ended: [RotateCcw, 'Qayta ko‘rish'] }[state];
+  const play = () => video.current.play().then(() => setBlocked(false), (e) => { if (e.name === 'NotAllowedError') setBlocked(true); });
+
+  useLayoutEffect(() => {
+    const v = video.current;
+    box.current.showModal();
+    box.current.focus();
+    v.muted = true;
+    play();
+    const slow = setTimeout(() => { if (v.currentTime === 0 && !v.paused) finish(); }, 8000); // internet sekin: saytni to‘smaydi
+    return () => clearTimeout(slow);
+  }, []);
+
+  const sound = () => { video.current.muted = !muted; setMuted(!muted); };
   return (
-    <section className="intro" aria-label="Yangi yil videosi">
-      <video ref={ref} src={film} poster={calm() ? last : first} muted playsInline preload={calm() ? 'none' : 'auto'}
-        onPlay={() => setState('playing')} onPause={() => setState('paused')} onEnded={() => setState('ended')}
+    <dialog ref={box} className={`film${titles ? ' titles' : ''}${bye ? ' bye' : ''}`} tabIndex={-1} style={{ backgroundImage: `url(${first})` }} aria-label="Yangi yil videosi"
+      onCancel={(e) => { e.preventDefault(); finish(); }}>
+      <video ref={video} src={film} poster={first} muted playsInline preload="auto" onEnded={finish} onError={finish}
+        onTimeUpdate={(e) => { if (e.target.currentTime > 2.6) setTitles(true); }}
         aria-label="Ramziy hamkor: Omadbek Group. Hamkor: Saminov school o‘quv markazi. G‘oya muallifi: Abduvohid Maxmudjonov. Dasturchilar: Valiyev Omadbek, Musayibxonov Oyatilloxon, Mirzamitov Ahadjon." />
       <div>
-        <button onClick={() => (state === 'playing' ? ref.current.pause() : play())}><Icon size={18} />{label}</button>
-        <button onClick={sound}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}{muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}</button>
+        {blocked
+          ? <button onClick={play}><Play size={18} />Ko‘rish</button>
+          : <button onClick={sound}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}{muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}</button>}
+        <button onClick={finish}>O‘tkazib yuborish<SkipForward size={18} /></button>
       </div>
-    </section>
+    </dialog>
   );
 }

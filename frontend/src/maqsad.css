@@ -79,10 +79,17 @@
   .workreply { padding: 14px; flex-direction: column; }
 }
 
-/* bosh sahifa videosi */
-.intro { position: relative; background: #0b1730; }
-.intro video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100svh - var(--nav)); object-fit: cover; }
-.intro div { position: absolute; right: 16px; bottom: 16px; display: flex; gap: 8px; }
-.intro button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 99px; background: rgb(11 23 48 / .78); color: #fff; font-size: 15px; font-weight: 600; }
-.intro button:hover { background: var(--brand); }
-@media (max-width: 620px) { .intro div { position: static; padding: 8px 16px; } .intro button { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); } }
+/* kirish videosi: butun ekran. Tik ekranda avval to‘liq qoplaydi, yozuvlar chiqqanda ismlar kesilmasligi uchun kichrayadi, atrofini birinchi kadrning osmoni va qori to‘ldiradi */
+.film { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: #0b1730 center / cover; outline: 0; transition: opacity .6s; }
+.film.bye { opacity: 0; }
+.film::backdrop { background: none; }
+html:has(.film) { overflow: hidden; }
+.film video { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: cover; transform: translate(-50%, -50%); }
+.film div { position: absolute; right: 16px; bottom: max(20px, env(safe-area-inset-bottom)); left: 16px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.film button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 99px; background: rgb(11 23 48 / .78); color: #fff; font-size: 15px; font-weight: 600; }
+.film button:hover { background: var(--brand); }
+@media (max-aspect-ratio: 27/20) {
+  .film video { width: 178svh; height: auto; max-width: none; aspect-ratio: 16 / 9; transition: width 1.1s cubic-bezier(.5, 0, .2, 1); }
+  .film.titles video { width: 128vw; -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+  .film div { justify-content: center; }
+}
