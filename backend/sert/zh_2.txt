@@ -1,0 +1,299 @@
+@L1 | 听力 第一部分 (1–5)
+
+第一题。
+他每天早上跑步。
+~ 7
+第二题。
+弟弟正在洗手。
+~ 7
+第三题。
+外边下雪了。
+~ 7
+第四题。
+她送给妈妈一些花儿。
+~ 7
+第五题。
+我们骑自行车去公园吧。
+~ 7
+
+? 第1题
++ 🏃 yugurayotgan odam
+- 🏊 suzayotgan odam
+- 💃 raqsga tushayotgan odam
+? 第2题
++ 🧼👐 qo‘l yuvayotgan bola
+- 🪥 tish tozalayotgan bola
+- 👕 kir yuvayotgan bola
+? 第3题
++ ❄️ qor yog‘yapti
+- 🌧️ yomg‘ir yog‘yapti
+- ☀️ quyosh charaqlayapti
+? 第4题
++ 💐 onasiga gul berayotgan qiz
+- 🎂 onasiga tort berayotgan qiz
+- 👗 onasiga ko‘ylak berayotgan qiz
+? 第5题
++ 🚲 velosiped
+- 🚌 avtobus
+- 🚕 taksi
+
+@L2a | 听力 第二部分 (6–10)
+
+^ 女 w, 男 m
+第六题。
+女：你怎么了？
+男：我头很疼，可能生病了。
+~ 7
+第七题。
+男：这件红色的衣服真漂亮。
+女：那你穿上试试吧。
+~ 7
+第八题。
+女：你的手机呢？
+男：在桌子上，你帮我拿一下。
+~ 7
+第九题。
+男：周末我们去唱歌，怎么样？
+女：好啊，我最喜欢唱歌了。
+~ 7
+第十题。
+女：你要咖啡还是牛奶？
+男：给我一杯咖啡吧。
+~ 7
+
+% 🤒 boshi og‘riyotgan erkak
+% 📱 stol ustidagi telefon
+% ☕ bir finjon qahva
+% 👗 qizil ko‘ylak
+% 🎤 qo‘shiq aytayotgan odamlar
+? 第6题 => A
+? 第7题 => D
+? 第8题 => B
+? 第9题 => E
+? 第10题 => C
+
+@L2b | 听力 第二部分 (11–15)
+
+^ 女 w, 男 m
+第十一题。
+男：快一点儿，公共汽车来了！
+女：别着急，我来了。
+~ 7
+第十二题。
+女：你在看什么呢？
+男：看报纸呢。
+~ 7
+第十三题。
+男：今天的鱼做得真好吃。
+女：好吃就多吃点儿。
+~ 7
+第十四题。
+女：别玩儿电脑了，都十一点了。
+男：好，我马上去睡觉。
+~ 7
+第十五题。
+男：你游泳游得怎么样？
+女：我游得很好。
+~ 7
+
+% 📰 gazeta o‘qiyotgan odam
+% 🏊 suzayotgan odam
+% 🚌 avtobus
+% 💻🕚 kechasi kompyuterda o‘ynayotgan odam
+% 🐟 pishirilgan baliq
+? 第11题 => C
+? 第12题 => A
+? 第13题 => E
+? 第14题 => D
+? 第15题 => B
+
+@L3 | 听力 第三部分 (16–25)
+
+^ 女 w, 男 m
+第十六题。
+男：你什么时候回来的？
+女：昨天晚上。
+女的是什么时候回来的？
+~ 7
+第十七题。
+女：从这儿到火车站远吗？
+男：不远，走路十分钟就到。
+火车站离这儿怎么样？
+~ 7
+第十八题。
+男：你为什么没去上课？
+女：我生病了，在家休息。
+女的为什么没去上课？
+~ 7
+第十九题。
+女：这个西瓜多少钱一斤？
+男：两块钱一斤。
+他们最可能在做什么？
+~ 7
+第二十题。
+男：你妹妹比你高吗？
+女：她比我高一点儿。
+谁高一点儿？
+~ 7
+第二十一题。
+女：你学汉语学了多长时间了？
+男：快两年了。
+男的学汉语学了多久了？
+~ 7
+第二十二题。
+男：请问，王老师在吗？
+女：他不在，他去教室了。
+王老师现在可能在哪儿？
+~ 7
+第二十三题。
+女：考试你考得好吗？
+男：题很多，我没做完。
+男的考试怎么了？
+~ 7
+第二十四题。
+男：晚上一起看电影吧。
+女：对不起，我要准备明天的考试。
+女的晚上要做什么？
+~ 7
+第二十五题。
+女：你喜欢什么运动？
+男：我喜欢打篮球，不喜欢踢足球。
+男的喜欢什么运动？
+~ 7
+
+? 第16题
++ 昨天晚上 (zuótiān wǎnshang)
+- 今天早上 (jīntiān zǎoshang)
+- 昨天上午 (zuótiān shàngwǔ)
+? 第17题
++ 很近 (hěn jìn)
+- 很远 (hěn yuǎn)
+- 很新 (hěn xīn)
+? 第18题
++ 生病了 (shēngbìng le)
+- 太忙了 (tài máng le)
+- 起晚了 (qǐwǎn le)
+? 第19题
++ 买东西 (mǎi dōngxi)
+- 看电影 (kàn diànyǐng)
+- 做运动 (zuò yùndòng)
+? 第20题
++ 妹妹 (mèimei)
+- 女的 (nǚ de)
+- 男的 (nán de)
+? 第21题
++ 差不多两年 (chàbuduō liǎng nián)
+- 两年多 (liǎng nián duō)
+- 两个月 (liǎng ge yuè)
+? 第22题
++ 教室 (jiàoshì)
+- 医院 (yīyuàn)
+- 家里 (jiāli)
+? 第23题
++ 没做完 (méi zuòwán)
+- 没有去 (méiyǒu qù)
+- 考得很好 (kǎo de hěn hǎo)
+? 第24题
++ 准备考试 (zhǔnbèi kǎoshì)
+- 看电影 (kàn diànyǐng)
+- 去唱歌 (qù chànggē)
+? 第25题
++ 打篮球 (dǎ lánqiú)
+- 踢足球 (tī zúqiú)
+- 跑步 (pǎobù)
+
+@R1 | 阅读 第一部分 (26–30)
+
+% 🎂 tug‘ilgan kun bayrami
+% 🛌 karavotda uxlayotgan bola
+% 🌙 kechasi ishlayotgan odam
+% 🚶 maktabga piyoda ketayotgan o‘quvchi
+% 🎁 sovg‘a berayotgan odam
+? 这是我送给你的礼物。 (Zhè shì wǒ sòng gěi nǐ de lǐwù.) => E
+? 孩子睡觉呢，你们别说话。 (Háizi shuìjiào ne, nǐmen bié shuōhuà.) => B
+? 今天是我的生日，请来我家吃饭！ (Jīntiān shì wǒ de shēngrì, qǐng lái wǒ jiā chīfàn!) => A
+? 爸爸晚上十二点还在工作。 (Bàba wǎnshang shí'èr diǎn hái zài gōngzuò.) => C
+? 我每天走路去学校。 (Wǒ měi tiān zǒulù qù xuéxiào.) => D
+
+@R2 | 阅读 第二部分 (31–35)
+
+% 因为 (yīnwèi)
+% 已经 (yǐjīng)
+% 但是 (dànshì)
+% 正在 (zhèngzài)
+% 第一 (dì-yī)
+? 我们班他跑得最快，是（　）。 (Wǒmen bān tā pǎo de zuì kuài, shì (　).) => E
+? 妈妈（　）做饭呢，你等一下。 (Māma (　) zuòfàn ne, nǐ děng yíxià.) => D
+? （　）下雨，所以我们没去公园。 ((　) xià yǔ, suǒyǐ wǒmen méi qù gōngyuán.) => A
+? 这个房间很小，（　）很干净。 (Zhège fángjiān hěn xiǎo, (　) hěn gānjìng.) => C
+? 别等他了，他（　）走了。 (Bié děng tā le, tā (　) zǒu le.) => B
+
+@R3a | 阅读 第三部分 (36–40)
+
+% 所以今天早上起晚了。 (Suǒyǐ jīntiān zǎoshang qǐwǎn le.)
+% 你穿这么少，不冷吗？ (Nǐ chuān zhème shǎo, bù lěng ma?)
+% 他唱歌唱得很好听。 (Tā chànggē chàng de hěn hǎotīng.)
+% 我们进去喝杯咖啡吧。 (Wǒmen jìnqù hē bēi kāfēi ba.)
+% 医生让他多喝水。 (Yīshēng ràng tā duō hē shuǐ.)
+? 我今天只穿了一件衣服。 (Wǒ jīntiān zhǐ chuānle yí jiàn yīfu.) => B
+? 我昨天晚上睡得很晚。 (Wǒ zuótiān wǎnshang shuì de hěn wǎn.) => A
+? 弟弟生病了。 (Dìdi shēngbìng le.) => E
+? 前面有一个咖啡店。 (Qiánmiàn yǒu yí ge kāfēidiàn.) => D
+? 大家都喜欢听他唱歌。 (Dàjiā dōu xǐhuan tīng tā chànggē.) => C
+
+@R3b | 阅读 第三部分 (41–45)
+
+% 我下车以后给你打电话。 (Wǒ xià chē yǐhòu gěi nǐ dǎ diànhuà.)
+% 太贵了，我们去别的商店看看吧。 (Tài guì le, wǒmen qù bié de shāngdiàn kànkan ba.)
+% 你帮我找一下，好吗？ (Nǐ bāng wǒ zhǎo yíxià, hǎo ma?)
+% 他每天都去打篮球。 (Tā měi tiān dōu qù dǎ lánqiú.)
+% 请大家跟我读。 (Qǐng dàjiā gēn wǒ dú.)
+? 哥哥很喜欢运动。 (Gēge hěn xǐhuan yùndòng.) => D
+? 我的本子找不到了。 (Wǒ de běnzi zhǎo bu dào le.) => C
+? 现在我们学习生词。 (Xiànzài wǒmen xuéxí shēngcí.) => E
+? 这件衣服要一千块。 (Zhè jiàn yīfu yào yìqiān kuài.) => B
+? 我现在在公共汽车上。 (Wǒ xiànzài zài gōnggòng qìchē shang.) => A
+
+@R4 | 阅读 第四部分 (46–50)
+
+? 我想去游泳，可是天气太冷了，我就在家看电视了。 (Wǒ xiǎng qù yóuyǒng, kěshì tiānqì tài lěng le, wǒ jiù zài jiā kàn diànshì le.) ★ 我做什么了？ (Wǒ zuò shénme le?)
++ 看电视 (kàn diànshì)
+- 去游泳 (qù yóuyǒng)
+- 去睡觉 (qù shuìjiào)
+? 小美的哥哥在北京上大学，他每个星期都给家里打电话。 (Xiǎoměi de gēge zài Běijīng shàng dàxué, tā měi ge xīngqī dōu gěi jiāli dǎ diànhuà.) ★ 小美的哥哥现在是： (Xiǎoměi de gēge xiànzài shì:)
++ 大学生 (dàxuéshēng)
+- 中学生 (zhōngxuéshēng)
+- 老师 (lǎoshī)
+? 这个手机是我姐姐的，我的手机是黑色的，比这个新。 (Zhège shǒujī shì wǒ jiějie de, wǒ de shǒujī shì hēisè de, bǐ zhège xīn.) ★ 我的手机： (Wǒ de shǒujī:)
++ 比姐姐的新 (bǐ jiějie de xīn)
+- 是姐姐送的 (shì jiějie sòng de)
+- 是白色的 (shì báisè de)
+? 我们公司九点上班，我家离公司很远，所以我七点半就出门。 (Wǒmen gōngsī jiǔ diǎn shàngbān, wǒ jiā lí gōngsī hěn yuǎn, suǒyǐ wǒ qī diǎn bàn jiù chūmén.) ★ 我为什么很早出门？ (Wǒ wèi shénme hěn zǎo chūmén?)
++ 家离公司远 (jiā lí gōngsī yuǎn)
+- 七点半上班 (qī diǎn bàn shàngbān)
+- 要去跑步 (yào qù pǎobù)
+? 昨天的考试不难，我都会做，可是有一个字写错了。 (Zuótiān de kǎoshì bù nán, wǒ dōu huì zuò, kěshì yǒu yí ge zì xiěcuò le.) ★ 昨天的考试： (Zuótiān de kǎoshì:)
++ 很容易 (hěn róngyì)
+- 非常难 (fēicháng nán)
+- 我没做完 (wǒ méi zuòwán)
+
+@W1 | 书写 第一部分 (51–55)
+
+% 马
+% 寸
+% 子
+% 门
+% 木
+? 女 + （　） (hǎo): qaysi qism yetishmaydi? => C
+? 女 + （　） (mā): qaysi qism yetishmaydi? => A
+? 亻 + （　） (men): qaysi qism yetishmaydi? => D
+? 日 + （　） (shí): qaysi qism yetishmaydi? => B
+? 亻 + （　） (xiū): qaysi qism yetishmaydi? => E
+
+@W2 | 书写 第二部分 (56–60)
+
+? 我（ hē ）了一杯牛奶。 (Wǒ (　) le yì bēi niúnǎi.) => 喝
+? 天气很热，给我一杯（ shuǐ ）吧。 (Tiānqì hěn rè, gěi wǒ yì bēi (　) ba.) => 水
+? 现在是上午九（ diǎn ）。 (Xiànzài shì shàngwǔ jiǔ (　).) => 点
+? 妹妹今年六（ suì ）了。 (Mèimei jīnnián liù (　) le.) => 岁
+? 你的汉语说得很（ hǎo ）。 (Nǐ de Hànyǔ shuō de hěn (　).) => 好

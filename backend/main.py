@@ -826,8 +826,13 @@ async def lifespan(_: FastAPI):
             try:
                 telegram.set_webhook(domain)
                 telegram.bot()
+                with db() as c:
+                    old = c.execute("SELECT value FROM meta WHERE key='bot_photo'").fetchone()
+                sha = telegram.set_photo(old["value"] if old else "")
+                with db() as c:
+                    c.execute("INSERT INTO meta(key,value) VALUES('bot_photo',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (sha,))
             except telegram.TgError as e:
-                print("Telegram webhook o‘rnatilmadi:", e)
+                print("Telegram bot to‘liq sozlanmadi:", e)
         threading.Thread(target=_hook, daemon=True).start()
     yield
 

@@ -8,6 +8,7 @@ import hmac
 import json
 import os
 import re
+import secrets
 import time
 import urllib.error
 import urllib.parse
@@ -26,13 +27,17 @@ def enabled() -> bool:
     return bool(TOKEN)
 
 
-def api(method: str, **params) -> dict:
-    """Telegram Bot API chaqiruvi (testlarda almashtiriladi)."""
-    req = urllib.request.Request(
-        f"https://api.telegram.org/bot{TOKEN}/{method}",
-        data=json.dumps(params).encode(), headers={"Content-Type": "application/json"})
+def api(method: str, _file: Optional[bytes] = None, **params) -> dict:
+    """Telegram Bot API chaqiruvi (testlarda almashtiriladi). _file — «attach://file» deb ko‘rsatilgan JPG rasm."""
+    data, kind = json.dumps(params).encode(), "application/json"
+    if _file is not None:
+        mark = secrets.token_hex(16)
+        fields = "".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{json.dumps(v)}\r\n' for k, v in params.items())
+        head = f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="photo.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
+        data, kind = (fields + head).encode() + _file + f"\r\n--{mark}--\r\n".encode(), f"multipart/form-data; boundary={mark}"
+    req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data, headers={"Content-Type": kind})
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with urllib.request.urlopen(req, timeout=8 if _file is None else 30) as r:
             data = json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         try:
@@ -114,6 +119,19 @@ def set_webhook(public_url: str) -> Optional[str]:
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
     return public_url
+
+
+PHOTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bot_rasm.jpg")
+
+
+def set_photo(done: str) -> str:
+    """Botning profil rasmi. done — oxirgi qo‘yilgan rasm xeshi; rasm o‘zgarmagan bo‘lsa qayta yuklanmaydi. Yangi xeshni qaytaradi."""
+    with open(PHOTO, "rb") as f:
+        img = f.read()
+    sha = hashlib.sha1(img).hexdigest()
+    if sha != done:
+        api("setMyProfilePhoto", _file=img, photo={"type": "static", "photo": "attach://file"})
+    return sha
 
 
 INIT_DATA_SECONDS = 24 * 3600

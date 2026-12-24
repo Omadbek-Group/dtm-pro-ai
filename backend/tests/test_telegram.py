@@ -113,3 +113,26 @@ def test_platform_channel_for_all_and_student_delete(client, S, T, monkeypatch):
     assert client.delete(f"/api/teacher/students/{sid}", headers=T).status_code == 200
     assert client.post("/api/auth/login", json={"username": "sinov_1", "password": "sinov-parol-1"}).status_code == 401
     client.put("/api/staff/telegram/platform", json={"channel": ""}, headers=T)
+
+
+def test_bot_photo_is_uploaded_once(monkeypatch):
+    """Profil rasmi multipart bilan to‘g‘ri yuboriladi va rasm o‘zgarmasa qayta yuklanmaydi."""
+    import email
+    import io
+    import json
+    calls = []
+
+    def fake_open(req, timeout):
+        calls.append(req)
+        return io.BytesIO(b'{"ok": true, "result": true}')
+
+    monkeypatch.setattr(telegram.urllib.request, "urlopen", fake_open)
+    sha = telegram.set_photo("")
+    assert telegram.set_photo(sha) == sha and len(calls) == 1
+    req = calls[0]
+    assert req.full_url.endswith("/setMyProfilePhoto")
+    msg = email.message_from_bytes(b"Content-Type: " + req.get_header("Content-type").encode() + b"\r\n\r\n" + req.data)
+    parts = {p.get_param("name", header="content-disposition"): p.get_payload(decode=True) for p in msg.get_payload()}
+    assert json.loads(parts["photo"]) == {"type": "static", "photo": "attach://file"}
+    with open(telegram.PHOTO, "rb") as f:
+        assert parts["file"] == f.read()
