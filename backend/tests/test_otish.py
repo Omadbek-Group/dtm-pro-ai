@@ -215,3 +215,16 @@ def test_english_programs_need_english():
     names = lambda pair: {r[1] for r in otish.programs(pair)}
     assert any("ingliz tili" in n for n in names("Ingliz tili|Ona tili"))
     assert names("Koreys tili|Ona tili") and not any("ingliz tili" in n for n in names("Koreys tili|Ona tili"))
+
+
+def test_short_exam_shows_universities_too():
+    part = lambda score, top: {"score": score, "max": top}
+    r = otish.report("Kimyo|Biologiya", otish.fit("Kimyo|Biologiya", {("Kimyo", False): part(46.5, 93)}, {}), {}, guess=True)
+    assert r["total"] == 94.5 and [p["guess"] for p in r["parts"]] == [True, True, True, False, True] and r["programs"]
+    assert otish.report("Kimyo|Biologiya", [], {}, guess=True)["total"] == 0
+    assert otish.pair_for("Kimyo", {"pair": "Kimyo|Biologiya"}, []) == "Kimyo|Biologiya"
+    assert otish.pair_for("Fizika", {"pair": "Kimyo|Biologiya"}, ["Fizika", "Matematika"]) in ("Fizika|Matematika", "Matematika|Fizika")
+    assert "Koreys tili" in otish.pair_for("Koreys tili", None, []) and otish.pair_for("", None, []) is None
+    for s in ("Matematika", "Fizika", "Kimyo", "Biologiya", "Tarix", "Ona tili", "Geografiya", "Huquqshunoslik", "Rus tili", *exams.FOREIGN_LANGS):
+        p = otish.pair_for(s, None, [])
+        assert s in p.split("|") and otish.programs(p), s

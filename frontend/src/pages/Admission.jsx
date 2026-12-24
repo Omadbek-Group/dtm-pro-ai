@@ -56,7 +56,7 @@ export function bestMatches(rows) {
   return { ok, near: ok.length ? [] : first(rows.filter((r) => r.gap > 0).sort((a, b) => a.gap - b.gap), 3) };
 }
 
-/* To‘liq DTM natijasidan keyin: sertifikat bilan umumiy ball va qaysi OTMga yetishi */
+/* Har qanday DTM natijasidan keyin: sertifikat bilan umumiy ball va qaysi OTMga yetishi */
 export function AdmissionPanel({ attempt }) {
   const [d, setD] = useState(null);
   const [certs, setCerts] = useState(null);
@@ -89,13 +89,16 @@ export function AdmissionPanel({ attempt }) {
   const options = (i) => [...new Set(d.programs.map((p) => p[i]))];
   // imtihon boshida sertifikat bilan o‘tkazib yuborilgan fan: test balli yo‘q, shuning uchun o‘zgartirilmaydi
   const locked = Object.keys(attempt.certs || {});
+  const guessed = d.parts.filter((p) => p.guess).map((p) => p.name);
+  const short = ['majburiy', 'fan', 'ikki'].includes(attempt.part);
   return (
     <div className="panel admission">
       <h3><GraduationCap size={19} /> Kirish balli va universitetlar</h3>
       <div className="admtotal"><b>{num(d.total)}</b><span>/ {num(d.max)} ball</span>
         <Badge color={d.total >= d.min_grant ? 'green' : d.total >= d.min_contract ? 'amber' : 'red'}>
           {d.total >= d.min_grant ? 'Grant minimumidan yuqori' : d.total >= d.min_contract ? 'Kontrakt minimumidan yuqori' : 'Eng past balldan kam'}</Badge></div>
-      {d.missing.length > 0 && <p className="error">{d.missing.join(', ')}: bu testda savoli yo‘q edi, 0 ball deb olindi. Sertifikatingiz bo‘lsa, pastda tanlang.</p>}
+      {short && <p className="muted">Fanlar: {d.pair.split('|').join(' + ')}. Bu qisqa test edi, shuning uchun qolgan fanlar oxirgi natijalaringizdan olindi.{guessed.length > 0 && <> <b>Taxminan qo‘shildi: {guessed.join(', ')}.</b> Aniq ball uchun to‘liq DTM topshiring.</>}</p>}
+      {!short && d.missing.length > 0 && <p className="error">{d.missing.join(', ')}: bu testda savoli yo‘q edi, 0 ball deb olindi. Sertifikatingiz bo‘lsa, pastda tanlang.</p>}
       {d.lang_first && <p className="error">Chet tili birinchi fan bo‘lgan yo‘nalishga hujjat topshirish uchun kamida B1 sertifikat kerak.</p>}
       {(best.ok.length > 0 || best.near.length > 0) && (
         <section className="admbest" aria-label="Mos o‘qishlar">
@@ -109,12 +112,12 @@ export function AdmissionPanel({ attempt }) {
       <Table className="compact">
         <thead><tr><th>Fan</th><th>Test</th><th>Sertifikat</th><th>Hisobga olindi</th></tr></thead>
         <tbody>{d.parts.map((p, i) => (
-          <tr key={i}><td>{p.name}{i > 2 ? ` (${i - 2}-mutaxassislik)` : ' (majburiy)'}</td><td>{num(p.test)}</td><td>{num(p.cert)}</td><td><b>{num(p.score)}</b> / {num(p.max)}</td></tr>
+          <tr key={i}><td>{p.name}{i > 2 ? ` (${i - 2}-mutaxassislik)` : ' (majburiy)'}</td><td>{num(p.test)}</td><td>{num(p.cert)}</td><td><b>{num(p.score)}</b> / {num(p.max)}{p.guess && ' (taxminan)'}</td></tr>
         ))}</tbody>
       </Table>
       <details className="certs noprint" open={!!Object.keys(d.certs).length}>
         <summary>Sertifikatim bor</summary>
-        <CertForm pair={attempt.pair} value={certs || d.certs} onChange={setCerts} locked={locked} />
+        <CertForm pair={d.pair} value={certs || d.certs} onChange={setCerts} locked={locked} />
       </details>
       {err && <p className="error" role="alert">{err}</p>}
 

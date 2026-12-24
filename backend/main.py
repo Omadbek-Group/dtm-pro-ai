@@ -2051,15 +2051,37 @@ class AdmissionIn(BaseModel):
 
 @app.post("/api/attempts/{attempt_id}/admission")
 def admission(attempt_id: int, x: AdmissionIn, u: dict = Depends(current_user)):
-    """To‘liq DTM natijasi + sertifikatlar = kirish balli va o‘tgan qabuldagi o‘tish ballari. Hech narsa saqlanmaydi."""
+    """DTM natijasi + sertifikatlar = kirish balli va o‘tgan qabuldagi o‘tish ballari. Hech narsa saqlanmaydi.
+    Qisqa testda (bitta, ikki yoki majburiy fanlar) qolgan fanlar oxirgi natijalardan, ular ham bo‘lmasa taxminan olinadi."""
     with db() as c:
         a = own_attempt(c, attempt_id, u)
-        if a["kind"] != "dtm" or not a["pair"] or a["part"] == "ikki" or a["status"] != "submitted":
-            raise HTTPException(400, "Kirish balli faqat topshirilgan to‘liq DTM uchun hisoblanadi")
+        if a["kind"] != "dtm" or a["status"] != "submitted":
+            raise HTTPException(400, "Kirish balli faqat topshirilgan DTM uchun hisoblanadi")
         if not results_visible(c, a, u)[0]:
             raise HTTPException(403, "Natija hali e’lon qilinmagan")
-    certs = json.loads(a["certs"] or "{}") if x.certs is None else certs_for(x.certs, a["pair"])
-    return otish.report(a["pair"], json.loads(a["breakdown"] or "[]"), certs)
+        short = a["part"] in ("majburiy", "fan", "ikki")
+        pair, latest = a["pair"], {}
+        if short:
+            me = c.execute("SELECT goal, study_subject, study_subject2 FROM users WHERE id=?", (a["user_id"],)).fetchone()
+            pair = pair or otish.pair_for(a["subject"] if a["part"] == "fan" else "", json.loads(me["goal"]) if me["goal"] else None,
+                                          [s for s in (me["study_subject"], me["study_subject2"]) if s])
+            latest = latest_blocks(c, a["user_id"], u, first=a)
+    if not pair:
+        raise HTTPException(400, "Universitetlarni ko‘rish uchun fanlaringizni tanlang")
+    certs = json.loads(a["certs"] or "{}") if x.certs is None else certs_for(x.certs, pair)
+    done = otish.fit(pair, latest, certs) if short else json.loads(a["breakdown"] or "[]")
+    return otish.report(pair, done, certs, guess=short)
+
+
+def latest_blocks(c, user_id: int, viewer: dict, first=None) -> dict:
+    """{(fan, majburiymi): oxirgi ko‘rinadigan DTM natijasidagi blok}; first — avval shu urinish."""
+    rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND kind='dtm' ORDER BY id DESC LIMIT 60", (user_id,)).fetchall()
+    out: dict = {}
+    for a in ([first] if first else []) + rows:
+        for b in json.loads(a["breakdown"] or "[]") if results_visible(c, a, viewer)[0] else []:
+            if b.get("max"):
+                out.setdefault((b["subject"], b["weight"] == exams.MANDATORY[0][2]), b)
+    return out
 
 
 class AnswersIn(BaseModel):
@@ -4413,16 +4435,12 @@ def my_goal(u: dict = Depends(student_only)):
     """Tanlangan yo‘nalishning o‘tish ballari va o‘quvchining shu fanlardagi oxirgi natijalari."""
     if not u["goal"]:
         return {"goal": None}
-    latest, certs = {}, {}
+    certs = {}
     with db() as c:
         finalize_expired(c)
-        for a in c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND kind='dtm' ORDER BY id DESC LIMIT 60", (u["id"],)):
-            if not results_visible(c, a, u)[0]:
-                continue
-            for b in json.loads(a["breakdown"] or "[]"):
-                if b.get("max"):
-                    latest.setdefault((b["subject"], b["weight"] == exams.MANDATORY[0][2]), b)
-            if not certs and a["pair"] == u["goal"]["pair"]:
+        latest = latest_blocks(c, u["id"], u)
+        for a in c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND kind='dtm' AND pair=? ORDER BY id DESC LIMIT 60", (u["id"], u["goal"]["pair"])):
+            if not certs and results_visible(c, a, u)[0]:
                 certs = json.loads(a["certs"] or "{}")
     return {"goal": u["goal"], **otish.goal_report(u["goal"], latest, certs)}
 

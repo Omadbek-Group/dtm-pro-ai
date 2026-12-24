@@ -103,8 +103,9 @@ def test_two_subject_exam_has_no_mandatory_block(client, main, T):
         assert start(pair=bad).status_code == 400
     r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=h)
     assert r.status_code == 200 and r.json()["max_score"] == 156
-    # majburiy blok yo‘q: kirish balli bu testdan hisoblanmaydi
-    assert client.post(f"/api/attempts/{a['id']}/admission", json={}, headers=h).status_code == 400
+    # majburiy blok yo‘q: u taxminan olinadi va shunday belgilanadi
+    adm = client.post(f"/api/attempts/{a['id']}/admission", json={}, headers=h).json()
+    assert adm["programs"] and adm["max"] == 189 and [p["guess"] for p in adm["parts"]] == [True] * 3 + [False] * 2
     # shunday mock ham yaratiladi va faqat shu ikki fanga tegishli
     m = {"title": "Ikki fan mock", "starts_at": "2030-01-01T09:00", "ends_at": "2030-01-01T12:00", "results_at": "2030-01-01T13:00", "price": 0}
     made = client.post("/api/teacher/mocks", json={**body, **m}, headers=T).json()
