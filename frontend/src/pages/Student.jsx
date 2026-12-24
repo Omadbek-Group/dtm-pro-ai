@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, SignalLow, SignalMedium, SignalHigh,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -14,6 +14,7 @@ import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
 import { CertForm } from './Admission';
 import { KeyTest, KeyTestEntry } from './KeyTests';
+import { GoalCard, GoalPick, LEVELS } from './Goal';
 import { call, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
@@ -30,6 +31,7 @@ export function PairSelect({ pairs, value, onChange }) {
   );
 }
 
+const LEVEL_ICON = { 1: SignalLow, 2: SignalMedium, 3: SignalHigh };
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
 const isLang = (s) => s.endsWith(' tili') && s !== 'Ona tili';
 
@@ -51,7 +53,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
+  const [f, setF] = useState({ goal: user.goal || (user.needs_setup ? undefined : null), level: user.study_level, mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
   useEffect(() => {
     call('/choices').then(setD).catch((e) => setErr(e.message));
   }, []);
@@ -66,11 +68,13 @@ export function ChoiceModal({ user, onSaved, onClose }) {
     if (!f.mode) { setErr('Mustaqil yoki o‘quv markazida tayyorlanishingizni tanlang'); return; }
     const solo = f.mode === 'solo';
     if (!solo && !f.center_id) { setErr('O‘quv markazini tanlang'); return; }
+    if (f.goal === undefined) { setErr('Universitet va yo‘nalishni tanlang yoki «Hali bilmayman»ni belgilang'); return; }
+    if (!f.level) { setErr('Darajangizni tanlang'); return; }
     const [subject, subject2 = ''] = f.subjects;
     if (!subject) { setErr('Bitta yoki ikkita fan tanlang'); return; }
     setBusy(true); setErr('');
     try {
-      const r = await put('/me/choice', { subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
+      const r = await put('/me/choice', { goal: f.goal, level: f.level, subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
       onSaved(r.user, r.message);
     } catch (er) { setErr(er.message); }
     setBusy(false);
@@ -78,7 +82,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   return (
     <div className="modalbg">
       <form className="modal choicemodal" onSubmit={save}>
-        <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Markaz, fan va o‘qituvchi'}</h2>
+        <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Universitet, daraja va fanlar'}</h2>
         <p className="muted">Testlar va AI ustoz tanlagan faningizga moslashadi. Keyin istalgan payt almashtirasiz.</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
@@ -87,6 +91,11 @@ export function ChoiceModal({ user, onSaved, onClose }) {
               <legend className="sr">Mustaqil yoki o‘quv markazida</legend>
               <Pick name="mode" icon={UserRound} title="Mustaqil" sub="Umumiy testlar va mocklar" checked={f.mode === 'solo'} onChange={() => setF({ ...f, mode: 'solo' })} />
               <Pick name="mode" icon={Building2} title="O‘quv markazida" sub="Markazim mocklari va o‘qituvchim ham qo‘shiladi" checked={f.mode === 'center'} onChange={() => setF({ ...f, mode: 'center' })} />
+            </fieldset>
+            <GoalPick value={f.goal} subjects={d.subjects.map((s) => s.value)} onChange={(goal) => setF({ ...f, goal, subjects: goal ? goal.pair.split('|') : f.subjects })} />
+            <fieldset className="picks">
+              <legend>Hozirgi darajam</legend>
+              {LEVELS.map(([v, title, sub]) => <Pick key={v} name="level" icon={LEVEL_ICON[v]} title={title} sub={sub} checked={f.level === v} onChange={() => setF({ ...f, level: v })} />)}
             </fieldset>
             <fieldset className="picks tiles3">
               <legend>Fanlarim: bitta yoki ikkitasini tanlang</legend>
@@ -197,6 +206,8 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         </ul>
       </section>
 
+      <GoalCard user={user} nav={nav} onChoose={onChoose} />
+
       <div className="tiles">
         <button className="tile tiletest" onClick={() => nav('exams')}>
           <small><ClipboardList size={17} /> {subj}</small>
@@ -302,7 +313,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const twos = subjs[1] ? pairs.filter((p) => p.available && subjs.every((s) => p.value.split('|').includes(s))) : [];
   const chosen = twos.find((p) => p.value === subjs.join('|'));
   const both = (chosen?.group === 'direction' && chosen) || twos.find((p) => p.group === 'direction') || chosen || twos[0];
-  const pair = pick || (both || pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
+  const pair = pick || (pairs.find((p) => p.available && p.value === user.goal?.pair) || both || pairs.find((p) => p.available && p.group === 'direction' && p.value.split('|')[0] === subj) || pairs.find((p) => p.available))?.value;
   // faqat tanlangan yo‘nalish fanlariga tegishli sertifikatlar yuboriladi, qolganlari eslab qolinadi
   const inPair = ([s]) => [...(pair || '').split('|'), ...MANDATORY].includes(s);
   const myCerts = Object.fromEntries(Object.entries(certs).filter(inPair));

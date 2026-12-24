@@ -82,6 +82,34 @@ def programs(pair: str) -> list[list]:
     return _data()["rows"].get(f"{a}|{b}", [])
 
 
+def otms() -> list[str]:
+    return sorted({r[0] for rows in _data()["rows"].values() for r in rows})
+
+
+def of_otm(otm: str) -> list[dict]:
+    """Bitta OTM yo‘nalishlari: fan juftligi, shakl, til va o‘tgan qabuldagi o‘tish ballari."""
+    return sorted(({"pair": pair, "name": r[1], "form": r[2], "lang": r[3], "grant": r[4], "contract": r[5]}
+                   for pair, rows in _data()["rows"].items() for r in rows if r[0] == otm),
+                  key=lambda x: (x["name"], x["form"], x["lang"], x["pair"]))
+
+
+def program(goal: dict) -> list | None:
+    """Maqsad qilib tanlangan yo‘nalish qatori; topilmasa None."""
+    return next((r for r in programs(goal["pair"]) if r[:4] == [goal["otm"], goal["name"], goal["form"], goal["lang"]]), None)
+
+
+def goal_report(goal: dict, latest: dict, certs: dict) -> dict:
+    """Maqsadgacha qancha qoldi. latest — {(fan, majburiymi): shu fandagi oxirgi DTM natijasi}; har fan o‘z bloki balliga o‘tkaziladi."""
+    done = []
+    for s in slots(goal["pair"], certs):
+        b = latest.get((s["subject"], s["weight"] == exams.MANDATORY[0][2]))
+        if b:
+            done.append({"subject": s["subject"], "weight": s["weight"], "score": b["score"], "max": b["max"]})
+    r, row = report(goal["pair"], done, certs), program(goal)
+    return {"total": r["total"], "max": r["max"], "parts": r["parts"], "missing": r["missing"], "year": r["year"],
+            "grant": row[4] if row else None, "contract": row[5] if row else None}
+
+
 def report(pair: str, breakdown: list[dict], certs: dict) -> dict:
     done = {(b["subject"], b["weight"]): b for b in breakdown}
     parts = []

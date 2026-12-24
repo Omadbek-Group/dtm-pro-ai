@@ -26,7 +26,7 @@ export function Owl({ size = 56 }) {
 
 const Marked = ({ text }) => text.split('**').map((t, k) => (k % 2 ? <b key={k}>{t}</b> : t));
 
-function Lines({ board, shown, lineRef }) {
+export function Lines({ board, shown, lineRef }) {
   return board.slice(0, shown).map((b, k) => (
     <div className={'bline ' + b.kind} key={k} ref={k === shown - 1 ? lineRef : null}>
       <span className="bink"><Marked text={b.text} /></span>

@@ -1,0 +1,80 @@
+/* Maqsad (universitet), yozma mashq, yangi yil bezagi va mualliflar qatori */
+.goalpick select { width: 100%; min-width: 0; min-height: 50px; padding: 0 12px; border: 1.5px solid #9aa2bd; border-radius: 12px; background: #fff; color: var(--ink); font-size: 16px; }
+.goal { padding: clamp(18px, 2.6vw, 34px); margin-bottom: 14px; border: 1.5px solid var(--line); border-radius: var(--r, 0); background: #fff; }
+.goal h3 { margin: 0; font: 600 clamp(20px, 2.2vw, 30px)/1.15 var(--display); letter-spacing: -.02em; } .goal p { margin: 6px 0 0; font-size: 15px; line-height: 1.45; }
+.goal.none { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; } .goal.none > div { flex: 1 1 280px; } .goal.none .primary { display: inline-flex; align-items: center; gap: 8px; }
+.goalhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; } .goalhead .iconbtn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.goal .goalsay { margin-top: 18px; font-size: 16px; } .goalsay b { font: 600 clamp(34px, 4vw, 54px)/1 var(--display); letter-spacing: -.04em; } .goalsay span { display: block; margin-top: 6px; font-weight: 600; }
+.road { position: relative; height: 14px; margin: 44px 0 46px; border-radius: 99px; background: var(--pink); }
+.road > i { position: absolute; inset: 0 auto 0 0; min-width: 14px; border-radius: 99px; background: var(--brand); }
+.road > em { position: absolute; top: -7px; width: 28px; height: 28px; translate: -50%; border: 2px solid var(--mark); border-radius: 50%; background: #fff; }
+.road > em small { position: absolute; top: 32px; left: 0; white-space: nowrap; font: 600 13.5px/1.2 Onest, sans-serif; color: var(--ink); } .road > em.end small { left: auto; right: 0; } .road > em.up small { top: -24px; }
+.goalparts { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.goalparts li { display: grid; grid-template-columns: minmax(0, 200px) minmax(40px, 1fr) 124px; align-items: center; gap: 14px; font-size: 15px; } .goalparts b { text-align: right; font-weight: 600; font-size: 14px; }
+.goalparts i { height: 8px; border-radius: 99px; background: #e9ecf5; overflow: hidden; } .goalparts em { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+.goal .small { margin-top: 14px; font-size: 13.5px; }
+.goalbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; } .goalbtns button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* yozma mashq: katak daftar varag‘i */
+.mashq { display: grid; gap: 16px; justify-items: start; } .mashq > * { max-width: 100%; }
+.mtopics { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mtopics button { position: relative; overflow: hidden; min-height: 78px; padding: 14px 16px 18px; border: 1.5px solid var(--line); border-radius: var(--r, 0); background: #fff; color: var(--ink); text-align: left; }
+.mtopics b { display: block; font-size: 17px; line-height: 1.2; } .mtopics small { display: block; margin-top: 5px; font-size: 13.5px; color: var(--mute); }
+.mtopics i { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--brand); transition: width .6s; }
+.mtopics [aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); } .mtopics [aria-pressed=true] small { color: #cfd6f6; } .mtopics [aria-pressed=true] i { background: #8ea0ff; }
+.sheet { width: 100%; padding: clamp(18px, 3vw, 40px); border: 1.5px solid var(--line); border-radius: var(--r, 0); background: #fff; }
+.sheet > small { font-size: 14px; color: var(--mute); } .sheet h3 { margin: 8px 0 22px; max-width: 62ch; font: 600 clamp(19px, 2vw, 25px)/1.45 Onest, sans-serif; }
+.work { display: grid; gap: 10px; text-align: left; width: 100%; } .work label, .manswer label { display: grid; gap: 7px; font-size: 14.5px; font-weight: 600; }
+.work textarea { width: 100%; min-height: 176px; resize: vertical; padding: 5px 14px; border: 1.5px solid #9aa2bd; border-radius: 10px; color: #1f37b8; font: 500 25px/32px Caveat, cursive;
+  background: #fff repeating-linear-gradient(#0000 0 15px, #dbe3fb 15px 16px) local, repeating-linear-gradient(90deg, #0000 0 15px, #dbe3fb 15px 16px) local; background-blend-mode: multiply; }
+.work textarea::placeholder { font: 400 16px/32px Onest, sans-serif; color: #5f6983; }
+.workfoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.signs { display: flex; flex-wrap: wrap; gap: 5px; } .signs button { width: 42px; height: 42px; border: 1.5px solid var(--mark); border-radius: 50%; background: none; color: var(--mark); font-size: 17px; font-weight: 600; }
+.signs button:hover { background: var(--pink); }
+.workreply { display: flex; gap: 14px; padding: 18px; border-radius: 16px; background: #fff3d6; } .workreply .owl { flex: none; } .workreply > div { min-width: 0; } .workreply p { margin: 0 0 8px; font-size: 16px; line-height: 1.55; }
+.workboard { font: 600 25px/1.3 Caveat, cursive; } .workboard .bline.title { font-size: 28px; } .workboard .bline.example small { font-size: 20px; }
+.manswer { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 22px; } .manswer label { flex: 1 1 220px; max-width: 420px; }
+.manswer input { width: 100%; min-width: 0; min-height: 54px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 600; }
+.manswer .primary { min-height: 54px; display: inline-flex; align-items: center; gap: 8px; }
+.manswer.right input { background: var(--brand); border-color: var(--brand); color: #fff; } .manswer.wrong input { border-color: var(--mark); color: var(--mark); }
+.msay { margin: 16px 0 0; font-size: 17px; } .msay.ok b { color: var(--green); } .msay.bad b { color: var(--mark); }
+.msolution { margin-top: 14px; padding: 16px 18px; background: #eef0f7; border-radius: 12px; } .msolution p { margin: 6px 0 0; font-size: 16.5px; line-height: 1.7; }
+.mlinks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 16px; } .mlinks .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+
+/* yangi yil: simga osilgan javob doirachalari */
+.winter { position: relative; overflow: hidden; background: var(--ink); color: #fff; } .main .winter { margin-bottom: 20px; border-radius: var(--r, 0); }
+.lights { display: flex; height: 56px; } .lights i { position: relative; flex: 0 0 72px; height: 16px; border: solid #6f7cc0; border-width: 0 0 1.5px; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.lights i::after { content: attr(data-l); position: absolute; left: 50%; top: 14px; width: 30px; height: 30px; translate: -50%; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--c); background: var(--c); color: #131d4b; font: 600 13px Onest, sans-serif; font-style: normal; }
+.lights i { --c: #ffd166; } .lights i:nth-child(4n+2) { --c: #ff8fa3; } .lights i:nth-child(4n+3) { --c: #8ea0ff; } .lights i:nth-child(4n) { --c: #7fe0b2; }
+.winter p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 0; padding: 4px 60px 14px clamp(16px, 4vw, 40px); font-size: 15px; line-height: 1.4; color: #dfe5ff; } .main .winter p { padding-left: 20px; }
+.winter p b { font: 600 19px/1.3 var(--display); letter-spacing: -.02em; color: #fff; }
+.winter button { position: absolute; right: 10px; bottom: 6px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: none; color: #fff; } .winter button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.snow { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lights i { animation: sway 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.6s); transform-origin: top; }
+  .lights i::after { animation: bulb 4.8s infinite; animation-delay: calc(var(--i) * .16s); }
+  .snow { display: block; position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
+  .snow i { position: absolute; top: -24px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; border: 1.5px solid #aebaf5; animation: fall var(--t) linear var(--d) infinite; }
+  .snow i:nth-child(5n) { background: #aebaf566; }
+  .manswer.wrong { animation: shake .4s; } .manswer.right input { animation: fillin .5s cubic-bezier(.2,.7,.2,1); }
+  .sheet { animation: page .45s cubic-bezier(.2,.7,.2,1) backwards; }
+  .road > i, .goalparts em { animation: grow .9s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: left; }
+}
+@keyframes sway { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
+@keyframes bulb { 0%, 55%, 100% { background: var(--c); color: #131d4b; } 70%, 85% { background: #0000; color: var(--c); } }
+@keyframes fall { from { transform: translate(0, 0); } 50% { transform: translate(26px, 52vh); } to { transform: translate(-10px, 106vh); } }
+@keyframes fillin { from { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 0 var(--brand); } }
+@keyframes page { from { opacity: 0; transform: translateX(28px) rotate(.6deg); } }
+
+.credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 14.5px; line-height: 1.5; }
+.credit span { display: flex; flex-wrap: wrap; gap: 2px 18px; } .credit button { min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 99px; background: none; color: inherit; font-size: 14px; font-weight: 600; }
+.main .credit { margin-top: 40px; padding-top: 18px; border-top: 1.5px solid var(--line); color: var(--ink2); }
+.landing .credit { padding: 0 var(--gut) 36px; color: #c5cdf0; } .landing .credit b { color: #fff; }
+
+@media (max-width: 860px) { .goal, .sheet, .mtopics button { border: 0; } .main .credit { border-color: #d5daea; } }
+@media (max-width: 600px) {
+  .mtopics { gap: 6px; } .mtopics button { padding: 12px 10px 16px; } .mtopics b { font-size: 14.5px; overflow-wrap: anywhere; } .mtopics small { font-size: 13px; }
+  .goalparts li { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px; } .goalparts i { grid-column: 1 / -1; grid-row: 2; }
+  .goalbtns button, .manswer .primary, .workfoot .ghost { flex: 1 1 100%; justify-content: center; } .signs button { width: 40px; height: 40px; }
+  .workreply { padding: 14px; flex-direction: column; }
+}

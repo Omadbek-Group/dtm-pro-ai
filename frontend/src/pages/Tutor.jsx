@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, PenLine, Play } from 'lucide-react';
 import { call, post } from '../api';
 import { Empty } from '../ui';
 import { useLoad, TopicChips } from './Student';
 import { BoardLesson, Owl } from './Board';
 import { LiveTalk, SpeakingExam } from './Speaking';
+import { WriteWork } from './Mashq';
 
 const TOPIC = 't'; // AI tayyorlagan mavzu darsi (backend: /api/lessons/t/<id>)
 const LANGS = ['en', 'de', 'zh'];
+const isLang = (subject) => subject.endsWith(' tili') && subject !== 'Ona tili';
 // Gapir’dagi (personas.js) o‘quvchilarga ochiq ustozlar
 const LEVEL_KEY = 'dtm_til_daraja';
 const TEACHERS = [
@@ -56,6 +58,11 @@ function Homework({ code, n, lesson, pass, hasNext, onExit, onNext, onReplay, on
             <button className="ghost" onClick={onReplay}>Darsni qayta ko‘rish</button>
             <button className="ghost" onClick={onTalk}><Mic size={15} /> Ustoz bilan gaplashish</button>
           </div>
+        </div>
+        <div className="panel">
+          <h3>Yozma vazifa</h3>
+          <WriteWork url={`/lessons/${code}/${n}/work`} label={isLang(lesson.subject) ? 'Yangi so‘zlar bilan shu tilda 3–5 gap yozing' : 'Mavzuni o‘z so‘zingiz bilan tushuntiring va bitta misol keltiring'}
+            placeholder="Shu yerga yozing. AI ustoz o‘qib, xatosini tushuntiradi." />
         </div>
         <div className="panel">
           <h3>Javoblar</h3>
@@ -141,12 +148,17 @@ function Course({ lessons, pass, next, onOpen, onTalk }) {
   );
 }
 
-export function TutorPage({ notify, nav, start, onStarted }) {
+/* Til va ona tili darslarida so‘z va harflar asl yozilishida qoladi */
+export function TutorPage({ subject, ...props }) {
+  return <div translate={subject.endsWith(' tili') ? 'no' : undefined}><Tutor {...props} /></div>;
+}
+
+function Tutor({ studyLevel, notify, nav, start, onStarted }) {
   const [data, reload, loadErr] = useLoad(() => call('/lessons'));
   const [view, setView] = useState('home'); // home | board | homework | talk | exam
   const [cur, setCur] = useState(null); // { code, n, lesson }
   const [about, setAbout] = useState(null); // qaysi dars haqida gaplashiladi: { code, n } yoki null (butun fan)
-  const [picked, setPicked] = useState(() => localStorage.getItem(LEVEL_KEY) || ''); // til darajasi: A1…C2, bo‘sh — DTM
+  const [picked, setPicked] = useState(() => localStorage.getItem(LEVEL_KEY) ?? { 1: 'A1', 2: 'B1', 3: 'B2' }[studyLevel] ?? ''); // til darajasi: A1…C2, bo‘sh — DTM
   const [who, setWho] = useState(''); // tanlangan ovozli ustoz
   const [topic, setTopic] = useState('');
   const [making, setMaking] = useState(''); // ustoz tayyorlayotgan mavzu
@@ -230,6 +242,10 @@ export function TutorPage({ notify, nav, start, onStarted }) {
         {weak.length > 0 && <div><b className="tlabel">Testda xato qilganlaringiz</b><TopicChips topics={weak} disabled={busy} onPick={learn} /></div>}
         {rest.length > 0 && <div><b className="tlabel">{level ? level.name : 'DTM'} mavzulari</b><TopicChips topics={rest} disabled={busy} onPick={learn} /></div>}
       </section>
+
+      {subject === 'Matematika' && (
+        <button className="spkexam mashqlink" onClick={() => nav('mashq')}><PenLine size={20} /><b>Yozma mashq</b><small>Tenglama, geometriya va masala. Yechimingizni ustoz tekshiradi</small></button>
+      )}
 
       <section>
         <h3 className="secthead">Kim bilan gaplashasiz?</h3>

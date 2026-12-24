@@ -207,7 +207,7 @@ export function PassagesAdmin({ notify }) {
   };
 
   return (
-    <div className="panel">
+    <div className="panel" translate="no">
       <div className="panelhead">
         <h3>Reading va Listening matnlari (IELTS / Multilevel)</h3>
         <div className="quick">

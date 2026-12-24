@@ -302,7 +302,7 @@ export function TeachersAdmin({ notify }) {
                   const canEdit = !t.me && !dev && (d.is_dev || !t.is_admin);
                   return (
                     <tr key={t.id}>
-                      <td><b>{t.name}</b>{t.me && ' (siz)'}<br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone}</small></td>
+                      <td><b>{t.name}</b>{t.me && ' (siz)'}<br /><small className="muted" translate="no">{t.username}{t.phone && ' · ' + t.phone}</small></td>
                       <td>{t.is_admin ? <Badge color={dev ? 'indigo' : 'amber'}>{t.role_label}</Badge> : <Badge color="teal">{t.subject}</Badge>}</td>
                       <td className="credcell"><code>{t.username}</code><br />
                         {t.temp_password ? <small className="muted">vaqtinchalik parol, hali o‘zgartirilmagan</small>

@@ -120,7 +120,7 @@ export function TeacherResults({ openAttempt, notify }) {
                   <React.Fragment key={r.id}>
                     <tr className={sort === 'rank' ? (r.rank <= 3 ? 'toprow' : !more && r.rank > lastRank - 3 && n > 6 ? 'lowrow' : '') : ''}>
                       {sort === 'rank' && <td><span className={'rankno' + (r.rank <= 3 ? ' r' + r.rank : '')}>{r.rank}</span></td>}
-                      <td className="c-wide"><b>{r.student_name}</b><br /><small className="muted">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
+                      <td className="c-wide"><b>{r.student_name}</b><br /><small className="muted" translate="no">{r.username}{r.group_name && ' · ' + r.group_name}</small></td>
                       <td className="c-wide">{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
                         {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
                         {r.my_block && <><br /><small>{r.my_block.name}: <b>{r.my_block.correct}/{r.my_block.total}</b> · {num(r.my_block.score)} ball</small></>}</td>
@@ -264,7 +264,7 @@ function Registrations({ mock, onClose, notify }) {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td><b>{r.name}</b><br /><small className="muted">{r.username}</small></td>
+                    <td><b>{r.name}</b><br /><small className="muted" translate="no">{r.username}</small></td>
                     <td>{r.phone || '—'}</td><td>{r.group_name || '—'}</td><td>{fmtDate(r.created_at)}</td>
                     <td>{r.attempt_status === 'submitted' ? <Badge color="green">Topshirgan</Badge> : r.attempt_status ? <Badge color="amber">Yechmoqda</Badge> : '—'}</td>
                     <td>{mock.price ? (
@@ -372,7 +372,7 @@ export function TeacherWritings({ notify }) {
               </div>
               <div>{w.kind === 'cefr' && <Badge color="teal">Multilevel {w.task === 't11' ? 'Task 1.1' : w.task === 't12' ? 'Task 1.2' : w.task === 't2' ? 'Task 2' : 'Writing'}</Badge>}{w.kind === 'ielts' && <Badge color="indigo">IELTS {w.task === 't1' ? 'Task 1' : 'Task 2'}</Badge>} <Badge color={w.status === 'checked' ? 'green' : 'amber'}>{w.status === 'checked' ? 'Tekshirilgan' : 'Tekshirilmagan'}</Badge></div>
             </div>
-            {w.body && <div className="workbody">{w.body}</div>}
+            {w.body && <div className="workbody" translate="no">{w.body}</div>}
             <WritingFiles files={w.file_urls || w.files} />
             <AutoEstimate auto={w.auto} kind={w.kind} />
             {w.status !== 'checked' ? (
@@ -671,7 +671,7 @@ export function StudentsList({ user, notify }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted">{r.username}</small></td>
+                  <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted" translate="no">{r.username}</small></td>
                   <td>{r.study_subject ? [r.study_subject, r.study_subject2].filter(Boolean).join(', ') : <span className="muted">tanlanmagan</span>}{(r.teacher_name || r.teacher2_name) && <><br /><small className="muted">{[r.teacher_name, r.teacher2_name].filter(Boolean).join(', ')}</small></>}</td>
                   <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || (r.solo ? 'solo' : '')} onChange={(e) => move(r, e.target.value)}><option value="" disabled>tanlamagan</option><option value="solo">Mustaqil</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
                   <td>{r.phone || '—'}</td><td>{user?.is_admin || r.mine ? <GroupCell student={r} notify={notify} onDone={reload} /> : r.group_name || '—'}</td><td>{r.attempts}</td>

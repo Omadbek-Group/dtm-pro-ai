@@ -123,10 +123,10 @@ export function CertHub({ subject, list, cost, go, busy, onSpeak, onBack }) {
 
 export function DarajaSpeaking({ lang, level = '', title, notify, onBack }) {
   return (
-    <>
+    <div translate="no">
       <button className="ghost" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
       <SpeakingExam notify={notify} lang={CODE[lang]} level={level} title={title} />
-    </>
+    </div>
   );
 }
 

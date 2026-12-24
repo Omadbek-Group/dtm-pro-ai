@@ -7,8 +7,11 @@ import {
 import './style.css';
 import './app.css';
 import './phone.css';
+import './maqsad.css';
 import { call, post, getToken, setToken, duelToken, source } from './api';
-import { Logo } from './ui';
+import { Credit, Logo } from './ui';
+import { startLetters } from './alifbo';
+import Winter from './Winter';
 import { wipe } from './motion';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
@@ -19,6 +22,7 @@ import { KeyTestsAdmin } from './pages/KeyTests';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
+import { MashqPage } from './pages/Mashq';
 import { SystemPage } from './pages/System';
 import { DuelInvite } from './pages/Duel';
 import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
@@ -48,7 +52,7 @@ const TEACHER_NAV = [
 ];
 // telefonda pastdagi menyu: qisqa nomlar, qolgan bo‘limlar yon menyuda
 const TEACHER_TABS = { t_home: 'Bosh', t_live: 'Jonli', t_results: 'Natijalar', t_mocks: 'Mocklar', t_students: 'O‘quvchilar' };
-const PARENT_TAB = { writing: 'exams', pricing: 'wallet' };
+const PARENT_TAB = { mashq: 'speaking', writing: 'exams', pricing: 'wallet' };
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments', 't_system']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
@@ -56,7 +60,7 @@ const teacherNav = (u) => TEACHER_NAV
     : id === 't_system' && !u.is_dev ? [id, 'Harakatlar tarixi', I]
     : id === 't_teachers' && u.is_dev ? [id, 'Markazlar va xodimlar', I] : [id, t, I]));
 // menyuda yo‘q, boshqa sahifadan ochiladigan bo‘limlar
-const TITLES = { writing: 'Yozma ishlar', pricing: 'Narxlar' };
+const TITLES = { mashq: 'Yozma mashq', writing: 'Yozma ishlar', pricing: 'Narxlar' };
 
 // Bot ichida ochilganda Telegram imzolangan ma’lumotni manzilga (#tgWebAppData) qo‘yadi
 const tgInitData = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
@@ -254,7 +258,7 @@ function App() {
           </button>
         ))}
         <div className="sidebottom">
-          {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><UserCheck size={18} />O‘qituvchi va markaz</button>}
+          {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><UserCheck size={18} />Universitet va fanlar</button>}
           <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
         </div>
@@ -302,12 +306,14 @@ function App() {
           <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
+            {(page === 'home' || page === 't_home') && <Winter snow teacher={user.role === 'teacher'} />}
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
             {page === 'home' && <StudentHome key={subjKey} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
-            {page === 'speaking' && <TutorPage key={user.study_subject} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
+            {page === 'mashq' && <MashqPage user={user} notify={notify} />}
+            {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} studyLevel={user.study_level} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 
@@ -327,6 +333,7 @@ function App() {
             {page === 't_telegram' && <TelegramSettings notify={notify} />}
           </>
         )}
+        <Credit />
       </main>
       <nav className="tabbar" aria-label="Asosiy bo‘limlar">
         {tabs.map(([id, label, Icon]) => (
@@ -339,4 +346,6 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<App />);
+const root = document.getElementById('root');
+startLetters(root);
+createRoot(root).render(<App />);

@@ -65,7 +65,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
-    <div className="resultpage">
+    <div className="resultpage" translate={['ielts', 'cefr', 'daraja'].includes(result.kind) ? 'no' : undefined}>
       <div className="resulthead">
         <button className="ghost" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
         <button className="ghost noprint" onClick={() => window.print()}><Printer size={16} /> Chop etish / PDF</button>

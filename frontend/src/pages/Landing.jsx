@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { call, post, setToken, source } from '../api';
-import { fmtDate, fmtMoney, STATE, Logo } from '../ui';
+import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
+import Winter from '../Winter';
 import BubbleField from '../BubbleField';
 import { calm, useScrollScenes } from '../motion';
 import '../landing.css';
@@ -322,6 +323,7 @@ export default function Landing({ onAuth }) {
           <button className="xbtn" onClick={start}>Ro‘yxatdan o‘tish</button>
         </div>
       </nav>
+      <Winter snow={!auth} />
 
       <Hero data={data} directions={pairs.length || 10} onStart={start} onSchedule={() => go('schedule')} />
       {err && <p className="error center">{err}</p>}
@@ -457,6 +459,7 @@ export default function Landing({ onAuth }) {
         </div>
         <BubbleField text="DTM" line="#8ea0ff" fill="#ffffff" />
         <p><b>DTM PRO AI</b> Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</p>
+        <Credit />
       </footer>
 
       {auth && <AuthModal mode={auth} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}

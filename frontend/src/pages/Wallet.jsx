@@ -193,7 +193,7 @@ export function PaymentsAdmin({ user, notify }) {
               const [l, c] = TSTATE[t.status] || TSTATE.pending;
               return (
                 <tr key={t.id}>
-                  <td><b>{t.student_name}</b><br /><small className="muted">{t.username}{t.phone && ' · ' + t.phone} · hamyon {som(t.balance)}</small></td>
+                  <td><b>{t.student_name}</b><br /><small className="muted" translate="no">{t.username}{t.phone && ' · ' + t.phone} · hamyon {som(t.balance)}</small></td>
                   <td className="nowrap"><b>{som(t.amount)}</b>{t.note && <><br /><small className="muted">{t.note}</small></>}</td>
                   <td>{t.receipt_url && <button className="thumbbtn" onClick={() => setView(t)}><img src={mediaUrl(t.receipt_url)} alt="chek" /></button>}</td>
                   <td>{fmtDate(t.created_at)}</td>

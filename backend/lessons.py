@@ -99,6 +99,15 @@ def ask(lesson: dict, step: int, text: str, mime: str, audio: str) -> dict:
         "board": _board(r["board"])})
 
 
+def review(subject: str, title: str, level: str, board: str, work: str) -> dict:
+    """O‘quvchining yozma ishini tekshirish. Ish doska matniga qo‘shiladi: Gapir savol maydoni 500 belgi bilan cheklangan."""
+    text = ("Men yozma javob berdim, u doskaning oxirida «O‘quvchi yozgani» degan joyda. Ustoz sifatida tekshiring: nimasi to‘g‘ri, "
+            "birinchi xato qayerda va uni qanday tuzataman. Xato bo‘lmasa, shuni ayting.")
+    body = {**speaking.course(course(subject)), "title": title, "level": level, "board": f"{board[-2800:]}\n\nO‘quvchi yozgani:\n{work}", "text": text}
+    return _read(speaking.api("/api/ask", body, timeout=65), lambda r: {
+        "say": str(r["say"]), "sig": sign(subject, str(r["say"])), "board": _board(r["board"])})
+
+
 def topic_key(topic: str) -> str:
     return re.sub(r"[\W_]+", " ", re.sub(r"[‘’ʻʼ'`]", "", topic.lower())).strip()
 

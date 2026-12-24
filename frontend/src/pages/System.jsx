@@ -88,7 +88,7 @@ export function SystemPage({ user, notify }) {
           <div className="tablewrap"><Table className="compact">
             <thead><tr><th>Vaqt</th><th>Login</th><th>IP manzil</th><th>Holat</th></tr></thead>
             <tbody>{a.logins.map((l, i) => (
-              <tr key={i}><td className="nowrap">{fmtDate(l.created_at)}</td><td>{l.username}</td><td>{l.ip}</td>
+              <tr key={i}><td className="nowrap">{fmtDate(l.created_at)}</td><td translate="no">{l.username}</td><td>{l.ip}</td>
                 <td>{l.ok ? <Badge color="green">Kirdi</Badge> : <Badge color="red">{l.reason === 'limit' ? 'Vaqtincha bloklandi' : l.reason === 'no_user' ? 'Bunday login yo‘q' : 'Parol xato'}</Badge>}</td></tr>
             ))}</tbody>
           </Table></div>

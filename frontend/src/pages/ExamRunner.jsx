@@ -280,7 +280,7 @@ export default function ExamRunner({ attempt, onFinish }) {
   const danger = left < 5 * 60 * 1000;
 
   return (
-    <div className="runner noselect">
+    <div className="runner noselect" translate="no">
       {alert && <div className="examalert"><ShieldAlert size={16} /> {alert}</div>}
       {(away || (!fullscreen && document.fullscreenEnabled && !fsDenied)) && !submitted.current && (
         <div className="lockscreen">

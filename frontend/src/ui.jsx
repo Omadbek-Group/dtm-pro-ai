@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { API } from './api';
 import BubbleField from './BubbleField';
+import { newLetters, switchLetters } from './alifbo';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 
@@ -94,10 +95,11 @@ export function levelTone(kind, level) {
 
 /* Savol matni: [[img:fayl]] — rasm, ^{…} — yuqori indeks, _{…} — quyi indeks, yangi qator. */
 const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
-export function RichText({ text, as: Tag = 'span', className }) {
+/* translate="no": savol matni muallif yozganidek qoladi (harflar haqidagi savollar va chet tili buzilmasin) */
+export function RichText({ text, as: Tag = 'span', className, translate = 'no' }) {
   const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
   return (
-    <Tag className={className}>
+    <Tag className={className} translate={translate}>
       {parts.map((p, i) => {
         if (p.startsWith('[[img:')) return <img key={i} className="qimg" alt="rasm" loading="lazy" src={`${API}/media/${p.slice(6, -2)}`} />;
         if (p.startsWith('^{')) return <sup key={i}>{p.slice(2, -1)}</sup>;
@@ -129,6 +131,16 @@ export function PartPick({ value, onChange, prices, disabled = [], skills }) {
 }
 
 /* Logo: javoblar varaqasidagi bo‘yalgan doiracha */
+/* Mualliflar qatori va alifbo tanlovi: bosh sahifada ham, ichkarida ham */
+export function Credit() {
+  return (
+    <div className="credit">
+      <span><b>Saminov school</b><b>Omadbek Group</b><span>G‘oya muallifi: Abduvohid Maxmudjonov</span></span>
+      <button translate="no" onClick={switchLetters}>{newLetters ? 'Eski alifbo (o‘, g‘, sh, ch)' : 'Yangi alifbo (ö, ğ, ş, ç)'}</button>
+    </div>
+  );
+}
+
 export function Logo({ sub }) {
   return (
     <div className="logo2">

@@ -61,7 +61,7 @@ function GroupDetails({ g, low, exp }) {
               {g.students.map((s, i) => (
                 <tr key={s.id}>
                   <td>{s.avg == null ? '—' : i + 1}</td>
-                  <td><b>{s.name}</b>{s.avg != null && s.avg < low && <> <Badge color="red">yordam kerak</Badge></>}<br /><small className="muted">{s.username}</small></td>
+                  <td><b>{s.name}</b>{s.avg != null && s.avg < low && <> <Badge color="red">yordam kerak</Badge></>}<br /><small className="muted" translate="no">{s.username}</small></td>
                   <td><Score value={s.avg} /></td><td><Change value={s.change} /></td><td>{s.attempts}</td><td>{s.leaves || '—'}</td><td>{fmtDate(s.last)}</td>
                 </tr>
               ))}

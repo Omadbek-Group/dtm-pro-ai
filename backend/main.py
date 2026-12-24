@@ -36,6 +36,7 @@ import kalit
 import rasch
 import lessons
 import level_topics
+import mashq
 import otish
 import security
 import speaking
@@ -146,6 +147,9 @@ CREATE TABLE IF NOT EXISTS topic_lessons(
 CREATE TABLE IF NOT EXISTS lesson_asks(
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, used INTEGER NOT NULL,
     PRIMARY KEY(user_id, day));
+CREATE TABLE IF NOT EXISTS mashq(
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, qid TEXT NOT NULL, ok INTEGER NOT NULL,
+    tries INTEGER NOT NULL, at TEXT NOT NULL, PRIMARY KEY(user_id, qid));
 CREATE TABLE IF NOT EXISTS passages(
     id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, section TEXT NOT NULL, title TEXT NOT NULL,
     body TEXT DEFAULT '', audio TEXT DEFAULT '', level TEXT DEFAULT '', source TEXT DEFAULT '', created_at TEXT);
@@ -368,6 +372,8 @@ MIGRATIONS = [
     ("users", "study_subject", "TEXT DEFAULT ''"),    # o‘quvchining asosiy fani
     ("users", "study_subject2", "TEXT DEFAULT ''"),   # ikkinchi fani (ixtiyoriy) va uning o‘qituvchisi
     ("users", "teacher2_id", "INTEGER"),
+    ("users", "goal", "TEXT DEFAULT ''"),             # {otm,name,form,lang,pair} — kirmoqchi bo‘lgan yo‘nalishi
+    ("users", "study_level", "INTEGER DEFAULT 0"),    # mashq.LEVELS: 1–3; 0 — hali tanlamagan
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
@@ -876,6 +882,7 @@ app.add_middleware(
 
 # ───────────────────────────── Auth ─────────────────────────────
 USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,u.study_subject2,u.teacher2_id,"
+             "IFNULL(u.goal,'') AS goal,IFNULL(u.study_level,0) AS study_level,"
              "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,IFNULL(u.solo,0) AS solo,"
              "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
              "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name,"
@@ -914,6 +921,7 @@ def user_out(row) -> dict:
     d["is_dev"] = d["is_admin"] and not d.get("center_id")       # dasturchi — barcha markazlar
     d["study_subject"] = d.get("study_subject") or ""
     d["study_subject2"] = d.get("study_subject2") or ""
+    d["goal"] = json.loads(d["goal"]) if d.get("goal") else None
     d["solo"] = bool(d.get("solo")) and not d.get("center_id")
     d["needs_setup"] = d["role"] == "student" and (not d["study_subject"] or not (d.get("center_id") or d["solo"]))
     d.setdefault("must_change_password", False)
@@ -3755,6 +3763,9 @@ def ai_writing(attempt_id: int, u: dict = Depends(student_only)):
 TOPIC = "t"   # /api/lessons/t/<id> — AI tayyorlagan mavzu darsi; boshqa kodlar — tayyor kurslar
 
 
+ASKS_OVER = f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz"
+
+
 class LessonAsk(BaseModel):
     step: int = Field(ge=0, le=50)
     text: str = Field(default="", max_length=500)
@@ -3915,7 +3926,7 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
         raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
     with db() as c:
         lesson = open_lesson(c, u, code, n)
-        use_daily(c, u["id"], "", lessons.DAILY_ASKS, f"Bugungi {lessons.DAILY_ASKS} ta savol tugadi. Ertaga davom etamiz")
+        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
     with daily_back(u["id"], ""), ai_slot():
         return lessons.ask(lesson, x.step, text, mime, audio)
 
@@ -3932,6 +3943,80 @@ def lesson_finish(code: str, n: int, x: LessonFinish, u: dict = Depends(student_
                   "DO UPDATE SET percent=MAX(percent,excluded.percent), done_at=excluded.done_at",
                   (u["id"], code, n, r["percent"], ts(now())))
         return r
+
+
+class LessonWork(BaseModel):
+    text: str = Field(min_length=10, max_length=3000)
+
+
+@app.post("/api/lessons/{code}/{n}/work")
+def lesson_work(code: str, n: int, x: LessonWork, u: dict = Depends(student_only)):
+    """Darsdan keyingi yozma vazifani AI ustoz tekshiradi. Matn saqlanmaydi."""
+    with db() as c:
+        lesson = open_lesson(c, u, code, n)
+        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
+    with daily_back(u["id"], ""), ai_slot():
+        return lessons.review(lesson["subject"], lesson["title"], lesson.get("level") or "DTM", lessons.notes(lesson), x.text)
+
+
+# ───────────────────────────── Yozma mashq (matematika) ─────────────────────────────
+class MashqAnswer(BaseModel):
+    answer: str = Field(default="", max_length=200)      # bo‘sh — «javobni ko‘rsat»
+
+
+def mashq_task(qid: str) -> dict:
+    if not (q := mashq.BANK.get(qid)):
+        raise HTTPException(404, "Masala topilmadi")
+    return q
+
+
+def mashq_solved(c, uid: int) -> set[str]:
+    return {r[0] for r in c.execute("SELECT qid FROM mashq WHERE user_id=? AND ok=1", (uid,))}
+
+
+@app.get("/api/mashq")
+def mashq_home(u: dict = Depends(student_only)):
+    with db() as c:
+        solved = mashq_solved(c, u["id"])
+    return {"ai": speaking.enabled(), "levels": [{"value": k, "name": v} for k, v in mashq.LEVELS.items()],
+            "topics": [{"id": t, "name": name, "total": sum(q["topic"] == t for q in mashq.BANK.values()),
+                        "done": sum(q["topic"] == t and q["id"] in solved for q in mashq.BANK.values())} for t, name in mashq.TOPICS.items()]}
+
+
+@app.get("/api/mashq/next")
+def mashq_next(topic: str, level: int = 0, skip: str = "", u: dict = Depends(student_only)):
+    if topic not in mashq.TOPICS:
+        raise HTTPException(422, "Mavzu noto‘g‘ri")
+    with db() as c:
+        ensure_subscribed(c, u)
+        q = mashq.pick(topic, level if level in mashq.LEVELS else u["study_level"] or 1, mashq_solved(c, u["id"]), skip)
+    return {"task": mashq.public(q) if q else None}
+
+
+@app.post("/api/mashq/{qid}")
+def mashq_answer(qid: str, x: MashqAnswer, u: dict = Depends(student_only)):
+    """Javobni tekshiradi. Birinchi xatoda yechim ochilmaydi: o‘quvchi yana bir marta o‘ylab ko‘radi."""
+    q, ok = mashq_task(qid), None
+    if x.answer.strip() and (ok := mashq.check(q, x.answer)) is None:
+        raise HTTPException(422, "Javobni son bilan yozing. Masalan: 5 yoki 2,5 yoki 3 va −4")
+    with db() as c:
+        ensure_subscribed(c, u)
+        row = c.execute("INSERT INTO mashq(user_id,qid,ok,tries,at) VALUES(?,?,?,1,?) ON CONFLICT(user_id,qid) DO UPDATE SET "
+                        "ok=MAX(ok,excluded.ok), tries=tries+1, at=excluded.at RETURNING tries", (u["id"], qid, int(bool(ok)), ts(now()))).fetchone()
+    show = ok or ok is None or row["tries"] > 1
+    return {"ok": bool(ok), **({"answer": mashq.answer_text(q), "solution": q["solution"]} if show else {})}
+
+
+@app.post("/api/mashq/{qid}/work")
+def mashq_work(qid: str, x: LessonWork, u: dict = Depends(student_only)):
+    """O‘quvchi yozgan yechimni AI ustoz qadam-baqadam tekshiradi. Matn saqlanmaydi."""
+    q = mashq_task(qid)
+    with db() as c:
+        speaking_ready(c, u)
+        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
+    with daily_back(u["id"], ""), ai_slot():
+        return lessons.review(mashq.SUBJECT, mashq.TOPICS[q["topic"]], "DTM",
+                              f"Masala: {q['prompt']}\nTo‘g‘ri javob: {mashq.answer_text(q)}\nYechim: {q['solution']}", x.text)
 
 
 # ───────────────────────────── Rasch ─────────────────────────────
@@ -4311,12 +4396,47 @@ def choices(u: dict = Depends(current_user)):
                 "teachers": teachers}
 
 
+@app.get("/api/programs")
+def otm_programs(otm: str = "", u: dict = Depends(student_only)):
+    """Maqsad tanlash: OTMlar ro‘yxati, otm berilsa — uning yo‘nalishlari."""
+    return {"otms": otish.otms()} if not otm else {"programs": otish.of_otm(otm)}
+
+
+@app.get("/api/me/goal")
+def my_goal(u: dict = Depends(student_only)):
+    """Tanlangan yo‘nalishning o‘tish ballari va o‘quvchining shu fanlardagi oxirgi natijalari."""
+    if not u["goal"]:
+        return {"goal": None}
+    latest, certs = {}, {}
+    with db() as c:
+        finalize_expired(c)
+        for a in c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' AND kind='dtm' ORDER BY id DESC LIMIT 60", (u["id"],)):
+            if not results_visible(c, a, u)[0]:
+                continue
+            for b in json.loads(a["breakdown"] or "[]"):
+                if b.get("max"):
+                    latest.setdefault((b["subject"], b["weight"] == exams.MANDATORY[0][2]), b)
+            if not certs and a["pair"] == u["goal"]["pair"]:
+                certs = json.loads(a["certs"] or "{}")
+    return {"goal": u["goal"], **otish.goal_report(u["goal"], latest, certs)}
+
+
+class GoalIn(BaseModel):
+    otm: str = Field(max_length=200)
+    name: str = Field(max_length=200)
+    form: str = Field(max_length=40)
+    lang: str = Field(max_length=40)
+    pair: str = Field(max_length=120, pattern=r"^[^|]+\|[^|]+$")
+
+
 class ChoiceIn(BaseModel):
     subject: str = Field(min_length=2, max_length=60)
     center_id: Optional[int]        # null — mustaqil tayyorlanadi (maydonning o‘zi majburiy: tanlov ataylab qilinsin)
     teacher_id: Optional[int] = None
     subject2: str = Field(default="", max_length=60)      # ikkinchi fan — ixtiyoriy
     teacher2_id: Optional[int] = None
+    goal: Optional[GoalIn] = None      # yuborilmasa eski maqsad qoladi, null — «hali bilmayman»
+    level: int = Field(default=0, ge=0, le=3)      # 0 — o‘zgarmaydi
 
 
 @app.put("/api/me/choice")
@@ -4326,6 +4446,8 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bunday fan yo‘q")
         if x.subject2 == x.subject:
             raise HTTPException(422, "Ikkita har xil fan tanlang")
+        if x.goal and (not otish.program(x.goal.model_dump()) or not exams.valid_pair(c, *x.goal.pair.split("|"))):
+            raise HTTPException(422, "Bunday yo‘nalish topilmadi. Ro‘yxatdan qayta tanlang")
         if x.center_id is not None and not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
         # imtihon topshirgan yoki mockka yozilgan o‘quvchi boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi
@@ -4343,6 +4465,10 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                 raise HTTPException(422, "Bu o‘qituvchi boshqa o‘quv markazida ishlaydi")
         c.execute("UPDATE users SET study_subject=?, study_subject2=?, center_id=?, solo=?, teacher_id=?, teacher2_id=? WHERE id=?",
                   (x.subject, x.subject2, x.center_id, int(x.center_id is None), x.teacher_id or None, x.teacher2_id or None, u["id"]))
+        if "goal" in x.model_fields_set:
+            c.execute("UPDATE users SET goal=? WHERE id=?", (json.dumps(x.goal.model_dump(), ensure_ascii=False) if x.goal else "", u["id"]))
+        if x.level:
+            c.execute("UPDATE users SET study_level=? WHERE id=?", (x.level, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
 
