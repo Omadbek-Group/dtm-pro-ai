@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import Snow from './Snow';
 
 /* Yangi yil bezagi: javob doirachalaridan yasalgan chiroqlar va qor. 15-dekabrdan 14-yanvargacha, imtihonda ko‘rinmaydi. */
 const now = new Date();
@@ -21,11 +22,7 @@ export default function Winter({ snow, teacher }) {
         <span>{teacher ? 'O‘quvchilaringizga yangi yilda yuqori ballar tilaymiz.' : 'Yangi yilda o‘zingiz tanlagan universitetga kiring.'}</span>
         <button onClick={() => { localStorage.setItem(KEY, '1'); setOn(false); }} aria-label="Yangi yil bezagini yashirish"><X size={17} /></button>
       </p>
-      {snow && (
-        <div className="snow" aria-hidden="true">
-          {Array.from({ length: 16 }, (_, i) => <i key={i} style={{ '--x': `${(i * 41 + 3) % 100}%`, '--s': `${7 + (i * 5) % 12}px`, '--t': `${11 + (i * 7) % 9}s`, '--d': `${-((i * 13) % 20)}s` }} />)}
-        </div>
-      )}
+      {snow && <Snow />}
     </div>
   );
 }
