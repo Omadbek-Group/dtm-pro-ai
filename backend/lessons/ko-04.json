@@ -1,0 +1,315 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Salomlashish va tanishish",
+ "goal": "Bu darsdan keyin siz koreyscha salomlashasiz, ismingizni va qayerdanligingizni ayta olasiz.",
+ "steps": [
+  {
+   "say": "Endi harflarni bilasiz, demak gaplashsak bo‘ladi! Birinchi so‘z: 안녕하세요. Bu salom degani. Ertalab ham, kechqurun ham shuni aytamiz. Aytayotganda boshni sal egib qo‘ying.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "안녕하세요",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**안녕하세요?** annyonghaseyo‘",
+     "uz": "Assalomu alaykum!"
+    },
+    {
+     "kind": "tip",
+     "text": "Do‘stlar orasida qisqasi: 안녕!",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zimizni tanishtiramiz. 저 bu men, hurmat bilan aytilgani. Unga 는 qo‘shamiz: 저는. Keyin ism, oxirida esa 예요. 저는 말리카예요. Men Malikaman. Fe’l doim gap oxirida, xuddi o‘zbekchadek.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "저는 … = men …man",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**저는** 말리카**예요**. chonin mallika-eyo‘",
+     "uz": "Men Malikaman."
+    }
+   ]
+  },
+  {
+   "say": "예요 ning ikkita ko‘rinishi bor. So‘z unli bilan tugasa, 예요 deymiz. Batchim, ya’ni undosh bilan tugasa, 이에요 deymiz. 학생 undosh bilan tugaydi, shuning uchun 학생이에요.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "이에요 yoki 예요?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "아지즈 → 아지즈**예요**",
+     "uz": "unlidan keyin: Azizman"
+    },
+    {
+     "kind": "example",
+     "text": "학생 → 학생**이에요**",
+     "uz": "batchimdan keyin: o‘quvchiman"
+    }
+   ]
+  },
+  {
+   "say": "Rasmiyroq gapirmoqchi bo‘lsangiz, 입니다 deysiz. U hech o‘zgarmaydi, unlidan keyin ham, batchimdan keyin ham bir xil. Yozilishi ip, lekin im deb o‘qiladi: imnida.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "입니다 — rasmiy",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저는 말리카**입니다**.",
+     "uz": "Men Malikaman."
+    },
+    {
+     "kind": "example",
+     "text": "저는 학생**입니다**.",
+     "uz": "Men o‘quvchiman."
+    },
+    {
+     "kind": "tip",
+     "text": "입니다 → [임니다] imnida",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi 는 nima ekan? U gap kim yoki nima haqida ketayotganini ko‘rsatadi. Unlidan keyin 는, batchimdan keyin 은 bo‘ladi. 저 unli bilan tugaydi: 저는. 이름 batchim bilan tugaydi: 이름은. 제 esa mening degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "은 / 는 — gap mavzusi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저**는** 학생이에요.",
+     "uz": "Men o‘quvchiman."
+    },
+    {
+     "kind": "example",
+     "text": "제 이름**은** 아지즈예요.",
+     "uz": "Mening ismim Aziz."
+    },
+    {
+     "kind": "tip",
+     "text": "unli + **는**, batchim + **은**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ismni so‘raymiz: 이름이 뭐예요? 이름 ism, 뭐 nima degani. Javobi tayyor: 저는 아지즈예요. Keyin 반갑습니다 deymiz, ya’ni tanishganimdan xursandman.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**이름이 뭐예요?** irimi mvo-eyo‘",
+     "uz": "Ismingiz nima?"
+    },
+    {
+     "kind": "example",
+     "text": "**반갑습니다.** pan-gapssimnida",
+     "uz": "Tanishganimdan xursandman."
+    }
+   ]
+  },
+  {
+   "say": "Qayerdanligimizni aytamiz. Mamlakat nomidan keyin 사람 qo‘yamiz, bu odam degani. 저는 우즈베키스탄 사람이에요. Savolda faqat ohang ko‘tariladi. Ha 네 bo‘ladi, yo‘q esa 아니요.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mamlakat + 사람",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저는 **우즈베키스탄 사람**이에요.",
+     "uz": "Men o‘zbekistonlikman."
+    },
+    {
+     "kind": "example",
+     "text": "한국 사람이에요? — **네**. / **아니요**.",
+     "uz": "Koreyalikmisiz? — Ha. / Yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Hammasini suhbatga yig‘amiz. 안녕하세요? 이름이 뭐예요? 저는 말리카예요. 반갑습니다. Endi navbat sizga: salom bering, ismingizni va qayerdanligingizni ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 안녕하세요? 이름이 뭐예요?",
+     "uz": "— Assalomu alaykum! Ismingiz nima?"
+    },
+    {
+     "kind": "example",
+     "text": "— 저는 말리카예요. 우즈베키스탄 사람이에요.",
+     "uz": "— Men Malikaman. O‘zbekistonlikman."
+    },
+    {
+     "kind": "example",
+     "text": "— 반갑습니다!",
+     "uz": "— Tanishganimdan xursandman!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "안녕하세요",
+   "read": "annyonghaseyo‘",
+   "uz": "assalomu alaykum"
+  },
+  {
+   "word": "저",
+   "read": "cho",
+   "uz": "men (hurmat bilan)"
+  },
+  {
+   "word": "이름",
+   "read": "irim",
+   "uz": "ism"
+  },
+  {
+   "word": "뭐",
+   "read": "mvo",
+   "uz": "nima"
+  },
+  {
+   "word": "반갑습니다",
+   "read": "pan-gapssimnida",
+   "uz": "tanishganimdan xursandman"
+  },
+  {
+   "word": "사람",
+   "read": "saram",
+   "uz": "odam"
+  },
+  {
+   "word": "우즈베키스탄",
+   "read": "ujibekisitan",
+   "uz": "O‘zbekiston"
+  },
+  {
+   "word": "학생",
+   "read": "haksseng",
+   "uz": "o‘quvchi, talaba"
+  },
+  {
+   "word": "네",
+   "read": "ne",
+   "uz": "ha"
+  },
+  {
+   "word": "아니요",
+   "read": "aniyo‘",
+   "uz": "yo‘q"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "안녕하세요 qachon aytiladi?",
+   "options": [
+    "Faqat ertalab",
+    "Faqat xayrlashganda",
+    "Kunning istalgan vaqtida salomlashganda",
+    "Rahmat aytganda"
+   ],
+   "answer": 2,
+   "why": "Bu salom, kunning vaqtiga bog‘liq emas."
+  },
+  {
+   "q": "저는 말리카___.",
+   "options": [
+    "예요",
+    "이에요",
+    "은",
+    "는"
+   ],
+   "answer": 0,
+   "why": "말리카 unli bilan tugaydi, demak 예요."
+  },
+  {
+   "q": "저는 학생___.",
+   "options": [
+    "는",
+    "은",
+    "예요",
+    "이에요"
+   ],
+   "answer": 3,
+   "why": "학생 batchim bilan tugaydi, demak 이에요."
+  },
+  {
+   "q": "제 이름___ 아지즈예요.",
+   "options": [
+    "는",
+    "은",
+    "예요",
+    "입니다"
+   ],
+   "answer": 1,
+   "why": "이름 batchim bilan tugaydi, demak 은."
+  },
+  {
+   "q": "입니다 qanday o‘qiladi?",
+   "options": [
+    "ipnida",
+    "ibnida",
+    "imnida",
+    "innida"
+   ],
+   "answer": 2,
+   "why": "ㅂ harfi ㄴ oldida m bo‘lib eshitiladi."
+  },
+  {
+   "q": "이름이 뭐예요? Qaysi javob mos?",
+   "options": [
+    "네, 학생이에요.",
+    "저는 아지즈예요.",
+    "안녕하세요?",
+    "아니요, 반갑습니다."
+   ],
+   "answer": 1,
+   "why": "Savol ism haqida, javobda ism aytiladi."
+  },
+  {
+   "q": "«Men o‘zbekistonlikman» qaysi?",
+   "options": [
+    "저는 우즈베키스탄 사람이에요.",
+    "저는 우즈베키스탄 이름이에요.",
+    "저는 한국 사람이에요.",
+    "우즈베키스탄이 뭐예요?"
+   ],
+   "answer": 0,
+   "why": "Mamlakat nomi va 사람, ya’ni odam."
+  },
+  {
+   "q": "반갑습니다 nima degani?",
+   "options": [
+    "Ismingiz nima?",
+    "Men o‘quvchiman",
+    "Yo‘q",
+    "Tanishganimdan xursandman"
+   ],
+   "answer": 3,
+   "why": "Tanishganda aytiladigan iliq so‘z."
+  }
+ ]
+}

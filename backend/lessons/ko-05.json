@@ -1,0 +1,320 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Bu nima?",
+ "goal": "Bu darsdan keyin siz koreyscha «bu nima?» deb so‘raysiz va «bu kitob», «bu kitob emas» deb javob berasiz.",
+ "steps": [
+  {
+   "say": "Narsani ko‘rsatish uchun koreyschada uchta so‘z bor. 이것 menga yaqin narsa, 그것 sizga yaqin narsa, 저것 ikkalamizdan ham uzoqdagi narsa. 것 aslida narsa degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bu, shu, ana u",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**이**것 igot",
+     "uz": "bu (menga yaqin)"
+    },
+    {
+     "kind": "example",
+     "text": "**그**것 kigot",
+     "uz": "shu (sizga yaqin)"
+    },
+    {
+     "kind": "example",
+     "text": "**저**것 chogot",
+     "uz": "ana u (ikkalamizdan uzoq)"
+    }
+   ]
+  },
+  {
+   "say": "Endi eng foydali savol: 이게 뭐예요? Bu nima? 이게 bu 이것이 so‘zining qisqasi, 뭐 esa nima degani. Shu bitta savol bilan istalgan so‘zni o‘rganib olasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bu nima?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "이게 **뭐**예요? Ige mvo-eyo‘?",
+     "uz": "Bu nima?"
+    },
+    {
+     "kind": "tip",
+     "text": "이것이 → 이게",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Narsa uzoqroq bo‘lsa, faqat birinchi so‘z almashadi. Sizning qo‘lingizdagi narsa uchun 그게 뭐예요? Ana u yoqdagi narsa uchun 저게 뭐예요?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**그게** 뭐예요? Kige mvo-eyo‘?",
+     "uz": "Shu (sizdagi narsa) nima?"
+    },
+    {
+     "kind": "example",
+     "text": "**저게** 뭐예요? Choge mvo-eyo‘?",
+     "uz": "Ana u nima?"
+    }
+   ]
+  },
+  {
+   "say": "Javob oson: narsaning nomini aytib, 이에요 yoki 예요 qo‘shamiz. Undosh bilan tugasa 이에요: 책이에요, bu kitob. Unli bilan tugasa 예요: 시계예요, bu soat.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bu kitob",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "책**이에요**. Chegieyo‘.",
+     "uz": "Bu kitob."
+    },
+    {
+     "kind": "example",
+     "text": "시계**예요**. Shige-eyo‘.",
+     "uz": "Bu soat."
+    },
+    {
+     "kind": "tip",
+     "text": "undosh + 이에요, unli + 예요",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Emas deyish uchun 아니에요 ishlatamiz. Undan oldin narsaga 이 yoki 가 qo‘shiladi. Undoshdan keyin 이: 책이 아니에요. Unlidan keyin 가: 시계가 아니에요.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "아니에요 = emas",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "책**이** 아니에요. Chegi anieyo‘.",
+     "uz": "Bu kitob emas."
+    },
+    {
+     "kind": "example",
+     "text": "시계**가** 아니에요. Shigega anieyo‘.",
+     "uz": "Bu soat emas."
+    },
+    {
+     "kind": "tip",
+     "text": "undosh + 이, unli + 가",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "To‘liq gapda bu so‘ziga 은 qo‘shamiz: 이것은 가방이에요, bu sumka. 저것은 의자가 아니에요, ana u stul emas. Og‘zaki nutqda 이것은 ko‘pincha 이건 bo‘lib qisqaradi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "이것**은** 가방이에요. Igosin kabangieyo‘.",
+     "uz": "Bu sumka."
+    },
+    {
+     "kind": "example",
+     "text": "저것**은** 의자가 아니에요. Chogosin iyjaga anieyo‘.",
+     "uz": "Ana u stul emas."
+    },
+    {
+     "kind": "tip",
+     "text": "이것은 → 이건",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Diqqat, ikkita tuzoq! Birinchisi, 아니에요 doim 에 bilan yoziladi, 예 bilan emas. Ikkinchisi, 이에요 bor, 이 아니에요 esa emas degani: 물이에요 bu suv, 물이 아니에요 bu suv emas.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "물**이에요**. Murieyo‘.",
+     "uz": "Bu suv."
+    },
+    {
+     "kind": "example",
+     "text": "물**이 아니에요**. Muri anieyo‘.",
+     "uz": "Bu suv emas."
+    },
+    {
+     "kind": "tip",
+     "text": "아니예요 ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Suhbat: 이게 뭐예요? 가방이에요? 아니요, 가방이 아니에요. 책이에요. Endi atrofingizdagi bitta narsani ko‘rsatib, 이게 뭐예요 deb so‘rang va o‘zingiz javob bering.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 이게 뭐예요? 가방이에요?",
+     "uz": "— Bu nima? Sumkami?"
+    },
+    {
+     "kind": "example",
+     "text": "— 아니요, 가방**이 아니에요**. 책**이에요**.",
+     "uz": "— Yo‘q, sumka emas. Kitob."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "이것",
+   "read": "igot",
+   "uz": "bu (menga yaqin)"
+  },
+  {
+   "word": "그것",
+   "read": "kigot",
+   "uz": "shu (sizga yaqin)"
+  },
+  {
+   "word": "저것",
+   "read": "chogot",
+   "uz": "ana u (uzoqda)"
+  },
+  {
+   "word": "뭐",
+   "read": "mvo",
+   "uz": "nima"
+  },
+  {
+   "word": "책",
+   "read": "chek",
+   "uz": "kitob"
+  },
+  {
+   "word": "가방",
+   "read": "kabang",
+   "uz": "sumka"
+  },
+  {
+   "word": "물",
+   "read": "mul",
+   "uz": "suv"
+  },
+  {
+   "word": "의자",
+   "read": "iyja",
+   "uz": "stul"
+  },
+  {
+   "word": "시계",
+   "read": "shige",
+   "uz": "soat (buyum)"
+  },
+  {
+   "word": "휴대폰",
+   "read": "hyudepon",
+   "uz": "qo‘l telefoni"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Suhbatdoshingizga yaqin turgan narsa qaysi so‘z bilan aytiladi?",
+   "options": [
+    "이것",
+    "저것",
+    "그것",
+    "뭐"
+   ],
+   "answer": 2,
+   "why": "그것 tinglovchiga yaqin narsa uchun."
+  },
+  {
+   "q": "«Bu nima?» qaysi?",
+   "options": [
+    "이게 뭐예요?",
+    "저게 뭐예요?",
+    "이게 책이에요?",
+    "이게 아니에요."
+   ],
+   "answer": 0,
+   "why": "이게 bu, 뭐 nima degani."
+  },
+  {
+   "q": "이것은 책___ 아니에요.",
+   "options": [
+    "가",
+    "이",
+    "는",
+    "예요"
+   ],
+   "answer": 1,
+   "why": "책 undosh bilan tugaydi, shuning uchun 이."
+  },
+  {
+   "q": "저것은 시계___ 아니에요.",
+   "options": [
+    "이",
+    "은",
+    "이에요",
+    "가"
+   ],
+   "answer": 3,
+   "why": "시계 unli bilan tugaydi, shuning uchun 가."
+  },
+  {
+   "q": "«Bu suv»: 물___.",
+   "options": [
+    "예요",
+    "이에요",
+    "가 아니에요",
+    "이 아니에요"
+   ],
+   "answer": 1,
+   "why": "물 undosh bilan tugaydi: 물이에요."
+  },
+  {
+   "q": "의자 nima degani?",
+   "options": [
+    "soat",
+    "sumka",
+    "kitob",
+    "stul"
+   ],
+   "answer": 3,
+   "why": "의자 — stul."
+  },
+  {
+   "q": "이게 qaysi so‘zning qisqa shakli?",
+   "options": [
+    "이것이",
+    "이것은",
+    "그것이",
+    "저것이"
+   ],
+   "answer": 0,
+   "why": "이것이 qisqarib 이게 bo‘ladi, 이것은 esa 이건."
+  },
+  {
+   "q": "가방이에요? Aslida bu kitob. Javob?",
+   "options": [
+    "네, 책이에요.",
+    "아니요, 가방이에요.",
+    "아니요, 책이에요.",
+    "네, 가방이 아니에요."
+   ],
+   "answer": 2,
+   "why": "아니요 — yo‘q, 책이에요 — bu kitob."
+  }
+ ]
+}

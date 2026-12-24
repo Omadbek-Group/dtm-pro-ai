@@ -1,0 +1,335 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Fe’llar: hozirgi zamon",
+ "goal": "Bu darsdan keyin siz koreyscha «boraman», «ovqat yeyman», «ichmayman» kabi gaplar tuzasiz.",
+ "steps": [
+  {
+   "say": "Yaxshi xabar: koreys fe’li shaxsga qarab o‘zgarmaydi. Men ham, siz ham, ular ham, hammasi bilan bitta shakl. 가요 deganda boraman ham, boryapman ham, boradi ham tushuniladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bitta shakl hammaga",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저는 **가요**.",
+     "uz": "Men boraman."
+    },
+    {
+     "kind": "example",
+     "text": "친구가 **가요**.",
+     "uz": "Do‘stim boradi."
+    }
+   ]
+  },
+  {
+   "say": "Lug‘atda har bir fe’l 다 bilan tugaydi: 가다 bormoq, 먹다 yemoq. Gapirish uchun 다 ni olib tashlaymiz. Qolgan qismi o‘zak deyiladi: 가 va 먹. Endi o‘zakka qo‘shimcha ulaymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘zakni topamiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "가**다** → **가**",
+     "uz": "bormoq"
+    },
+    {
+     "kind": "text",
+     "text": "먹**다** → **먹**",
+     "uz": "yemoq"
+    }
+   ]
+  },
+  {
+   "say": "O‘zakning oxirgi unlisi ㅏ yoki ㅗ bo‘lsa, 아요 qo‘shamiz. Ikki unli yonma-yon kelsa, ular qo‘shilib ketadi. Shuning uchun 가 va 아요 birga 가요 bo‘ladi, 오 va 아요 esa 와요 bo‘ladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ㅏ, ㅗ → **-아요**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "가 + 아요 → **가요**",
+     "uz": "boraman"
+    },
+    {
+     "kind": "example",
+     "text": "오 + 아요 → **와요**",
+     "uz": "kelaman"
+    },
+    {
+     "kind": "example",
+     "text": "자 + 아요 → **자요**",
+     "uz": "uxlayman"
+    }
+   ]
+  },
+  {
+   "say": "Boshqa unlilarda 어요 qo‘shamiz. 먹 o‘zagi bilan 먹어요 bo‘ladi, yeyman degani. 마시 o‘zagida esa 이 va 어 qo‘shilib ketadi va 마셔요 chiqadi, ichaman degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Boshqa unli → **-어요**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "밥 **먹어요**.",
+     "uz": "Ovqat yeyman."
+    },
+    {
+     "kind": "example",
+     "text": "물 **마셔요**.",
+     "uz": "Suv ichaman."
+    },
+    {
+     "kind": "tip",
+     "text": "마시 + 어요 → 마**셔**요",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi guruh eng osoni. 하다 qilmoq degani, u doim 해요 bo‘ladi. 공부 o‘qish, dars degani. Ikkalasini qo‘shsak, 공부해요, ya’ni o‘qiyman, dars qilaman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "하다 → **해요**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "공부하다 → 공부**해요**",
+     "uz": "o‘qiyman, dars qilaman"
+    },
+    {
+     "kind": "example",
+     "text": "저는 한국어 공부**해요**.",
+     "uz": "Men koreys tilini o‘rganaman."
+    }
+   ]
+  },
+  {
+   "say": "Inkor uchun fe’l oldiga 안 qo‘yamiz, bizdagi ma qo‘shimchasi kabi. Faqat u oldinda turadi: 안 가요, bormayman. 안 먹어요, yemayman. 안 마셔요, ichmayman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "안 = -ma",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저는 **안** 가요.",
+     "uz": "Men bormayman."
+    },
+    {
+     "kind": "example",
+     "text": "커피 **안** 마셔요.",
+     "uz": "Qahva ichmayman."
+    }
+   ]
+  },
+  {
+   "say": "Diqqat, tuzoq! 공부해요 da 안 so‘zning boshiga emas, o‘rtasiga, 해요 oldiga tushadi: 공부 안 해요, dars qilmayman. Boshida aytsangiz, xato bo‘ladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "공부 **안** 해요.",
+     "uz": "Dars qilmayman."
+    },
+    {
+     "kind": "tip",
+     "text": "안 공부해요 ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Savol uchun hech narsa qo‘shilmaydi, faqat ohang oxirida ko‘tariladi. 학교에 가요? Maktabga borasizmi? Bu yerdagi 에 bizdagi ga qo‘shimchasi. Javob: 네, 가요 yoki 아니요, 안 가요.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol: ohang ↗",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 학교**에** 가요?",
+     "uz": "— Maktabga borasizmi?"
+    },
+    {
+     "kind": "example",
+     "text": "— 네, 가요. / — 아니요, **안** 가요.",
+     "uz": "— Ha, boraman. / — Yo‘q, bormayman."
+    }
+   ]
+  },
+  {
+   "say": "Xulosa: ㅏ yoki ㅗ bo‘lsa 아요, boshqasida 어요, 하다 esa 해요. Inkorda 안 oldinda. Endi o‘zingiz haqingizda ikkita gap ayting: bugun nima qilasiz va nima qilmaysiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yodda saqlang",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**가요, 와요** · **먹어요, 마셔요** · **공부해요**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "밥 먹어요. 커피 **안** 마셔요.",
+     "uz": "Ovqat yeyman. Qahva ichmayman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "가요",
+   "read": "kayo‘",
+   "uz": "boraman, boradi"
+  },
+  {
+   "word": "와요",
+   "read": "uayo‘",
+   "uz": "kelaman, keladi"
+  },
+  {
+   "word": "먹어요",
+   "read": "mogoyo‘",
+   "uz": "yeyman, yeydi"
+  },
+  {
+   "word": "마셔요",
+   "read": "mashoyo‘",
+   "uz": "ichaman, ichadi"
+  },
+  {
+   "word": "공부해요",
+   "read": "ko‘ngbuheyo‘",
+   "uz": "o‘qiyman, dars qilaman"
+  },
+  {
+   "word": "자요",
+   "read": "chayo‘",
+   "uz": "uxlayman, uxlaydi"
+  },
+  {
+   "word": "안",
+   "read": "an",
+   "uz": "-ma (inkor)"
+  },
+  {
+   "word": "밥",
+   "read": "pap",
+   "uz": "ovqat, guruch"
+  },
+  {
+   "word": "물",
+   "read": "mul",
+   "uz": "suv"
+  },
+  {
+   "word": "학교",
+   "read": "hakkyo‘",
+   "uz": "maktab"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "가다 fe’lining hozirgi zamoni qaysi?",
+   "options": [
+    "가어요",
+    "가해요",
+    "가요",
+    "가다요"
+   ],
+   "answer": 2,
+   "why": "가 + 아요 qo‘shilib, 가요 bo‘ladi."
+  },
+  {
+   "q": "먹다 fe’lining hozirgi zamoni qaysi?",
+   "options": [
+    "먹어요",
+    "먹아요",
+    "먹해요",
+    "먹요"
+   ],
+   "answer": 0,
+   "why": "먹 da ㅓ bor, shuning uchun -어요."
+  },
+  {
+   "q": "«Kelaman» qaysi?",
+   "options": [
+    "자요",
+    "가요",
+    "마셔요",
+    "와요"
+   ],
+   "answer": 3,
+   "why": "오다 kelmoq: 오 + 아요 → 와요."
+  },
+  {
+   "q": "«Men bormayman» qaysi?",
+   "options": [
+    "저는 가요 안.",
+    "저는 안 가요.",
+    "저는 가안요.",
+    "저는 가요."
+   ],
+   "answer": 1,
+   "why": "안 fe’l oldidan keladi."
+  },
+  {
+   "q": "물 ___. (Suv ichaman.)",
+   "options": [
+    "자요",
+    "와요",
+    "공부해요",
+    "마셔요"
+   ],
+   "answer": 3,
+   "why": "마시다 ichmoq: 마시 + 어요 → 마셔요."
+  },
+  {
+   "q": "«Dars qilmayman» to‘g‘ri shakli:",
+   "options": [
+    "공부 안 해요.",
+    "안 공부해요.",
+    "공부해요 안.",
+    "공부해 안 요."
+   ],
+   "answer": 0,
+   "why": "하다 fe’lida 안 해요 oldiga tushadi."
+  },
+  {
+   "q": "커피 마셔요? Siz qahva ichmaysiz. Javob?",
+   "options": [
+    "네, 마셔요.",
+    "아니요, 마셔요.",
+    "아니요, 안 마셔요.",
+    "네, 물 마셔요."
+   ],
+   "answer": 2,
+   "why": "Yo‘q: 아니요, inkor: 안 마셔요."
+  },
+  {
+   "q": "친구가 자요. Do‘stim nima qilyapti?",
+   "options": [
+    "ovqat yeyapti",
+    "uxlayapti",
+    "dars qilyapti",
+    "kelyapti"
+   ],
+   "answer": 1,
+   "why": "자다 — uxlamoq."
+  }
+ ]
+}

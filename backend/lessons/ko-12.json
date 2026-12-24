@@ -1,0 +1,335 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Kecha va ertaga",
+ "goal": "Bu darsdan keyin siz kecha nima qilganingizni va ertaga nima qilishingizni koreyscha ayta olasiz.",
+ "steps": [
+  {
+   "say": "Shu paytgacha faqat hozir haqida gapirdik. Bugun kecha va ertaga haqida gapiramiz. 어제 kecha, 오늘 bugun, 내일 ertaga. Bu uch so‘zga 에 qo‘shilmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Kecha, bugun, ertaga",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**어제** oje = kecha",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**오늘** o‘nil = bugun",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**내일** neil = ertaga",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "어제, 오늘, 내일 → 에 qo‘shilmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘tgan zamon oson, chunki hozirgi zamonni bilasiz. 가요 dan 요 ni olib tashlang, 가 qoladi. Tagiga ikkita ㅅ, ya’ni ㅆ qo‘ying va 어요 qo‘shing: 갔어요, bordim.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘tgan zamon",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "가요 → **갔어요** kassoyo‘",
+     "uz": "boraman → bordim"
+    },
+    {
+     "kind": "example",
+     "text": "먹어요 → **먹었어요** mogossoyo‘",
+     "uz": "yeyman → yedim"
+    },
+    {
+     "kind": "example",
+     "text": "봐요 → **봤어요** pvassoyo‘",
+     "uz": "ko‘raman → ko‘rdim"
+    }
+   ]
+  },
+  {
+   "say": "Qoidasi shunday: fe’l o‘zagida oxirgi unli ㅏ yoki ㅗ bo‘lsa, 았어요 keladi. Boshqa unlilarda 었어요. 하다 fe’li esa doim 했어요 bo‘ladi: 공부했어요, o‘qidim.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "ㅏ, ㅗ → **-았어요**: 가다 → 갔어요",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "boshqa unli → **-었어요**: 먹다 → 먹었어요",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "하다 → **했어요**: 공부하다 → 공부했어요",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "가 + 았어요 qisqarib 갔어요 bo‘ladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi gap tuzamiz: 어제 영화를 봤어요, kecha kino ko‘rdim. Inkor uchun fe’l oldiga 안 qo‘yamiz: 어제 학교에 안 갔어요, kecha maktabga bormadim.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "어제 영화를 **봤어요**.",
+     "uz": "Kecha kino ko‘rdim."
+    },
+    {
+     "kind": "example",
+     "text": "어제 학교에 **안 갔어요**.",
+     "uz": "Kecha maktabga bormadim."
+    }
+   ]
+  },
+  {
+   "say": "Kelasi zamonga o‘tamiz. O‘zak unli bilan tugasa, tagiga ㄹ qo‘yamiz va 거예요 deymiz: 가다, 갈 거예요, boraman. 보다, 볼 거예요, ko‘raman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Kelasi zamon",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "가다 → **갈 거예요** kal kkoyeyo‘",
+     "uz": "boraman"
+    },
+    {
+     "kind": "example",
+     "text": "하다 → **할 거예요** hal kkoyeyo‘",
+     "uz": "qilaman"
+    },
+    {
+     "kind": "tip",
+     "text": "거 deb yozamiz, lekin kko deb o‘qiymiz",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zak undosh bilan tugasa, 을 거예요 qo‘shamiz: 먹다, 먹을 거예요, yeyman. 읽다, 읽을 거예요, o‘qiyman. O‘zakda ㄹ allaqachon bo‘lsa, faqat 거예요 qo‘shiladi: 놀다, 놀 거예요, o‘ynayman.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "먹다 → **먹을 거예요** mogil kkoyeyo‘",
+     "uz": "yeyman"
+    },
+    {
+     "kind": "example",
+     "text": "읽다 → **읽을 거예요** ilgil kkoyeyo‘",
+     "uz": "o‘qiyman"
+    },
+    {
+     "kind": "example",
+     "text": "놀다 → **놀 거예요** no‘l kkoyeyo‘",
+     "uz": "o‘ynayman"
+    }
+   ]
+  },
+  {
+   "say": "Endi solishtiring. 어제 먹었어요, kecha yedim. 오늘 먹어요, bugun yeyman. 내일 먹을 거예요, ertaga yeyman. Fe’l bitta, faqat oxiri o‘zgaradi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uch zamon",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "어제 밥을 **먹었어요**.",
+     "uz": "Kecha ovqat yedim."
+    },
+    {
+     "kind": "example",
+     "text": "오늘 밥을 **먹어요**.",
+     "uz": "Bugun ovqat yeyman."
+    },
+    {
+     "kind": "example",
+     "text": "내일 밥을 **먹을 거예요**.",
+     "uz": "Ertaga ovqat yeyman."
+    }
+   ]
+  },
+  {
+   "say": "Suhbat: 어제 뭐 했어요? 영화를 봤어요. 내일 뭐 할 거예요? 친구를 만날 거예요. Bu kursning oxirgi darsi, siz zo‘r ishladingiz! Endi kechangi va ertangi kuningiz haqida bittadan gap ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 어제 뭐 했어요? — 영화를 봤어요.",
+     "uz": "— Kecha nima qildingiz? — Kino ko‘rdim."
+    },
+    {
+     "kind": "example",
+     "text": "— 내일 뭐 할 거예요? — 친구를 만날 거예요.",
+     "uz": "— Ertaga nima qilasiz? — Do‘stim bilan uchrashaman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "어제",
+   "read": "oje",
+   "uz": "kecha"
+  },
+  {
+   "word": "오늘",
+   "read": "o‘nil",
+   "uz": "bugun"
+  },
+  {
+   "word": "내일",
+   "read": "neil",
+   "uz": "ertaga"
+  },
+  {
+   "word": "갔어요",
+   "read": "kassoyo‘",
+   "uz": "bordim"
+  },
+  {
+   "word": "먹었어요",
+   "read": "mogossoyo‘",
+   "uz": "yedim"
+  },
+  {
+   "word": "봤어요",
+   "read": "pvassoyo‘",
+   "uz": "ko‘rdim"
+  },
+  {
+   "word": "했어요",
+   "read": "hessoyo‘",
+   "uz": "qildim"
+  },
+  {
+   "word": "갈 거예요",
+   "read": "kal kkoyeyo‘",
+   "uz": "boraman (kelasi zamon)"
+  },
+  {
+   "word": "친구",
+   "read": "chingu",
+   "uz": "do‘st"
+  },
+  {
+   "word": "만날 거예요",
+   "read": "mannal kkoyeyo‘",
+   "uz": "uchrashaman (kelasi zamon)"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "어제 nima degani?",
+   "options": [
+    "bugun",
+    "ertaga",
+    "kecha",
+    "hozir"
+   ],
+   "answer": 2,
+   "why": "어제 kecha, 내일 ertaga degani."
+  },
+  {
+   "q": "«Kecha kino ko‘rdim» qaysi?",
+   "options": [
+    "어제 영화를 봐요.",
+    "어제 영화를 봤어요.",
+    "내일 영화를 볼 거예요.",
+    "내일 영화를 봤어요."
+   ],
+   "answer": 1,
+   "why": "어제 kecha, 봤어요 ko‘rdim."
+  },
+  {
+   "q": "먹어요 ning o‘tgan zamoni qaysi?",
+   "options": [
+    "먹았어요",
+    "먹했어요",
+    "먹을 거예요",
+    "먹었어요"
+   ],
+   "answer": 3,
+   "why": "O‘zakdagi unli ㅓ, shuning uchun 었어요."
+  },
+  {
+   "q": "내일 학교에 ___.",
+   "options": [
+    "갈 거예요",
+    "갔어요",
+    "안 갔어요",
+    "왔어요"
+   ],
+   "answer": 0,
+   "why": "내일 ertaga, demak kelasi zamon kerak."
+  },
+  {
+   "q": "공부해요 ning o‘tgan zamoni qaysi?",
+   "options": [
+    "공부하었어요",
+    "공부했어요",
+    "공부할 거예요",
+    "공부었어요"
+   ],
+   "answer": 1,
+   "why": "하다 o‘tgan zamonda 했어요 bo‘ladi."
+  },
+  {
+   "q": "먹다 ning kelasi zamoni qaysi?",
+   "options": [
+    "먹 거예요",
+    "먹었 거예요",
+    "먹어 거예요",
+    "먹을 거예요"
+   ],
+   "answer": 3,
+   "why": "O‘zak undosh bilan tugaydi, shuning uchun 을 거예요."
+  },
+  {
+   "q": "«Kecha bormadim» qaysi?",
+   "options": [
+    "어제 안 갔어요.",
+    "어제 안 가요.",
+    "내일 안 갈 거예요.",
+    "어제 갔어요."
+   ],
+   "answer": 0,
+   "why": "안 inkor, 갔어요 o‘tgan zamon."
+  },
+  {
+   "q": "내일 뭐 할 거예요? Qaysi javob mos?",
+   "options": [
+    "영화를 봤어요.",
+    "어제 갔어요.",
+    "친구를 만날 거예요.",
+    "밥을 먹었어요."
+   ],
+   "answer": 2,
+   "why": "Savol ertaga haqida, javob ham kelasi zamonda."
+  }
+ ]
+}

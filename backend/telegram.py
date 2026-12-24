@@ -122,7 +122,7 @@ def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
-        allowed_updates=["message"])
+        allowed_updates=["message", "callback_query"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"}])
@@ -175,6 +175,14 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     return app_buttons(public_url, (
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
+
+
+def ask_subscribe(chat_id: int, channel: str, start: str) -> None:
+    """start — asl «/start …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi."""
+    data = start if start.startswith("/start") and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
+    send(chat_id, "Assalomu alaykum! Botdan foydalanish uchun avval kanalimizga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing 👇",
+         {"inline_keyboard": [[{"text": "📢 Kanalga obuna bo‘lish", "url": link(channel)}],
+                              [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]})
 
 
 def send_file(chat_id: int, url: str) -> None:

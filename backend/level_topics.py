@@ -26,6 +26,14 @@ TOPICS = {
         "C1": ["Yozma uslub: 以, 于, 而", "Chengyu: ko‘p ishlatiladiganlari", "与其…不如…", "Yaqin so‘zlar farqi", "Rasmiy xat va nutq", "即使…也… va 哪怕", "Matnda fikrni bog‘lash", "Grafik va ma’lumotni tasvirlash"],
         "C2": ["反而, 却, 倒 farqi", "Chengyu: matn ichida", "Klassik xitoycha unsurlar", "Kinoya va ishora", "Xato gapni topish va tuzatish", "Matnni qisqartirib yozish", "Badiiy va ilmiy uslub", "Ko‘p ma’noli so‘zlar"],
     },
+    "ko": {   # TOPIK 1–6
+        "A1": ["Oila haqida gapirish", "Hangul: undosh va unlilar", "이에요 / 예요 bilan gap", "은/는 va 이/가", "있어요 va 없어요", "Sonlar: 하나 va 일", "아요/어요: hozirgi zamon", "Ovqat va ichimliklar"],
+        "A2": ["았/었: o‘tgan zamon", "고 싶어요: xohish", "(으)ㄹ 수 있다: qila olish", "아서/어서 va (으)니까", "보다 bilan taqqoslash", "(으)ㄹ 거예요: kelasi zamon", "Do‘konda xarid qilish", "(으)세요: hurmat va iltimos"],
+        "B1": ["는, (으)ㄴ, (으)ㄹ: aniqlovchi shakllar", "(으)면 va 아/어도", "아/어 보다: tajriba", "반말 va 존댓말", "기 때문에 va 덕분에", "게 되다 va 아/어지다", "는데: holatni tushuntirish", "Fikr bildirish: 것 같다"],
+        "B2": ["다고 하다: birovning gapini aytish", "이/히/리/기: majhul nisbat", "이/히/리/기/우: orttirma nisbat", "(으)ㄹ 뿐만 아니라", "더니 va 았/었더니", "느라고 va 는 바람에", "Fikrni dalil bilan aytish", "Hanja asosli so‘zlar"],
+        "C1": ["Yozma uslub: -다 bilan tugash", "에 따르면, 에 의하면", "는 반면에 va 는 데 비해", "Yaqin so‘zlar farqi", "사자성어: ko‘p ishlatiladiganlari", "Rasmiy xat va nutq", "Grafik va ma’lumotni tasvirlash", "(으)ㄹ지라도 va 더라도"],
+        "C2": ["속담: matn ichida", "관용어 va ko‘chma ma’no", "Kinoya va ishora", "기 마련이다 va 기 십상이다", "Badiiy va ilmiy uslub", "Matnni qisqartirib yozish", "Xato gapni topish va tuzatish", "Hanja so‘zlarning nozik farqi"],
+    },
     "ru": {
         "A1": ["Oila haqida gapirish", "Rod: он, она, оно", "Hozirgi zamon: я читаю, ты читаешь", "Мой, моя, моё", "Sonlar va vaqt", "Ovqat va ichimliklar", "Где? — в va на bilan", "У меня есть…"],
         "A2": ["O‘tgan zamon: читал, читала", "Винительный падеж", "Идти va ехать", "Дательный падеж: мне нравится", "Родительный падеж: нет времени", "Do‘konda xarid qilish", "Kelasi zamon: буду читать", "Sifatlarni taqqoslash"],
@@ -58,8 +66,11 @@ PURPOSES = {
 }
 
 
+EXAMS = {"zh": "HSK", "ko": "TOPIK"}      # daraja shu imtihon nomi bilan ko‘rsatiladi
+
+
 def label(code: str, level: str) -> str:
-    return f"HSK {LEVELS.index(level) + 1}" if code == "zh" else level
+    return f"{EXAMS[code]} {LEVELS.index(level) + 1}" if code in EXAMS else level
 
 
 def for_course(code: str) -> list[dict]:

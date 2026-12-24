@@ -542,7 +542,8 @@ def migrate_cert_bank(c) -> None:
 def migrate_spets_bank(c) -> None:
     """Har to‘plam bir marta: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
     for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT),
-                      ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT), ("bank_fanlar_v1", bank_dtm.FAN_BY_SUBJECT)):
+                      ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT), ("bank_fanlar_v1", bank_dtm.FAN_BY_SUBJECT),
+                      ("bank_koreys_v1", bank_dtm.KOREYS_BY_SUBJECT)):
         if c.execute("SELECT 1 FROM meta WHERE key=?", (key,)).fetchone():
             continue
         have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
@@ -3856,7 +3857,7 @@ def lesson_home(u: dict = Depends(student_only)):
             f"""SELECT topic FROM questions WHERE subject=? AND passage_id IS NULL AND IFNULL(topic,'')<>''
                 AND {exams.pool_sql(None)} AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT 16""", (subject,))]
         return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT, "subject": subject, "code": code,
-                "talk": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
+                "talk": code in speaking.TALK, "exam": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
                 "weak": weak_topics(c, u, subject), "topics": topics, "levels": level_topics.for_course(code), "purposes": level_topics.purposes(code)}
 
 
@@ -4244,7 +4245,7 @@ def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
 BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili",
-                 "Rus tili", "Geografiya", "Huquqshunoslik"}
+                 "Rus tili", "Koreys tili", "Geografiya", "Huquqshunoslik"}
 
 
 def custom_subjects(c) -> list:
@@ -4520,6 +4521,7 @@ def switch_subject(x: SubjectSwitch, u: dict = Depends(student_only)):
 
 # ───────────────────────────── Telegram: majburiy obuna ─────────────────────────────
 SUB_FRESH = timedelta(hours=6)     # tasdiqlangan obuna shuncha vaqt qayta tekshirilmaydi
+BOT_CHANNEL = telegram.normalize_channel(os.environ.get("BOT_CHANNEL", "@dtm_pro_ai"))    # faqat botdagi /start so‘raydi, saytni to‘smaydi
 
 
 def platform_channel(c) -> str:
@@ -4644,13 +4646,41 @@ async def telegram_webhook(request: Request):
     return {"ok": True}
 
 
+def bot_missing_channel(tg_id: int) -> str:
+    """Botdagi odam hali obuna bo‘lmagan kanal. Tekshirib bo‘lmasa '' — hech kim to‘silib qolmasin."""
+    with db() as c:
+        ch = platform_channel(c) or BOT_CHANNEL
+    try:
+        if not ch or telegram.is_member(ch, tg_id):
+            return ""
+    except telegram.TgError as e:
+        print("Bot kanal obunasini tekshira olmadi:", ch, e)
+        return ""
+    st = telegram.channel_status(ch)       # bot admin bo‘lmasa, «a’zo emas» javobiga ishonib bo‘lmaydi
+    if not st["ok"]:
+        print("Bot kanal obunasini tekshira olmadi:", ch, st["message"])
+    return ch if st["ok"] else ""
+
+
 def telegram_update(upd: dict) -> None:
-    msg = upd.get("message") or {}
+    cb = upd.get("callback_query")         # «Obuna bo‘ldim» tugmasi asl /start matnini qaytaradi
+    msg = {**(cb.get("message") or {}), "from": cb.get("from"), "text": cb.get("data")} if cb else upd.get("message") or {}
     frm, text = msg.get("from") or {}, (msg.get("text") or "").strip()
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
         return
     code = text[7:].strip() if text.startswith("/start ") else ""
     if not text.startswith("/") and key_test_message(msg):
+        return
+    missing = bot_missing_channel(frm["id"])
+    if cb:
+        try:
+            telegram.api("answerCallbackQuery", callback_query_id=cb["id"], show_alert=bool(missing),
+                         text="Siz hali kanalga obuna bo‘lmagansiz" if missing else "Rahmat! Obuna tasdiqlandi")
+        except telegram.TgError as e:
+            print("Bot tugmasiga javob berilmadi:", e)
+    if missing:
+        if not cb:
+            telegram.ask_subscribe(frm["id"], missing, text)
         return
     with db() as c:
         row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None

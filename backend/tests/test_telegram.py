@@ -136,3 +136,103 @@ def test_bot_photo_is_uploaded_once(monkeypatch):
     assert json.loads(parts["photo"]) == {"type": "static", "photo": "attach://file"}
     with open(telegram.PHOTO, "rb") as f:
         assert parts["file"] == f.read()
+
+
+def _bot(client, main, monkeypatch, member, admin=True):
+    """Kanalli bot: member() — odamning holati (yoki xato), sent — Telegram’ga ketgan chaqiruvlar."""
+    sent = []
+
+    def fake_api(method, **p):
+        if method == "getMe":
+            return {"id": 999, "username": "dtm_test_bot"}
+        if method == "getChatMember":
+            return {"status": ("administrator" if admin else "left") if p["user_id"] == 999 else member()}
+        if method == "getChat":
+            return {"title": "DTM"}
+        sent.append((method, p))
+        return {}
+
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", fake_api)
+    monkeypatch.setattr(main, "BOT_CHANNEL", "@dtm_kanal")
+    monkeypatch.setenv("PUBLIC_URL", "https://dtm.example")
+    telegram._me.clear()
+    hook = {"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()}
+    chat = {"chat": {"type": "private", "id": 7}}
+
+    def say(text):
+        assert client.post("/api/telegram/webhook", headers=hook, json={"message": {**chat, "text": text, "from": {"id": 7}}}).status_code == 200
+
+    def press(data, headers=hook):
+        return client.post("/api/telegram/webhook", headers=headers, json={"callback_query": {
+            "id": "q1", "from": {"id": 7}, "data": data, "message": {**chat, "text": "eski", "from": {"id": 999}}}}).status_code
+    return sent, say, press
+
+
+def test_start_asks_to_subscribe_first(client, main, S, monkeypatch):
+    state = {"now": "left"}
+    sent, say, press = _bot(client, main, monkeypatch, lambda: state["now"])
+    say("/start s_yt")
+    (sub,), (check,) = sent[-1][1]["reply_markup"]["inline_keyboard"]
+    assert len(sent) == 1 and sub["url"] == "https://t.me/dtm_kanal" and check["callback_data"] == "/start s_yt"
+    # sirsiz rad; obuna bo‘lmasdan bosilsa faqat ogohlantirish chiqadi
+    assert press("/start s_yt", {}) == 403 and len(sent) == 1
+    assert press("/start s_yt") == 200
+    assert len(sent) == 2 and sent[-1][0] == "answerCallbackQuery" and sent[-1][1]["show_alert"] is True
+    # oddiy matn ham menyuni ochib yubormaydi, uzun matn tugmani buzmaydi, test kodi esa ishlayveradi
+    for text in ("salom", "/start " + "x" * 80):
+        say(text)
+        assert sent[-1][1]["reply_markup"]["inline_keyboard"][1][0]["callback_data"] == "/start"
+    say("99999")
+    assert "kodli test topilmadi" in sent[-1][1]["text"]
+    # obunadan keyin menyu ochiladi, manba belgisi saqlanadi
+    state["now"] = "member"
+    assert press("/start s_yt") == 200
+    assert [m for m, _ in sent[-2:]] == ["answerCallbackQuery", "sendMessage"] and sent[-2][1]["show_alert"] is False
+    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("&src=yt")
+    # saytdan ulash kodi ham tekshiruvdan omon chiqadi
+    state["now"] = "left"
+    start = "/start " + client.post("/api/me/telegram/link", headers=S).json()["url"].split("start=")[1]
+    say(start)
+    assert "obuna bo‘ling" in sent[-1][1]["text"]
+    state["now"] = "member"
+    press(sent[-1][1]["reply_markup"]["inline_keyboard"][1][0]["callback_data"])
+    assert "ulandi" in sent[-1][1]["text"]
+    telegram._me.clear()
+
+
+def test_start_opens_menu_when_check_is_impossible(client, main, monkeypatch):
+    def broken():
+        raise telegram.TgError("member list is inaccessible")
+
+    for member, admin in ((broken, True), (lambda: "left", False)):
+        sent, say, _ = _bot(client, main, monkeypatch, member, admin)
+        say("/start")
+        assert "Assalomu alaykum!\n\nDTM PRO AI" in sent[-1][1]["text"]
+    # kanal yo‘q — so‘ralmaydi
+    sent, say, _ = _bot(client, main, monkeypatch, lambda: "left")
+    monkeypatch.setattr(main, "BOT_CHANNEL", "")
+    say("/start")
+    assert "DTM PRO AI" in sent[-1][1]["text"]
+    telegram._me.clear()
+
+
+def test_bot_channel_does_not_lock_the_site(client, main, T, monkeypatch):
+    sent, say, _ = _bot(client, main, monkeypatch, lambda: "left")
+    assert client.get("/api/staff/telegram", headers=T).json()["platform"]["channel"] == ""
+    with main.db() as c:
+        assert main.platform_channel(c) == ""                          # sayt to‘silmaydi
+        c.execute("INSERT INTO meta(key,value) VALUES('tg_platform','@boshqa_kanal') ON CONFLICT(key) DO UPDATE SET value=excluded.value")
+    say("/start")                                                      # paneldagi kanal ustun
+    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"] == "https://t.me/boshqa_kanal"
+    with main.db() as c:
+        c.execute("DELETE FROM meta WHERE key='tg_platform'")
+    telegram._me.clear()
+
+
+def test_webhook_receives_button_presses(monkeypatch):
+    calls = {}
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", lambda m, **p: calls.update({m: p}) or {})
+    telegram.set_webhook("https://dtm.example")
+    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query"]

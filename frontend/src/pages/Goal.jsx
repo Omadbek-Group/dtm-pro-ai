@@ -6,7 +6,8 @@ import { useLoad } from './Student';
 export const LEVELS = [[1, 'Boshlang‘ich', 'Mavzularni boshidan o‘rganaman'], [2, 'O‘rta', 'Asosini bilaman, masalada qiynalaman'], [3, 'Kuchli', 'Murakkab masalalar kerak']];
 // tilni nima uchun o‘rganadi (backend: level_topics.PURPOSES)
 export const PURPOSES = [['dtm', 'DTM imtihoni', 'Imtihon mavzulari va testlar'], ['ish', 'Ish', 'Suhbat, topshiriq, mijoz bilan gaplashish'], ['muloqot', 'Kundalik muloqot', 'Tanishuv, bozor, do‘stlar'], ['sayohat', 'Sayohat', 'Aeroport, mehmonxona, yo‘l so‘rash'], ['oqish', 'Shu tilda o‘qish', 'Dars, ma’ruza, matn bilan ishlash']];
-const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili'];
+const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili', 'Koreys tili'];
+const english = (r) => r.name.includes('ingliz tili');   // bunday yo‘nalishga faqat ingliz tilidan topshiriladi (backend: otish.programs)
 const num = (x) => String(x).replace('.', ',');
 const cut = (r) => (r.contract ? `, o‘tgan yili ${num(r.contract)} ball` : '');
 
@@ -38,7 +39,7 @@ export function GoalPick({ value, onChange, subjects }) {
         {otms.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
       {otm && otm !== '-' && (
-        <select value={at < 0 ? '' : at} aria-label="Yo‘nalish" disabled={!rows} onChange={(e) => put(rows[e.target.value], lang)}>
+        <select value={at < 0 ? '' : at} aria-label="Yo‘nalish" disabled={!rows} onChange={(e) => put(rows[e.target.value], english(rows[e.target.value]) ? LANGS[0] : lang)}>
           <option value="" disabled>{rows ? 'Yo‘nalishni tanlang' : 'Yuklanmoqda…'}</option>
           {(rows || []).map((r, i) => (
             <option key={i} value={i} disabled={!open(r)}>{r.name} ({r.form.toLowerCase()}, {r.lang.toLowerCase()}){open(r) ? cut(r) : ', bu fandan savol hali yo‘q'}</option>
@@ -47,7 +48,7 @@ export function GoalPick({ value, onChange, subjects }) {
       )}
       {at >= 0 && rows[at].pair.includes('Chet tili') && (
         <select value={lang} aria-label="Chet tili" onChange={(e) => put(rows[at], e.target.value)}>
-          {LANGS.map((l) => <option key={l} value={l}>{l}</option>)}
+          {(english(rows[at]) ? LANGS.slice(0, 1) : LANGS).map((l) => <option key={l} value={l}>{l}</option>)}
         </select>
       )}
       {value && <p className="muted">Imtihon fanlari: {value.pair.split('|').join(' va ')}. Majburiy fanlar: ona tili, matematika, O‘zbekiston tarixi.</p>}

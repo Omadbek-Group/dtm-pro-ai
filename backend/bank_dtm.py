@@ -14,6 +14,7 @@ import bank_cert_gum
 import bank_cert_tabiiy
 import bank_geografiya
 import bank_huquq
+import bank_koreys
 import bank_qoshimcha
 import bank_rasmiy
 import bank_rus
@@ -63,8 +64,9 @@ YANGI_BY_SUBJECT = {
 RASMIY_BY_SUBJECT = {"Tarix": bank_rasmiy.TARIX, "Kimyo": bank_rasmiy.KIMYO, "Ingliz tili": bank_rasmiy.INGLIZ_TILI}
 # 4-to‘ldirish: yangi fanlar
 FAN_BY_SUBJECT = {"Rus tili": bank_rus.RUS_TILI, "Geografiya": bank_geografiya.GEOGRAFIYA, "Huquqshunoslik": bank_huquq.HUQUQSHUNOSLIK}
+KOREYS_BY_SUBJECT = {"Koreys tili": bank_koreys.KOREYS_TILI}      # 5-to‘ldirish
 # nemis va xitoy tilining sertifikati boshqa formatda, yangi fanlarga esa sertifikat savollari hali yozilmagan
-DTM_ONLY = {"Nemis tili", "Xitoy tili", *FAN_BY_SUBJECT}
+DTM_ONLY = {"Nemis tili", "Xitoy tili", *FAN_BY_SUBJECT, *KOREYS_BY_SUBJECT}
 
 
 def cert_rows() -> list[tuple]:

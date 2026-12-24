@@ -320,6 +320,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .admission h3 { display: flex; align-items: center; gap: 8px; } .admission h4 { margin: 22px 0 6px; font-size: 18px; }
 .admtotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 6px 0 14px; } .admtotal b { font-size: 40px; line-height: 1; }
 .admission .tablewrap table { min-width: 0; }
+.admbest { margin: 4px 0 20px; } .admbest h4 { margin-top: 0; font-size: 21px; } .admbest ul { list-style: none; margin: 10px 0 0; padding: 0; } .admbest li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 11px 0; border-top: 1px solid var(--line); } .admbest li div { display: grid; gap: 2px; min-width: 0; } .admbest li span:not(.badge) { color: var(--ink2); font-size: 14.5px; }
 
 /* AI ustoz: ko‘k doska (mavzu), rangli ustozlar, darslar yo‘li */
 .tutor { display: grid; gap: 14px; } .secthead small { margin-left: 8px; font: 600 15px Onest, sans-serif; letter-spacing: 0; color: var(--ink2); } .tnote { margin: 8px 0 16px; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
@@ -336,7 +337,8 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .coach > span { position: absolute; right: 16px; top: 14px; font-size: 58px; line-height: 1; transition: rotate .35s, scale .35s; } .coach:hover > span { rotate: -8deg; scale: 1.08; }
 .coach b { margin-top: auto; font: 600 clamp(18px, 2vw, 27px)/1.12 var(--display); letter-spacing: -.035em; } .coach small { margin-top: 5px; max-width: calc(100% - 50px); font-size: 14px; line-height: 1.35; color: var(--ink); }
 .coach > i { position: absolute; right: 13px; bottom: 13px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; }
-.c-talabchan { --t: #9db4ff; --s: #dfe7ff; } .c-hazilkash { --t: #ffd873; --s: #fff0c7; } .c-qattiqqol { --t: #ff9fb0; --s: #ffe1e6; } .c-shijoatli { --t: #ffb98a; --s: #ffe6d5; } .c-tezkor { --t: #7fdcb4; --s: #d3f3e4; } .c-erinchoq { --t: #c7b2ff; --s: #ece4ff; }
+.c-talabchan { --t: #9db4ff; --s: #dfe7ff; } .c-hazilkash { --t: #ffd873; --s: #fff0c7; } .c-qattiqqol { --t: #ff9fb0; --s: #ffe1e6; } .c-shijoatli { --t: #ffb98a; --s: #ffe6d5; } .c-tezkor { --t: #7fdcb4; --s: #d3f3e4; } .c-erinchoq { --t: #c7b2ff; --s: #ece4ff; } .c-motivator { --t: #7fd3ea; --s: #d5f1f8; }
+.coach:last-child:nth-child(6n + 1) { grid-column: 1 / -1; }   /* 3 va 2 ustunda ham yolg‘iz qolgan karta qatorni to‘ldiradi */
 .spkexam { width: 100%; margin-top: 14px; min-height: 64px; padding: 12px 20px; display: flex; align-items: center; gap: 12px; border-radius: var(--r, 0); background: var(--ink); color: #fff; text-align: left; } .spkexam b { font-size: 17px; } .spkexam small { margin-left: auto; font-size: 14px; color: #cfd6f6; } .spkexam svg { flex: none; }
 .lnow { margin-top: 16px; padding: clamp(20px, 3vw, 40px); border-radius: var(--r, 0); background: #d3f3e4; } .lnow > small { font-size: 14px; font-weight: 600; color: var(--ink2); } .lnow > b { display: block; margin: 6px 0 8px; font: 600 clamp(23px, 2.8vw, 38px)/1.1 var(--display); letter-spacing: -.035em; } .lnow p { margin: 0 0 18px; max-width: 60ch; font-size: 15.5px; line-height: 1.5; }
 .lnow > div { display: flex; flex-wrap: wrap; gap: 8px; } .lnow button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -359,11 +361,4 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .keyhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; } .keyhead p { margin: 2px 0 0; }
 .keycode { font: 600 24px/1 var(--display); letter-spacing: .02em; color: var(--mark); }
 .keyimg { display: block; max-width: 100%; margin: 14px 0; border: 1.5px solid var(--line); }
-.keyform { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; } .keyform input { width: 150px; font: 600 24px/1 var(--display); letter-spacing: .12em; padding: 12px 14px; border: 1.5px solid var(--mark); border-radius: 0; }
-.keyrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 14px 4px; background: none; border: 0; border-top: 1.5px solid var(--line); font: inherit; color: inherit; text-align: left; cursor: pointer; } .keyrow small { display: block; }
-.keyscore { font-size: 18px; } .keyscore b { font: 600 32px/1 var(--display); color: var(--mark); }
-.keygrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 28px; margin: 14px 0; }
-.keyline { display: flex; align-items: center; gap: 8px; } .keyline > span { width: 32px; font-weight: 600; }
-.keyline button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--mark); background: none; color: var(--mark); font: 600 16px/1 Onest, sans-serif; cursor: pointer; padding: 0; } .keyline button.on { background: var(--mark); color: #fff; }
-.keycell { padding: 8px 0; border-bottom: 1.5px solid var(--line); } .keycell.ok small { color: #17704a; } .keycell.bad small { color: var(--mark); } .keycell.none small { color: var(--mute); }
-@media (max-width: 640px) { .keyhead { grid-template-columns: auto minmax(0, 1fr); } .keyhead .qactions { grid-column: 1 / -1; } .keyline button { width: 40px; height: 40px; } }
+@media (max-width: 640px) { .keyhead { grid-template-columns: auto minmax(0, 1fr); } .keyhead .qactions { grid-column: 1 / -1; } }

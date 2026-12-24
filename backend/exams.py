@@ -27,7 +27,7 @@ import spets
 
 MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
-FOREIGN_LANGS = ("Ingliz tili", "Nemis tili", "Xitoy tili")
+FOREIGN_LANGS = ("Ingliz tili", "Nemis tili", "Xitoy tili", "Koreys tili")
 # Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani), vazirlikning 2026/2027 fanlar majmuasi.
 # «Chet tili» — abituriyent tanlagan til. Rus tili bu ro‘yxatga kirmaydi: u alohida mutaxassislik fani (filologiya juftligi 2025/2026 majmuasidan).
 _MAJMUA = [
@@ -271,7 +271,7 @@ def formats(c: sqlite3.Connection) -> dict:
         "daraja": {"langs": [daraja.formats(s) for s in daraja.IMTIHON]},
         "cefr": {
             "langs": [{"value": s, "skills": sertifikat.SKILLS[s], "duration": duration_for("cefr"),
-                       "available": bool(passage_counts(c, s).get("listening"))} for s in FOREIGN_LANGS if s not in daraja.IMTIHON],
+                       "available": bool(passage_counts(c, s).get("listening"))} for s in sertifikat.SKILLS if s not in daraja.IMTIHON],
             "title": "Multilevel (Ingliz tili)",
             "duration": duration_for("cefr", [
                 {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("listening", 0))},

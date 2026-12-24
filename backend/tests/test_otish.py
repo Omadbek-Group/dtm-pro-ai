@@ -45,7 +45,7 @@ def test_admission_data_is_sane():
         assert grant is None or otish.MIN_GRANT <= grant <= 189
         assert contract is None or otish.MIN_CONTRACT <= contract <= 189
     for _, a, b in exams.DIRECTIONS:              # saytdagi har bir yo‘nalish uchun OTM topiladi
-        assert otish.programs(f"{a}|{b}") or {a, b} & {"Rus tili", "Huquqshunoslik"}, (a, b)      # ularning ballari jadvalda yo‘q
+        assert otish.programs(f"{a}|{b}"), (a, b)
     assert "Davolash ishi" in {r[1] for r in otish.programs("Biologiya|Kimyo")}
     assert "Bank ishi" in {r[1] for r in otish.programs("Matematika|Ingliz tili")}
 
@@ -200,3 +200,18 @@ def test_duel_with_certified_attempt_gives_friend_same_test(client, main, S, T):
     client.post(f"/api/attempts/{b['id']}/submit", json={"answers": {}}, headers=f)
     adm = client.post(f"/api/attempts/{b['id']}/admission", json={}, headers=f).json()
     assert adm["total"] == 0 and adm["missing"] == ["O‘zbekiston tarixi", "Kimyo"]
+
+
+def test_every_direction_has_scores():
+    """Har fan juftligida o‘tish ballari bor, shu jumladan huquqshunoslik va rus tili; eng katta OTMlar tushib qolmagan."""
+    pairs = {(d[1], d[2]) for d in exams.DIRECTIONS}
+    assert [p for p in pairs if not otish.programs("|".join(p))] == []
+    assert {"O‘zbekiston Milliy universiteti", "Samarqand davlat universiteti"} <= set(otish.otms())
+    keys = [(p, *r[:4]) for p, rows in otish._data()["rows"].items() for r in rows]
+    assert len(keys) == len(set(keys))
+
+
+def test_english_programs_need_english():
+    names = lambda pair: {r[1] for r in otish.programs(pair)}
+    assert any("ingliz tili" in n for n in names("Ingliz tili|Ona tili"))
+    assert names("Koreys tili|Ona tili") and not any("ingliz tili" in n for n in names("Koreys tili|Ona tili"))

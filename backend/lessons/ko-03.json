@@ -1,0 +1,350 @@
+{
+ "level": "A1",
+ "unit": "Hangul",
+ "title": "Batchim va o‘qish qoidalari",
+ "goal": "Bu darsdan keyin siz batchimli bo‘g‘inlarni to‘g‘ri o‘qiysiz va 감사합니다 kabi so‘zlarni koreyslardek aytasiz.",
+ "steps": [
+  {
+   "say": "Koreyscha bo‘g‘inning ostida ham undosh turishi mumkin. U batchim deyiladi. 문 so‘ziga qarang: ostidagi harf n tovushini beradi, so‘z mun, ya’ni eshik.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Batchim — bo‘g‘in ostidagi undosh",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "무 + ㄴ = **문** mun",
+     "uz": "eshik"
+    },
+    {
+     "kind": "example",
+     "text": "지 + ㅂ = **집** chip",
+     "uz": "uy"
+    }
+   ]
+  },
+  {
+   "say": "Batchim bo‘lib ko‘p harf keladi, lekin oxirda faqat yettita tovush eshitiladi. Doskadagi so‘zlarni ovoz chiqarib o‘qing. Oxirgi k, t va p tovushlarini portlatmang, og‘zingiz yopilib to‘xtasin.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "7 ta oxirgi tovush",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㄱ** k: 책 chek (kitob)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㄴ** n: 문 mun (eshik)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㄷ** t: 곧 ko‘t (tezda)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㄹ** l: 물 mul (suv)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅁ** m: 밤 pam (tun)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅂ** p: 집 chip (uy)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅇ** ng: 방 pang (xona)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Boshqa harflar shu yettitadan biriga aylanadi. 옷 kiyim degani, oxiri s emas, t eshitiladi. 꽃 gul degani, u ham t bilan tugaydi. 앞 old tomon, oxiri p. 부엌 oshxona, oxiri k.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "ㄷ ㅌ ㅅ ㅆ ㅈ ㅊ → **t**: 옷 o‘t, 꽃 kko‘t",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㄱ ㅋ ㄲ → **k**: 부엌 puok",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅂ ㅍ → **p**: 앞 ap",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Yozuvi har xil, oxirgi tovushi bir xil",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi birinchi qoida: ulanish. Batchimdan keyingi bo‘g‘in unli bilan boshlansa, batchim o‘sha bo‘g‘inga o‘tadi. 한국어, koreys tili, hangugo deb o‘qiladi. 음악, musiqa, imak deb o‘qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1-qoida: ulanish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "한**국어** → [한**구거**] hangugo",
+     "uz": "koreys tili"
+    },
+    {
+     "kind": "example",
+     "text": "**음악** → [**으막**] imak",
+     "uz": "musiqa"
+    },
+    {
+     "kind": "tip",
+     "text": "Yozuv o‘zgarmaydi, faqat o‘qilishi o‘zgaradi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ulanganda harfning o‘z tovushi qaytadi. 옷 yolg‘iz o‘zi t bilan tugaydi, lekin 옷이 deganda o‘shi eshitiladi. 앞에, oldida, ape deb o‘qiladi. Faqat ng tovushi ko‘chmaydi: 영어, ingliz tili, yongo.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "옷 [옫] → 옷이 [**오시**] o‘shi",
+     "uz": "kiyim (gapning egasi)"
+    },
+    {
+     "kind": "example",
+     "text": "앞 [압] → 앞에 [**아페**] ape",
+     "uz": "oldida"
+    },
+    {
+     "kind": "tip",
+     "text": "ㅇ batchimi ko‘chmaydi: 영어 [영어] yongo",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi qoida: burun tovushi. P tovushi n yoki m oldida m ga aylanadi. Shuning uchun rahmat so‘zi 감사합니다 deb yoziladi, lekin kamsahamnida deb o‘qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "2-qoida: burun tovushi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "감사**합**니다 → [감사**함**니다] kamsahamnida",
+     "uz": "Rahmat."
+    },
+    {
+     "kind": "example",
+     "text": "**입**니다 → [**임**니다] imnida",
+     "uz": "-dir"
+    },
+    {
+     "kind": "tip",
+     "text": "ㅂ + ㄴ, ㅁ → ㅁ",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "K va t tovushlari ham n yoki m oldida o‘zgaradi: k tovushi ng bo‘ladi, t tovushi n bo‘ladi. 작년, o‘tgan yil, changnyon deb o‘qiladi. 옛날, qadim zamon, yennal deb o‘qiladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**작**년 → [**장**년] changnyon",
+     "uz": "o‘tgan yil"
+    },
+    {
+     "kind": "example",
+     "text": "**옛**날 → [**옌**날] yennal",
+     "uz": "qadim zamon"
+    },
+    {
+     "kind": "tip",
+     "text": "k → ng, t → n, p → m",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi ikkala qoidani birga ishlatamiz. 한국어 책입니다. Bu koreys tili kitobi degani. Hangugo chegimnida. Endi 감사합니다 deb rahmat ayting va ikkala gapni uch marta takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Birga o‘qiymiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "한국어 책입니다. → [한**구거** 채**김**니다]",
+     "uz": "Koreys tili kitobi."
+    },
+    {
+     "kind": "example",
+     "text": "감사합니다. → [감사**함**니다]",
+     "uz": "Rahmat."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "책",
+   "read": "chek",
+   "uz": "kitob"
+  },
+  {
+   "word": "문",
+   "read": "mun",
+   "uz": "eshik"
+  },
+  {
+   "word": "집",
+   "read": "chip",
+   "uz": "uy"
+  },
+  {
+   "word": "옷",
+   "read": "o‘t",
+   "uz": "kiyim"
+  },
+  {
+   "word": "꽃",
+   "read": "kko‘t",
+   "uz": "gul"
+  },
+  {
+   "word": "앞",
+   "read": "ap",
+   "uz": "old, old tomon"
+  },
+  {
+   "word": "한국어",
+   "read": "hangugo",
+   "uz": "koreys tili"
+  },
+  {
+   "word": "음악",
+   "read": "imak",
+   "uz": "musiqa"
+  },
+  {
+   "word": "작년",
+   "read": "changnyon",
+   "uz": "o‘tgan yil"
+  },
+  {
+   "word": "감사합니다",
+   "read": "kamsahamnida",
+   "uz": "rahmat"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Batchimda nechta xil tovush eshitiladi?",
+   "options": [
+    "5 ta",
+    "10 ta",
+    "7 ta",
+    "14 ta"
+   ],
+   "answer": 2,
+   "why": "Oxirda faqat k, n, t, l, m, p, ng eshitiladi."
+  },
+  {
+   "q": "옷 so‘zi qaysi tovush bilan tugaydi?",
+   "options": [
+    "t",
+    "s",
+    "sh",
+    "n"
+   ],
+   "answer": 0,
+   "why": "ㅅ batchim bo‘lsa, t eshitiladi."
+  },
+  {
+   "q": "Qaysi so‘z k tovushi bilan tugaydi?",
+   "options": [
+    "앞",
+    "꽃",
+    "물",
+    "부엌"
+   ],
+   "answer": 3,
+   "why": "ㅋ batchim bo‘lsa, k eshitiladi."
+  },
+  {
+   "q": "한국어 qanday o‘qiladi?",
+   "options": [
+    "[한궁어]",
+    "[한구거]",
+    "[한국거]",
+    "[한구어]"
+   ],
+   "answer": 1,
+   "why": "ㄱ keyingi bo‘g‘inga ko‘chadi."
+  },
+  {
+   "q": "옷이 qanday o‘qiladi?",
+   "options": [
+    "[오디]",
+    "[온이]",
+    "[옫이]",
+    "[오시]"
+   ],
+   "answer": 3,
+   "why": "Ulanganda ㅅ o‘z tovushiga qaytadi."
+  },
+  {
+   "q": "Qaysi so‘zda batchim keyingi bo‘g‘inga ko‘chmaydi?",
+   "options": [
+    "음악",
+    "영어",
+    "한국어",
+    "앞에"
+   ],
+   "answer": 1,
+   "why": "ㅇ batchimi (ng) joyida qoladi."
+  },
+  {
+   "q": "감사합니다 qanday o‘qiladi?",
+   "options": [
+    "[감사함니다]",
+    "[감사한니다]",
+    "[감사합미다]",
+    "[감사하니다]"
+   ],
+   "answer": 0,
+   "why": "ㄴ oldida ㅂ tovushi ㅁ bo‘ladi."
+  },
+  {
+   "q": "작년 qanday o‘qiladi?",
+   "options": [
+    "[자년]",
+    "[잔년]",
+    "[장년]",
+    "[잠년]"
+   ],
+   "answer": 2,
+   "why": "ㄴ oldida ㄱ tovushi ng (ㅇ) bo‘ladi."
+  }
+ ]
+}

@@ -7,13 +7,12 @@ import {
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
   Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
-  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'],
+  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
-import { KeyTest, KeyTestEntry } from './KeyTests';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { call, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
@@ -297,14 +296,12 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const [pick, setPick] = useState('');
   const [open, setOpen] = useState(null);            // sertifikat tayyorlovi ochilgan fan
   const [speak, setSpeak] = useState(null);          // sertifikatning gapirish qismi: { lang, level, title }
-  const [keyCode, setKeyCode] = useState('');        // ustoz bergan kalitli test
   const [busy, setBusy] = useState('');
   const [certs, setCerts] = useState(() => { try { return JSON.parse(localStorage.getItem('dtm_certs')) || {}; } catch { return {}; } });
   const saveCerts = (v) => { setCerts(v); localStorage.setItem('dtm_certs', JSON.stringify(v)); };
   const go = async (body, key) => { setBusy(key); await startExam({ ...body, cost: cost(body.kind, body.part) }); setBusy(''); reloadW(); };
 
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
-  if (keyCode) return <KeyTest code={keyCode} notify={notify} onBack={() => setKeyCode('')} />;
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
@@ -356,7 +353,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
         ); })}
       </div>
 
-      {subjs.some(isLang) && (
+      {subjs.some((s) => isLang(s) && programs(s, f).length > 0) && (
         <p className="muted small">Sertifikatlarning rasmiy namunalari: {subjs.includes('Nemis tili') && <><a href="https://www.goethe.de/de/spr/prf/ueb.html" target="_blank" rel="noreferrer">Goethe-Institut</a>{', '}</>}{subjs.includes('Xitoy tili') && <><a href="https://www.chinesetest.cn" target="_blank" rel="noreferrer">HSK</a>{', '}</>}<a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi</a>. Savollarni o‘zimiz tuzganmiz, ular rasmiy variant emas.</p>
       )}
 
@@ -391,7 +388,6 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
           <SkillTile tone="essay" icon={PenLine} kicker="Alohida mashq" title="Yozma ish" facts={isEng ? ['Writing, insho,', 'esse'] : ['Insho, esse,', 'masala yechimi']} disabled={!!busy} onClick={() => nav('writing')} />
         </div>
       </div>
-      <KeyTestEntry onOpen={setKeyCode} />
       <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
   );

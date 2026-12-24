@@ -1,0 +1,335 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Sonlar: ikki xil sanoq",
+ "goal": "Bu darsdan keyin siz koreyscha ikki xil sanaysiz, yoshingizni aytasiz va narsalarni to‘g‘ri sanab so‘raysiz.",
+ "steps": [
+  {
+   "say": "Koreys tilida sonlar ikki xil. Biri sof koreyscha, ikkinchisi xitoy tilidan kelgan. Narsa, odam va yoshni koreyscha sanaymiz. Pul, sana va telefon raqamini xitoychadan kelgan sonlar bilan aytamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ikki xil sanoq",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Koreyscha**: narsa, odam, yosh → 하나, 둘, 셋",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**Xitoychadan kelgan**: pul, sana, telefon → 일, 이, 삼",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Avval koreyscha sanoq. Men bilan sanang: 하나, 둘, 셋, 넷, 다섯. Davom etamiz: 여섯, 일곱, 여덟, 아홉, 열. 여덟 so‘zining oxirida faqat l eshitiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Koreyscha: 1–10",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**하나** hana, **둘** tul, **셋** set, **넷** net, **다섯** tasot",
+     "uz": "bir, ikki, uch, to‘rt, besh"
+    },
+    {
+     "kind": "example",
+     "text": "**여섯** yosot, **일곱** ilgo‘p, **여덟** yodol, **아홉** aho‘p, **열** yol",
+     "uz": "olti, yetti, sakkiz, to‘qqiz, o‘n"
+    }
+   ]
+  },
+  {
+   "say": "Endi ikkinchi sanoq, u qisqaroq: 일, 이, 삼, 사, 오. Keyin 육, 칠, 팔, 구, 십. Bir marta sekin, bir marta tez takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Xitoychadan kelgan: 1–10",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**일** il, **이** i, **삼** sam, **사** sa, **오** o‘",
+     "uz": "bir, ikki, uch, to‘rt, besh"
+    },
+    {
+     "kind": "example",
+     "text": "**육** yuk, **칠** chil, **팔** pal, **구** ku, **십** ship",
+     "uz": "olti, yetti, sakkiz, to‘qqiz, o‘n"
+    }
+   ]
+  },
+  {
+   "say": "Katta sonlar oson yig‘iladi. O‘n va bir 십일, ikkita o‘n 이십, o‘ttiz besh esa 삼십오. Yuz 백, ming 천, o‘n ming 만. O‘n ming uchun alohida so‘z borligini eslab qoling.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**십일** shibil, **이십** iship, **삼십오** samshibo‘",
+     "uz": "11, 20, 35"
+    },
+    {
+     "kind": "example",
+     "text": "**백** pek, **천** chon, **만** man",
+     "uz": "100, 1 000, 10 000"
+    },
+    {
+     "kind": "tip",
+     "text": "100 = 백, 1 000 = 천, 10 000 = 만: oldiga 일 qo‘yilmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Narsani sanaganda son yoniga sanoq so‘zi qo‘shiladi, bizdagi dona yoki nafar kabi. Shunda birinchi to‘rtta koreyscha son qisqaradi: 하나 emas 한, 둘 emas 두, 셋 emas 세, 넷 emas 네.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sanoq so‘zi oldida qisqaradi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "하나 → **한**,  둘 → **두**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "셋 → **세**,  넷 → **네**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**한** 개, **두** 개, 다섯 개",
+     "uz": "bitta, ikkita, beshta"
+    }
+   ]
+  },
+  {
+   "say": "Har narsaning o‘z sanoq so‘zi bor. Buyumga 개, odamga 명, kitobga 권, piyola yoki stakandagi ichimlikka 잔 deymiz. Tartibi shunday: avval narsa, keyin son, oxirida sanoq so‘zi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "사과 두 **개**",
+     "uz": "ikki dona olma"
+    },
+    {
+     "kind": "example",
+     "text": "학생 세 **명**",
+     "uz": "uch nafar o‘quvchi"
+    },
+    {
+     "kind": "example",
+     "text": "책 한 **권**",
+     "uz": "bir dona kitob"
+    },
+    {
+     "kind": "example",
+     "text": "커피 네 **잔**",
+     "uz": "to‘rt piyola kofe"
+    },
+    {
+     "kind": "tip",
+     "text": "narsa + son + sanoq so‘zi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yosh uchun 살 so‘zi bor va u ham koreyscha son bilan keladi. Yigirma koreyscha 스물, lekin 살 oldida 스무 bo‘ladi. 몇 살이에요 deb bolalar va tengdoshlardan so‘raymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yosh: 살",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "몇 **살**이에요?",
+     "uz": "Necha yoshdasiz?"
+    },
+    {
+     "kind": "example",
+     "text": "저는 **스무 살**이에요.",
+     "uz": "Men yigirma yoshdaman."
+    },
+    {
+     "kind": "example",
+     "text": "동생은 **열 살**이에요.",
+     "uz": "Ukam o‘n yoshda."
+    }
+   ]
+  },
+  {
+   "say": "Kafedamiz. 커피 두 잔 주세요, ikki piyola kofe bering. Sotuvchi javob beradi: 만 원이에요, o‘n ming von. Ko‘rdingizmi, piyolani koreyscha, pulni esa ikkinchi sanoqda aytdik. Endi yoshingizni o‘zingiz ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 커피 **두 잔** 주세요.",
+     "uz": "— Ikki piyola kofe bering."
+    },
+    {
+     "kind": "example",
+     "text": "— **만 원**이에요.",
+     "uz": "— O‘n ming von."
+    },
+    {
+     "kind": "example",
+     "text": "저는 ___ 살이에요.",
+     "uz": "Men ... yoshdaman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "열",
+   "read": "yol",
+   "uz": "o‘n (koreyscha sanoq)"
+  },
+  {
+   "word": "십",
+   "read": "ship",
+   "uz": "o‘n (xitoychadan kelgan)"
+  },
+  {
+   "word": "백",
+   "read": "pek",
+   "uz": "yuz"
+  },
+  {
+   "word": "천",
+   "read": "chon",
+   "uz": "ming"
+  },
+  {
+   "word": "만",
+   "read": "man",
+   "uz": "o‘n ming"
+  },
+  {
+   "word": "한 개",
+   "read": "han ge",
+   "uz": "bir dona"
+  },
+  {
+   "word": "두 명",
+   "read": "tu myong",
+   "uz": "ikki nafar"
+  },
+  {
+   "word": "세 권",
+   "read": "se gvon",
+   "uz": "uch dona (kitob)"
+  },
+  {
+   "word": "네 잔",
+   "read": "ne jan",
+   "uz": "to‘rt piyola"
+  },
+  {
+   "word": "스무 살",
+   "read": "simu sal",
+   "uz": "yigirma yosh"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Koreyscha sanoqda «uch» qaysi?",
+   "options": [
+    "삼",
+    "셋",
+    "넷",
+    "사"
+   ],
+   "answer": 1,
+   "why": "하나, 둘, 셋. 삼 esa ikkinchi sanoqdan."
+  },
+  {
+   "q": "«Ikki dona olma» qaysi?",
+   "options": [
+    "사과 둘 개",
+    "사과 이 개",
+    "사과 세 개",
+    "사과 두 개"
+   ],
+   "answer": 3,
+   "why": "개 oldida 둘 qisqarib 두 bo‘ladi."
+  },
+  {
+   "q": "만 qaysi son?",
+   "options": [
+    "100",
+    "1 000",
+    "10 000",
+    "100 000"
+   ],
+   "answer": 2,
+   "why": "만 — o‘n ming."
+  },
+  {
+   "q": "«Uch nafar o‘quvchi»: 학생 세 ___.",
+   "options": [
+    "명",
+    "권",
+    "잔",
+    "살"
+   ],
+   "answer": 0,
+   "why": "Odamni 명 bilan sanaymiz."
+  },
+  {
+   "q": "«Bir dona kitob»: 책 한 ___.",
+   "options": [
+    "잔",
+    "명",
+    "권",
+    "살"
+   ],
+   "answer": 2,
+   "why": "Kitobga 권 qo‘shiladi."
+  },
+  {
+   "q": "«Men yigirma yoshdaman» qaysi?",
+   "options": [
+    "저는 스무 살이에요.",
+    "저는 스물 살이에요.",
+    "저는 스무 개예요.",
+    "저는 스무 명이에요."
+   ],
+   "answer": 0,
+   "why": "살 oldida 스물 → 스무."
+  },
+  {
+   "q": "45 ikkinchi sanoqda qanday aytiladi?",
+   "options": [
+    "사십",
+    "사십오",
+    "오십사",
+    "십사오"
+   ],
+   "answer": 1,
+   "why": "To‘rt o‘n va besh: 사십오."
+  },
+  {
+   "q": "Pulni qaysi sonlar bilan aytamiz?",
+   "options": [
+    "하나, 둘, 셋",
+    "한, 두, 세",
+    "열, 스물",
+    "일, 이, 삼"
+   ],
+   "answer": 3,
+   "why": "Pul, sana va telefon: 일, 이, 삼."
+  }
+ ]
+}

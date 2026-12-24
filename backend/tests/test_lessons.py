@@ -107,11 +107,11 @@ def test_closed_without_secret(client, S, monkeypatch):
 
 def test_everything_follows_the_subject(client, S, T, gapir):
     home = _study(client, S, "Biologiya")
-    assert (home["subject"], home["code"], home["talk"]) == ("Biologiya", "bio", False)
+    assert (home["subject"], home["code"], home["talk"], home["exam"]) == ("Biologiya", "bio", False, False)
     assert home["lessons"][0]["title"] == lessons.get("bio", 1)["title"] and home["topics"]
     assert client.post("/api/lessons/bio/1/ask", json={"step": 0, "text": "Nega?"}, headers=S).status_code == 200
     assert gapir[-1][1]["subject"] == "Biologiya" and "lang" not in gapir[-1][1]
-    assert _study(client, S, "Ingliz tili")["talk"] is True
+    assert (en := _study(client, S, "Ingliz tili"))["talk"] and en["exam"]
     assert client.put("/api/me/subject", json={"subject": "Futbol"}, headers=S).status_code == 422
     assert client.put("/api/me/subject", json={"subject": "Kimyo"}, headers=T).status_code == 403
 

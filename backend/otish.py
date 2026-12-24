@@ -4,7 +4,7 @@ Sertifikat qoidasi: Vazirlar Mahkamasining 13.09.2025 dagi 578-son qarori (lex.u
   chet tili: B1 — maksimal ballning 75 foizi, B2 va yuqori — maksimal ball;
   umumta’lim fani: B+, B, C+, C — sertifikatdagi foizga mos ball (A va A+ — 100 %), mutaxassislik fani uchun rad etish mumkin;
   majburiy fan: istalgan daraja — maksimal ball (11), bu fandan test topshirilmaydi.
-Ballar: 2026/2027 qabul natijalari, edu-talim.uz (UZBMB ma’lumoti). Fanlar: vazirlikning 2026/2027 fanlar majmuasi.
+Ballar: 2026/2027 qabul natijalari, edu-talim.uz (UZBMB ma’lumoti), 24.12.2026 da oliygoh.uz bilan solishtirilgan va to‘ldirilgan. Fanlar: vazirlikning 2026/2027 fanlar majmuasi.
 Tumanlar uchun maqsadli joylar va kasbiy (ijodiy) imtihonli yo‘nalishlar ro‘yxatga kiritilmagan.
 """
 import json
@@ -80,7 +80,10 @@ def _data() -> dict:
 def programs(pair: str) -> list[list]:
     """[OTM, yo‘nalish, shakl, til, grant balli, kontrakt balli]; kontrakt balli kamayish tartibida."""
     a, b = ("Chet tili" if is_lang(s) else s for s in pair.split("|"))
-    return _data()["rows"].get(f"{a}|{b}", [])
+    rows = _data()["rows"].get(f"{a}|{b}", [])
+    if a == "Chet tili" and not pair.startswith("Ingliz tili"):      # ingliz tili yo‘nalishlariga faqat ingliz tilidan topshiriladi
+        rows = [r for r in rows if "ingliz tili" not in r[1]]
+    return rows
 
 
 def otms() -> list[str]:
@@ -96,7 +99,8 @@ def of_otm(otm: str) -> list[dict]:
 
 def program(goal: dict) -> list | None:
     """Maqsad qilib tanlangan yo‘nalish qatori; topilmasa None."""
-    return next((r for r in programs(goal["pair"]) if r[:4] == [goal["otm"], goal["name"], goal["form"], goal["lang"]]), None)
+    otm = goal["otm"].replace("univeristeti", "universiteti")      # oldin xato yozilgan nom bilan saqlangan maqsadlar
+    return next((r for r in programs(goal["pair"]) if r[:4] == [otm, goal["name"], goal["form"], goal["lang"]]), None)
 
 
 def goal_report(goal: dict, latest: dict, certs: dict) -> dict:

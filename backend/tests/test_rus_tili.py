@@ -11,6 +11,7 @@ import bank_dtm  # noqa: E402
 import exams  # noqa: E402
 import level_topics  # noqa: E402
 import otish  # noqa: E402
+import speaking  # noqa: E402
 import spets  # noqa: E402
 
 NEW = bank_dtm.rows(bank_dtm.FAN_BY_SUBJECT)
@@ -45,11 +46,11 @@ def test_new_subjects_reach_an_existing_site_once(client, main):
 
 
 def test_russian_is_not_a_foreign_language_choice(client, S):
-    assert not otish.is_lang("Rus tili") and otish.programs("Rus tili|Ona tili") == []
+    assert not otish.is_lang("Rus tili") and otish.programs("Rus tili|Ona tili")
     r = client.post("/api/attempts/start", json={"kind": "dtm", "part": "full", "pair": "Rus tili|Tarix"}, headers=S).json()
     client.post(f"/api/attempts/{r['id']}/submit", json={"answers": {}}, headers=S)
     a = client.post(f"/api/attempts/{r['id']}/admission", json={}, headers=S).json()
-    assert a["max"] == 189 and a["parts"][-2]["max"] == 93 and a["programs"] == [] and not a["lang_first"]
+    assert a["max"] == 189 and a["parts"][-2]["max"] == 93 and a["programs"] and not a["lang_first"]
     assert spets.sources(["Huquqshunoslik"]) == [spets.SOURCES["platforma"]]                      # rasmiy taqsimot deb aytilmaydi
 
 
@@ -73,9 +74,13 @@ def test_purpose_and_level(client, main, S, T, gapir):
     row = next(r for r in client.get("/api/teacher/students", headers=T).json() if r["id"] == u["id"])
     assert row["lang_goal"] == "sayohat"                                  # ustoz ham ko‘radi
 
-    # Gapir rus tili darajasini bilmaydi: daraja mavzu matnida ketadi, o‘quvchiga esa mavzuning o‘zi ko‘rinadi
+    # Gapir rus tilini til sifatida o‘rgatadi: dars, savol va jonli suhbatga til kodi va daraja ketadi; imtihoni esa yo‘q
     i = client.post("/api/lessons/topic", json={"subject": "Rus tili", "topic": "Aeroportda", "level": "A1"}, headers=S).json()["id"]
     sent = gapir[-1][1]
-    assert sent["subject"] == "Rus tili" and "A1" in sent["title"]
+    assert (sent["lang"], sent["title"], sent["level"]) == ("ru", "Aeroportda", "A1") and "subject" not in sent
+    assert home["talk"] and not home["exam"] and by[ready[0]]["level"] == "A2" and "ru" not in speaking.LANGS
+    for q in ("", f"?code=ru&n={ready[0]}"):
+        assert "/?lang=ru&" in client.get("/api/speaking/live" + q, headers=S).json()["url"]
+    assert client.post("/api/speaking/start", json={"lang": "ru"}, headers=S).status_code == 422
     assert client.get(f"/api/lessons/t/{i}", headers=S).json()["title"] == "Aeroportda"
     assert _study(client, S, "Kimyo")["purposes"] == []

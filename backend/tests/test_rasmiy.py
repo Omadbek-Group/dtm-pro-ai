@@ -12,10 +12,9 @@ import otish  # noqa: E402
 import spets  # noqa: E402
 
 NEW = bank_dtm.rows(bank_dtm.RASMIY_BY_SUBJECT)
-OZIMIZ = {"Rus tili", "Huquqshunoslik"}      # qabul natijalari jadvalida bu juftliklar yo‘q
 LANG = {"Grammatika": 14, "Leksika": 4, "O‘qib tushunish": 12}
 OFFICIAL = {       # Davlat test markazining test varianti tafsilotlari: 30 savol
-    "Ingliz tili": LANG, "Nemis tili": LANG, "Xitoy tili": LANG,
+    "Ingliz tili": LANG, "Nemis tili": LANG, "Xitoy tili": LANG, "Koreys tili": LANG,
     "Kimyo": {"Umumiy kimyo": 12, "Anorganik kimyo": 9, "Organik kimyo": 5, "Amaliy mashg‘ulot": 4},
     "Tarix": {"Siyosiy tarix": 18, "Ijtimoiy-iqtisodiy tarix": 4, "Madaniyat tarixi": 4, "Amaliy topshiriqlar": 4},
     "Ona tili": {"Ona tili": 18, "Adabiyot": 12},
@@ -60,7 +59,7 @@ def test_mandatory_history_is_only_uzbekistan(client, main):
 def test_directions_match_the_official_list():
     """Qabul natijalaridagi (rasmiy majmua) hamma juftlik bor va ortiqchasi yo‘q."""
     lang = lambda s: "Chet tili" if otish.is_lang(s) else s
-    ours = {f"{lang(a)}|{lang(b)}" for _, a, b in exams.DIRECTIONS if not {a, b} & OZIMIZ}
+    ours = {f"{lang(a)}|{lang(b)}" for _, a, b in exams.DIRECTIONS}
     assert ours == set(otish._data()["rows"])
     assert ("Xorijiy til va adabiyoti, tarjimonlik", "Nemis tili", "Ona tili") in exams.DIRECTIONS
 

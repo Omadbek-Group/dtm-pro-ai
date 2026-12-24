@@ -1,0 +1,340 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Do‘konda va kafeda",
+ "goal": "Bu darsdan keyin siz koreyscha buyurtma bera olasiz, narx so‘raysiz va javobni tushunasiz.",
+ "steps": [
+  {
+   "say": "Bugun do‘konga va kafega kiramiz. Eng kerakli so‘z: 주세요. Bu bering, iltimos degani. Avval narsani aytamiz, keyin 주세요 deymiz: 물 주세요. Suv bering.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "주세요 — bering, iltimos",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "물 **주세요**. mul juseyo‘",
+     "uz": "Suv bering."
+    },
+    {
+     "kind": "example",
+     "text": "커피 **주세요**. kopi juseyo‘",
+     "uz": "Kofe bering."
+    }
+   ]
+  },
+  {
+   "say": "Narsaning nomini bilmasangiz ham bo‘ladi. Barmoq bilan ko‘rsating va 이거 주세요 deng. 이거 bu narsa degani. Shu ikki so‘z har qanday do‘konda yordam beradi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**이거** 주세요. igo juseyo‘",
+     "uz": "Buni bering."
+    },
+    {
+     "kind": "tip",
+     "text": "narsa + 주세요",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Nechta kerakligini ham aytamiz. Tartibi shunday: avval narsa, keyin son, keyin sanoq so‘zi. Ichimlik uchun 잔, ya’ni finjon deymiz. 커피 두 잔 주세요. Ikki finjon kofe bering.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Narsa + son + sanoq so‘zi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "커피 **두 잔** 주세요. kopi du jan juseyo‘",
+     "uz": "Ikki finjon kofe bering."
+    },
+    {
+     "kind": "example",
+     "text": "빵 **세 개** 주세요. ppang se ge juseyo‘",
+     "uz": "Uchta non bering."
+    }
+   ]
+  },
+  {
+   "say": "Bu yerda koreyscha sonlar ishlaydi va ular sanoq so‘zi oldida qisqaradi. 하나 emas, 한 잔. 둘 emas, 두 잔. 셋 emas, 세 잔.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "하나 → **한** 잔 (bir finjon)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "둘 → **두** 잔 (ikki finjon)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "셋 → **세** 잔 (uch finjon)",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "잔 — finjon,  개 — dona",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi narxini so‘raymiz: 얼마예요? Qancha turadi? Oldiga narsani qo‘ysak ham bo‘ladi: 이거 얼마예요? Bu qancha turadi?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "얼마예요? — Qancha turadi?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "이거 **얼마예요?** igo olma-eyo‘",
+     "uz": "Bu qancha turadi?"
+    },
+    {
+     "kind": "example",
+     "text": "커피 **얼마예요?** kopi olma-eyo‘",
+     "uz": "Kofe qancha turadi?"
+    }
+   ]
+  },
+  {
+   "say": "Koreya puli 원, von. Narx esa xitoycha sonlar bilan aytiladi. 천 ming, 만 o‘n ming degani. 오천 원, besh ming von. Ming uchun bir so‘zini qo‘shmaymiz, shunchaki 천 원 deymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "원 — Koreya puli",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**천 원** chonvon",
+     "uz": "1 000 von"
+    },
+    {
+     "kind": "example",
+     "text": "**오천 원** o‘chonvon",
+     "uz": "5 000 von"
+    },
+    {
+     "kind": "example",
+     "text": "**만 원** manvon",
+     "uz": "10 000 von"
+    },
+    {
+     "kind": "tip",
+     "text": "Narx — xitoycha son,  finjon va dona — koreyscha son",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Narxga baho beramiz. 싸요 arzon, 비싸요 qimmat. Farqi bitta bo‘g‘in, lekin ma’nosi teskari. Juda qimmat desangiz, 너무 비싸요 deng.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Arzonmi, qimmatmi?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**싸요**. ssayo‘",
+     "uz": "Arzon."
+    },
+    {
+     "kind": "example",
+     "text": "**비싸요**. pissayo‘",
+     "uz": "Qimmat."
+    },
+    {
+     "kind": "example",
+     "text": "**너무** 비싸요! nomu bissayo‘",
+     "uz": "Juda qimmat!"
+    }
+   ]
+  },
+  {
+   "say": "Taom yoqdimi? 맛있어요 deng, mazali degani. Yozilishi boshqacharoq, lekin mashissoyo‘ deb o‘qiymiz. Ovoz ko‘tarilsa, savol bo‘ladi: 맛있어요? Mazalimi?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "빵이 **맛있어요**. ppang-i mashissoyo‘",
+     "uz": "Non mazali."
+    },
+    {
+     "kind": "example",
+     "text": "**맛있어요?** — 네, 맛있어요!",
+     "uz": "Mazalimi? — Ha, mazali!"
+    }
+   ]
+  },
+  {
+   "say": "Endi kafedagi suhbat. 커피 얼마예요? 삼천 원이에요. 커피 두 잔 주세요. 네, 육천 원이에요. Endi o‘zingiz ikki finjon kofe buyurtma qiling.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 커피 얼마예요? — 삼천 원이에요.",
+     "uz": "— Kofe qancha turadi? — Uch ming von."
+    },
+    {
+     "kind": "example",
+     "text": "— 커피 **두 잔 주세요**. — 네, 육천 원이에요.",
+     "uz": "— Ikki finjon kofe bering. — Xo‘p, olti ming von."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "주세요",
+   "read": "chuseyo‘",
+   "uz": "bering, iltimos"
+  },
+  {
+   "word": "얼마예요?",
+   "read": "olma-eyo‘",
+   "uz": "qancha turadi?"
+  },
+  {
+   "word": "원",
+   "read": "von",
+   "uz": "von (Koreya puli)"
+  },
+  {
+   "word": "싸요",
+   "read": "ssayo‘",
+   "uz": "arzon"
+  },
+  {
+   "word": "비싸요",
+   "read": "pissayo‘",
+   "uz": "qimmat"
+  },
+  {
+   "word": "맛있어요",
+   "read": "mashissoyo‘",
+   "uz": "mazali"
+  },
+  {
+   "word": "커피",
+   "read": "kopi",
+   "uz": "kofe"
+  },
+  {
+   "word": "물",
+   "read": "mul",
+   "uz": "suv"
+  },
+  {
+   "word": "빵",
+   "read": "ppang",
+   "uz": "non"
+  },
+  {
+   "word": "잔",
+   "read": "chan",
+   "uz": "finjon, stakan"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Suv bering» qaysi?",
+   "options": [
+    "물 있어요.",
+    "물 비싸요.",
+    "물 주세요.",
+    "물 얼마예요?"
+   ],
+   "answer": 2,
+   "why": "주세요 — bering, iltimos."
+  },
+  {
+   "q": "Ikki finjon kofe: 커피 ___ 잔 주세요.",
+   "options": [
+    "두",
+    "이",
+    "둘",
+    "세"
+   ],
+   "answer": 0,
+   "why": "Sanoq so‘zi oldida 둘 qisqarib 두 bo‘ladi."
+  },
+  {
+   "q": "Narxni qanday so‘raymiz?",
+   "options": [
+    "뭐예요?",
+    "몇 시예요?",
+    "맛있어요?",
+    "얼마예요?"
+   ],
+   "answer": 3,
+   "why": "얼마예요? — qancha turadi?"
+  },
+  {
+   "q": "«오천 원» qancha?",
+   "options": [
+    "500 von",
+    "5 000 von",
+    "50 000 von",
+    "15 000 von"
+   ],
+   "answer": 1,
+   "why": "오 besh, 천 ming."
+  },
+  {
+   "q": "«비싸요» nima degani?",
+   "options": [
+    "qimmat",
+    "arzon",
+    "mazali",
+    "bering"
+   ],
+   "answer": 0,
+   "why": "비싸요 qimmat, 싸요 arzon."
+  },
+  {
+   "q": "«Arzon» qaysi?",
+   "options": [
+    "비싸요",
+    "맛있어요",
+    "주세요",
+    "싸요"
+   ],
+   "answer": 3,
+   "why": "싸요 — arzon."
+  },
+  {
+   "q": "Non sizga juda yoqdi. Nima deysiz?",
+   "options": [
+    "얼마예요?",
+    "맛있어요!",
+    "비싸요!",
+    "물 주세요."
+   ],
+   "answer": 1,
+   "why": "맛있어요 — mazali."
+  },
+  {
+   "q": "«3 000 von» qaysi?",
+   "options": [
+    "세천 원",
+    "셋 원",
+    "삼천 원",
+    "삼만 원"
+   ],
+   "answer": 2,
+   "why": "Narx xitoycha son bilan: 삼천 원."
+  }
+ ]
+}

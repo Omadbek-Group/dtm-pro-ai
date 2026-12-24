@@ -1,0 +1,330 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Vaqt va joy: 에, 에서",
+ "goal": "Bu darsdan keyin siz soatni so‘rab, ayta olasiz va 에 bilan 에서 ni farqlaysiz.",
+ "steps": [
+  {
+   "say": "Soatni so‘rash uchun 지금 몇 시예요? deymiz. 지금 hozir, 몇 시 esa soat necha degani. Javob oxiriga 예요 qo‘shamiz: 한 시예요, soat bir.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Soat necha?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "지금 **몇 시**예요? chigim myot shiyeyo‘",
+     "uz": "Hozir soat necha?"
+    },
+    {
+     "kind": "example",
+     "text": "**한 시**예요. han shiyeyo‘",
+     "uz": "Soat bir."
+    }
+   ]
+  },
+  {
+   "say": "O‘tgan darsdagi ikki xil sanoq endi birga ishlaydi. Soat koreyscha son bilan aytiladi: 한 시, 두 시, 세 시. Daqiqa esa xitoycha son bilan: 십 분, 삼십 분.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Soat va daqiqa",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**시** soat → 한 시, 두 시, 세 시, 네 시",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**분** daqiqa → 십 분, 이십 분, 삼십 분",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Soat — koreyscha son, daqiqa — xitoycha son",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi birlashtiramiz: 한 시 삼십 분, soat bir yarim. Yarim degan qisqa so‘z ham bor: 반. Shuning uchun 한 시 반 ham xuddi shu vaqt.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**한 시 삼십 분** han shi samship ppun",
+     "uz": "bir-u o‘ttiz"
+    },
+    {
+     "kind": "example",
+     "text": "한 시 **반** han shi ban",
+     "uz": "bir yarim"
+    },
+    {
+     "kind": "example",
+     "text": "두 시 십 분이에요.",
+     "uz": "Ikkidan o‘n daqiqa o‘tdi."
+    }
+   ]
+  },
+  {
+   "say": "Hafta kunlarining hammasi 요일 bilan tugaydi. Dushanbadan boshlaymiz: 월요일, 화요일, 수요일, 목요일. Keyin juma 금요일, shanba 토요일, yakshanba 일요일.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hafta kunlari",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**월**요일 dushanba,  **화**요일 seshanba",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**수**요일 chorshanba,  **목**요일 payshanba",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**금**요일 juma,  **토**요일 shanba,  **일**요일 yakshanba",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qachon degan savolga javobda vaqtdan keyin 에 qo‘yamiz: 월요일에, dushanba kuni, 세 시에, soat uchda. Lekin bugun 오늘 va hozir 지금 so‘zlariga 에 qo‘shilmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Vaqt + 에",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "월요일**에** 공부해요.",
+     "uz": "Dushanba kuni o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "세 시**에** 가요.",
+     "uz": "Soat uchda boraman."
+    },
+    {
+     "kind": "tip",
+     "text": "오늘, 지금 → 에 qo‘shilmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "에 joy bilan ham keladi. Birinchidan, qayerga borishni bildiradi: 학교에 가요, maktabga boraman. Ikkinchidan, qayerda ekanini: 집에 있어요, uydaman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Joy + 에",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "학교**에** 가요.",
+     "uz": "Maktabga boraman."
+    },
+    {
+     "kind": "example",
+     "text": "집**에** 있어요.",
+     "uz": "Uydaman."
+    }
+   ]
+  },
+  {
+   "say": "Agar o‘sha joyda biror ish qilsangiz, 에서 kerak: 도서관에서 공부해요, kutubxonada o‘qiyman. O‘zbekchada ikkalasi ham «-da» bo‘lishi mumkin, shuning uchun fe’lga qarang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Joy + 에서",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "도서관**에서** 공부해요.",
+     "uz": "Kutubxonada o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "집**에서** 밥을 먹어요.",
+     "uz": "Uyda ovqat yeyman."
+    },
+    {
+     "kind": "tip",
+     "text": "가요, 와요, 있어요, 없어요 → 에;  ish-harakat → 에서",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Suhbatni takrorlang: 지금 몇 시예요? 한 시 삼십 분이에요. 어디에 가요? 학교에 가요. Endi soatingizga qarang va vaqtni koreyscha ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 지금 몇 시예요? — 한 시 삼십 분이에요.",
+     "uz": "— Hozir soat necha? — Bir yarim."
+    },
+    {
+     "kind": "example",
+     "text": "— 어디에 가요? — 학교에 가요.",
+     "uz": "— Qayerga borasiz? — Maktabga boraman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "지금",
+   "read": "chigim",
+   "uz": "hozir"
+  },
+  {
+   "word": "몇 시",
+   "read": "myot shi",
+   "uz": "soat necha"
+  },
+  {
+   "word": "분",
+   "read": "pun",
+   "uz": "daqiqa"
+  },
+  {
+   "word": "반",
+   "read": "pan",
+   "uz": "yarim"
+  },
+  {
+   "word": "오늘",
+   "read": "o‘nil",
+   "uz": "bugun"
+  },
+  {
+   "word": "월요일",
+   "read": "voryo‘il",
+   "uz": "dushanba"
+  },
+  {
+   "word": "토요일",
+   "read": "to‘yo‘il",
+   "uz": "shanba"
+  },
+  {
+   "word": "집",
+   "read": "chip",
+   "uz": "uy"
+  },
+  {
+   "word": "학교",
+   "read": "hakkyo‘",
+   "uz": "maktab"
+  },
+  {
+   "word": "도서관",
+   "read": "to‘sogvan",
+   "uz": "kutubxona"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Hozir soat necha?» qaysi?",
+   "options": [
+    "이게 뭐예요?",
+    "지금 몇 시예요?",
+    "몇 살이에요?",
+    "어디에 가요?"
+   ],
+   "answer": 1,
+   "why": "몇 시 — soat necha."
+  },
+  {
+   "q": "01:30 qanday aytiladi?",
+   "options": [
+    "일 시 삼십 분",
+    "한 시 서른 분",
+    "한 시 삼십 분",
+    "하나 시 삼십 분"
+   ],
+   "answer": 2,
+   "why": "Soat koreyscha son bilan, daqiqa xitoycha son bilan."
+  },
+  {
+   "q": "«세 시 반» qaysi vaqt?",
+   "options": [
+    "3:30",
+    "3:15",
+    "4:30",
+    "2:30"
+   ],
+   "answer": 0,
+   "why": "세 시 — soat uch, 반 — yarim."
+  },
+  {
+   "q": "«Maktabga boraman»: 학교___ 가요.",
+   "options": [
+    "에서",
+    "이",
+    "을",
+    "에"
+   ],
+   "answer": 3,
+   "why": "Qayerga borish — 에."
+  },
+  {
+   "q": "«Kutubxonada o‘qiyman»: 도서관___ 공부해요.",
+   "options": [
+    "에서",
+    "에",
+    "를",
+    "가"
+   ],
+   "answer": 0,
+   "why": "Joyda ish qilinadi — 에서."
+  },
+  {
+   "q": "«Dushanba kuni o‘qiyman»: 월요일___ 공부해요.",
+   "options": [
+    "에서",
+    "에",
+    "가",
+    "를"
+   ],
+   "answer": 1,
+   "why": "Vaqtdan keyin 에 keladi."
+  },
+  {
+   "q": "«집에 있어요» nima degani?",
+   "options": [
+    "Uyga boraman.",
+    "Uyda ishlayman.",
+    "Uydaman.",
+    "Uyim yo‘q."
+   ],
+   "answer": 2,
+   "why": "있어요 bilan 에: qayerda ekanini bildiradi."
+  },
+  {
+   "q": "«토요일» nima degani?",
+   "options": [
+    "yakshanba",
+    "juma",
+    "payshanba",
+    "shanba"
+   ],
+   "answer": 3,
+   "why": "토요일 — shanba."
+  }
+ ]
+}

@@ -23,6 +23,7 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - **Do‘stni bellashuvga chorlash** — do‘st aynan o‘sha savollarni ishlaydi, natijalar yonma-yon chiqadi (`backend/duel.py`).
 - **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
 - **Darajali til sertifikati** (ichki nomi `daraja`) — nemis tili: Goethe A1–C1, xitoy tili: HSK 3.0 1–6. O‘quvchi avval darajani tanlaydi; bo‘limlar, savollar soni, vaqt, ball va o‘tish chegarasi `backend/daraja.py` da, savollar `backend/sert/de_*.txt`, `zh_*.txt` da, tinglash yozuvlari `backend/sert/audio/` da. Ovozlar kompyuterda yaratilgan (Supertonic 3 — OpenRAIL-M, Kokoro — Apache-2.0). Yozish va gapirishni AI baholaydi. Fan kartochkasi bosilganda ochiladigan sahifa hamma fan uchun bitta: `frontend/src/pages/Daraja.jsx` (`programs`, `CertHub`).
+- **Koreys tili** — DTM savollari (`backend/bank_koreys*.py`), AI ustoz darslari va jonli suhbat; darajalar TOPIK 1–6 deb ko‘rsatiladi. Sertifikat, gapirish va yozish imtihoni hali yo‘q.
 - **Fan sertifikati** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — rasmiy tuzilishda: test, moslashtirish, ochiq savollar, Ona tilida esse, Kimyo va Biologiyada yozma masalalar (`backend/sertifikat.py`); 75 ballik natija va daraja (A+ … C). O‘qituvchi yuklagan to‘plamdan yaratilgan mock: 35 savol, 90 daqiqa. Har qismni alohida ishlasa ham bo‘ladi (`sertifikat.bolimlar`; daqiqalar rasmiy emas, umumiy vaqtdan ulush).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
@@ -99,7 +100,7 @@ python -m pytest -q
 Asosiy qamrov: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, natijani yuklab olish, savollar bazasi, tariflar, hamyon va pul qaytarish, markazlar chegarasi, sertifikat balli, bellashuv.
 
 ## Keyingi qadamlar
-1. Savollar bazasini kengaytirish: yangi bazada 1600 dan ortiq ochiq savol bor (Nemis va Xitoy tilida 80–90 ta, qolgan fanlarda 95–175 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
+1. Savollar bazasini kengaytirish: yangi bazada 1600 dan ortiq ochiq savol bor (Nemis va Xitoy tilida 80–90 ta, Koreys tilida 245 ta, qolgan fanlarda 95–175 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
 2. Onlayn to‘lov integratsiyasi (hozir hamyonni to‘ldirish chekini administrator qo‘lda tasdiqlaydi).
 3. PostgreSQL’ga o‘tish.
 4. Savollar sifati tahlili.
@@ -203,6 +204,9 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - `TELEGRAM_BOT_TOKEN` bor — o‘quvchi «Telegram’ni ulash» orqali botga kiradi, bot obunani `getChatMember` bilan haqiqatan
   tekshiradi (har 6 soatda qayta). Bot har bir kanalda **admin** bo‘lishi kerak. Webhook Railway domeniga
   (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.
+- Botda `/start` bosgan odamdan avval kanalga obuna so‘raladi: `BOT_CHANNEL` (odatda `@dtm_pro_ai`, bo‘sh qiymat o‘chiradi). Bu saytdagi
+  o‘quvchilarni to‘smaydi. Admin panelda platforma kanali kiritilgan bo‘lsa, bot ham o‘shani so‘raydi. Bot kanalda admin bo‘lmasa yoki
+  Telegram xato bersa, menyu darhol chiqadi.
 
 ## IELTS / Multilevel bo‘limlari alohida va hamyonbop narxlar
 - O‘quvchi IELTS yoki Multilevel’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; Multilevel’da natija 100 % Writing bahosidan.

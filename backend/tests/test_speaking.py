@@ -142,10 +142,11 @@ def test_busy_ai_does_not_block_site(client, S, main, gapir, monkeypatch):
     assert client.post(f"/api/speaking/{i}/submit", json=_answers(), headers=S).status_code == 200
 
 
-def test_bot_menu_opens_app(client, monkeypatch):
+def test_bot_menu_opens_app(client, main, monkeypatch):
     sent = []
     monkeypatch.setattr(telegram, "TOKEN", "123:abc")
     monkeypatch.setattr(telegram, "api", lambda m, **p: sent.append((m, p)) or {})
+    monkeypatch.setattr(main, "BOT_CHANNEL", "")
     monkeypatch.setenv("PUBLIC_URL", "https://dtm.example")
     hook = {"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()}
     upd = {"message": {"text": "/start", "chat": {"type": "private", "id": 5}, "from": {"id": 5}}}

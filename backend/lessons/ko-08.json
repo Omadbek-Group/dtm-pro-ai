@@ -1,0 +1,350 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Kimni, nimani: 을/를",
+ "goal": "Bu darsdan keyin siz koreyscha «kitob o‘qiyman», «suv ichaman» kabi gaplar tuzasiz va «nima qilyapsiz?» deb so‘raysiz.",
+ "steps": [
+  {
+   "say": "Bugun yaxshi xabar bor: koreyscha gap tartibi o‘zbekchaga juda o‘xshaydi. Fe’l doim oxirida turadi. Men ovqat yeyman: 저는 밥을 먹어요. So‘zma-so‘z ham xuddi shunday: men, ovqatni, yeyman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tartib: kim + nimani + fe’l",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "저는 밥**을** **먹어요**.",
+     "uz": "Men ovqat yeyman."
+    },
+    {
+     "kind": "tip",
+     "text": "Fe’l doim gap oxirida",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bizda ni qo‘shimchasi bor: kitobni, suvni. Koreyschada uning ishini 을 yoki 를 bajaradi. So‘z undosh bilan tugasa 을, unli bilan tugasa 를 qo‘shamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "을 / 를 = -ni",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "책 → 책**을**",
+     "uz": "kitob → kitobni"
+    },
+    {
+     "kind": "example",
+     "text": "커피 → 커피**를**",
+     "uz": "kofe → kofeni"
+    },
+    {
+     "kind": "tip",
+     "text": "undoshdan keyin **을**, unlidan keyin **를**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi o‘qilishi. 을 unli tovushdan boshlanadi, shuning uchun oldingi undosh unga ko‘chib o‘tadi. Eshiting: 책을, 밥을, 물을.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Undosh ko‘chadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "책**을** — chegil",
+     "uz": "kitobni"
+    },
+    {
+     "kind": "example",
+     "text": "밥**을** — pabil",
+     "uz": "ovqatni"
+    },
+    {
+     "kind": "example",
+     "text": "물**을** — muril",
+     "uz": "suvni"
+    }
+   ]
+  },
+  {
+   "say": "Bir farqi bor. O‘zbekchada kitob o‘qiyman deymiz, ni qo‘ymaymiz. Koreyschada esa bu yerda ham 을 qo‘yiladi: 책을 읽어요. Og‘zaki nutqda uni tushirib qoldirishadi, lekin siz hozircha doim qo‘ying.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "책**을** 읽어요.",
+     "uz": "Kitob o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "물**을** 마셔요.",
+     "uz": "Suv ichaman."
+    },
+    {
+     "kind": "example",
+     "text": "한국어**를** 공부해요.",
+     "uz": "Koreys tilini o‘rganaman."
+    }
+   ]
+  },
+  {
+   "say": "Nima qilyapsiz deb so‘rash uchun 뭐 해요 deymiz. 뭐 nima degani, 해요 esa qilasiz degani. Bu yerda 뭐 dan keyin qo‘shimcha shart emas. Javobda nimani va fe’lni aytamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "뭐 해요?",
+     "uz": "Nima qilyapsiz?"
+    },
+    {
+     "kind": "example",
+     "text": "— **뭐** 해요?",
+     "uz": "— Nima qilyapsiz?"
+    },
+    {
+     "kind": "example",
+     "text": "— 영화**를** 봐요.",
+     "uz": "— Film ko‘ryapman."
+    }
+   ]
+  },
+  {
+   "say": "Endi uchta qo‘shimchani ajratamiz. 은 va 는 gap kim yoki nima haqida ekanini bildiradi. 이 va 가 ishni aynan kim qilayotganini ko‘rsatadi. 을 va 를 esa ish nimaga qaratilganini bildiradi.",
+   "board": [
+    {
+     "kind": "text",
+     "text": "**은/는** — gap mavzusi: men haqimda aytsam…",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**이/가** — ega: aynan kim? nima?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**을/를** — to‘ldiruvchi: kimni? nimani?",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "undoshdan keyin 은, 이, 을; unlidan keyin 는, 가, 를",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Misolda ko‘ramiz. Men haqimda gapirsam: 저는 커피를 마셔요. Kim ovqat yeyapti deb so‘rashsa: 누가 밥을 먹어요? Javob: 동생이 밥을 먹어요. Ukam yeyapti.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "저**는** 커피**를** 마셔요.",
+     "uz": "Men kofe ichaman."
+    },
+    {
+     "kind": "example",
+     "text": "— 누**가** 밥**을** 먹어요?",
+     "uz": "— Kim ovqat yeyapti?"
+    },
+    {
+     "kind": "example",
+     "text": "— 동생**이** 밥**을** 먹어요.",
+     "uz": "— Ukam ovqat yeyapti."
+    }
+   ]
+  },
+  {
+   "say": "Diqqat, tuzoq! Bor va yo‘q bilan 을 ishlatilmaydi, 이 yoki 가 keladi. Menda kitob bor: 책이 있어요. Lekin kitob o‘qiyman: 책을 읽어요.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "책**이** 있어요.",
+     "uz": "Kitob bor."
+    },
+    {
+     "kind": "example",
+     "text": "책**을** 읽어요.",
+     "uz": "Kitob o‘qiyman."
+    },
+    {
+     "kind": "tip",
+     "text": "책을 있어요 ✗",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Xulosa: avval kim, keyin nimani, oxirida fe’l. Endi suhbatni takrorlang, so‘ng o‘zingiz javob bering: 지금 뭐 해요?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 지금 뭐 해요?",
+     "uz": "— Hozir nima qilyapsiz?"
+    },
+    {
+     "kind": "example",
+     "text": "— 저는 책**을** 읽어요.",
+     "uz": "— Men kitob o‘qiyapman."
+    },
+    {
+     "kind": "example",
+     "text": "— 저는 물**을** 마셔요.",
+     "uz": "— Men suv ichyapman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "뭐 해요?",
+   "read": "mvo heyo‘",
+   "uz": "nima qilyapsiz?"
+  },
+  {
+   "word": "밥",
+   "read": "pap",
+   "uz": "ovqat, guruch"
+  },
+  {
+   "word": "물",
+   "read": "mul",
+   "uz": "suv"
+  },
+  {
+   "word": "책",
+   "read": "chek",
+   "uz": "kitob"
+  },
+  {
+   "word": "영화",
+   "read": "yonghva",
+   "uz": "film, kino"
+  },
+  {
+   "word": "한국어",
+   "read": "hangugo",
+   "uz": "koreys tili"
+  },
+  {
+   "word": "먹어요",
+   "read": "mogoyo‘",
+   "uz": "yeyman, yeydi"
+  },
+  {
+   "word": "마셔요",
+   "read": "mashoyo‘",
+   "uz": "ichaman, ichadi"
+  },
+  {
+   "word": "읽어요",
+   "read": "ilgoyo‘",
+   "uz": "o‘qiyman, o‘qiydi"
+  },
+  {
+   "word": "봐요",
+   "read": "pvayo‘",
+   "uz": "ko‘raman, ko‘radi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "책___ 읽어요. (Kitob o‘qiyman.)",
+   "options": [
+    "를",
+    "가",
+    "을",
+    "는"
+   ],
+   "answer": 2,
+   "why": "책 undosh bilan tugaydi, demak 을."
+  },
+  {
+   "q": "커피___ 마셔요. (Kofe ichaman.)",
+   "options": [
+    "를",
+    "을",
+    "이",
+    "은"
+   ],
+   "answer": 0,
+   "why": "커피 unli bilan tugaydi, demak 를."
+  },
+  {
+   "q": "«Men suv ichaman» qaysi?",
+   "options": [
+    "저는 물를 마셔요.",
+    "저를 물은 마셔요.",
+    "마셔요 저는 물이.",
+    "저는 물을 마셔요."
+   ],
+   "answer": 3,
+   "why": "Tartib: men, suvni, ichaman. 물 dan keyin 을."
+  },
+  {
+   "q": "«뭐 해요?» nima degani?",
+   "options": [
+    "Bu nima?",
+    "Nima qilyapsiz?",
+    "Qayerdasiz?",
+    "Bu kim?"
+   ],
+   "answer": 1,
+   "why": "뭐 — nima, 해요 — qilasiz."
+  },
+  {
+   "q": "«뭐 해요?» savoliga mos javob qaysi?",
+   "options": [
+    "네, 있어요.",
+    "네, 책이에요.",
+    "영화를 봐요.",
+    "책이 없어요."
+   ],
+   "answer": 2,
+   "why": "Nima qilayotganimizni aytamiz: film ko‘ryapman."
+  },
+  {
+   "q": "— 누가 밥을 먹어요? — 동생___ 밥을 먹어요.",
+   "options": [
+    "를",
+    "가",
+    "을",
+    "이"
+   ],
+   "answer": 3,
+   "why": "«Kim?» savoliga ega bilan javob beramiz: 동생 undosh bilan tugaydi, demak 이."
+  },
+  {
+   "q": "«책을» qanday o‘qiladi?",
+   "options": [
+    "chegil",
+    "chekril",
+    "cheril",
+    "chekni"
+   ],
+   "answer": 0,
+   "why": "Oxirgi undosh 을 ga ko‘chadi: chegil."
+  },
+  {
+   "q": "«Kitob bor» qaysi?",
+   "options": [
+    "책을 있어요.",
+    "책이 있어요.",
+    "책를 있어요.",
+    "책가 있어요."
+   ],
+   "answer": 1,
+   "why": "있어요 bilan 이/가 keladi, 책 dan keyin esa 이."
+  }
+ ]
+}

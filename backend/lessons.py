@@ -15,7 +15,7 @@ DAILY_ASKS = 20        # bitta o‘quvchining bir kunlik savollari (AI xarajati)
 DAILY_TOPICS = 5       # bitta o‘quvchi bir kunda yangi tayyorlatadigan mavzular (AI xarajati)
 MAX_QUESTION_AUDIO = 3_000_000   # base64, taxminan 1 daqiqalik savol
 CODES = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh", "Biologiya": "bio", "Kimyo": "kim", "Fizika": "fiz",
-         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Geografiya": "geo", "Huquqshunoslik": "huq"}
+         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Koreys tili": "ko", "Geografiya": "geo", "Huquqshunoslik": "huq"}
 SUBJECTS = {code: name for name, code in CODES.items()}
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lessons")
 
@@ -40,7 +40,7 @@ def get(code: str, n: int) -> dict | None:
 
 def path(code: str, done: dict[int, float]) -> list[dict]:
     """Darslar yo‘li: oldingisi topshirilsa, keyingisi ochiladi. Maqsadga oid darslar (purpose) yo‘ldan tashqarida, doim ochiq."""
-    return [{"n": n, "unit": x["unit"], "title": x["title"], "goal": x["goal"],
+    return [{"n": n, "unit": x["unit"], "title": x["title"], "goal": x["goal"], "level": x["level"],
              "purpose": x.get("purpose", ""), "percent": done.get(n), "open": n == 1 or bool(x.get("purpose")) or done.get(n - 1, 0) >= PASS_PERCENT or n in done}
             for n, x in enumerate(COURSES.get(code, []), 1)]
 
@@ -60,7 +60,7 @@ def grade(lesson: dict, answers: list[int]) -> dict:
 def course(subject: str) -> str:
     """Gapirga beriladigan nom: til kursida til kodi, boshqa fanda fan nomi."""
     code = CODES.get(subject)
-    return code if code in speaking.LANGS else exams.label(subject)
+    return code if code in speaking.TALK else exams.label(subject)
 
 
 def sign(subject: str, text: str) -> str:
@@ -125,8 +125,5 @@ def make(subject: str, topic: str, samples: list[str], level: str = "") -> dict 
                 and all(0 <= q["answer"] < len(q["options"]) for q in quiz)):
             raise ValueError("dars to‘liq emas")
         return {"title": topic, "level": level, "goal": str(r["goal"]), "steps": steps, "words": words, "quiz": quiz}
-    code = CODES.get(subject)
-    # Gapir darajani faqat o‘zi biladigan tillarda hisobga oladi; rus tilida daraja mavzu ichida aytiladi
-    title = f"{topic} ({subject}, {level} daraja, chet tili sifatida)" if level and code not in speaking.LANGS else topic
-    body = {**speaking.course(course(subject)), "title": title, "samples": [x[:1000] for x in samples], **({"level": level} if level else {})}
+    body = {**speaking.course(course(subject)), "title": topic, "samples": [x[:1000] for x in samples], **({"level": level} if level else {})}
     return _read(speaking.api("/api/lesson", body, timeout=170), build)

@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Oilam: bor va yo‘q",
+ "goal": "Bu darsdan keyin siz oila a’zolaringizni koreyscha aytasiz va kimingiz bor, kimingiz yo‘qligini gapira olasiz.",
+ "steps": [
+  {
+   "say": "Bugun oilamiz haqida gapiramiz. Oila koreyscha 가족. Koreyslar mening oilam emas, bizning oilamiz deyishadi: 우리 가족. Xuddi o‘zimizga o‘xshaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "가족 — oila",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**우리** 가족",
+     "uz": "bizning oilamiz"
+    }
+   ]
+  },
+  {
+   "say": "Ona 어머니, ota 아버지. Bular hurmatli so‘zlar. Uyda esa erkalab 엄마 va 아빠 deyishadi, ya’ni oyi va dada.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**어머니** → 엄마",
+     "uz": "ona → oyi"
+    },
+    {
+     "kind": "example",
+     "text": "**아버지** → 아빠",
+     "uz": "ota → dada"
+    }
+   ]
+  },
+  {
+   "say": "Endi eng qiziq joyi. Aka va opa so‘zi kim gapirayotganiga bog‘liq. Gapirayotgan odam yigit bo‘lsa, akasini 형, opasini 누나 deydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yigit kishi aytadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**형**",
+     "uz": "aka"
+    },
+    {
+     "kind": "example",
+     "text": "**누나**",
+     "uz": "opa"
+    }
+   ]
+  },
+  {
+   "say": "Gapirayotgan odam qiz bo‘lsa, so‘zlar boshqa: akasini 오빠, opasini 언니 deydi. Demak, avval o‘zingizga qarang, keyin so‘zni tanlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qiz bola aytadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**오빠**",
+     "uz": "aka"
+    },
+    {
+     "kind": "example",
+     "text": "**언니**",
+     "uz": "opa"
+    },
+    {
+     "kind": "tip",
+     "text": "Yigit: 형, 누나. Qiz: 오빠, 언니",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Kichiklar bilan oson: 동생. Buni yigit ham, qiz ham aytadi. U uka ham, singil ham bo‘ladi. Aniqroq aytsak, uka 남동생, singil 여동생.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**동생**",
+     "uz": "uka yoki singil"
+    },
+    {
+     "kind": "example",
+     "text": "**남**동생, **여**동생",
+     "uz": "uka, singil"
+    }
+   ]
+  },
+  {
+   "say": "Bor deyish uchun 있어요, yo‘q deyish uchun 없어요 deymiz. Ular gap oxirida turadi, xuddi o‘zbekchadagidek. Ohangni ko‘tarsangiz, savol bo‘ladi: 있어요?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bor va yo‘q",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "동생이 **있어요**.",
+     "uz": "Ukam bor."
+    },
+    {
+     "kind": "example",
+     "text": "동생이 **없어요**.",
+     "uz": "Ukam yo‘q."
+    },
+    {
+     "kind": "example",
+     "text": "동생이 있어요**?**",
+     "uz": "Ukangiz bormi?"
+    }
+   ]
+  },
+  {
+   "say": "Kim yoki nima borligini aytganda so‘zga qo‘shimcha ulaymiz. So‘z undosh bilan tugasa 이, unli bilan tugasa 가. Masalan: 형이, 누나가.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "이 yoki 가?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "형**이** 있어요.",
+     "uz": "Akam bor. (undoshdan keyin)"
+    },
+    {
+     "kind": "example",
+     "text": "누나**가** 있어요.",
+     "uz": "Opam bor. (unlidan keyin)"
+    },
+    {
+     "kind": "tip",
+     "text": "Batchim bor → 이, batchim yo‘q → 가",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Gap boshiga 저는 qo‘shsak, menda degan ma’no chiqadi. Qiz bola aytadi: 저는 오빠가 있어요. 언니가 없어요. Ya’ni akam bor, opam yo‘q.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**저는** 오빠가 있어요.",
+     "uz": "Mening akam bor."
+    },
+    {
+     "kind": "example",
+     "text": "**저는** 언니가 없어요.",
+     "uz": "Mening opam yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Suhbat, ikki yigit gaplashyapti: 형이 있어요? 아니요, 없어요. 누나가 있어요. Endi siz o‘z oilangizda kim bor, kim yo‘qligini ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— 형이 있어요?",
+     "uz": "— Akangiz bormi?"
+    },
+    {
+     "kind": "example",
+     "text": "— 아니요, 없어요. 누나가 있어요.",
+     "uz": "— Yo‘q. Opam bor."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "가족",
+   "read": "kajo‘k",
+   "uz": "oila"
+  },
+  {
+   "word": "어머니",
+   "read": "omoni",
+   "uz": "ona"
+  },
+  {
+   "word": "아버지",
+   "read": "aboji",
+   "uz": "ota"
+  },
+  {
+   "word": "형",
+   "read": "hyong",
+   "uz": "aka (yigit aytadi)"
+  },
+  {
+   "word": "오빠",
+   "read": "o‘ppa",
+   "uz": "aka (qiz aytadi)"
+  },
+  {
+   "word": "누나",
+   "read": "nuna",
+   "uz": "opa (yigit aytadi)"
+  },
+  {
+   "word": "언니",
+   "read": "onni",
+   "uz": "opa (qiz aytadi)"
+  },
+  {
+   "word": "동생",
+   "read": "to‘ngseng",
+   "uz": "uka yoki singil"
+  },
+  {
+   "word": "있어요",
+   "read": "issoyo‘",
+   "uz": "bor"
+  },
+  {
+   "word": "없어요",
+   "read": "opssoyo‘",
+   "uz": "yo‘q"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "가족 nima degani?",
+   "options": [
+    "uy",
+    "do‘st",
+    "oila",
+    "uka"
+   ],
+   "answer": 2,
+   "why": "가족 — oila."
+  },
+  {
+   "q": "Siz yigitsiz. Akangizni nima deysiz?",
+   "options": [
+    "오빠",
+    "형",
+    "언니",
+    "누나"
+   ],
+   "answer": 1,
+   "why": "Yigit akasini 형 deydi, 오빠 ni qizlar aytadi."
+  },
+  {
+   "q": "Siz qizsiz. Opangizni nima deysiz?",
+   "options": [
+    "누나",
+    "형",
+    "오빠",
+    "언니"
+   ],
+   "answer": 3,
+   "why": "Qiz opasini 언니 deydi, 누나 ni yigitlar aytadi."
+  },
+  {
+   "q": "동생___ 있어요.",
+   "options": [
+    "이",
+    "가",
+    "는",
+    "를"
+   ],
+   "answer": 0,
+   "why": "동생 undosh bilan tugaydi, shuning uchun 이."
+  },
+  {
+   "q": "누나___ 있어요.",
+   "options": [
+    "은",
+    "을",
+    "이",
+    "가"
+   ],
+   "answer": 3,
+   "why": "누나 unli bilan tugaydi, shuning uchun 가."
+  },
+  {
+   "q": "없어요 qanday o‘qiladi?",
+   "options": [
+    "opssoyo‘",
+    "issoyo‘",
+    "omoni",
+    "onni"
+   ],
+   "answer": 0,
+   "why": "없어요 opssoyo‘ deb o‘qiladi, issoyo‘ esa 있어요."
+  },
+  {
+   "q": "«Ukam yo‘q» qaysi?",
+   "options": [
+    "동생이 있어요.",
+    "형이 없어요.",
+    "동생이 없어요.",
+    "누나가 없어요."
+   ],
+   "answer": 2,
+   "why": "동생 — uka, 없어요 — yo‘q."
+  },
+  {
+   "q": "어머니 kim?",
+   "options": [
+    "ota",
+    "ona",
+    "opa",
+    "singil"
+   ],
+   "answer": 1,
+   "why": "어머니 — ona, ota esa 아버지."
+  }
+ ]
+}

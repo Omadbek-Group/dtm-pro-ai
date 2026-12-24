@@ -1,0 +1,370 @@
+{
+ "level": "A1",
+ "unit": "Hangul",
+ "title": "Hangul: undoshlar va bo‘g‘in",
+ "goal": "Bu darsdan keyin siz undoshlarni unlilar bilan qo‘shib, koreyscha bo‘g‘in va so‘zlarni o‘qiysiz.",
+ "steps": [
+  {
+   "say": "Unlilarni bilasiz, endi undoshlarni qo‘shamiz. Koreys tilida harflar qatorga tizilmaydi, balki bitta katakka yig‘iladi. Har bir katak bitta bo‘g‘in. Masalan, 나무, daraxt. Ikki katak, ikki bo‘g‘in.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bir katak — bir bo‘g‘in",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㄴ + ㅏ = **나** (na)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅁ + ㅜ = **무** (mu)",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**나무**",
+     "uz": "daraxt"
+    }
+   ]
+  },
+  {
+   "say": "Katak qanday yig‘iladi? Undosh doim birinchi. Tik unli uning o‘ng tomoniga, yotiq unli esa tagiga yoziladi. Ba’zan eng pastga yana bitta undosh qo‘shiladi: 문, eshik.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Katak tuzilishi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "tik unli **o‘ngda**: ㄴ + ㅏ = 나",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "yotiq unli **tagida**: ㅁ + ㅜ = 무",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "undosh **eng pastda**: ㅁ + ㅜ + ㄴ = 문",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi oddiy undoshlar. Ularning ba’zilari so‘z boshida jarangsiz, ikki unli orasida jarangli eshitiladi. Shuning uchun dengiz so‘zi pada deb aytiladi: 바다. Doiracha esa bo‘g‘in boshida o‘qilmaydi, pastda ng bo‘ladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Oddiy undoshlar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㄱ k/g, ㄷ t/d, ㅂ p/b, ㅈ ch/j",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㄴ n, ㄹ r/l, ㅁ m, ㅅ s, ㅎ h",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅇ** — boshda o‘qilmaydi, pastda ng",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**바다** (pada)",
+     "uz": "dengiz"
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi guruh nafasli undoshlar. Ularni aytganda og‘izdan kuchli havo chiqadi. Kaftingizni og‘zingizga tuting va sinang: 커피, kofe. Ikkala bo‘g‘inda ham kaftingiz havoni sezadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nafasli undoshlar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㄱ → **ㅋ**, ㄷ → **ㅌ**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅂ → **ㅍ**, ㅈ → **ㅊ**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**커피** (kopi)",
+     "uz": "kofe"
+    },
+    {
+     "kind": "example",
+     "text": "**기차** (kicha)",
+     "uz": "poyezd"
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi guruh tarang undoshlar. Harf ikki marta yoziladi. Tomoqni qisib, nafas chiqarmay, qattiq ayting: 아빠, dada. Bu safar kaftingiz havoni sezmasligi kerak. 토끼, quyon so‘zida esa birinchi bo‘g‘in nafasli, ikkinchisi tarang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tarang undoshlar — nafassiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㄲ ㄸ ㅃ ㅆ ㅉ**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**아빠** (appa)",
+     "uz": "dada"
+    },
+    {
+     "kind": "example",
+     "text": "**토끼** (to‘kki)",
+     "uz": "quyon"
+    },
+    {
+     "kind": "tip",
+     "text": "가 oddiy, 카 nafasli, 까 tarang",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi qo‘shma unlilar. Birinchi ikkitasi hozirgi tilda deyarli bir xil, e deb o‘qiladi: 개, it. 네, ha. Farqini yozuvda yodlaymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ㅐ va ㅔ — ikkalasi e",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "ㅐ → **개** (ke)",
+     "uz": "it"
+    },
+    {
+     "kind": "example",
+     "text": "ㅔ → **네** (ne)",
+     "uz": "ha"
+    }
+   ]
+  },
+  {
+   "say": "Qolganlari ikki unlidan yig‘ilgan. Labni dumaloq qilib boshlang va tez keyingi unliga o‘ting: 사과, olma. 뭐, nima. 귀, quloq. 회사, kompaniya. Oxirgisida esa lab dumaloq emas, yoyilgan: 의자, stul.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qo‘shma unlilar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅗ + ㅏ = **ㅘ** (va) → 사과 olma",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅜ + ㅓ = **ㅝ** (vo) → 뭐 nima",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅜ + ㅣ = **ㅟ** (vi) → 귀 quloq",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅗ + ㅣ = **ㅚ** (ve) → 회사 kompaniya",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅡ + ㅣ = **ㅢ** (iy) → 의자 stul",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mashq qilamiz. 나무, daraxt. 바다, dengiz. 아빠, dada. 커피, kofe. Har birini sekin, bo‘g‘inlab uch marta ayting. Keyin doskaga qaramay yozib ko‘ring.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Takrorlaymiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "나무, 바다",
+     "uz": "daraxt, dengiz"
+    },
+    {
+     "kind": "example",
+     "text": "아**빠** — tarang, nafassiz",
+     "uz": "dada"
+    },
+    {
+     "kind": "example",
+     "text": "**커피** — kuchli nafas",
+     "uz": "kofe"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "나무",
+   "read": "namu",
+   "uz": "daraxt"
+  },
+  {
+   "word": "바다",
+   "read": "pada",
+   "uz": "dengiz"
+  },
+  {
+   "word": "아빠",
+   "read": "appa",
+   "uz": "dada"
+  },
+  {
+   "word": "커피",
+   "read": "kopi",
+   "uz": "kofe"
+  },
+  {
+   "word": "기차",
+   "read": "kicha",
+   "uz": "poyezd"
+  },
+  {
+   "word": "토끼",
+   "read": "to‘kki",
+   "uz": "quyon"
+  },
+  {
+   "word": "개",
+   "read": "ke",
+   "uz": "it"
+  },
+  {
+   "word": "사과",
+   "read": "sagva",
+   "uz": "olma"
+  },
+  {
+   "word": "의자",
+   "read": "iyja",
+   "uz": "stul"
+  },
+  {
+   "word": "귀",
+   "read": "kvi",
+   "uz": "quloq"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«ㅋ» ni «ㄱ» dan nima ajratadi?",
+   "options": [
+    "Uzunlik",
+    "Kuchli nafas",
+    "Lab shakli",
+    "Farqi yo‘q"
+   ],
+   "answer": 1,
+   "why": "ㅋ kuchli nafas bilan aytiladi."
+  },
+  {
+   "q": "ㄴ + ㅏ qaysi bo‘g‘in?",
+   "options": [
+    "나",
+    "너",
+    "마",
+    "다"
+   ],
+   "answer": 0,
+   "why": "ㄴ — n, ㅏ — a: 나."
+  },
+  {
+   "q": "«아빠» nima degani?",
+   "options": [
+    "daraxt",
+    "kofe",
+    "dengiz",
+    "dada"
+   ],
+   "answer": 3,
+   "why": "아빠 — dada."
+  },
+  {
+   "q": "Qaysi undosh tarang?",
+   "options": [
+    "ㄱ",
+    "ㅋ",
+    "ㄲ",
+    "ㅎ"
+   ],
+   "answer": 2,
+   "why": "Tarang undosh ikki marta yoziladi: ㄲ."
+  },
+  {
+   "q": "ㅗ + ㅏ qaysi unlini beradi?",
+   "options": [
+    "ㅝ",
+    "ㅢ",
+    "ㅚ",
+    "ㅘ"
+   ],
+   "answer": 3,
+   "why": "ㅗ va ㅏ birga ㅘ, «va» o‘qiladi."
+  },
+  {
+   "q": "«Daraxt» qaysi?",
+   "options": [
+    "바다",
+    "나무",
+    "커피",
+    "토끼"
+   ],
+   "answer": 1,
+   "why": "나무 — daraxt."
+  },
+  {
+   "q": "Bo‘g‘in boshidagi «ㅇ» qanday o‘qiladi?",
+   "options": [
+    "ng",
+    "n",
+    "O‘qilmaydi",
+    "h"
+   ],
+   "answer": 2,
+   "why": "Boshda ovozsiz, faqat pastda ng."
+  },
+  {
+   "q": "«Kofe» so‘zini to‘ldiring: 커___",
+   "options": [
+    "피",
+    "비",
+    "삐",
+    "미"
+   ],
+   "answer": 0,
+   "why": "커피: ㅍ nafasli undosh."
+  }
+ ]
+}

@@ -1,0 +1,350 @@
+{
+ "level": "A1",
+ "unit": "Hangul",
+ "title": "Hangul: unlilar",
+ "goal": "Bu darsdan keyin siz o‘nta koreys unlisini taniysiz va birinchi so‘zlarni o‘zingiz o‘qiysiz.",
+ "steps": [
+  {
+   "say": "Koreys yozuvi hangul deyiladi. U iyeroglif emas, oddiy alifbo: har bir belgi bitta tovush. Bugun o‘nta unlini o‘rganamiz va darrov so‘z o‘qiymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hangul — koreys alifbosi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**한글**",
+     "uz": "hangul"
+    },
+    {
+     "kind": "text",
+     "text": "Bugun: ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Tik chiziqdan boshlaymiz. Kalta chiziq o‘ngda bo‘lsa, a deymiz, og‘iz keng ochiladi. Chapda bo‘lsa, o deymiz, xuddi non so‘zidagidek. Yolg‘iz tik chiziq esa i.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tik unlilar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅏ** chiziqcha o‘ngda → a",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅓ** chiziqcha chapda → o (non)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅣ** faqat tik chiziq → i",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi yotiq chiziq. Kalta chiziq tepada bo‘lsa, o‘ deymiz, lab dumaloq. Pastda bo‘lsa, u deymiz. Yolg‘iz yotiq chiziq qiz so‘zidagi i ga o‘xshaydi, lab esa yoyiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yotiq unlilar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅗ** chiziqcha tepada → o‘",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅜ** chiziqcha pastda → u",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ㅡ** faqat yotiq chiziq → qattiq i (qiz)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Kalta chiziq ikkita bo‘lsa, oldiga y tovushi qo‘shiladi. A edi, ya bo‘ldi. O edi, yo bo‘ldi. O‘ edi, yo‘ bo‘ldi. U edi, yu bo‘ldi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ikki chiziqcha = y qo‘shiladi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅏ a → **ㅑ** ya",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅓ o → **ㅕ** yo",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅗ o‘ → **ㅛ** yo‘",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ㅜ u → **ㅠ** yu",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Koreyslar unlini yolg‘iz yozmaydi, bo‘g‘in doim undosh harf bilan boshlanadi. Undosh tovush bo‘lmasa, o‘rniga dumaloq belgi qo‘yamiz. Bo‘g‘in boshida u o‘qilmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Jim ㅇ",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**ㅇ** + ㅏ = 아",
+     "uz": "a"
+    },
+    {
+     "kind": "example",
+     "text": "**ㅇ** + ㅗ = 오",
+     "uz": "o‘"
+    },
+    {
+     "kind": "tip",
+     "text": "Tik unlida ㅇ chapda: 아.  Yotiq unlida ㅇ tepada: 오",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mana birinchi so‘zlar. 아이, bola degani. 우유, bu sut. 오이 esa bodring. Ko‘rdingizmi, siz allaqachon koreyscha o‘qiyapsiz!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Birinchi so‘zlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**아이** (ai)",
+     "uz": "bola"
+    },
+    {
+     "kind": "example",
+     "text": "**우유** (uyu)",
+     "uz": "sut"
+    },
+    {
+     "kind": "example",
+     "text": "**오이** (o‘i)",
+     "uz": "bodring"
+    }
+   ]
+  },
+  {
+   "say": "O va o‘ ni adashtirmang. 여우 so‘zida og‘iz ochiq, bu tulki. 요 so‘zida lab dumaloq, bu ko‘rpacha. 이 ikki degani, 오 esa besh.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ㅓ va ㅗ farqi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**여우** (yo-u)",
+     "uz": "tulki"
+    },
+    {
+     "kind": "example",
+     "text": "**요** (yo‘)",
+     "uz": "ko‘rpacha"
+    },
+    {
+     "kind": "example",
+     "text": "**이** (i), **오** (o‘)",
+     "uz": "ikki, besh"
+    }
+   ]
+  },
+  {
+   "say": "Endi men bilan takrorlang: 아, 야, 어, 여, 오, 요, 우, 유, 으, 이. Keyin so‘zlar: 아이, 우유, 오이. Har birini daftarga uch martadan yozing, qo‘lingiz ham eslab qoladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Takrorlaymiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "아 야 어 여 오",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "요 우 유 으 이",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "아이, 우유, 오이",
+     "uz": "bola, sut, bodring"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "아이",
+   "read": "ai",
+   "uz": "bola"
+  },
+  {
+   "word": "우유",
+   "read": "uyu",
+   "uz": "sut"
+  },
+  {
+   "word": "오이",
+   "read": "o‘i",
+   "uz": "bodring"
+  },
+  {
+   "word": "여우",
+   "read": "yo-u",
+   "uz": "tulki"
+  },
+  {
+   "word": "이유",
+   "read": "iyu",
+   "uz": "sabab"
+  },
+  {
+   "word": "아우",
+   "read": "au",
+   "uz": "uka, singil"
+  },
+  {
+   "word": "이",
+   "read": "i",
+   "uz": "ikki"
+  },
+  {
+   "word": "오",
+   "read": "o‘",
+   "uz": "besh"
+  },
+  {
+   "word": "요",
+   "read": "yo‘",
+   "uz": "ko‘rpacha"
+  },
+  {
+   "word": "아야",
+   "read": "aya",
+   "uz": "voy! (og‘riganda)"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "ㅏ qanday o‘qiladi?",
+   "options": [
+    "o",
+    "a",
+    "u",
+    "i"
+   ],
+   "answer": 1,
+   "why": "Tik chiziq, chiziqcha o‘ngda: a."
+  },
+  {
+   "q": "Qaysi harf «yu» deb o‘qiladi?",
+   "options": [
+    "ㅑ",
+    "ㅛ",
+    "ㅕ",
+    "ㅠ"
+   ],
+   "answer": 3,
+   "why": "ㅜ u, ikki chiziqcha bilan ㅠ yu."
+  },
+  {
+   "q": "아 bo‘g‘inida ㅇ qanday o‘qiladi?",
+   "options": [
+    "O‘qilmaydi",
+    "n",
+    "o‘",
+    "y"
+   ],
+   "answer": 0,
+   "why": "Bo‘g‘in boshida ㅇ jim turadi."
+  },
+  {
+   "q": "우유 nima degani?",
+   "options": [
+    "bola",
+    "bodring",
+    "sut",
+    "tulki"
+   ],
+   "answer": 2,
+   "why": "우유 (uyu) — sut."
+  },
+  {
+   "q": "«Bola» qaysi?",
+   "options": [
+    "오이",
+    "아이",
+    "여우",
+    "이유"
+   ],
+   "answer": 1,
+   "why": "아이 (ai) — bola."
+  },
+  {
+   "q": "Lab dumaloq qilib aytiladigan «o‘» qaysi harf?",
+   "options": [
+    "ㅗ",
+    "ㅓ",
+    "ㅡ",
+    "ㅣ"
+   ],
+   "answer": 0,
+   "why": "ㅗ o‘, ㅓ esa og‘iz ochiq o."
+  },
+  {
+   "q": "Harfga ikkinchi chiziqcha qo‘shilsa (ㅏ → ㅑ), nima o‘zgaradi?",
+   "options": [
+    "Tovush cho‘ziladi",
+    "Harf o‘qilmaydi",
+    "Ohang pasayadi",
+    "Oldiga y qo‘shiladi"
+   ],
+   "answer": 3,
+   "why": "ㅏ a, ㅑ ya."
+  },
+  {
+   "q": "오이 qanday o‘qiladi?",
+   "options": [
+    "ai",
+    "uyu",
+    "o‘i",
+    "iyu"
+   ],
+   "answer": 2,
+   "why": "오 o‘, 이 i: o‘i, ya’ni bodring."
+  }
+ ]
+}

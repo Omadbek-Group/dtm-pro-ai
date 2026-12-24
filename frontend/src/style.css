@@ -650,7 +650,7 @@ tr.lowrow td { background: #fff7f8; }
 .lhead { display: flex; align-items: center; justify-content: flex-start; gap: 12px; margin: 0; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 .lhead div { min-width: 0; } .lhead small { display: block; color: var(--brand); font-weight: 700; font-size: 12px; }
 .lhead b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.board { flex: 1; min-height: 0; overflow-y: auto; padding: 20px max(18px, calc(50% - 400px)) 40px; font-family: 'Caveat', 'KaiTi', 'STKaiti', cursive; font-size: 29px; line-height: 1.25; }
+.board { flex: 1; min-height: 0; overflow-y: auto; padding: 20px max(18px, calc(50% - 400px)) 40px; font-family: 'Caveat', 'KaiTi', 'STKaiti', 'Malgun Gothic', 'Apple SD Gothic Neo', cursive; font-size: 29px; line-height: 1.25; }
 .board h1 { font: 700 38px 'Caveat', cursive; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--ink2); }
 .board section { padding: 12px 0; border-bottom: 1px dashed #d5cfba; } .board section:last-child { border-bottom: 0; }
 .bline { padding: 3px 0; } .bline b { color: #c22f49; }
@@ -681,7 +681,7 @@ tr.lowrow td { background: #fff7f8; }
 
 .hw { max-width: 560px; margin: 18px auto 0; display: grid; gap: 14px; }
 .flash { width: 100%; min-height: 250px; border-radius: 22px; border: 2px solid #f2d98a; background: #fdfcf6; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 24px; }
-.flash b { font: 700 50px 'Caveat', 'KaiTi', 'STKaiti', cursive; }   .flash .long { font-size: 34px; } .flash span { color: var(--mute); font-size: 16px; } .flash em { font-style: normal; font-weight: 700; font-size: 20px; color: var(--green); }
+.flash b { font: 700 50px 'Caveat', 'KaiTi', 'STKaiti', 'Malgun Gothic', 'Apple SD Gothic Neo', cursive; }   .flash .long { font-size: 34px; } .flash span { color: var(--mute); font-size: 16px; } .flash em { font-style: normal; font-weight: 700; font-size: 20px; color: var(--green); }
 .hwbtns { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
 .hwq { display: grid; gap: 10px; } .hwq h3 { margin: 0 0 6px; line-height: 1.4; }
 .hwopt { text-align: left; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 14px 16px; font-size: 15px; font-weight: 600; } .hwopt:hover { border-color: var(--brand); background: var(--brandsoft); }

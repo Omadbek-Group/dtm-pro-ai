@@ -20,7 +20,8 @@ TICKET_SECONDS = 2 * 3600
 DAILY_LIMIT = 3                      # bitta o‘quvchi bir kunda baholatadigan imtihonlar (AI xarajati)
 MAX_EXAM_AUDIO = 13 * 1024 * 1024    # base64 da ~17,5 MB — Gapir chegarasi 19 MB
 AUDIO_MIMES = ("audio/webm", "audio/mp4", "audio/ogg")
-LANGS = {"en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}
+LANGS = {"en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}   # gapirish imtihoni borlar
+TALK = (*LANGS, "ru", "ko")            # Gapir til sifatida (A1–C2) o‘rgatadiganlar
 MAX_RAW = {"1.1": 5, "1.2": 5, "2": 5, "3": 6}
 
 
@@ -65,7 +66,7 @@ def api(path: str, payload: dict, timeout: int) -> bytes:
 
 def course(name: str) -> dict:
     """Gapir uchun: til kodi yoki fan nomi."""
-    return {"lang": name} if name in LANGS else {"subject": name}
+    return {"lang": name} if name in TALK else {"subject": name}
 
 
 def voice(name: str, text: str) -> bytes:
