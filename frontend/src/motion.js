@@ -41,6 +41,7 @@ export function useScrollScenes(root, paused) {
   useEffect(() => { lenis.current?.[paused ? 'stop' : 'start'](); }, [paused]);
   return (id) => {
     const el = document.getElementById(id);
+    lenis.current?.resize(); // ma’lumot yuklangach sahifa uzayadi, eski balandlikda to‘xtab qolmasin
     if (lenis.current) lenis.current.scrollTo(el); // scroll-margin-top’ni o‘zi hisobga oladi
     else el?.scrollIntoView();
   };
