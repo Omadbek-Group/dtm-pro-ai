@@ -90,6 +90,14 @@ def notes(lesson: dict, steps: int | None = None) -> str:
     return "\n".join(f"- {b['text']} {b['uz']}".strip() for s in lesson["steps"][:steps] for b in s["board"])
 
 
+def ask_key(lesson: dict, step: int, text: str) -> str:
+    """Bir xil savolning kaliti. Katta-kichik harf farqi saqlanadi (CO va Co), faqat birinchi harf va oxiridagi belgi e’tiborsiz."""
+    q = " ".join(re.sub(r"[‘’ʻʼ`]", "'", text).split()).rstrip("?. ")
+    q = q[:1].lower() + q[1:]
+    parts = [lesson["subject"], lesson["title"], lesson.get("level") or "", notes(lesson, step + 1), q]
+    return "ask:" + hashlib.sha1(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+
+
 def ask(lesson: dict, step: int, text: str, mime: str, audio: str) -> dict:
     board = notes(lesson, step + 1)
     body = {**speaking.course(course(lesson["subject"])), "title": lesson["title"], "level": lesson.get("level") or "DTM", "board": board[-6000:],

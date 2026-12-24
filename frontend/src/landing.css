@@ -66,6 +66,9 @@
 .xdirlist button { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; text-align: left; font-size: 19px; font-weight: 500; line-height: 1.3; border-bottom: 1px solid #f0c3cc; }
 .xdirlist button[aria-pressed=true] { color: var(--brand); }
 .xpair { position: sticky; top: calc(var(--nav) + 32px); align-self: start; display: grid; gap: 28px; justify-items: start; padding: clamp(24px, 3vw, 44px); background: var(--pink); }
+.xvars { display: flex; flex-wrap: wrap; gap: 8px; }
+.xvars button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--red); border-radius: 22px; background: #fff; font-size: 15px; font-weight: 500; text-align: left; }
+.xvars button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .xpair span { display: block; color: var(--ink2); }
 .xpair b { font: 600 clamp(26px, 3.3vw, 50px)/1.1 var(--display); letter-spacing: -.03em; overflow-wrap: anywhere; }
 

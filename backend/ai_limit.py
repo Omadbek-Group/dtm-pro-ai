@@ -10,7 +10,8 @@ import speaking
 
 KEY = "ai_usage"
 # Tekin tarifda Google 429 javobida aytgan kunlik sonlar (2026-yil dekabr). Yangisi kelsa yoki qo‘lda yozilsa, almashadi.
-KNOWN = {"gemini-flash-latest": 20, "gemini-3.8-flash-tts": 10}
+VOICE = "gemini-3.8-flash-tts"
+KNOWN = {"gemini-flash-latest": 20, VOICE: 10}
 LABELS = {
     "gemini-4-live": "Ovozli ustoz (jonli suhbat)",
     "gemini-live-1": "Ovozli ustoz (yangi model)",

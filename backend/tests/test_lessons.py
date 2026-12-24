@@ -2,6 +2,8 @@
 import json
 import os
 import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -96,6 +98,34 @@ def test_ask_and_daily_limit(client, S, gapir, monkeypatch):
     assert client.post("/api/lessons/say", json={**say, "sig": "ё"}, headers=S).status_code == 403
     monkeypatch.setattr(lessons, "DAILY_ASKS", 2)
     assert client.post(url, json={"step": 1, "text": "yana"}, headers=S).status_code == 429
+
+
+def test_bir_xil_savolga_bitta_sorov(client, S, gapir, monkeypatch):
+    url = "/api/lessons/en/1/ask"
+    first = client.post(url, json={"step": 1, "text": "Nega CO?"}, headers=S).json()
+    monkeypatch.setattr(lessons, "DAILY_ASKS", 1)
+    assert client.post(url, json={"step": 1, "text": " nega  CO"}, headers=S).json() == first      # tayyor javob, kunlik hisobga kirmaydi
+    assert len(gapir) == 1
+    monkeypatch.setattr(lessons, "DAILY_ASKS", 20)
+    for body in ({"step": 1, "text": "Nega Co?"}, {"step": 0, "text": "Nega CO?"}):
+        assert client.post(url, json=body, headers=S).status_code == 200
+    assert len(gapir) == 3
+
+
+def test_birdan_kelgan_sorovlar_bitta_ovoz(client, main, gapir, monkeypatch):
+    fast = speaking.api
+    monkeypatch.setattr(speaking, "api", lambda *a, **k: (time.sleep(.3), fast(*a, **k))[1])
+    with ThreadPoolExecutor(5) as pool:
+        names = {r["name"] for r in pool.map(lambda _: main.ai_voice("en", "Bir vaqtda"), range(5))}
+    assert len(names) == 1 and len(gapir) == 1
+
+
+def test_ovoz_limitidan_qolgani(client, main):
+    assert main.voice_quota_left() == 100
+    with main.db() as c:
+        data = main.ai_limit.load(c)
+        main.ai_limit.save(c, {**data, "boots": {"a": {main.ai_limit.VOICE: {"requests": 6, "tokens": 0, "errors": 0, "limit": 10, "full": False}}}})
+    assert main.voice_quota_left() == 40
 
 
 def test_closed_without_secret(client, S, monkeypatch):

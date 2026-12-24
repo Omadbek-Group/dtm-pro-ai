@@ -3538,21 +3538,34 @@ def ai_slot() -> Iterator[None]:
         _ai_slots.release()
 
 
+_ai_keys = [threading.Lock() for _ in range(64)]
+
+
+def ai_lock(key: str) -> threading.Lock:
+    """Bir xil ish uchun bir xil qulf: butun sinf bir darsni birdan ochsa ham AI ga bitta so‘rov ketadi."""
+    return _ai_keys[int(hashlib.sha1(key.encode()).hexdigest(), 16) % len(_ai_keys)]
+
+
 def ai_voice(lang: str, text: str) -> dict:
     """Matnni AI ovozi bilan. Har bir matn bir marta yaratiladi, keyin saqlangan fayl beriladi."""
     if (name := sertifikat.voice_file(lang, text)):
         return {"name": name}
     key = "tts:" + hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()
-    with db() as c:
-        saved = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
-    if saved and os.path.isfile(os.path.join(media_dir(), saved["value"])):
-        return {"name": saved["value"]}
-    with ai_slot():
+
+    def ready() -> Optional[dict]:
+        with db() as c:
+            saved = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        return {"name": saved["value"]} if saved and os.path.isfile(os.path.join(media_dir(), saved["value"])) else None
+    if (done := ready()):
+        return done
+    with ai_slot(), ai_lock(key):
+        if (done := ready()):      # kutib turganda boshqasi tayyorlab bo‘ldi
+            return done
         name = save_media(speaking.voice(lang, text), "wav")
-    if not name:
-        raise HTTPException(502, "Ovoz yaratilmadi")
-    with db() as c:
-        c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, name))
+        if not name:
+            raise HTTPException(502, "Ovoz yaratilmadi")
+        with db() as c:
+            c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, name))
     return {"name": name}
 
 
@@ -3568,6 +3581,13 @@ def listening_voice(attempt_id: int, pid: int, n: int, u: dict = Depends(student
     return ai_voice(sertifikat.LANG_CODE.get(p["subject"], "en"), chunks[n])
 
 
+def voice_quota_left() -> Optional[int]:
+    """Asosiy ovoz modelining bugungi limitidan qolgan foizi."""
+    with db() as c:
+        rows = ai_limit.report(ai_limit.load(c))["rows"]
+    return next((r["left"] for r in rows if r["model"] == ai_limit.VOICE), None)
+
+
 def _warm_voices() -> None:
     """Sertifikat Listening ovozlarini oldindan tayyorlaydi: sekin, AI limitini o‘quvchilardan olib qo‘ymaslik uchun."""
     with db() as c:
@@ -3577,6 +3597,9 @@ def _warm_voices() -> None:
         while True:
             started = time.monotonic()
             try:
+                if (left := voice_quota_left()) is not None and left <= 50:      # limitning yarmi o‘quvchilarga qoladi
+                    time.sleep(3600)
+                    continue
                 ai_voice(lang, text)
             except (HTTPException, OSError, sqlite3.Error):
                 time.sleep(3600)
@@ -3895,14 +3918,19 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
             i = ord(r["answer"][:1] or "?") - 65
             if 0 <= i < len(opts):
                 samples.append(f"{r['prompt']} | to‘g‘ri javob: {opts[i]}")
-    with daily_back(u["id"], "topic:"), ai_slot():
+    find = "SELECT id FROM topic_lessons WHERE subject=? AND key=?"
+    with daily_back(u["id"], "topic:"), ai_slot(), ai_lock(f"topic:{x.subject}:{key}"):
+        with db() as c:   # kutib turganda boshqasi tayyorlab bo‘ldi
+            saved = c.execute(find, (x.subject, key)).fetchone()
+        if saved:
+            return {"id": saved["id"]}
         made = lessons.make(x.subject, topic, [] if x.level else samples, x.level)
-    if not made:
-        raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
-    with db() as c:   # ikki kishi bir vaqtda so‘rasa, birinchisi qoladi
-        c.execute("INSERT INTO topic_lessons(subject,key,lesson,created_at) VALUES(?,?,?,?) ON CONFLICT(subject,key) DO NOTHING",
-                  (x.subject, key, json.dumps(made, ensure_ascii=False), ts(now())))
-        return {"id": c.execute("SELECT id FROM topic_lessons WHERE subject=? AND key=?", (x.subject, key)).fetchone()["id"]}
+        if made:
+            with db() as c:
+                c.execute("INSERT INTO topic_lessons(subject,key,lesson,created_at) VALUES(?,?,?,?) ON CONFLICT(subject,key) DO NOTHING",
+                          (x.subject, key, json.dumps(made, ensure_ascii=False), ts(now())))
+                return {"id": c.execute(find, (x.subject, key)).fetchone()["id"]}
+    raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
 
 
 @app.get("/api/lessons/{code}/{n}")
@@ -3928,11 +3956,22 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
         raise HTTPException(422, "Savolingizni yozing yoki ayting")
     if audio and mime not in speaking.AUDIO_MIMES:
         raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
+    key = ""
     with db() as c:
         lesson = open_lesson(c, u, code, n)
+        if not audio:      # shu joyda shu savol oldin berilgan: tayyor javob, kunlik hisobga kirmaydi
+            key = lessons.ask_key(lesson, x.step, text)
+            if (saved := c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()):
+                r = json.loads(saved["value"])
+                return {**r, "sig": lessons.sign(lesson["subject"], r["say"])}
         use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
     with daily_back(u["id"], ""), ai_slot():
-        return lessons.ask(lesson, x.step, text, mime, audio)
+        r = lessons.ask(lesson, x.step, text, mime, audio)
+    if key:
+        with db() as c:
+            c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING",
+                      (key, json.dumps({k: r[k] for k in ("question", "say", "board")}, ensure_ascii=False)))
+    return r
 
 
 @app.post("/api/lessons/{code}/{n}/finish")

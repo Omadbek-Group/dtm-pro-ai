@@ -263,10 +263,13 @@ function Drift({ rows }) {
 }
 
 function Directions({ pairs, onStart }) {
-  const list = pairs.flatMap((p) => p.directions.map((name) => ({ name, ...p })));
+  const list = [...new Set(pairs.flatMap((p) => p.directions))].map((name) => ({ name, pairs: pairs.filter((p) => p.directions.includes(name)) }));
   const [at, setAt] = useState(0);
+  const [pair, setPair] = useState(0);
   if (!list.length) return null;
-  const cur = list[at];
+  const options = list[at].pairs;
+  const cur = options[pair];
+  const pick = (i) => { if (i !== at) { setAt(i); setPair(0); } };
   const [first, second] = cur.label.split(' + ');
   return (
     <section className="xband xdirs">
@@ -274,11 +277,16 @@ function Directions({ pairs, onStart }) {
       <div className="xdirgrid">
         <div className="xdirlist">
           {list.map((d, i) => (
-            <button key={d.name} aria-pressed={i === at} className={d.available ? '' : 'off'}
-              onClick={() => setAt(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && setAt(i)}><i />{d.name}</button>
+            <button key={d.name} aria-pressed={i === at} className={d.pairs.some((p) => p.available) ? '' : 'off'}
+              onClick={() => pick(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && pick(i)}><i />{d.name}</button>
           ))}
         </div>
         <div className="xpair" aria-live="polite">
+          {options.length > 1 && (
+            <div className="xvars" role="group" aria-label="Fanlar juftligi">
+              {options.map((p, i) => <button key={p.value} aria-pressed={i === pair} onClick={() => setPair(i)}>{p.label}</button>)}
+            </div>
+          )}
           <p><span>1-fan, har savol 3,1 ball</span><b>{first}</b></p>
           <p><span>2-fan, har savol 2,1 ball</span><b>{second}</b></p>
           {cur.available

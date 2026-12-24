@@ -162,7 +162,7 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
   const voices = useRef(null);
   const live = useRef(true);
 
-  // ovozlar ketma-ket oldindan tayyorlanadi; xato bo‘lgani qayta so‘raladi
+  // har ovoz bir marta so‘raladi; xato bo‘lgani qayta so‘raladi
   if (!voices.current) {
     const saved = [];
     voices.current = steps.map((_, k) => () => {
@@ -173,9 +173,11 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
   useEffect(() => {
     live.current = true;
     box.current.showModal();
-    (async () => { for (const v of voices.current) { if (!live.current) return; await v().catch(() => {}); } })();
     return () => { live.current = false; };
   }, []);
+
+  // faqat keyingi qadam ovozi oldindan tayyorlanadi: ovoz limiti kichik, dars esa ko‘pincha oxirigacha ko‘rilmaydi
+  useEffect(() => { if (started) voices.current[i]().then(() => live.current && voices.current[i + 1]?.()).catch(() => {}); }, [started, i]);
 
   const now = answer || steps[i];
   const go = (k) => { setAnswer(null); setFinished(false); setI(k); setPlaying(true); };
@@ -192,10 +194,10 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
     setAsking(true);
     try {
       const a = await post(`${url}/ask`, { step: i, ...body });
-      const said = post('/lessons/say', { subject: lesson.subject, text: a.say, sig: a.sig });
-      said.catch(() => {});
       if (!live.current) return;
-      setAnswer({ ...a, voice: () => said });
+      const voice = () => post('/lessons/say', { subject: lesson.subject, text: a.say, sig: a.sig });
+      // yozma savolga javob yozma chiqadi, ovozi tugma bilan so‘raladi: har javob ovozi limitdan yeydi
+      setAnswer(body.text ? { ...a, voice: () => Promise.reject(new Error('ovozsiz')), aloud: voice } : { ...a, voice });
       setStarted(true);
       setPlaying(true);
     } finally { if (live.current) setAsking(false); }
@@ -242,7 +244,8 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
             <Owl size={46} />
             <p>{asking ? 'Savolingizni o‘ylab ko‘ryapman…' : talk.waiting ? (answer ? answer.say : 'Bir soniya, bo‘r olyapman…') : finished ? 'Barakalla! Endi asosiy so‘zlarni takrorlab, kichik testni yechamiz.' : caption(now.say, talk.part)}</p>
           </div>
-          {talk.silent && !asking && <p className="muted small lsilent">Ovoz hozir chiqmadi, matnini o‘qib boring.</p>}
+          {answer?.aloud && !asking && <button className="ghost sm" onClick={() => { setAnswer({ ...answer, voice: answer.aloud, aloud: null }); setPlaying(true); }}><Volume2 size={16} /> Javobni ovozda eshitish</button>}
+          {talk.silent && !asking && !answer?.aloud && <p className="muted small lsilent">Ovoz hozir chiqmadi, matnini o‘qib boring.</p>}
           <div className="lsteps" role="progressbar" aria-label="Dars qadamlari" aria-valuemin={1} aria-valuemax={steps.length} aria-valuenow={i + 1}>
             {steps.map((_, k) => <i key={k}><em style={{ width: `${(k < i || finished ? 1 : k > i ? 0 : answer ? 1 : talk.part) * 100}%` }} /></i>)}
           </div>
