@@ -7,6 +7,7 @@ const VOICE_WAIT = 60000; // ustoz ovozi birinchi marta yaratilayotganda shuncha
 const READ_MS = 75; // ovozsiz rejimda bitta harfga ketadigan vaqt
 const WRITE_PART = 0.75; // doska yozuvi gapning shu qismigacha to‘liq chiqib bo‘ladi
 const MAX_ASK_MS = 45000;
+const QUICK = ['Soddaroq tushuntiring', 'Misol keltiring', 'Nimani yodlab olay?']; // matni bir xil: javobi serverda bir marta tayyorlanadi, keyin hammaga darhol
 const SPEEDS = [1, 1.25, 0.8];
 const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 
@@ -155,6 +156,7 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
   const [finished, setFinished] = useState(false);
   const [answer, setAnswer] = useState(null); // { question, say, board, voice }
   const [asking, setAsking] = useState(false);
+  const [quickErr, setQuickErr] = useState('');
   const [speed, setSpeed] = useState(1);
   const [muted, setMuted] = useState(false);
   const box = useRef(null);
@@ -261,6 +263,10 @@ export function BoardLesson({ code, n, label, byAi, lesson, onExit, onHomework, 
             <button onClick={() => setMuted(!muted)} aria-label={muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}>{muted ? <VolumeX size={18} /> : <Volume2 size={18} />}</button>
             <button onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])} aria-label={`Tezlik ${speed}`}>{speed}x</button>
           </div>
+          {!playing && !answer && !asking && (
+            <div className="lquick">{QUICK.map((q) => <button className="ghost sm" key={q} onClick={() => ask({ text: q }).then(() => setQuickErr(''), (e) => setQuickErr(e.message))}>{q}</button>)}
+              {quickErr && <p className="error" role="alert">{quickErr}</p>}</div>
+          )}
           <AskBar onAsk={ask} onOpen={() => setPlaying(false)} busy={asking} />
         </footer>
       )}

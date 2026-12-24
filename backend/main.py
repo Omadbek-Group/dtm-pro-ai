@@ -1,5 +1,5 @@
 """DTM PRO AI — API (FastAPI + SQLite)."""
-from contextlib import asynccontextmanager, contextmanager
+from contextlib import asynccontextmanager, contextmanager, nullcontext
 from datetime import datetime, timedelta, timezone
 from typing import Iterator, Literal, Optional
 import base64
@@ -3611,11 +3611,13 @@ def voice_quota_left() -> Optional[int]:
 
 
 def _warm_voices() -> None:
-    """Sertifikat Listening ovozlarini oldindan tayyorlaydi: sekin, AI limitini o‘quvchilardan olib qo‘ymaslik uchun."""
+    """Dars va Listening ovozlarini oldindan tayyorlaydi: sekin, AI limitini o‘quvchilardan olib qo‘ymaslik uchun."""
     with db() as c:
         rows = c.execute("SELECT subject, body FROM passages WHERE section='listening' AND IFNULL(part,'')<>'' AND IFNULL(audio,'')='' "
                          "AND IFNULL(archived,0)=0 AND subject=? ORDER BY part", (exams.CEFR_SUBJECT,)).fetchall()
-    for lang, text in [(sertifikat.LANG_CODE[r["subject"]], t) for r in rows for t in sertifikat.voice_chunks(r["body"])]:
+    listening = [(sertifikat.LANG_CODE[r["subject"]], t) for r in rows for t in sertifikat.voice_chunks(r["body"])]
+    first, later = lessons.voices()
+    for lang, text in first + listening + later:
         while True:
             started = time.monotonic()
             try:
@@ -3978,21 +3980,29 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
         raise HTTPException(422, "Savolingizni yozing yoki ayting")
     if audio and mime not in speaking.AUDIO_MIMES:
         raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
-    key = ""
     with db() as c:
         lesson = open_lesson(c, u, code, n)
-        if not audio:      # shu joyda shu savol oldin berilgan: tayyor javob, kunlik hisobga kirmaydi
-            key = lessons.ask_key(lesson, x.step, text)
-            if (saved := c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()):
-                r = json.loads(saved["value"])
-                return {**r, "sig": lessons.sign(lesson["subject"], r["say"])}
-        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
-    with daily_back(u["id"], ""), ai_slot():
-        r = lessons.ask(lesson, x.step, text, mime, audio)
-    if key:
+    key = "" if audio else lessons.ask_key(lesson, x.step, text)
+
+    def ready() -> Optional[dict]:      # shu joyda shu savol oldin berilgan: tayyor javob, kunlik hisobga kirmaydi
         with db() as c:
-            c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING",
-                      (key, json.dumps({k: r[k] for k in ("question", "say", "board")}, ensure_ascii=False)))
+            saved = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        r = saved and json.loads(saved["value"])
+        return r and {**r, "sig": lessons.sign(lesson["subject"], r["say"])}
+    if key and (done := ready()):
+        return done
+    with ai_slot(), ai_lock(key) if key else nullcontext():
+        if key and (done := ready()):      # kutib turganda boshqasi so‘rab bo‘ldi
+            return done
+        with db() as c:
+            use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
+        with daily_back(u["id"], ""):
+            r = lessons.ask(lesson, x.step, text, mime, audio)
+        if key or r["question"].strip():      # ovozli savolning javobi keyin shu savolni yozganlarga ham tayyor turadi
+            with db() as c:
+                c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING",
+                          (key or lessons.ask_key(lesson, x.step, r["question"]),
+                           json.dumps({k: r[k] for k in ("question", "say", "board")}, ensure_ascii=False)))
     return r
 
 
