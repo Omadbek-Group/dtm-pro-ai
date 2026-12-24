@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 /* Yangi yil bezagi: javob doirachalaridan yasalgan chiroqlar va qor. 15-dekabrdan 14-yanvargacha, imtihonda ko‘rinmaydi. */
 const now = new Date();
 const year = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
-const season = (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 14);
+export const season = (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 14);
 const left = Math.ceil((new Date(year, 0, 1) - now) / 864e5);
 const KEY = 'dtm_bezak_' + year;
 

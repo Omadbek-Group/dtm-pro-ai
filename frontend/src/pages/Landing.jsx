@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
 import { call, post, setToken, source } from '../api';
 import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
-import Winter from '../Winter';
+import Intro from '../Intro';
+import { season } from '../Winter';
 import BubbleField from '../BubbleField';
 import { calm, useScrollScenes } from '../motion';
 import '../landing.css';
@@ -323,7 +324,7 @@ export default function Landing({ onAuth }) {
           <button className="xbtn" onClick={start}>Ro‘yxatdan o‘tish</button>
         </div>
       </nav>
-      <Winter snow={!auth} />
+      {season && <Intro />}
 
       <Hero data={data} directions={pairs.length || 10} onStart={start} onSchedule={() => go('schedule')} />
       {err && <p className="error center">{err}</p>}
