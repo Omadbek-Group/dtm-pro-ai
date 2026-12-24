@@ -24,7 +24,7 @@
 /* Och fon ustida chegarasiz oq kartochkalar va pastda suzuvchi menyu */
 @media (max-width: 860px) {
   .app, .runner { --r: 24px; --line: #e7eaf3; background: #f1f3f9; }
-  .app .main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .app > .main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .shero, .stats { border: 0; }
   .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .question, .qgridpanel { border-radius: var(--r, 18px); }
   .shero, .examcard, .mockitem, .stat, .plan, .empty { background: #fff; }
