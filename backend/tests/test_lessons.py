@@ -112,6 +112,28 @@ def test_bir_xil_savolga_bitta_sorov(client, S, gapir, monkeypatch):
     assert len(gapir) == 3
 
 
+def test_ovozli_savol_javobi_yozganlarga_tayyor(client, S, gapir):
+    url = "/api/lessons/en/1/ask"
+    spoken = client.post(url, json={"step": 2, "mime": "audio/webm", "data": "QQ=="}, headers=S).json()
+    assert client.post(url, json={"step": 2, "text": "nega is"}, headers=S).json() == spoken      # soxta AI ovozni «Nega is?» deb eshitadi
+    assert len(gapir) == 1
+
+
+def test_birdan_berilgan_savol_bir_marta_sanaladi(client, S, gapir, monkeypatch):
+    fast, url = speaking.api, "/api/lessons/en/1/ask"
+    monkeypatch.setattr(speaking, "api", lambda *a, **k: (time.sleep(.3), fast(*a, **k))[1])
+    monkeypatch.setattr(lessons, "DAILY_ASKS", 1)
+    with ThreadPoolExecutor(5) as pool:
+        codes = list(pool.map(lambda _: client.post(url, json={"step": 3, "text": "Misol keltiring"}, headers=S).status_code, range(5)))
+    assert codes == [200] * 5 and len(gapir) == 1
+
+
+def test_dars_ovozlari_royxati():
+    first, later = lessons.voices()
+    assert first[0] == ("en", lessons.get("en", 1)["steps"][0]["say"])
+    assert len(first) + len(later) == sum(len(x["steps"]) for c in lessons.COURSES.values() for x in c)
+
+
 def test_birdan_kelgan_sorovlar_bitta_ovoz(client, main, gapir, monkeypatch):
     fast = speaking.api
     monkeypatch.setattr(speaking, "api", lambda *a, **k: (time.sleep(.3), fast(*a, **k))[1])

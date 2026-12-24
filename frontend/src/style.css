@@ -674,6 +674,7 @@ tr.lowrow td { background: #fff7f8; }
 .lctl button { min-width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: #fff; color: var(--ink2); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 .lctl .main { flex: 1; margin: 0; padding: 0; background: var(--brand); border-color: var(--brand); color: #fff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; }
 .lctl button:disabled { opacity: .4; }
+.lquick { display: flex; flex-wrap: wrap; gap: 8px; } .lquick .error { width: 100%; margin: 0; }
 .askbar { display: flex; flex-wrap: wrap; gap: 8px; } .askbar .error { width: 100%; margin: 0; }
 .askbar input { flex: 1; min-width: 0; height: 46px; border-radius: 14px; border: 1px solid var(--line); background: #f5f7fb; padding: 0 14px; font: 500 16px 'Onest', sans-serif; }
 .askbtn { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--brandsoft); color: var(--brand); }
