@@ -243,11 +243,11 @@ export function SpeakingResult({ item, langs, onBack }) {
 }
 
 /* lesson: { code, n } — shu dars bo‘yicha; bo‘lmasa tanlangan fan bo‘yicha */
-export function LiveTalk({ lesson }) {
+export function LiveTalk({ lesson, teacher }) {
   const [data, , err] = useLoad(() => call('/speaking/live' + (lesson ? `?code=${lesson.code}&n=${lesson.n}` : '')));
   if (err) return <p className="error">{err}</p>;
   if (!data) return <Empty>Yuklanmoqda…</Empty>;
-  const { url } = data;
+  const url = data.url + (teacher ? `&p=${teacher}` : '');
   return (
     <>
       <iframe className="spkframe" src={url} title="AI bilan jonli suhbat" allow="microphone; autoplay" />

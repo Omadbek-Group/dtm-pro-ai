@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Lock, Mic, MessagesSquare, ClipboardList, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, Play } from 'lucide-react';
 import { call, post } from '../api';
 import { Empty } from '../ui';
 import { useLoad, TopicChips } from './Student';
@@ -9,7 +9,11 @@ import { LiveTalk, SpeakingExam } from './Speaking';
 const TOPIC = 't'; // AI tayyorlagan mavzu darsi (backend: /api/lessons/t/<id>)
 const LANGS = ['en', 'de', 'zh'];
 // Gapir’dagi (personas.js) o‘quvchilarga ochiq ustozlar
-const TEACHERS = [['😠', 'Qattiqqo‘l'], ['🧐', 'Talabchan'], ['😜', 'Hazilkash'], ['⚡', 'Tezkor'], ['🥱', 'Erinchoq'], ['🤩', 'Shijoatli']];
+const TEACHERS = [
+  ['talabchan', '🧐', 'Talabchan', 'Qoidasi bilan tuzatadi'], ['hazilkash', '😜', 'Hazilkash', 'Kuldirib o‘rgatadi'],
+  ['qattiqqol', '😠', 'Qattiqqo‘l', 'Xatoni kechirmaydi'], ['shijoatli', '🤩', 'Shijoatli', 'Ruhingizni ko‘taradi'],
+  ['tezkor', '⚡', 'Tezkor', 'Savol ketidan savol'], ['erinchoq', '🥱', 'Erinchoq', 'O‘zingizga tushuntirtiradi'],
+];
 
 /* Uy vazifasi: so‘z kartochkalari, keyin test */
 function Homework({ code, n, lesson, pass, hasNext, onExit, onNext, onReplay, onTest, onTalk }) {
@@ -100,25 +104,38 @@ function Homework({ code, n, lesson, pass, hasNext, onExit, onNext, onReplay, on
   );
 }
 
-/* Ketma-ket ochiladigan tayyor darslar */
+/* Tayyor darslar: hozirgi dars katta kartochkada, qolganlari yo‘l bo‘lib turadi */
 function Course({ lessons, pass, next, onOpen, onTalk }) {
+  const done = lessons.filter((l) => (l.percent ?? 0) >= pass).length;
   return (
-    <section className="unit">
-      <h3>Boshlang‘ich darslar</h3>
-      {lessons.map((l) => {
-        const ok = (l.percent ?? 0) >= pass;
-        return (
-          <div className="lpair" key={l.n}>
-          <button className={'lrow' + (ok ? ' ok' : '') + (l === next ? ' now' : '')} disabled={!l.open} onClick={() => onOpen(l.n)}>
-            <i>{ok ? <Check size={17} /> : l.open ? l.n : <Lock size={15} />}</i>
-            <span><b>{l.title}</b><small>{l.open ? l.goal : 'Oldingi dars topshirilgach ochiladi'}</small></span>
-            {l.percent != null && <em>{l.percent}%</em>}
-            {l === next && <Play size={18} />}
-          </button>
-          {l.open && <button className="ltalk" onClick={() => onTalk(l.n)} aria-label={`${l.title}: ustoz bilan gaplashish`}><Mic size={19} /><small>Gaplash</small></button>}
+    <section>
+      <h3 className="secthead">Darslar yo‘li <small>{done} / {lessons.length}</small></h3>
+      {next && (
+        <div className="lnow">
+          <small>{next.n}-dars, hozirgi</small>
+          <b>{next.title}</b>
+          <p>{next.goal}</p>
+          <div>
+            <button className="primary" onClick={() => onOpen(next.n)}><Play size={17} /> {next.percent == null ? 'Boshlash' : 'Davom etish'}</button>
+            <button className="ghost" onClick={() => onTalk(next.n)}><Mic size={17} /> Gaplashish</button>
           </div>
-        );
-      })}
+        </div>
+      )}
+      <ol className="lpath">
+        {lessons.filter((l) => l !== next).map((l) => {
+          const ok = (l.percent ?? 0) >= pass;
+          return (
+            <li key={l.n} className={ok ? 'ok' : l.open ? '' : 'shut'}>
+              <button disabled={!l.open} onClick={() => onOpen(l.n)}>
+                <i>{ok ? <Check size={17} /> : l.n}</i>
+                <b>{l.title}</b>
+                {l.percent != null ? <em>{l.percent}%</em> : !l.open && <Lock size={16} aria-label="Oldingi dars topshirilgach ochiladi" />}
+              </button>
+              {l.open && <button className="lmic" onClick={() => onTalk(l.n)} aria-label={`${l.title}: ustoz bilan gaplashish`}><Mic size={18} /></button>}
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }
@@ -128,6 +145,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
   const [view, setView] = useState('home'); // home | board | homework | talk | exam
   const [cur, setCur] = useState(null); // { code, n, lesson }
   const [about, setAbout] = useState(null); // qaysi dars haqida gaplashiladi: { code, n } yoki null (butun fan)
+  const [who, setWho] = useState(''); // tanlangan ovozli ustoz
   const [topic, setTopic] = useState('');
   const [making, setMaking] = useState(''); // ustoz tayyorlayotgan mavzu
   const [busy, setBusy] = useState(false);
@@ -159,10 +177,9 @@ export function TutorPage({ notify, nav, start, onStarted }) {
   if (!data.enabled) return <Empty>AI ustoz tez orada ishga tushadi. Hozircha DTM testlarni yeching.</Empty>;
 
   const { subject, code, lessons, pass_percent: pass } = data;
-  const name = subject;
   const next = lessons.find((l) => l.open && (l.percent ?? 0) < pass);
   const leave = () => { reload(); show('home'); };
-  const talk = (lesson) => { setAbout(lesson); show('talk'); };
+  const talk = (lesson, teacher = '') => { setAbout(lesson); setWho(teacher); show('talk'); };
   const back = <button className="ghost" onClick={() => show('home')}><ArrowLeft size={15} /> AI ustoz</button>;
 
   if (making) {
@@ -182,33 +199,40 @@ export function TutorPage({ notify, nav, start, onStarted }) {
     return <Homework key={`${cur.code}-${cur.n}`} code={cur.code} n={cur.n} lesson={cur.lesson} pass={pass} hasNext={cur.code !== TOPIC && cur.n < lessons.length}
       onExit={leave} onNext={() => { reload(); open(cur.code, cur.n + 1); }} onReplay={() => show('board')} onTest={() => nav('exams')} onTalk={() => talk(cur)} />;
   }
-  if (view === 'talk') return <>{back}<LiveTalk lesson={about} /></>;
+  if (view === 'talk') return <>{back}<LiveTalk lesson={about} teacher={who} /></>;
   if (view === 'exam') return <>{back}<SpeakingExam notify={notify} lang={code} /></>;
 
   const weak = data.weak.map((t) => ({ ...t, subject }));
   const rest = data.topics.filter((t) => !weak.some((x) => x.topic === t)).map((t) => ({ subject, topic: t }));
   return (
     <div className="tutor">
-      <section className="tcard tlearn">
-        <div className="ttop"><Owl size={76} /><div><h3>{name}</h3><p>Mavzuni ayting. Ustoz uni doskaga yozib, ovoz bilan tushuntiradi. Tushunmasangiz, to‘xtatib so‘rang.</p></div></div>
+      <section className="thero">
+        <Owl size={132} />
+        <h2>Nimani tushuntiray?</h2>
+        <p>Mavzuni yozing. Doskada ko‘rsatib, ovoz bilan tushuntiraman. Tushunmasangiz, to‘xtatib so‘rang.</p>
         <form className="topicask" onSubmit={(e) => { e.preventDefault(); learn({ subject, topic: topic.trim() }); }}>
           <input value={topic} onChange={(e) => setTopic(e.target.value)} minLength={3} maxLength={120} required aria-label="Mavzu"
             placeholder={rest.length ? `Masalan: ${rest[0].topic}` : 'Qaysi mavzuni o‘rganamiz?'} />
-          <button className="primary" disabled={busy}><Play size={17} /> Tushuntir</button>
+          <button disabled={busy} aria-label="Tushuntir"><ArrowRight size={22} /></button>
         </form>
         {weak.length > 0 && <div><b className="tlabel">Testda xato qilganlaringiz</b><TopicChips topics={weak} disabled={busy} onPick={learn} /></div>}
         {rest.length > 0 && <div><b className="tlabel">DTM mavzulari</b><TopicChips topics={rest} disabled={busy} onPick={learn} /></div>}
       </section>
 
-      {lessons.length > 0 && <Course lessons={lessons} pass={pass} next={next} onOpen={(n) => !busy && open(code, n)} onTalk={(n) => talk({ code, n })} />}
-
-      <section className="tcard ttalk">
-        <h3>Ovozli ustozlar</h3>
-        <p>{name} bo‘yicha mikrofonda jonli gaplashing. Har bir ustozning o‘z xarakteri bor: savol beradi, xatoni darrov tuzatadi.{data.talk && ' DTMda gapirish yo‘q, bu til va sertifikat uchun mashq.'}</p>
-        <ul className="faces">{TEACHERS.map(([face, who]) => <li key={who}><span aria-hidden="true">{face}</span>{who}</li>)}</ul>
-        <button className="big" onClick={() => talk(null)}><MessagesSquare size={18} /> Ustozni tanlash</button>
-        {data.talk && <button className="big dim" onClick={() => (code === 'en' ? show('exam') : nav('exams'))}><Mic size={18} /> {code === 'en' ? 'Speaking imtihoni · 12 daqiqa' : 'Sertifikat imtihoni: gapirish'}</button>}
+      <section>
+        <h3 className="secthead">Kim bilan gaplashasiz?</h3>
+        <p className="tnote">Mikrofonda jonli suhbat, mavzu: {subject}. O‘ylab olsangiz kutadi{data.talk ? ', talaffuzingizni ham tuzatadi' : ''}.</p>
+        <div className="coaches">
+          {TEACHERS.map(([id, face, who, how]) => (
+            <button key={id} className={'coach c-' + id} onClick={() => talk(null, id)}>
+              <span aria-hidden="true">{face}</span><b>{who}</b><small>{how}</small><i><Mic size={18} /></i>
+            </button>
+          ))}
+        </div>
+        {data.talk && <button className="spkexam" onClick={() => (code === 'en' ? show('exam') : nav('exams'))}><Mic size={20} /><b>{code === 'en' ? 'Speaking imtihoni' : 'Sertifikat imtihoni: gapirish'}</b><small>{code === 'en' ? '12 daqiqa, AI baholaydi' : 'AI baholaydi'}</small><ArrowRight size={20} /></button>}
       </section>
+
+      {lessons.length > 0 && <Course lessons={lessons} pass={pass} next={next} onOpen={(n) => !busy && open(code, n)} onTalk={(n) => talk({ code, n })} />}
     </div>
   );
 }

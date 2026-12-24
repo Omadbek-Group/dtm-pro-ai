@@ -7,17 +7,17 @@
   .ghost.paid:hover:not(:disabled) { background: var(--greensoft); border-color: #b9e6d2; color: var(--green); }
   .ghost:not(.flagged, .paid):hover:not(:disabled) { background: none; border-color: var(--ink); color: var(--ink); }
   .lightbtn:hover { background: #fff; color: var(--ink); }
-  .option:hover, .lrow:hover:not(:disabled), .ltalk:hover { background: none; }
+  .option:hover { background: none; }
   .navitem:not(.active):hover { background: none; }
 }
 
 @media (max-width: 860px) {
-  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard,
+  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard,
   .stats, .modal, .lockbox, .question, .qgridpanel, .flash, .hwopt, .empty, .notice, .profile, .demo { border-radius: 18px; }
   .shero, .scorecard, .stats { overflow: hidden; }
   .panel, .stats, .shero, .twocol, .plans, .walletgrid, .mysetup { margin-top: 0; margin-bottom: 14px; }
   .twocol > .panel, .walletgrid > .panel { margin-bottom: 0; }
-  .examgrid, .mocklist, .twocol, .tutor, .plans, .walletgrid { gap: 14px; }
+  .examgrid, .mocklist, .twocol, .plans, .walletgrid { gap: 14px; }
   .iconbtn.burger, .lhead .iconbtn { width: 44px; height: 44px; margin-left: -12px; color: var(--ink); }
 }
 
@@ -25,10 +25,9 @@
 @media (max-width: 860px) {
   .app, .runner { --r: 24px; --line: #e7eaf3; background: #f1f3f9; }
   .app .main { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
-  .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .unit, .shero, .stats { border: 0; }
-  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .tcard, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .question, .qgridpanel, .unit { border-radius: var(--r, 18px); }
-  .shero, .examcard, .mockitem, .unit, .stat, .plan, .empty { background: #fff; }
-  .unit { padding: 18px; } .unit h3 { margin-top: 0; } .unit .lpair:nth-child(2) { border-top: 0; }
+  .panel, .mysetup, .walletstrip, .passageform, .examcard, .mockitem, .info, .info.slim, .paycard, .plan, .question, .qgridpanel, .shero, .stats { border: 0; }
+  .panel, .mysetup, .walletstrip, .passageform, .shero, .examcard, .mockitem, .scorecard, .walletcard, .plan, .info, .info.slim, .paycard, .stats, .question, .qgridpanel { border-radius: var(--r, 18px); }
+  .shero, .examcard, .mockitem, .stat, .plan, .empty { background: #fff; }
   .ticket { outline: 0; }
   .featureicon, .featureicon.purple, .featureicon.teal, .featureicon.orange, .featureicon.green, .featureicon.indigo { border: 0; background: #eceffd; color: var(--brand); }
   .burger, .app .subjswitch { background: #fff; border: 0; } .iconbtn.burger { margin-left: 0; border-radius: 50%; } .hleft { gap: 12px; }
@@ -60,9 +59,7 @@
   header h2 { font-size: clamp(18px, 5.6vw, 23px); line-height: 1.15; letter-spacing: -.02em; }
   .eyebrow { font-size: 13.5px; }
   .balancechip { margin-right: 0; padding: 0 13px; font-size: 14px; min-height: 40px; }
-  .panel h3, .mocksec > h3, .unit h3, .ecbody h3, .mockitem h3 { font-size: 18px; line-height: 1.3; }
-  .tcard h3 { font-size: 23px; letter-spacing: -.02em; }
-  .tcard p { font-size: 15px; }
+  .panel h3, .mocksec > h3, .ecbody h3, .mockitem h3 { font-size: 18px; line-height: 1.3; }
   .stat b { font-size: 27px; letter-spacing: -.02em; } .stat small, .stat span { font-size: 13.5px; }
   .walletcard b { font-size: 32px; letter-spacing: -.02em; } .plan .price { font-size: 28px; letter-spacing: -.02em; }
   .modal h2, .lockbox h2 { font-size: 21px; letter-spacing: -.02em; }
@@ -79,7 +76,7 @@
   .centercard > * { min-width: 0; grid-template-columns: minmax(0, 1fr); } .inlinebtn input { width: 0; min-width: 0; } .iconbtn { width: 40px; height: 40px; }
 
   /* kartochkalar */
-  .panel, .mockitem, .examcard, .tcard, .walletcard { padding: 18px; }
+  .panel, .mockitem, .examcard, .walletcard { padding: 18px; }
   .shero .bfield, .scorecard .bfield { height: 148px; }
   .shero p { padding: 13px 18px; font-size: 15px; }
   .examcard, .examcard.wide2 { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -114,9 +111,6 @@
   .seg button { flex: none; white-space: nowrap; padding: 0 13px; }
 
   /* darslar: matn to‘liq kenglikda, «Gaplash» uning ostida */
-  .lpair { display: grid; } .lpair .lrow { padding-bottom: 12px; }
-  .ltalk { width: auto; min-height: 40px; margin: 0 0 16px 62px; padding: 0 16px; justify-self: start; display: inline-flex; align-items: center; gap: 8px; border: 1.5px solid var(--mark); border-radius: 99px; }
-  .ltalk small { font-size: 14px; }
 
   .lfoot { grid-template-columns: minmax(0, 1fr); } .lctl button { flex: 0 1 44px; min-width: 0; } .lctl .main { flex: 1 0 auto; min-width: 44px; }
 
