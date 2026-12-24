@@ -5,7 +5,8 @@ import { Badge, Empty, Table } from '../ui';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
-const isLang = (s) => s.endsWith(' tili') && s !== 'Ona tili';
+// «Chet tili» o‘rnidagi til; rus tili alohida mutaxassislik fani (backend: otish.is_lang)
+export const isLang = (s) => s.endsWith(' tili') && !['Ona tili', 'Rus tili'].includes(s);
 const NEAR = 10;   // shuncha ball yetmasa «yaqin» deb ko‘rsatiladi
 
 /* Sertifikat tanlash: {fan: {level, percent, use}} */
@@ -118,7 +119,7 @@ export function AdmissionPanel({ attempt }) {
           ) : <Empty>{tab === 'ok' ? 'Bu ball bilan mos yo‘nalish topilmadi. «Yaqin» ro‘yxatini oching yoki filtrni o‘zgartiring.' : 'Yo‘nalish topilmadi. Filtrni o‘zgartiring.'}</Empty>}
           {list.length > limit && <button className="ghost noprint" onClick={() => setLimit(limit + 40)}>Yana ko‘rsatish ({list.length - limit})</button>}
         </>
-      ) : <Empty>Bu fan juftligi bilan qabul qiladigan yo‘nalish 2026/2027 ro‘yxatida yo‘q.</Empty>}
+      ) : <Empty>Bu fan juftligi uchun o‘tish ballari jadvalimizda yo‘q. Ballingiz yuqorida to‘g‘ri hisoblangan.</Empty>}
       <p className="muted small">Ballar: <a href="https://edu-talim.uz/otish-ballari-2026" target="_blank" rel="noreferrer">edu-talim.uz</a> (UZBMB ma’lumoti). Sertifikat qoidasi: <a href="https://lex.uz/uz/docs/7726569" target="_blank" rel="noreferrer">578-son qaror</a>. Ijodiy imtihonli yo‘nalishlar va tumanlar uchun maqsadli joylar kiritilmagan.</p>
     </div>
   );

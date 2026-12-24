@@ -1,0 +1,254 @@
+{
+ "level": "DTM",
+ "unit": "Konstitutsiya",
+ "title": "Hokimiyatlar bo‘linishi: kim nima qiladi?",
+ "goal": "Bu darsdan keyin siz O‘zbekistondagi uch hokimiyat tarmog‘ini va organlarini ajratasiz.",
+ "steps": [
+  {
+   "say": "Butun hokimiyat bir qo‘lda bo‘lsa, uni suiiste’mol qilish oson. Shuning uchun hokimiyat uchga bo‘linadi va ular bir-birini tiyib turadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uch tarmoq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Qonun chiqaruvchi**",
+     "uz": "qonun qabul qiladi"
+    },
+    {
+     "kind": "example",
+     "text": "**Ijro etuvchi**",
+     "uz": "qonunni bajaradi"
+    },
+    {
+     "kind": "example",
+     "text": "**Sud**",
+     "uz": "nizoni hal qiladi"
+    }
+   ]
+  },
+  {
+   "say": "Qonun chiqaruvchi hokimiyat Oliy Majlis. Unda ikki palata bor: Qonunchilik palatasi quyi, Senat yuqori palata.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Oliy Majlis",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Qonunchilik palatasi: **150** deputat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Senat: **65** a’zo",
+     "uz": "2023-yilgi Konstitutsiya bo‘yicha"
+    },
+    {
+     "kind": "example",
+     "text": "Vakolat muddati: **5 yil**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Senat hududlar vakilligi. Qoraqalpog‘iston, har bir viloyat va Toshkent shahridan to‘rttadan a’zo saylanadi, to‘qqiztasini Prezident tayinlaydi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "14 × 4 = 56",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "56 + 9 = **65**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ijro etuvchi hokimiyatni Vazirlar Mahkamasi amalga oshiradi. Unga Bosh vazir boshchilik qiladi. Joylarda ijro hokimiyati hokimlar qo‘lida.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Vazirlar Mahkamasi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Bosh vazir**, vazirlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Joylarda: **hokim**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Prezident davlat boshlig‘i. U 7 yilga saylanadi. Nomzod kamida 35 yoshda bo‘lishi va kamida 10 yil O‘zbekistonda muqim yashagan bo‘lishi kerak.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Prezident",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**7** yil, **35** yosh, **10** yil",
+     "uz": "muddat, yosh, muqim yashash"
+    }
+   ]
+  },
+  {
+   "say": "Sud hokimiyati mustaqil. Konstitutsiyaviy sud qonunlarning Konstitutsiyaga mosligini ko‘radi. Oliy sud esa fuqarolik, jinoyat, iqtisodiy va ma’muriy ishlar bo‘yicha eng yuqori sud.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sud",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Konstitutsiyaviy sud**",
+     "uz": "qonun Konstitutsiyaga mosmi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Oliy sud**",
+     "uz": "sud ishlarining yuqori bosqichi"
+    },
+    {
+     "kind": "tip",
+     "text": "Bu ikki sudni adashtirmang",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "Oliy Majlis",
+   "read": "",
+   "uz": "O‘zbekiston parlamenti"
+  },
+  {
+   "word": "Senat",
+   "read": "",
+   "uz": "parlamentning yuqori palatasi"
+  },
+  {
+   "word": "Qonunchilik palatasi",
+   "read": "",
+   "uz": "parlamentning quyi palatasi"
+  },
+  {
+   "word": "Vazirlar Mahkamasi",
+   "read": "",
+   "uz": "hukumat"
+  },
+  {
+   "word": "Bosh vazir",
+   "read": "",
+   "uz": "hukumat rahbari"
+  },
+  {
+   "word": "hokim",
+   "read": "",
+   "uz": "joylardagi ijro hokimiyati rahbari"
+  },
+  {
+   "word": "Konstitutsiyaviy sud",
+   "read": "",
+   "uz": "qonunlarning Konstitutsiyaga mosligini tekshiradi"
+  },
+  {
+   "word": "referendum",
+   "read": "",
+   "uz": "umumxalq ovoz berishi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Qonunlarni qaysi organ qabul qiladi?",
+   "options": [
+    "Vazirlar Mahkamasi",
+    "Oliy sud",
+    "Oliy Majlis",
+    "hokimlik"
+   ],
+   "answer": 2,
+   "why": "Parlament qonun chiqaradi."
+  },
+  {
+   "q": "Qonunchilik palatasida nechta deputat bor?",
+   "options": [
+    "100",
+    "150",
+    "65",
+    "120"
+   ],
+   "answer": 1,
+   "why": "150 deputat."
+  },
+  {
+   "q": "Senat a’zolari soni qancha?",
+   "options": [
+    "100",
+    "65",
+    "150",
+    "56"
+   ],
+   "answer": 1,
+   "why": "56 saylanadi, 9 tayinlanadi."
+  },
+  {
+   "q": "Hukumatga kim boshchilik qiladi?",
+   "options": [
+    "Senat raisi",
+    "Bosh prokuror",
+    "hokim",
+    "Bosh vazir"
+   ],
+   "answer": 3,
+   "why": "Vazirlar Mahkamasi rahbari."
+  },
+  {
+   "q": "Prezident necha yilga saylanadi?",
+   "options": [
+    "5",
+    "4",
+    "7",
+    "6"
+   ],
+   "answer": 2,
+   "why": "Yangi tahrirda 7 yil."
+  },
+  {
+   "q": "Qonun Konstitutsiyaga zid emasligini kim tekshiradi?",
+   "options": [
+    "Konstitutsiyaviy sud",
+    "Oliy sud",
+    "Adliya vazirligi",
+    "Senat"
+   ],
+   "answer": 0,
+   "why": "Bu uning asosiy vazifasi."
+  },
+  {
+   "q": "Joylarda ijro hokimiyatiga kim rahbarlik qiladi?",
+   "options": [
+    "hokim",
+    "deputat",
+    "sudya",
+    "prokuror"
+   ],
+   "answer": 0,
+   "why": "Viloyat, tuman, shahar hokimi."
+  }
+ ]
+}

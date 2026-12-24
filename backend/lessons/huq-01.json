@@ -1,0 +1,244 @@
+{
+ "level": "DTM",
+ "unit": "Huquq nazariyasi",
+ "title": "Huquqiy norma: gipoteza, dispozitsiya, sanksiya",
+ "goal": "Bu darsdan keyin siz har qanday normaning uch qismini ajrata olasiz.",
+ "steps": [
+  {
+   "say": "Huquqiy norma davlat o‘rnatgan va hamma uchun majburiy bo‘lgan xulq-atvor qoidasi. U odob qoidasidan davlat majburlovi bilan farq qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Huquqiy norma",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "davlat **o‘rnatadi**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "hamma uchun **majburiy**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "bajarilishini davlat **ta’minlaydi**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Norma uch qismdan iborat. Gipoteza qachon qo‘llanishini, dispozitsiya nima qilishni, sanksiya buzilsa nima bo‘lishini aytadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uch qism",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Gipoteza** — agar…",
+     "uz": "shart"
+    },
+    {
+     "kind": "example",
+     "text": "**Dispozitsiya** — unda…",
+     "uz": "qoida"
+    },
+    {
+     "kind": "example",
+     "text": "**Sanksiya** — aks holda…",
+     "uz": "oqibat"
+    }
+   ]
+  },
+  {
+   "say": "Oson eslab qolish: agar, unda, aks holda. Istalgan normani shu uch so‘zga joylashtirib ko‘ring.",
+   "board": [
+    {
+     "kind": "tip",
+     "text": "Agar → unda → aks holda",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Misol. Agar shaxs mulkni ijaraga olsa, unda haqini vaqtida to‘lashi shart, aks holda jarima to‘laydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Misol",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Agar** shaxs mulkni ijaraga olsa",
+     "uz": "gipoteza"
+    },
+    {
+     "kind": "example",
+     "text": "**unda** haqini vaqtida to‘laydi",
+     "uz": "dispozitsiya"
+    },
+    {
+     "kind": "example",
+     "text": "**aks holda** jarima to‘laydi",
+     "uz": "sanksiya"
+    }
+   ]
+  },
+  {
+   "say": "Uch qism har doim bitta moddada bo‘lmaydi. Jinoyat kodeksi moddalarida ko‘pincha dispozitsiya va sanksiya yoziladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Jinoyat kodeksi moddasi: **dispozitsiya + sanksiya**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Sanksiya faqat jazo emas. Fuqarolik huquqida u zararni qoplash yoki shartnomani bekor qilish bo‘lishi mumkin.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "jinoiy: ozodlikdan mahrum qilish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "ma’muriy: jarima",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "fuqaroviy: zararni qoplash",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "huquqiy norma",
+   "read": "",
+   "uz": "davlat o‘rnatgan majburiy qoida"
+  },
+  {
+   "word": "gipoteza",
+   "read": "",
+   "uz": "norma qo‘llanish sharti"
+  },
+  {
+   "word": "dispozitsiya",
+   "read": "",
+   "uz": "xulq-atvor qoidasining o‘zi"
+  },
+  {
+   "word": "sanksiya",
+   "read": "",
+   "uz": "normani buzganlik oqibati"
+  },
+  {
+   "word": "kodeks",
+   "read": "",
+   "uz": "bir sohaning tizimlashgan qonuni"
+  },
+  {
+   "word": "huquqbuzarlik",
+   "read": "",
+   "uz": "normaga zid aybli harakat"
+  },
+  {
+   "word": "yuridik javobgarlik",
+   "read": "",
+   "uz": "huquqbuzarlik uchun qonuniy oqibat"
+  },
+  {
+   "word": "subyekt",
+   "read": "",
+   "uz": "huquqiy munosabat ishtirokchisi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Normaning qo‘llanish shartini qaysi qism bildiradi?",
+   "options": [
+    "dispozitsiya",
+    "sanksiya",
+    "gipoteza",
+    "preambula"
+   ],
+   "answer": 2,
+   "why": "Gipoteza — «agar»."
+  },
+  {
+   "q": "Qoidaning o‘zi qaysi qismda?",
+   "options": [
+    "dispozitsiyada",
+    "gipotezada",
+    "sanksiyada",
+    "ilovada"
+   ],
+   "answer": 0,
+   "why": "Dispozitsiya — «unda»."
+  },
+  {
+   "q": "«Aks holda jarima to‘laydi» qaysi qism?",
+   "options": [
+    "gipoteza",
+    "dispozitsiya",
+    "sanksiya",
+    "hech qaysi"
+   ],
+   "answer": 2,
+   "why": "Oqibat — sanksiya."
+  },
+  {
+   "q": "Huquqiy norma odob qoidasidan nimasi bilan farq qiladi?",
+   "options": [
+    "bajarilishini davlat ta’minlaydi",
+    "og‘zaki bo‘ladi",
+    "faqat kattalarga tegishli",
+    "yozilmagan bo‘ladi"
+   ],
+   "answer": 0,
+   "why": "Davlat majburlovi bor."
+  },
+  {
+   "q": "Fuqaroviy sanksiya qaysi?",
+   "options": [
+    "ozodlikdan mahrum qilish",
+    "zararni qoplash",
+    "hayfsan",
+    "ma’muriy qamoq"
+   ],
+   "answer": 1,
+   "why": "Fuqarolik huquqida zarar qoplanadi."
+  },
+  {
+   "q": "Jinoyat kodeksi moddalarida ko‘pincha qaysi qismlar yoziladi?",
+   "options": [
+    "faqat gipoteza",
+    "faqat preambula",
+    "gipoteza va ilova",
+    "dispozitsiya va sanksiya"
+   ],
+   "answer": 3,
+   "why": "Qilmish va jazosi."
+  },
+  {
+   "q": "«Agar fuqaro 18 yoshga to‘lsa…» qaysi qism?",
+   "options": [
+    "sanksiya",
+    "gipoteza",
+    "dispozitsiya",
+    "xulosa"
+   ],
+   "answer": 1,
+   "why": "Shart — gipoteza."
+  }
+ ]
+}

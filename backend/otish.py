@@ -20,7 +20,8 @@ LANG_LEVELS = {"B1": 75, "B2": 100, "C1": 100, "C2": 100}
 
 
 def is_lang(subject: str) -> bool:
-    return subject.endswith(" tili") and subject != "Ona tili"
+    """«Chet tili» o‘rnida topshiriladigan til (rus tili alohida mutaxassislik fani)."""
+    return subject.endswith(" tili") and subject not in ("Ona tili", "Rus tili")
 
 
 def clean_certs(raw: dict | None, pair: str) -> dict:

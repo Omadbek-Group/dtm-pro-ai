@@ -1,0 +1,300 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Привет! Salomlashish va tanishtirish",
+ "goal": "Bu darsdan keyin siz ruscha salomlashib, ismingizni aytasiz va so‘raysiz.",
+ "steps": [
+  {
+   "say": "Rus tilida salomlashish odamga qarab o‘zgaradi. Do‘stingizga Привет deysiz. Notanish yoki katta kishiga esa Здравствуйте deysiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Salomlashish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Привет!**",
+     "uz": "Salom! (do‘stga)"
+    },
+    {
+     "kind": "example",
+     "text": "**Здравствуйте!**",
+     "uz": "Assalomu alaykum! (hurmat bilan)"
+    },
+    {
+     "kind": "tip",
+     "text": "Здравствуйте so‘zida birinchi «в» o‘qilmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Kun vaqtiga qarab ham salomlashamiz. Ertalab Доброе утро, kunduzi Добрый день, kechqurun Добрый вечер.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Доброе **утро**!",
+     "uz": "Xayrli tong!"
+    },
+    {
+     "kind": "example",
+     "text": "Добрый **день**!",
+     "uz": "Xayrli kun!"
+    },
+    {
+     "kind": "example",
+     "text": "Добрый **вечер**!",
+     "uz": "Xayrli kech!"
+    }
+   ]
+  },
+  {
+   "say": "Ismimizni aytamiz: Меня зовут Малика. So‘zma-so‘z bu meni Malika deb chaqirishadi degani. Shu gapni butunligicha yodlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismni aytish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Меня зовут** Малика.",
+     "uz": "Mening ismim Malika."
+    },
+    {
+     "kind": "example",
+     "text": "**Я** Малика.",
+     "uz": "Men Malikaman."
+    }
+   ]
+  },
+  {
+   "say": "Ismni so‘raymiz. Do‘stga: Как тебя зовут? Hurmat bilan: Как вас зовут? Тебя seni, вас sizni degani.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Как **тебя** зовут?",
+     "uz": "Isming nima?"
+    },
+    {
+     "kind": "example",
+     "text": "Как **вас** зовут?",
+     "uz": "Ismingiz nima?"
+    },
+    {
+     "kind": "tip",
+     "text": "ты = sen, вы = siz",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Rus tilida men o‘qituvchiman deganda bo‘laman degan fe’l aytilmaydi. Shunchaki Я учитель, yozuvda ham ortiqcha so‘z yo‘q. Qayerdanligimizni из bilan aytamiz: Я из Ташкента.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Fe’lsiz gap",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Я **учитель**.",
+     "uz": "Men o‘qituvchiman."
+    },
+    {
+     "kind": "example",
+     "text": "Я из **Ташкента**.",
+     "uz": "Men Toshkentdanman."
+    }
+   ]
+  },
+  {
+   "say": "Tanishganda Очень приятно deymiz, juda xursandman degani. Xayrlashganda do‘stga Пока, boshqalarga До свидания.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Очень приятно!**",
+     "uz": "Tanishganimdan xursandman!"
+    },
+    {
+     "kind": "example",
+     "text": "**Пока!** / **До свидания!**",
+     "uz": "Xayr! / Ko‘rishguncha!"
+    }
+   ]
+  },
+  {
+   "say": "Hammasini birlashtiramiz. Здравствуйте! Как вас зовут? Меня зовут Анвар. А вас? Меня зовут Анна. Очень приятно! Endi o‘z ismingiz bilan takrorlang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— Здравствуйте! Как вас зовут?",
+     "uz": "— Assalomu alaykum! Ismingiz nima?"
+    },
+    {
+     "kind": "example",
+     "text": "— Меня зовут Анвар. **А вас?**",
+     "uz": "— Ismim Anvar. Sizniki-chi?"
+    },
+    {
+     "kind": "example",
+     "text": "— Меня зовут Анна. Очень приятно!",
+     "uz": "— Ismim Anna. Juda xursandman!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "привет",
+   "read": "privét",
+   "uz": "salom (do‘stga)"
+  },
+  {
+   "word": "здравствуйте",
+   "read": "zdrástvuyte",
+   "uz": "assalomu alaykum"
+  },
+  {
+   "word": "спасибо",
+   "read": "spasíba",
+   "uz": "rahmat"
+  },
+  {
+   "word": "пожалуйста",
+   "read": "pajálusta",
+   "uz": "iltimos; arzimaydi"
+  },
+  {
+   "word": "да",
+   "read": "da",
+   "uz": "ha"
+  },
+  {
+   "word": "нет",
+   "read": "nyet",
+   "uz": "yo‘q"
+  },
+  {
+   "word": "я",
+   "read": "ya",
+   "uz": "men"
+  },
+  {
+   "word": "ты",
+   "read": "ti",
+   "uz": "sen"
+  },
+  {
+   "word": "вы",
+   "read": "vi",
+   "uz": "siz"
+  },
+  {
+   "word": "как",
+   "read": "kak",
+   "uz": "qanday"
+  },
+  {
+   "word": "до свидания",
+   "read": "da svidániya",
+   "uz": "ko‘rishguncha"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "O‘qituvchingizga qanday salom berasiz?",
+   "options": [
+    "Привет!",
+    "Пока!",
+    "Здравствуйте!",
+    "Спасибо!"
+   ],
+   "answer": 2,
+   "why": "Kattalarga hurmat bilan Здравствуйте deymiz."
+  },
+  {
+   "q": "«Mening ismim Malika» qaysi?",
+   "options": [
+    "Тебя зовут Малика.",
+    "Как зовут Малика?",
+    "Меня зовут Малика.",
+    "Я зовут Малика."
+   ],
+   "answer": 2,
+   "why": "Меня зовут — butun ibora."
+  },
+  {
+   "q": "Notanish kishidan ismini so‘raysiz:",
+   "options": [
+    "Как вас зовут?",
+    "Как тебя зовут?",
+    "Как дела?",
+    "Кто это?"
+   ],
+   "answer": 0,
+   "why": "Hurmat bilan вас ishlatiladi."
+  },
+  {
+   "q": "«Men o‘qituvchiman» qaysi?",
+   "options": [
+    "Я есть учитель.",
+    "Я учитель.",
+    "Мне учитель.",
+    "Меня учитель."
+   ],
+   "answer": 1,
+   "why": "Rus tilida bu gapda fe’l aytilmaydi."
+  },
+  {
+   "q": "Kechqurun nima deysiz?",
+   "options": [
+    "Доброе утро!",
+    "Добрый день!",
+    "Спокойный вечер!",
+    "Добрый вечер!"
+   ],
+   "answer": 3,
+   "why": "Вечер — kechqurun."
+  },
+  {
+   "q": "«Спасибо» nima degani?",
+   "options": [
+    "salom",
+    "rahmat",
+    "xayr",
+    "kechirasiz"
+   ],
+   "answer": 1,
+   "why": "Спасибо — rahmat."
+  },
+  {
+   "q": "Do‘stingiz bilan xayrlashyapsiz:",
+   "options": [
+    "Привет!",
+    "Очень приятно!",
+    "Доброе утро!",
+    "Пока!"
+   ],
+   "answer": 3,
+   "why": "Пока — do‘stona xayrlashuv."
+  },
+  {
+   "q": "Я ___ Ташкента.",
+   "options": [
+    "из",
+    "в",
+    "на",
+    "к"
+   ],
+   "answer": 0,
+   "why": "Qayerdan degan ma’noda из keladi."
+  }
+ ]
+}

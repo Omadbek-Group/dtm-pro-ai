@@ -1,0 +1,285 @@
+{
+ "level": "A1",
+ "unit": "Otlar",
+ "title": "Он, она, оно: otning rodi",
+ "goal": "Bu darsdan keyin siz ruscha otning rodini topib, мой, моя, моё ni to‘g‘ri ishlatasiz.",
+ "steps": [
+  {
+   "say": "O‘zbek tilida otning rodi yo‘q. Rus tilida esa har bir ot uchta roddan biriga kiradi. Qoida oson: so‘zning oxiriga qaraymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uch rod",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**он** — мужской",
+     "uz": "u: стол, дом"
+    },
+    {
+     "kind": "example",
+     "text": "**она** — женский",
+     "uz": "u: книга, мама"
+    },
+    {
+     "kind": "example",
+     "text": "**оно** — средний",
+     "uz": "u: окно, море"
+    }
+   ]
+  },
+  {
+   "say": "So‘z undosh yoki й bilan tugasa, u мужской род. Masalan: стол stol, брат aka yoki uka, чай choy.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "стол, брат, ча**й**",
+     "uz": "stol, aka, choy"
+    },
+    {
+     "kind": "tip",
+     "text": "Undosh yoki й → он",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "А yoki я bilan tugasa, женский род. Masalan: книга, сестра, земля.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "книг**а**, сестр**а**, земл**я**",
+     "uz": "kitob, opa-singil, yer"
+    },
+    {
+     "kind": "tip",
+     "text": "-а, -я → она",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "О yoki е bilan tugasa, средний род. Окно deraza, море dengiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "окн**о**, мор**е**",
+     "uz": "deraza, dengiz"
+    },
+    {
+     "kind": "tip",
+     "text": "-о, -е → оно",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yumshoqlik belgisi bilan tugagan so‘zni yodlaymiz: день он, ночь она. Yana папа so‘zi а bilan tugaydi, lekin u erkak kishi, shuning uchun он.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "день — **он**, ночь — **она**",
+     "uz": "kun, tun"
+    },
+    {
+     "kind": "example",
+     "text": "пап**а** — **он**",
+     "uz": "dada"
+    },
+    {
+     "kind": "tip",
+     "text": "-ь bilan tugagan so‘zning rodini yodlang",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi mening degan so‘zni ulaymiz. Он bo‘lsa мой, она bo‘lsa моя, оно bo‘lsa моё.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mening",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**мой** брат",
+     "uz": "mening akam"
+    },
+    {
+     "kind": "example",
+     "text": "**моя** книга",
+     "uz": "mening kitobim"
+    },
+    {
+     "kind": "example",
+     "text": "**моё** окно",
+     "uz": "mening derazam"
+    }
+   ]
+  },
+  {
+   "say": "Sifat ham rodga moslashadi: новый стол, новая книга, новое окно. Oxirgi harfiga e’tibor bering.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "нов**ый** стол",
+     "uz": "yangi stol"
+    },
+    {
+     "kind": "example",
+     "text": "нов**ая** книга",
+     "uz": "yangi kitob"
+    },
+    {
+     "kind": "example",
+     "text": "нов**ое** окно",
+     "uz": "yangi deraza"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "стол",
+   "read": "stol",
+   "uz": "stol"
+  },
+  {
+   "word": "книга",
+   "read": "kníga",
+   "uz": "kitob"
+  },
+  {
+   "word": "окно",
+   "read": "aknó",
+   "uz": "deraza"
+  },
+  {
+   "word": "дом",
+   "read": "dom",
+   "uz": "uy"
+  },
+  {
+   "word": "брат",
+   "read": "brat",
+   "uz": "aka, uka"
+  },
+  {
+   "word": "сестра",
+   "read": "sistrá",
+   "uz": "opa, singil"
+  },
+  {
+   "word": "день",
+   "read": "dyen",
+   "uz": "kun"
+  },
+  {
+   "word": "ночь",
+   "read": "noch",
+   "uz": "tun"
+  },
+  {
+   "word": "новый",
+   "read": "nóviy",
+   "uz": "yangi"
+  },
+  {
+   "word": "море",
+   "read": "mórye",
+   "uz": "dengiz"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Книга» qaysi rodda?",
+   "options": [
+    "она",
+    "он",
+    "оно",
+    "они"
+   ],
+   "answer": 0,
+   "why": "-а bilan tugagan: она."
+  },
+  {
+   "q": "«Окно» qaysi rodda?",
+   "options": [
+    "оно",
+    "он",
+    "она",
+    "они"
+   ],
+   "answer": 0,
+   "why": "-о bilan tugagan: оно."
+  },
+  {
+   "q": "___ брат. (mening)",
+   "options": [
+    "моя",
+    "моё",
+    "мой",
+    "мои"
+   ],
+   "answer": 2,
+   "why": "Брат — он, shuning uchun мой."
+  },
+  {
+   "q": "___ сестра. (mening)",
+   "options": [
+    "мой",
+    "моё",
+    "моя",
+    "мои"
+   ],
+   "answer": 2,
+   "why": "Сестра — она."
+  },
+  {
+   "q": "Qaysi so‘z мужской род?",
+   "options": [
+    "вода",
+    "молоко",
+    "земля",
+    "чай"
+   ],
+   "answer": 3,
+   "why": "й bilan tugagan: он."
+  },
+  {
+   "q": "«Папа» qaysi rodda?",
+   "options": [
+    "она",
+    "оно",
+    "они",
+    "он"
+   ],
+   "answer": 3,
+   "why": "Erkak kishi, shuning uchun он."
+  },
+  {
+   "q": "нов___ книга",
+   "options": [
+    "-ый",
+    "-ая",
+    "-ое",
+    "-ые"
+   ],
+   "answer": 1,
+   "why": "Книга — она, новая."
+  },
+  {
+   "q": "Qaysi biri to‘g‘ri?",
+   "options": [
+    "мой окно",
+    "моё окно",
+    "моя окно",
+    "мои окно"
+   ],
+   "answer": 1,
+   "why": "Окно — оно, моё."
+  }
+ ]
+}

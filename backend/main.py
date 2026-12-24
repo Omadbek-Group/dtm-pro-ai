@@ -373,6 +373,8 @@ MIGRATIONS = [
     ("users", "study_subject2", "TEXT DEFAULT ''"),   # ikkinchi fani (ixtiyoriy) va uning o‘qituvchisi
     ("users", "teacher2_id", "INTEGER"),
     ("users", "goal", "TEXT DEFAULT ''"),             # {otm,name,form,lang,pair} — kirmoqchi bo‘lgan yo‘nalishi
+    ("users", "lang_goal", "TEXT DEFAULT ''"),       # level_topics.PURPOSES: tilni nima uchun o‘rganadi
+    ("users", "lang_level", "TEXT DEFAULT ''"),      # A1–C2
     ("users", "study_level", "INTEGER DEFAULT 0"),    # mashq.LEVELS: 1–3; 0 — hali tanlamagan
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
@@ -540,7 +542,7 @@ def migrate_cert_bank(c) -> None:
 def migrate_spets_bank(c) -> None:
     """Har to‘plam bir marta: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
     for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT),
-                      ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT)):
+                      ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT), ("bank_fanlar_v1", bank_dtm.FAN_BY_SUBJECT)):
         if c.execute("SELECT 1 FROM meta WHERE key=?", (key,)).fetchone():
             continue
         have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
@@ -883,6 +885,7 @@ app.add_middleware(
 # ───────────────────────────── Auth ─────────────────────────────
 USER_COLS = ("u.id,u.username,u.name,u.role,u.phone,u.group_name,u.subject,u.center_id,u.teacher_id,u.study_subject,u.study_subject2,u.teacher2_id,"
              "IFNULL(u.goal,'') AS goal,IFNULL(u.study_level,0) AS study_level,"
+             "IFNULL(u.lang_goal,'') AS lang_goal,IFNULL(u.lang_level,'') AS lang_level,"
              "IFNULL(u.balance,0) AS balance,IFNULL(u.free_used,0) AS free_used,IFNULL(u.solo,0) AS solo,"
              "(SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,"
              "(SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name,"
@@ -2786,7 +2789,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
     """Bosh admin — barcha o‘quvchilar. Fan o‘qituvchisi — faqat o‘z fanidan imtihon topshirgan yoki
     yozma ish yuborgan o‘quvchilar, natijalari ham faqat o‘z fani bo‘yicha."""
     cols = """u.id, u.name, u.username, u.phone, u.group_name, u.created_at, IFNULL(u.study_subject,'') AS study_subject,
-              IFNULL(u.study_subject2,'') AS study_subject2, (SELECT tt.name FROM users tt WHERE tt.id=u.teacher2_id) AS teacher2_name,
+              IFNULL(u.study_subject2,'') AS study_subject2, IFNULL(u.lang_goal,'') AS lang_goal, IFNULL(u.lang_level,'') AS lang_level, (SELECT tt.name FROM users tt WHERE tt.id=u.teacher2_id) AS teacher2_name,
               (SELECT cc.name FROM centers cc WHERE cc.id=u.center_id) AS center_name,
               (SELECT tt.name FROM users tt WHERE tt.id=u.teacher_id) AS teacher_name, u.teacher_id,
               IFNULL(u.balance,0) AS balance, (u.center_id IS NULL AND IFNULL(u.solo,0)=1) AS solo,
@@ -3854,7 +3857,7 @@ def lesson_home(u: dict = Depends(student_only)):
                 AND {exams.pool_sql(None)} AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT 16""", (subject,))]
         return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT, "subject": subject, "code": code,
                 "talk": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
-                "weak": weak_topics(c, u, subject), "topics": topics, "levels": level_topics.for_course(code)}
+                "weak": weak_topics(c, u, subject), "topics": topics, "levels": level_topics.for_course(code), "purposes": level_topics.purposes(code)}
 
 
 @app.post("/api/lessons/say")
@@ -4240,12 +4243,14 @@ def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)
 
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
-BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili"}
+BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili",
+                 "Rus tili", "Geografiya", "Huquqshunoslik"}
 
 
 def custom_subjects(c) -> list:
+    """Adminlar qo‘shgan fanlar; keyinchalik asosiy fanga aylangani (masalan Geografiya) endi o‘chirilmaydi."""
     r = c.execute("SELECT value FROM meta WHERE key='custom_subjects'").fetchone()
-    return json.loads(r["value"]) if r else []
+    return [s for s in json.loads(r["value"]) if s not in BASE_SUBJECTS] if r else []
 
 
 def all_subjects(c) -> list:
@@ -4437,6 +4442,7 @@ class ChoiceIn(BaseModel):
     teacher2_id: Optional[int] = None
     goal: Optional[GoalIn] = None      # yuborilmasa eski maqsad qoladi, null — «hali bilmayman»
     level: int = Field(default=0, ge=0, le=3)      # 0 — o‘zgarmaydi
+    lang_goal: Literal["", *level_topics.PURPOSES] = ""      # bo‘sh — o‘zgarmaydi
 
 
 @app.put("/api/me/choice")
@@ -4469,8 +4475,23 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
             c.execute("UPDATE users SET goal=? WHERE id=?", (json.dumps(x.goal.model_dump(), ensure_ascii=False) if x.goal else "", u["id"]))
         if x.level:
             c.execute("UPDATE users SET study_level=? WHERE id=?", (x.level, u["id"]))
+        if x.lang_goal:
+            c.execute("UPDATE users SET lang_goal=? WHERE id=?", (x.lang_goal, u["id"]))
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
     return {"user": user_out(user), "message": "Tanlovingiz saqlandi"}
+
+
+class LangPlan(BaseModel):
+    goal: Literal[tuple(level_topics.PURPOSES)]
+    level: Literal["", *level_topics.LEVELS] = ""
+
+
+@app.put("/api/me/lang")
+def save_lang_plan(x: LangPlan, u: dict = Depends(student_only)):
+    """AI ustoz: til nima maqsadda va qaysi darajadan o‘rganiladi."""
+    with db() as c:
+        c.execute("UPDATE users SET lang_goal=?, lang_level=? WHERE id=?", (x.goal, x.level, u["id"]))
+        return user_out(c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone())
 
 
 class SubjectSwitch(BaseModel):

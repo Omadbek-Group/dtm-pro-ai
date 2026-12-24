@@ -26,6 +26,35 @@ TOPICS = {
         "C1": ["Yozma uslub: 以, 于, 而", "Chengyu: ko‘p ishlatiladiganlari", "与其…不如…", "Yaqin so‘zlar farqi", "Rasmiy xat va nutq", "即使…也… va 哪怕", "Matnda fikrni bog‘lash", "Grafik va ma’lumotni tasvirlash"],
         "C2": ["反而, 却, 倒 farqi", "Chengyu: matn ichida", "Klassik xitoycha unsurlar", "Kinoya va ishora", "Xato gapni topish va tuzatish", "Matnni qisqartirib yozish", "Badiiy va ilmiy uslub", "Ko‘p ma’noli so‘zlar"],
     },
+    "ru": {
+        "A1": ["Oila haqida gapirish", "Rod: он, она, оно", "Hozirgi zamon: я читаю, ты читаешь", "Мой, моя, моё", "Sonlar va vaqt", "Ovqat va ichimliklar", "Где? — в va на bilan", "У меня есть…"],
+        "A2": ["O‘tgan zamon: читал, читала", "Винительный падеж", "Идти va ехать", "Дательный падеж: мне нравится", "Родительный падеж: нет времени", "Do‘konda xarid qilish", "Kelasi zamon: буду читать", "Sifatlarni taqqoslash"],
+        "B1": ["Fe’l turlari: делать va сделать", "Творительный падеж", "Harakat fe’llari: ходить, ездить", "Который bilan gap", "Чтобы va что", "Если… то…", "Buyruq mayli: дайте, скажите", "Fikr bildirish: я думаю, что"],
+        "B2": ["Old qo‘shimchali harakat fe’llari", "Причастие", "Деепричастие", "Majhul nisbat", "Хотя, несмотря на", "Birovning gapini aytish", "Sonlarning turlanishi", "Dalil keltirib yozish"],
+        "C1": ["Ilmiy va rasmiy uslub", "Fe’l turlarining nozik farqlari", "Фразеологизмы", "Yaqin sinonimlar farqi", "Murakkab qo‘shma gaplar", "So‘z tartibi va urg‘u", "Rasmiy xat yozish", "Matnni qisqartirib yozish"],
+        "C2": ["Kinoya va ishora", "Maqollar: matn ichida", "Eskirgan so‘zlar", "Uslubni o‘zgartirib qayta yozish", "Badiiy matn tahlili", "So‘z o‘yini", "Jargon va so‘zlashuv nutqi", "Bahsda ishontirish san’ati"],
+    },
+}
+
+# Tilni nima uchun o‘rganadi: {id: (nomi, [boshlang‘ich A1–A2, o‘rta B1–B2, yuqori C1–C2 mavzulari])}. Nomlari frontendda ham bor (Goal.jsx)
+PURPOSES = {
+    "dtm": ("DTM imtihoni", []),
+    "ish": ("Ish", [
+        ["Ishga kelganda salomlashish", "Kasbingizni aytish", "Ish jadvali va vaqt", "Oddiy topshiriqni tushunish", "Telefonda qisqa javob berish", "Ish qurollari nomi"],
+        ["Ish suhbati savollari", "Rezyume yozish", "Mijoz bilan gaplashish", "Rasmiy xat va email", "Mehnat shartnomasi so‘zlari", "Yig‘ilishda fikr aytish"],
+        ["Muzokara olib borish", "Taqdimot qilish", "Hisobot yozish", "Rahbar va xodim suhbati", "Xodimga fikr bildirish", "Kasbiy atamalar"]]),
+    "muloqot": ("Kundalik muloqot", [
+        ["Tanishuv va oila", "Bozorda savdolashish", "Telefon raqami va manzil", "Mehmonda", "Sevimli mashg‘ulot", "Kunlik ishlar"],
+        ["Kelishmovchilikni hal qilish", "Voqeani hikoya qilish", "Kino va kitob haqida", "Shifokor qabulida", "Rozi bo‘lish va e’tiroz", "So‘zlashuv iboralari"],
+        ["Maqol va iboralar", "Bahsda dalil keltirish", "His-tuyg‘ularni aniq aytish", "Yangiliklarni muhokama qilish", "Hazil va kinoya", "Nutqni boyitadigan so‘zlar"]]),
+    "sayohat": ("Sayohat", [
+        ["Aeroportda", "Mehmonxonaga joylashish", "Yo‘l so‘rash", "Taksi va avtobus", "Kafeda buyurtma berish", "Chipta sotib olish"],
+        ["Reys kechiksa", "Yo‘qolgan yuk", "Dorixonada", "Ekskursiyada savol berish", "Uyni ijaraga olish", "Bank va valyuta almashtirish"],
+        ["Madaniy farqlar haqida suhbat", "Shikoyat xati yozish", "Shahar tarixini hikoya qilish", "Sug‘urta va hujjatlar", "Sayohat haqida maqola", "Mahalliy so‘zlashuv"]]),
+    "oqish": ("Shu tilda o‘qish", [
+        ["Dars va o‘quv qurollari", "Raqam, sana va jadval", "O‘qituvchiga savol berish", "Kutubxonada", "Yotoqxonada", "Ariza to‘ldirish"],
+        ["Ma’ruzani tushunish", "Konspekt yozish", "Matnni qisqacha aytib berish", "Seminarda gapirish", "Motivatsion xat", "Grafik va jadvalni tasvirlash"],
+        ["Ilmiy uslub", "Kurs ishi yozish", "Manbaga havola berish", "Ilmiy bahs", "Annotatsiya yozish", "Murakkab matn tahlili"]]),
 }
 
 
@@ -36,3 +65,9 @@ def label(code: str, level: str) -> str:
 def for_course(code: str) -> list[dict]:
     """Til kursi uchun darajalar; boshqa fanda bo‘sh."""
     return [{"id": lv, "name": label(code, lv), "topics": topics} for lv, topics in TOPICS.get(code, {}).items()]
+
+
+def purposes(code: str) -> list[dict]:
+    """O‘rganish maqsadlari va har darajaga mos mavzulari; til bo‘lmagan fanda bo‘sh."""
+    return [{"id": k, "name": name, "topics": {lv: bands[i // 2] for i, lv in enumerate(LEVELS)} if bands else {}}
+            for k, (name, bands) in PURPOSES.items()] if code in TOPICS else []

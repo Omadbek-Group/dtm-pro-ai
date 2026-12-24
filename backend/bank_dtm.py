@@ -12,8 +12,11 @@ from bank_dtm_majburiy import MATEMATIKA, ONA_TILI, TARIX
 import bank_cert_aniq
 import bank_cert_gum
 import bank_cert_tabiiy
+import bank_geografiya
+import bank_huquq
 import bank_qoshimcha
 import bank_rasmiy
+import bank_rus
 import bank_spets
 import bank_tillar
 
@@ -58,7 +61,10 @@ YANGI_BY_SUBJECT = {
 }
 # 3-to‘ldirish: rasmiy test tafsilotida bor, bizda yo‘q bo‘limlar (faqat DTM)
 RASMIY_BY_SUBJECT = {"Tarix": bank_rasmiy.TARIX, "Kimyo": bank_rasmiy.KIMYO, "Ingliz tili": bank_rasmiy.INGLIZ_TILI}
-DTM_ONLY = {"Nemis tili", "Xitoy tili"}      # bu tillarning Milliy sertifikati boshqa formatda (Multilevel)
+# 4-to‘ldirish: yangi fanlar
+FAN_BY_SUBJECT = {"Rus tili": bank_rus.RUS_TILI, "Geografiya": bank_geografiya.GEOGRAFIYA, "Huquqshunoslik": bank_huquq.HUQUQSHUNOSLIK}
+# nemis va xitoy tilining sertifikati boshqa formatda, yangi fanlarga esa sertifikat savollari hali yozilmagan
+DTM_ONLY = {"Nemis tili", "Xitoy tili", *FAN_BY_SUBJECT}
 
 
 def cert_rows() -> list[tuple]:

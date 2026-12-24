@@ -39,7 +39,7 @@ const FAQ = [
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
-  ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Ingliz, Nemis va Xitoy tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
+  ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis va Xitoy tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
 ];

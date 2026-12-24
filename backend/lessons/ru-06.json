@@ -1,0 +1,271 @@
+{
+ "level": "A2",
+ "purpose": "ish",
+ "unit": "Ish uchun",
+ "title": "Ish joyida: topshiriq, so‘rov, muammo",
+ "goal": "Bu darsdan keyin siz ishda topshiriqni tushunib, savol berib, muammoni ayta olasiz.",
+ "steps": [
+  {
+   "say": "Ishda ko‘pincha buyruq shaklini eshitasiz. Oxiri те bo‘lsa, bu hurmat shakli: принесите olib keling, откройте oching.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Topshiriqlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Принесите** документы.",
+     "uz": "Hujjatlarni olib keling."
+    },
+    {
+     "kind": "example",
+     "text": "**Проверьте** список.",
+     "uz": "Ro‘yxatni tekshiring."
+    },
+    {
+     "kind": "example",
+     "text": "**Подождите** минуту.",
+     "uz": "Bir daqiqa kuting."
+    }
+   ]
+  },
+  {
+   "say": "Tushunmasangiz, uyalmasdan qayta so‘rang. Повторите, пожалуйста — qaytaring iltimos.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tushunmadim",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Извините, я не понял.",
+     "uz": "Kechirasiz, tushunmadim."
+    },
+    {
+     "kind": "example",
+     "text": "**Повторите**, пожалуйста.",
+     "uz": "Qaytaring, iltimos."
+    },
+    {
+     "kind": "example",
+     "text": "Говорите **медленнее**, пожалуйста.",
+     "uz": "Sekinroq gapiring, iltimos."
+    }
+   ]
+  },
+  {
+   "say": "Muddat haqida: к пяти часам soat beshgacha, до пятницы jumagacha, сегодня bugun, завтра ertaga.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Когда нужно сделать?",
+     "uz": "Qachon qilish kerak?"
+    },
+    {
+     "kind": "example",
+     "text": "Сделайте **до пятницы**.",
+     "uz": "Jumagacha qiling."
+    }
+   ]
+  },
+  {
+   "say": "Muammo bo‘lsa, У меня проблема deymiz va nima bo‘lganini aytamiz. Не работает ishlamayapti.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Muammo",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Компьютер **не работает**.",
+     "uz": "Kompyuter ishlamayapti."
+    },
+    {
+     "kind": "example",
+     "text": "Мне нужна **помощь**.",
+     "uz": "Menga yordam kerak."
+    }
+   ]
+  },
+  {
+   "say": "Ruxsat so‘rash uchun можно deymiz: Можно войти? Можно уйти раньше?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Можно** войти?",
+     "uz": "Kirsam bo‘ladimi?"
+    },
+    {
+     "kind": "example",
+     "text": "Можно сегодня уйти раньше?",
+     "uz": "Bugun ertaroq ketsam bo‘ladimi?"
+    },
+    {
+     "kind": "tip",
+     "text": "нельзя — mumkin emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ish bitgach: Я всё сделал, готово. Ayol kishi сделала deydi. Bu so‘zlarni har kuni ishlatasiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Готово!** Я всё сделал.",
+     "uz": "Tayyor! Hammasini qildim."
+    },
+    {
+     "kind": "example",
+     "text": "Что делать дальше?",
+     "uz": "Endi nima qilay?"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "документ",
+   "read": "dakumyént",
+   "uz": "hujjat"
+  },
+  {
+   "word": "список",
+   "read": "spísak",
+   "uz": "ro‘yxat"
+  },
+  {
+   "word": "проверить",
+   "read": "pravyérit",
+   "uz": "tekshirmoq"
+  },
+  {
+   "word": "помощь",
+   "read": "pómash",
+   "uz": "yordam"
+  },
+  {
+   "word": "можно",
+   "read": "mójna",
+   "uz": "mumkin"
+  },
+  {
+   "word": "нельзя",
+   "read": "nilzyá",
+   "uz": "mumkin emas"
+  },
+  {
+   "word": "нужно",
+   "read": "nújna",
+   "uz": "kerak"
+  },
+  {
+   "word": "медленнее",
+   "read": "myédlinneye",
+   "uz": "sekinroq"
+  },
+  {
+   "word": "завтра",
+   "read": "závtra",
+   "uz": "ertaga"
+  },
+  {
+   "word": "готово",
+   "read": "gatóva",
+   "uz": "tayyor"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Topshiriqni tushunmadingiz. Nima deysiz?",
+   "options": [
+    "Готово!",
+    "До свидания.",
+    "Принесите документы.",
+    "Повторите, пожалуйста."
+   ],
+   "answer": 3,
+   "why": "Повторите — qaytaring."
+  },
+  {
+   "q": "«Компьютер не работает» nima degani?",
+   "options": [
+    "Kompyuter ishlamayapti",
+    "Kompyuter yangi",
+    "Kompyuter kerak",
+    "Kompyuter yo‘q"
+   ],
+   "answer": 0,
+   "why": "Не работает — ishlamayapti."
+  },
+  {
+   "q": "«Jumagacha» qaysi?",
+   "options": [
+    "в пятницу",
+    "с пятницы",
+    "до пятницы",
+    "пятница"
+   ],
+   "answer": 2,
+   "why": "До — gacha."
+  },
+  {
+   "q": "Ruxsat so‘raysiz:",
+   "options": [
+    "Нельзя войти.",
+    "Можно войти?",
+    "Нужно войти.",
+    "Войдите!"
+   ],
+   "answer": 1,
+   "why": "Можно? — mumkinmi?"
+  },
+  {
+   "q": "«Нельзя» nima degani?",
+   "options": [
+    "mumkin",
+    "kerak",
+    "mumkin emas",
+    "tayyor"
+   ],
+   "answer": 2,
+   "why": "Нельзя — taqiq."
+  },
+  {
+   "q": "Мне нужна ___.",
+   "options": [
+    "помогать",
+    "помог",
+    "помогите",
+    "помощь"
+   ],
+   "answer": 3,
+   "why": "Нужна + ot."
+  },
+  {
+   "q": "«Проверьте список» nima degani?",
+   "options": [
+    "Ro‘yxatni yozing",
+    "Ro‘yxatni tekshiring",
+    "Hujjatni yirting",
+    "Ish boshlang"
+   ],
+   "answer": 1,
+   "why": "Проверьте — tekshiring."
+  },
+  {
+   "q": "Ishni tugatdingiz:",
+   "options": [
+    "Готово!",
+    "Подождите!",
+    "Извините!",
+    "Завтра!"
+   ],
+   "answer": 0,
+   "why": "Готово — tayyor."
+  }
+ ]
+}

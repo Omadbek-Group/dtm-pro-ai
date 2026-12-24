@@ -1,0 +1,271 @@
+{
+ "level": "A2",
+ "purpose": "muloqot",
+ "unit": "Kundalik muloqot",
+ "title": "Reja tuzish va taklif qilish",
+ "goal": "Bu darsdan keyin siz do‘stingizni taklif qilib, vaqt va joyni kelishasiz.",
+ "steps": [
+  {
+   "say": "Holni so‘rashdan boshlaymiz: Как дела? Javob: Хорошо, Нормально yoki Не очень.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hol so‘rash",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Как дела?",
+     "uz": "Ishlaring qalay?"
+    },
+    {
+     "kind": "example",
+     "text": "**Нормально**, а у тебя?",
+     "uz": "Yaxshi, seniki-chi?"
+    }
+   ]
+  },
+  {
+   "say": "Taklif qilish uchun давай deymiz: Давай пойдём в кино, kel, kinoga boramiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Taklif",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Давай** пойдём в кино!",
+     "uz": "Kel, kinoga boramiz!"
+    },
+    {
+     "kind": "example",
+     "text": "Ты **свободен** сегодня?",
+     "uz": "Bugun bo‘shmisan?"
+    },
+    {
+     "kind": "tip",
+     "text": "Qizga: Ты свободна?",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qayerga degan savol куда. Где joyni, куда yo‘nalishni so‘raydi. Shuning uchun в школе emas, в школу.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Куда** идём?",
+     "uz": "Qayerga boramiz?"
+    },
+    {
+     "kind": "example",
+     "text": "в кин**о**, в парк, в школ**у**",
+     "uz": "kinoga, parkka, maktabga"
+    },
+    {
+     "kind": "tip",
+     "text": "куда? → -а so‘zlarda -у",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Vaqtni kelishamiz: Во сколько? Soat nechada? В шесть часов, soat oltida.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Во сколько** встретимся?",
+     "uz": "Soat nechada uchrashamiz?"
+    },
+    {
+     "kind": "example",
+     "text": "**В шесть** часов у метро.",
+     "uz": "Soat oltida metro oldida."
+    }
+   ]
+  },
+  {
+   "say": "Rozilik: С удовольствием! Rad etsangiz, muloyim ayting: К сожалению, я не могу.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Rozilik va rad",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**С удовольствием!**",
+     "uz": "Bajonidil!"
+    },
+    {
+     "kind": "example",
+     "text": "**К сожалению**, я не могу.",
+     "uz": "Afsuski, bora olmayman."
+    },
+    {
+     "kind": "example",
+     "text": "Может быть, завтра?",
+     "uz": "Balki ertagadir?"
+    }
+   ]
+  },
+  {
+   "say": "Kechiksangiz: Извини, я опаздываю. Буду через десять минут.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Извини, я **опаздываю**.",
+     "uz": "Kechir, kechikyapman."
+    },
+    {
+     "kind": "example",
+     "text": "Буду **через** десять минут.",
+     "uz": "O‘n daqiqadan keyin boraman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "давай",
+   "read": "daváy",
+   "uz": "kel, qani"
+  },
+  {
+   "word": "свободен",
+   "read": "svabódin",
+   "uz": "bo‘sh (erkak)"
+  },
+  {
+   "word": "куда",
+   "read": "kudá",
+   "uz": "qayerga"
+  },
+  {
+   "word": "встретиться",
+   "read": "fstryétitsa",
+   "uz": "uchrashmoq"
+  },
+  {
+   "word": "сегодня",
+   "read": "sivódnya",
+   "uz": "bugun"
+  },
+  {
+   "word": "час",
+   "read": "chas",
+   "uz": "soat"
+  },
+  {
+   "word": "через",
+   "read": "chéris",
+   "uz": "… dan keyin"
+  },
+  {
+   "word": "к сожалению",
+   "read": "k sajalyéniyu",
+   "uz": "afsuski"
+  },
+  {
+   "word": "с удовольствием",
+   "read": "s udavólstviyem",
+   "uz": "bajonidil"
+  },
+  {
+   "word": "опаздывать",
+   "read": "apázdivat",
+   "uz": "kechikmoq"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Do‘stingizni taklif qilasiz:",
+   "options": [
+    "Давай пойдём в парк!",
+    "Дай парк!",
+    "Где парк?",
+    "Я был в парке."
+   ],
+   "answer": 0,
+   "why": "Давай + пойдём."
+  },
+  {
+   "q": "___ ты идёшь?",
+   "options": [
+    "Где",
+    "Кто",
+    "Куда",
+    "Чей"
+   ],
+   "answer": 2,
+   "why": "Yo‘nalish: куда."
+  },
+  {
+   "q": "Мы идём в школ___.",
+   "options": [
+    "-е",
+    "-а",
+    "-у",
+    "-ы"
+   ],
+   "answer": 2,
+   "why": "Куда? → школу."
+  },
+  {
+   "q": "«Soat nechada?» qaysi?",
+   "options": [
+    "Сколько стоит?",
+    "Сколько лет?",
+    "Который день?",
+    "Во сколько?"
+   ],
+   "answer": 3,
+   "why": "Во сколько — soat nechada."
+  },
+  {
+   "q": "Muloyim rad etish:",
+   "options": [
+    "С удовольствием!",
+    "Давай!",
+    "Я свободен.",
+    "К сожалению, я не могу."
+   ],
+   "answer": 3,
+   "why": "К сожалению — afsuski."
+  },
+  {
+   "q": "«Через десять минут» nima degani?",
+   "options": [
+    "o‘n daqiqa oldin",
+    "o‘n daqiqadan keyin",
+    "soat o‘nda",
+    "o‘n marta"
+   ],
+   "answer": 1,
+   "why": "Через — keyin."
+  },
+  {
+   "q": "Qizdan so‘raysiz:",
+   "options": [
+    "Ты свободна сегодня?",
+    "Ты свободен сегодня?",
+    "Ты свободны сегодня?",
+    "Ты свободно сегодня?"
+   ],
+   "answer": 0,
+   "why": "Qizga свободна."
+  },
+  {
+   "q": "«Я опаздываю» nima degani?",
+   "options": [
+    "Kelyapman",
+    "Kechikyapman",
+    "Ketyapman",
+    "Uxlayapman"
+   ],
+   "answer": 1,
+   "why": "Опаздывать — kechikmoq."
+  }
+ ]
+}

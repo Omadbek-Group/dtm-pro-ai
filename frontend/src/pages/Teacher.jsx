@@ -6,6 +6,8 @@ import {
 import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
 import { BalanceButton } from './Wallet';
+import { isLang } from './Admission';
+import { PURPOSES } from './Goal';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
@@ -672,7 +674,7 @@ export function StudentsList({ user, notify }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted" translate="no">{r.username}</small></td>
-                  <td>{r.study_subject ? [r.study_subject, r.study_subject2].filter(Boolean).join(', ') : <span className="muted">tanlanmagan</span>}{(r.teacher_name || r.teacher2_name) && <><br /><small className="muted">{[r.teacher_name, r.teacher2_name].filter(Boolean).join(', ')}</small></>}</td>
+                  <td>{r.study_subject ? [r.study_subject, r.study_subject2].filter(Boolean).join(', ') : <span className="muted">tanlanmagan</span>}{r.lang_goal && [r.study_subject, r.study_subject2].some((s) => s === 'Rus tili' || isLang(s || '')) && <><br /><small>Maqsadi: {PURPOSES.find(([v]) => v === r.lang_goal)?.[1]}{r.lang_level && `, ${r.lang_level}`}</small></>}{(r.teacher_name || r.teacher2_name) && <><br /><small className="muted">{[r.teacher_name, r.teacher2_name].filter(Boolean).join(', ')}</small></>}</td>
                   <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || (r.solo ? 'solo' : '')} onChange={(e) => move(r, e.target.value)}><option value="" disabled>tanlamagan</option><option value="solo">Mustaqil</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
                   <td>{r.phone || '—'}</td><td>{user?.is_admin || r.mine ? <GroupCell student={r} notify={notify} onDone={reload} /> : r.group_name || '—'}</td><td>{r.attempts}</td>
                   <td>{r.avg != null ? <div className="cellbar">{r.avg}%<Bar value={r.avg} /></div> : '—'}</td>

@@ -3,7 +3,7 @@ Imtihon dasturi: qaysi fanda qaysi bo‘limdan qancha savol tushadi va bu ma’l
 
   cert     — Milliy sertifikat: BMBA (Bilim va malakalarni baholash agentligi) e’lon qilgan fan spetsifikatsiyalaridagi
              bo‘limlar va topshiriqlar soni.
-  majburiy — DTM majburiy bloki, dtm — DTM mutaxassislik bloki: Tarix, Kimyo va chet tillarida agentlikning rasmiy
+  majburiy — DTM majburiy bloki, dtm — DTM mutaxassislik bloki: Tarix, Kimyo, Geografiya, Rus tili va chet tillarida agentlikning rasmiy
              test tafsilotidagi savollar soni, qolganlarida DTM e’lon qilgan foiz taqsimoti (abt.uz orqali).
 
 Savollarning o‘zi rasmiy variantlardan ko‘chirilmagan: platforma tuzgan, faqat bo‘limi va ulushi dasturga mos.
@@ -24,6 +24,9 @@ SOURCES = {
                  "note": "Bo‘limlardagi savollar soni Davlat test markazi hujjatidan (2021). Chet tillarida 14 grammatika, 4 leksika, "
                          "12 o‘qib tushunish; tinglash, gapirish va yozish yo‘q (uzbmb.uz/post/view/chet-tili-test). "
                          "Xitoy tili uchun alohida hujjat topilmadi, unda ham shu ulush olingan."},
+    "platforma": {"title": "Huquqshunoslik: bo‘limlar ulushi platforma taqsimoti", "short": "DTM PRO taqsimoti",
+                  "url": "https://www.uzbmb.uz/page/tafsilot",
+                  "note": "Bu fanning rasmiy test tafsiloti topilmadi, bo‘limlar va ulushini o‘zimiz belgiladik. Rasmiy hujjatlar agentlik sahifasida chiqadi."},
     "format": {"title": "2026/2027 qabul: savollar soni va ballar", "short": "Qabul mezoni",
                "url": "https://talimxabarlari.uz/69060/",
                "note": "Vazirlikning 2026-yil 13-martdagi 105-son buyrug‘i. 90 savol, 189 ball: majburiy fanlar 1,1 balldan, mutaxassislik 3,1 va 2,1 balldan."},
@@ -100,6 +103,20 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
         ("Grammatika", 14, {"Hisob so‘zlar", "Yuklamalar", "Fe’l", "Gap qurilishi", "Predloglar", "Qiyoslash"}),
         ("Leksika", 4, {"Leksika"}),
         ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
+    ("dtm", "Rus tili"): [
+        ("Rus tili", 18, {"Fonetika va orfoepiya", "Orfografiya", "Morfemika va so‘z yasalishi", "Leksika va frazeologiya",
+                          "Morfologiya", "Sintaksis va punktuatsiya", "Nutq madaniyati"}),
+        ("Rus adabiyoti", 12, {"Adabiyot nazariyasi", "XVIII asr rus adabiyoti", "XIX asr rus adabiyoti", "XX asr rus adabiyoti"})],
+    ("dtm", "Geografiya"): [
+        ("Tabiiy geografiya", 10, {"Yer va geografik qobiq", "Okeanlar", "Materiklar", "O‘rta Osiyo va O‘zbekiston tabiati"}),
+        ("Iqtisodiy-ijtimoiy geografiya", 11, {"O‘zbekiston iqtisodiyoti", "Jahon xo‘jaligi", "Aholi", "Siyosiy xarita"}),
+        ("Amaliy topshiriqlar va masalalar", 9, {"Masshtab va koordinatalar", "Vaqtga oid masalalar", "Iqlim va suvga oid masalalar",
+                                                 "Aholi va iqtisodiyotga oid masalalar"})],
+    ("dtm", "Huquqshunoslik"): [
+        ("Davlat va huquq nazariyasi", 8, {"Davlat nazariyasi", "Huquq nazariyasi"}),
+        ("Konstitutsiya va inson huquqlari", 10, {"Konstitutsiya asoslari", "Davlat hokimiyati organlari", "Inson huquqlari"}),
+        ("Fuqarolik, oila va mehnat huquqi", 8, {"Fuqarolik huquqi", "Oila huquqi", "Mehnat huquqi"}),
+        ("Jinoyat va ma’muriy huquq", 4, {"Jinoyat huquqi", "Ma’muriy huquq"})],
     ("cert", "Kimyo"): [
         ("Umumiy kimyo", 13, {"Mol tushunchasi", "Asosiy tushunchalar", "Gaz qonunlari", "Gaz aralashmalari", "Eritmalar",
                               "Massa ulushi", "Oksidlanish darajasi", "Oksidlanish-qaytarilish", "Atom tuzilishi",
@@ -215,17 +232,19 @@ def pick(rows: list[tuple[int, str]], n: int, profile: str | None, subject: str)
 
 
 # bo‘lim ulushi foiz emas, rasmiy tafsilotdagi savollar soni bo‘lgan bloklar
-_TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Ingliz tili", "Nemis tili", "Xitoy tili"))}
+_TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Geografiya", "Rus tili", "Ingliz tili", "Nemis tili", "Xitoy tili"))}
 
 
 def source_key(profile: str, subject: str) -> str:
+    if subject == "Huquqshunoslik":
+        return "platforma"
     return "bmba" if profile == "cert" else "tafsilot" if (profile, subject) in _TAFSILOT else "dtm"
 
 
 def sources(subjects) -> list[dict]:
     """Natija sahifasi uchun: shu imtihondagi fanlar dasturlarining manbalari."""
     used = {source_key(p, s) for s in subjects for p, s2 in PROFILES if s2 == s}
-    return [SOURCES[k] for k in ("dtm", "tafsilot", "bmba") if k in used]
+    return [SOURCES[k] for k in ("dtm", "tafsilot", "platforma", "bmba") if k in used]
 
 
 def origin(q, profile: str | None = None) -> str:

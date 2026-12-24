@@ -313,7 +313,7 @@ function App() {
             {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
             {page === 'mashq' && <MashqPage user={user} notify={notify} />}
-            {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} studyLevel={user.study_level} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
+            {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} user={user} setUser={setUser} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 

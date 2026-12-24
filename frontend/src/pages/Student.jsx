@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import {
-  ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, SignalLow, SignalMedium, SignalHigh,
+  Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Paperclip, X,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
-  Tarix: [Landmark, 'orange'], 'Ona tili': [BookOpen, 'green'],
+  Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
   'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'],
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
-import { CertForm } from './Admission';
+import { CertForm, isLang } from './Admission';
 import { KeyTest, KeyTestEntry } from './KeyTests';
-import { GoalCard, GoalPick, LEVELS } from './Goal';
+import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { call, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
@@ -31,9 +31,9 @@ export function PairSelect({ pairs, value, onChange }) {
   );
 }
 
+const PURPOSE_ICON = { dtm: ClipboardList, ish: Briefcase, muloqot: MessagesSquare, sayohat: Plane, oqish: GraduationCap };
 const LEVEL_ICON = { 1: SignalLow, 2: SignalMedium, 3: SignalHigh };
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
-const isLang = (s) => s.endsWith(' tili') && s !== 'Ona tili';
 
 /* O‘quvchining bitta yoki ikkita fani; birinchisi — hozir ochiq turgani */
 const mySubjects = (u) => [u.study_subject, u.study_subject2].filter(Boolean);
@@ -53,7 +53,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ goal: user.goal || (user.needs_setup ? undefined : null), level: user.study_level, mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
+  const [f, setF] = useState({ goal: user.goal || (user.needs_setup ? undefined : null), level: user.study_level, lang_goal: user.lang_goal, mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
   useEffect(() => {
     call('/choices').then(setD).catch((e) => setErr(e.message));
   }, []);
@@ -61,6 +61,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   // boshqa markaz tanlansa, eski o‘qituvchi o‘z-o‘zidan bekor bo‘ladi
   const teacherOf = (s) => (f.mode === 'center' && teachersOf(s).find((t) => t.id === f.teachers[s])?.id) || null;
   const toggle = (s) => setF({ ...f, subjects: f.subjects.includes(s) ? f.subjects.filter((x) => x !== s) : [...f.subjects, s] });
+  const lang = f.subjects.find((s) => s === 'Rus tili' || isLang(s));      // til tanlansa maqsadi ham so‘raladi
   // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
   useEffect(() => { if (d) setErr(''); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
@@ -72,9 +73,10 @@ export function ChoiceModal({ user, onSaved, onClose }) {
     if (!f.level) { setErr('Darajangizni tanlang'); return; }
     const [subject, subject2 = ''] = f.subjects;
     if (!subject) { setErr('Bitta yoki ikkita fan tanlang'); return; }
+    if (lang && !f.lang_goal) { setErr(`${lang}ni nima uchun o‘rganishingizni tanlang`); return; }
     setBusy(true); setErr('');
     try {
-      const r = await put('/me/choice', { goal: f.goal, level: f.level, subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
+      const r = await put('/me/choice', { ...(lang && { lang_goal: f.lang_goal }), goal: f.goal, level: f.level, subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
       onSaved(r.user, r.message);
     } catch (er) { setErr(er.message); }
     setBusy(false);
@@ -104,6 +106,10 @@ export function ChoiceModal({ user, onSaved, onClose }) {
                   checked={f.subjects.includes(s.value)} disabled={f.subjects.length > 1 && !f.subjects.includes(s.value)} onChange={() => toggle(s.value)} />
               ))}
             </fieldset>
+            {lang && <fieldset className="picks">
+              <legend>{lang}ni nima uchun o‘rganasiz?</legend>
+              {PURPOSES.map(([v, title, sub]) => <Pick key={v} name="lang_goal" icon={PURPOSE_ICON[v]} title={title} sub={sub} checked={f.lang_goal === v} onChange={() => setF({ ...f, lang_goal: v })} />)}
+            </fieldset>}
             {f.mode === 'center' && <fieldset className="picks">
               <legend>O‘quv markazim</legend>
               {d.centers.map((c) => (

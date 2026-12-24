@@ -1,0 +1,249 @@
+{
+ "level": "DTM",
+ "unit": "Xarita",
+ "title": "Masshtab: xaritadagi masofani topish",
+ "goal": "Bu darsdan keyin siz masshtab bilan joydagi va xaritadagi masofani xatosiz hisoblaysiz.",
+ "steps": [
+  {
+   "say": "Xarita joyning kichraytirilgan tasviri. Necha marta kichraytirilganini masshtab ko‘rsatadi. 1:100 000 degani xaritadagi 1 santimetr joyda 100 000 santimetr.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Masshtab",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1 : 100 000",
+     "uz": "1 cm → 100 000 cm"
+    },
+    {
+     "kind": "tip",
+     "text": "Ikkala tomonda birlik bir xil: cm",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Santimetrni kilometrga aylantiramiz. 1 kilometr 100 000 santimetr. Demak beshta nolni o‘chirsak, kilometr chiqadi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "100 000 cm = **1 km**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1 : 500 000 → 1 cm = **5 km**",
+     "uz": "beshta nolni o‘chiring"
+    },
+    {
+     "kind": "example",
+     "text": "1 : 25 000 → 1 cm = **250 m**",
+     "uz": "ikkita nolni o‘chirsak, metr"
+    }
+   ]
+  },
+  {
+   "say": "Birinchi tur masala: xaritadagi masofa berilgan, joydagisini topamiz. Ko‘paytiramiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "1-tur: ko‘paytirish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1 : 200 000, xaritada 5 cm",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "5 × 2 km = **10 km**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi tur: joydagi masofa berilgan, xaritadagisini topamiz. Endi bo‘lamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "2-tur: bo‘lish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1 : 500 000, joyda 30 km",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "30 : 5 = **6 cm**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Uchinchi tur: masshtabning o‘zini topish. Joydagi masofani xaritadagiga bo‘lamiz va santimetrga aylantiramiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "3-tur: masshtabni topish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "12 km → 4 cm, demak 1 cm = 3 km",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "3 km = 300 000 cm → **1 : 300 000**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yirik va mayda masshtabni adashtirmang. Ikki nuqtadan keyingi son qancha kichik bo‘lsa, masshtab shuncha yirik va xarita shuncha batafsil.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "1 : 10 000 — yirik",
+     "uz": "ko‘cha va uylar ko‘rinadi"
+    },
+    {
+     "kind": "example",
+     "text": "1 : 10 000 000 — mayda",
+     "uz": "butun materik ko‘rinadi"
+    },
+    {
+     "kind": "tip",
+     "text": "Kichik son — yirik masshtab",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "masshtab",
+   "read": "",
+   "uz": "xarita necha marta kichraytirilganini ko‘rsatadi"
+  },
+  {
+   "word": "sonli masshtab",
+   "read": "",
+   "uz": "1 : 100 000 ko‘rinishidagi yozuv"
+  },
+  {
+   "word": "chiziqli masshtab",
+   "read": "",
+   "uz": "xaritadagi o‘lchov chizig‘i"
+  },
+  {
+   "word": "topografik xarita",
+   "read": "",
+   "uz": "yirik masshtabli batafsil xarita"
+  },
+  {
+   "word": "azimut",
+   "read": "",
+   "uz": "shimoldan soat mili bo‘yicha burchak"
+  },
+  {
+   "word": "gorizontal",
+   "read": "",
+   "uz": "bir xil balandlikdagi nuqtalarni tutashtiruvchi chiziq"
+  },
+  {
+   "word": "nisbiy balandlik",
+   "read": "",
+   "uz": "ikki nuqta balandliklari farqi"
+  },
+  {
+   "word": "mutlaq balandlik",
+   "read": "",
+   "uz": "dengiz sathidan balandlik"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "1 km necha santimetr?",
+   "options": [
+    "1000",
+    "100 000",
+    "10 000",
+    "1 000 000"
+   ],
+   "answer": 1,
+   "why": "1 km = 1000 m = 100 000 cm."
+  },
+  {
+   "q": "1 : 300 000 masshtabda 1 cm necha km?",
+   "options": [
+    "30 km",
+    "0,3 km",
+    "3 km",
+    "300 km"
+   ],
+   "answer": 2,
+   "why": "Beshta nolni o‘chiramiz: 3."
+  },
+  {
+   "q": "1 : 200 000 xaritada 7 cm. Joyda necha km?",
+   "options": [
+    "14 km",
+    "3,5 km",
+    "140 km",
+    "9 km"
+   ],
+   "answer": 0,
+   "why": "7 × 2 = 14."
+  },
+  {
+   "q": "Joyda 40 km, masshtab 1 : 1 000 000. Xaritada necha cm?",
+   "options": [
+    "40 cm",
+    "4 cm",
+    "0,4 cm",
+    "10 cm"
+   ],
+   "answer": 1,
+   "why": "1 cm = 10 km, 40 : 10 = 4."
+  },
+  {
+   "q": "Joyda 20 km, xaritada 4 cm. Masshtab?",
+   "options": [
+    "1 : 50 000",
+    "1 : 800 000",
+    "1 : 500 000",
+    "1 : 5 000 000"
+   ],
+   "answer": 2,
+   "why": "1 cm = 5 km = 500 000 cm."
+  },
+  {
+   "q": "Qaysi masshtab eng yirik?",
+   "options": [
+    "1 : 5 000",
+    "1 : 50 000",
+    "1 : 500 000",
+    "1 : 5 000 000"
+   ],
+   "answer": 0,
+   "why": "Son kichik bo‘lsa, masshtab yirik."
+  },
+  {
+   "q": "1 : 25 000 masshtabda 1 cm necha metr?",
+   "options": [
+    "25 m",
+    "2500 m",
+    "25 000 m",
+    "250 m"
+   ],
+   "answer": 3,
+   "why": "25 000 cm = 250 m."
+  }
+ ]
+}

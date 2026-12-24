@@ -1,0 +1,261 @@
+{
+ "level": "A2",
+ "purpose": "sayohat",
+ "unit": "Sayohat",
+ "title": "Yo‘l so‘rash va transport",
+ "goal": "Bu darsdan keyin siz shaharda yo‘l so‘rab, taksi va metroda yura olasiz.",
+ "steps": [
+  {
+   "say": "Yo‘l so‘rashni Извините bilan boshlaymiz. Как пройти к метро? piyoda, Как доехать до центра? transportda.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yo‘l so‘rash",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Извините, **как пройти** к метро?",
+     "uz": "Kechirasiz, metroga qanday boriladi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Как доехать** до центра?",
+     "uz": "Markazga qanday yetib olaman?"
+    }
+   ]
+  },
+  {
+   "say": "Javobda eshitasiz: идите прямо to‘g‘ri yuring, направо o‘ngga, налево chapga.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Идите **прямо**.",
+     "uz": "To‘g‘ri yuring."
+    },
+    {
+     "kind": "example",
+     "text": "Поверните **направо** / **налево**.",
+     "uz": "O‘ngga / chapga buriling."
+    }
+   ]
+  },
+  {
+   "say": "Uzoq yoki yaqinligini so‘raymiz: Это далеко? Нет, это близко, пять минут пешком.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Это **далеко**?",
+     "uz": "Bu uzoqmi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Близко**, пять минут **пешком**.",
+     "uz": "Yaqin, piyoda besh daqiqa."
+    }
+   ]
+  },
+  {
+   "say": "Идти va ехать farqini eslang. Piyoda bo‘lsa иду, transportda еду.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "идти va ехать",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Я **иду** пешком.",
+     "uz": "Men piyoda ketyapman."
+    },
+    {
+     "kind": "example",
+     "text": "Я **еду** на автобусе.",
+     "uz": "Men avtobusda ketyapman."
+    },
+    {
+     "kind": "tip",
+     "text": "на такси, на метро, на поезде",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Taksida: Мне нужно на вокзал. Остановите здесь, пожалуйста.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Taksi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Мне нужно **на вокзал**.",
+     "uz": "Menga vokzalga kerak."
+    },
+    {
+     "kind": "example",
+     "text": "**Остановите** здесь, пожалуйста.",
+     "uz": "Shu yerda to‘xtating, iltimos."
+    }
+   ]
+  },
+  {
+   "say": "Adashsangiz qo‘rqmang: Я заблудился, помогите, пожалуйста. Ayol kishi заблудилась deydi. Favqulodda holatda 112 ga qo‘ng‘iroq qilinadi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я **заблудился**.",
+     "uz": "Adashib qoldim."
+    },
+    {
+     "kind": "example",
+     "text": "**Помогите**, пожалуйста!",
+     "uz": "Yordam bering, iltimos!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "прямо",
+   "read": "pryáma",
+   "uz": "to‘g‘ri"
+  },
+  {
+   "word": "направо",
+   "read": "napráva",
+   "uz": "o‘ngga"
+  },
+  {
+   "word": "налево",
+   "read": "nalyéva",
+   "uz": "chapga"
+  },
+  {
+   "word": "далеко",
+   "read": "dalikó",
+   "uz": "uzoq"
+  },
+  {
+   "word": "близко",
+   "read": "blíska",
+   "uz": "yaqin"
+  },
+  {
+   "word": "пешком",
+   "read": "pishkóm",
+   "uz": "piyoda"
+  },
+  {
+   "word": "остановка",
+   "read": "astanófka",
+   "uz": "bekat"
+  },
+  {
+   "word": "вокзал",
+   "read": "vagzál",
+   "uz": "vokzal"
+  },
+  {
+   "word": "поезд",
+   "read": "póyist",
+   "uz": "poyezd"
+  },
+  {
+   "word": "помогите",
+   "read": "pamagíti",
+   "uz": "yordam bering"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Направо» nima degani?",
+   "options": [
+    "chapga",
+    "o‘ngga",
+    "to‘g‘ri",
+    "orqaga"
+   ],
+   "answer": 1,
+   "why": "Направо — o‘ngga."
+  },
+  {
+   "q": "Avtobusda ketyapsiz:",
+   "options": [
+    "Я иду на автобусе.",
+    "Я автобус.",
+    "Я еду на автобусе.",
+    "Я еду пешком."
+   ],
+   "answer": 2,
+   "why": "Transportda ехать."
+  },
+  {
+   "q": "Metroga yo‘l so‘raysiz:",
+   "options": [
+    "Как пройти к метро?",
+    "Сколько метро?",
+    "Кто в метро?",
+    "Когда метро?"
+   ],
+   "answer": 0,
+   "why": "Как пройти — qanday boriladi."
+  },
+  {
+   "q": "«Пешком» nima degani?",
+   "options": [
+    "tez",
+    "mashinada",
+    "birga",
+    "piyoda"
+   ],
+   "answer": 3,
+   "why": "Идти пешком — piyoda yurish."
+  },
+  {
+   "q": "Taksini to‘xtatasiz:",
+   "options": [
+    "Идите прямо.",
+    "Это далеко?",
+    "Поверните налево.",
+    "Остановите здесь, пожалуйста."
+   ],
+   "answer": 3,
+   "why": "Остановите — to‘xtating."
+  },
+  {
+   "q": "«Далеко» so‘zining aksi:",
+   "options": [
+    "близко",
+    "высоко",
+    "быстро",
+    "прямо"
+   ],
+   "answer": 0,
+   "why": "Близко — yaqin."
+  },
+  {
+   "q": "Мне нужно ___ вокзал.",
+   "options": [
+    "в",
+    "из",
+    "на",
+    "у"
+   ],
+   "answer": 2,
+   "why": "На вокзал."
+  },
+  {
+   "q": "«Остановка» nima?",
+   "options": [
+    "vokzal",
+    "bekat",
+    "ko‘prik",
+    "chorraha"
+   ],
+   "answer": 1,
+   "why": "Остановка автобуса — avtobus bekati."
+  }
+ ]
+}

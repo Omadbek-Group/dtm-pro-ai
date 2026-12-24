@@ -1,0 +1,261 @@
+{
+ "level": "B1",
+ "purpose": "oqish",
+ "unit": "O‘qish uchun",
+ "title": "Matnni tushunish va qisqacha aytish",
+ "goal": "Bu darsdan keyin siz ruscha matnning asosiy fikrini topib, o‘z so‘zingiz bilan aytib berasiz.",
+ "steps": [
+  {
+   "say": "Matnni o‘qiganda har bir so‘zni tarjima qilish shart emas. Avval sarlavha va birinchi gapni o‘qiymiz: matn nima haqida? О чём текст?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "О чём текст?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Текст о** воде.",
+     "uz": "Matn suv haqida."
+    },
+    {
+     "kind": "example",
+     "text": "**Автор пишет** о…",
+     "uz": "Muallif … haqida yozadi."
+    },
+    {
+     "kind": "tip",
+     "text": "о + -е: о воде, о городе",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mana qisqa matn. Вода нужна всем. Человек может жить без еды несколько недель, а без воды только несколько дней. Поэтому воду надо беречь.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Matn",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Вода нужна всем. Человек может жить без еды несколько недель, а без воды — только несколько дней. **Поэтому** воду надо беречь.",
+     "uz": "Suv hammaga kerak. Odam ovqatsiz bir necha hafta, suvsiz esa bir necha kun yashaydi. Shuning uchun suvni asrash kerak."
+    }
+   ]
+  },
+  {
+   "say": "Bog‘lovchi so‘zlar matnning yo‘l belgilari. Поэтому xulosa, потому что sabab, однако qarama-qarshilik, например misol.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yo‘l belgilari",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**поэтому** — xulosa",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**потому что** — sabab",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**однако** — lekin, **например** — masalan",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Asosiy fikrni topamiz: главная мысль. Bizning matnda u oxirgi gapda: воду надо беречь.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Главная мысль**: воду надо беречь.",
+     "uz": "Asosiy fikr: suvni asrash kerak."
+    }
+   ]
+  },
+  {
+   "say": "O‘z so‘zimiz bilan aytish uchun tayyor qolip: В тексте говорится о том, что… Matnda aytilishicha…",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qolip",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**В тексте говорится о том, что** вода очень важна.",
+     "uz": "Matnda suv juda muhim ekani aytiladi."
+    },
+    {
+     "kind": "example",
+     "text": "**Я согласен** с автором.",
+     "uz": "Muallifga qo‘shilaman."
+    }
+   ]
+  },
+  {
+   "say": "Yozma matnda ikki gapni который bilan bog‘laymiz: Это текст, который мы прочитали. Который ergashgan so‘zning rodiga moslashadi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "текст, **который** мы прочитали",
+     "uz": "biz o‘qigan matn"
+    },
+    {
+     "kind": "example",
+     "text": "книга, **которую** мы читаем",
+     "uz": "biz o‘qiyotgan kitob"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "главная мысль",
+   "read": "glávnaya misl",
+   "uz": "asosiy fikr"
+  },
+  {
+   "word": "автор",
+   "read": "áftar",
+   "uz": "muallif"
+  },
+  {
+   "word": "поэтому",
+   "read": "paétamu",
+   "uz": "shuning uchun"
+  },
+  {
+   "word": "потому что",
+   "read": "patamú shta",
+   "uz": "chunki"
+  },
+  {
+   "word": "однако",
+   "read": "adnáka",
+   "uz": "lekin, biroq"
+  },
+  {
+   "word": "например",
+   "read": "naprimyér",
+   "uz": "masalan"
+  },
+  {
+   "word": "который",
+   "read": "katóriy",
+   "uz": "… gan, qaysiki"
+  },
+  {
+   "word": "беречь",
+   "read": "biryéch",
+   "uz": "asramoq"
+  },
+  {
+   "word": "важный",
+   "read": "vájniy",
+   "uz": "muhim"
+  },
+  {
+   "word": "согласен",
+   "read": "saglásin",
+   "uz": "roziman (erkak)"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Главная мысль» nima?",
+   "options": [
+    "sarlavha",
+    "muallif",
+    "savol",
+    "asosiy fikr"
+   ],
+   "answer": 3,
+   "why": "Matnning eng muhim fikri."
+  },
+  {
+   "q": "Xulosani qaysi so‘z bildiradi?",
+   "options": [
+    "поэтому",
+    "потому что",
+    "например",
+    "однако"
+   ],
+   "answer": 0,
+   "why": "Поэтому — shuning uchun."
+  },
+  {
+   "q": "Текст о вод___.",
+   "options": [
+    "-а",
+    "-е",
+    "-у",
+    "-ы"
+   ],
+   "answer": 1,
+   "why": "О чём? → о воде."
+  },
+  {
+   "q": "Matnga ko‘ra odam suvsiz qancha yashaydi?",
+   "options": [
+    "несколько недель",
+    "несколько дней",
+    "несколько месяцев",
+    "несколько лет"
+   ],
+   "answer": 1,
+   "why": "Без воды — только несколько дней."
+  },
+  {
+   "q": "Я не пришёл, ___ болел.",
+   "options": [
+    "поэтому",
+    "например",
+    "потому что",
+    "однако"
+   ],
+   "answer": 2,
+   "why": "Sabab: потому что."
+  },
+  {
+   "q": "«Однако» qaysi so‘zga yaqin?",
+   "options": [
+    "и",
+    "или",
+    "если",
+    "но"
+   ],
+   "answer": 3,
+   "why": "Однако = но."
+  },
+  {
+   "q": "Книга, ___ мы читаем.",
+   "options": [
+    "который",
+    "которое",
+    "которую",
+    "которого"
+   ],
+   "answer": 2,
+   "why": "Книга — она, nimani? которую."
+  },
+  {
+   "q": "«Я согласен» nima degani?",
+   "options": [
+    "Roziman",
+    "Bilmayman",
+    "Qarshiman",
+    "Tushunmadim"
+   ],
+   "answer": 0,
+   "why": "Согласен — roziman."
+  }
+ ]
+}

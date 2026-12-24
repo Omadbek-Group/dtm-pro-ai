@@ -1,0 +1,271 @@
+{
+ "level": "A1",
+ "purpose": "sayohat",
+ "unit": "Sayohat",
+ "title": "Aeroport va mehmonxona",
+ "goal": "Bu darsdan keyin siz aeroportdan o‘tib, mehmonxonaga joylasha olasiz.",
+ "steps": [
+  {
+   "say": "Aeroportda ko‘radigan so‘zlar: вход kirish, выход chiqish, регистрация ro‘yxatdan o‘tish, багаж yuk.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Aeroport",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**регистрация**",
+     "uz": "ro‘yxatdan o‘tish"
+    },
+    {
+     "kind": "example",
+     "text": "**выход** на посадку",
+     "uz": "samolyotga chiqish eshigi"
+    },
+    {
+     "kind": "example",
+     "text": "**багаж**",
+     "uz": "yuk"
+    }
+   ]
+  },
+  {
+   "say": "Xodim so‘raydi: Ваш паспорт, пожалуйста. Siz Вот мой паспорт deb berasiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Ваш паспорт**, пожалуйста.",
+     "uz": "Pasportingiz, iltimos."
+    },
+    {
+     "kind": "example",
+     "text": "**Вот** мой паспорт.",
+     "uz": "Mana pasportim."
+    }
+   ]
+  },
+  {
+   "say": "Chegarada maqsadni so‘rashadi: Цель поездки? Turizm, ish yoki o‘qish deb javob berasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Pasport nazorati",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Цель поездки?**",
+     "uz": "Safar maqsadi?"
+    },
+    {
+     "kind": "example",
+     "text": "Туризм. / Работа. / Учёба.",
+     "uz": "Turizm. / Ish. / O‘qish."
+    },
+    {
+     "kind": "example",
+     "text": "Я на две недели.",
+     "uz": "Ikki haftaga keldim."
+    }
+   ]
+  },
+  {
+   "say": "Mehmonxonada: У меня бронь, bronim bor. Bron bo‘lmasa: Есть свободные номера? Номер bu yerda xona degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mehmonxona",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "У меня **бронь** на фамилию Каримов.",
+     "uz": "Karimov nomiga bronim bor."
+    },
+    {
+     "kind": "example",
+     "text": "Есть **свободные номера**?",
+     "uz": "Bo‘sh xona bormi?"
+    },
+    {
+     "kind": "tip",
+     "text": "номер — raqam ham, mehmonxona xonasi ham",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Kerakli savollar: завтрак включён, nonushta kiradimi? Какой пароль от вайфая?",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Завтрак** включён?",
+     "uz": "Nonushta narxga kiradimi?"
+    },
+    {
+     "kind": "example",
+     "text": "Какой **пароль** от вай-фая?",
+     "uz": "Wi-Fi paroli qanday?"
+    }
+   ]
+  },
+  {
+   "say": "Muammo bo‘lsa: В номере нет горячей воды, xonada issiq suv yo‘q. Не работает кондиционер.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "В номере нет горячей воды.",
+     "uz": "Xonada issiq suv yo‘q."
+    },
+    {
+     "kind": "example",
+     "text": "Не работает кондиционер.",
+     "uz": "Konditsioner ishlamayapti."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "вход",
+   "read": "fhot",
+   "uz": "kirish"
+  },
+  {
+   "word": "выход",
+   "read": "víhat",
+   "uz": "chiqish"
+  },
+  {
+   "word": "багаж",
+   "read": "bagásh",
+   "uz": "yuk"
+  },
+  {
+   "word": "паспорт",
+   "read": "páspart",
+   "uz": "pasport"
+  },
+  {
+   "word": "билет",
+   "read": "bilyét",
+   "uz": "chipta"
+  },
+  {
+   "word": "гостиница",
+   "read": "gastínitsa",
+   "uz": "mehmonxona"
+  },
+  {
+   "word": "номер",
+   "read": "nómir",
+   "uz": "xona; raqam"
+  },
+  {
+   "word": "ключ",
+   "read": "klyuch",
+   "uz": "kalit"
+  },
+  {
+   "word": "завтрак",
+   "read": "záftrak",
+   "uz": "nonushta"
+  },
+  {
+   "word": "цель поездки",
+   "read": "tsel payéstki",
+   "uz": "safar maqsadi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Выход» nima degani?",
+   "options": [
+    "kirish",
+    "chiqish",
+    "kassa",
+    "yuk"
+   ],
+   "answer": 1,
+   "why": "Выход — chiqish."
+  },
+  {
+   "q": "«Цель поездки?» deb nimani so‘rashadi?",
+   "options": [
+    "yukni",
+    "yoshni",
+    "manzilni",
+    "safar maqsadini"
+   ],
+   "answer": 3,
+   "why": "Цель — maqsad."
+  },
+  {
+   "q": "Mehmonxonada «номер» nima?",
+   "options": [
+    "chipta",
+    "qavat",
+    "xona",
+    "kalit"
+   ],
+   "answer": 2,
+   "why": "Свободный номер — bo‘sh xona."
+  },
+  {
+   "q": "«Bo‘sh xona bormi?» qaysi?",
+   "options": [
+    "Есть горячая вода?",
+    "Где мой багаж?",
+    "Какой пароль?",
+    "Есть свободные номера?"
+   ],
+   "answer": 3,
+   "why": "Свободные номера — bo‘sh xonalar."
+  },
+  {
+   "q": "«Багаж» nima?",
+   "options": [
+    "yuk",
+    "reys",
+    "samolyot",
+    "chiptaxona"
+   ],
+   "answer": 0,
+   "why": "Мой багаж — yukim."
+  },
+  {
+   "q": "«Mana pasportim» qaysi?",
+   "options": [
+    "Вот мой паспорт.",
+    "Где мой паспорт?",
+    "Это не паспорт.",
+    "Ваш паспорт?"
+   ],
+   "answer": 0,
+   "why": "Вот — mana."
+  },
+  {
+   "q": "В номере нет горячей вод___.",
+   "options": [
+    "-а",
+    "-ы",
+    "-у",
+    "-ой"
+   ],
+   "answer": 1,
+   "why": "Нет dan keyin воды."
+  },
+  {
+   "q": "«Завтрак» nima?",
+   "options": [
+    "tushlik",
+    "kechki ovqat",
+    "nonushta",
+    "ertaga"
+   ],
+   "answer": 2,
+   "why": "Завтрак — nonushta, завтра — ertaga."
+  }
+ ]
+}

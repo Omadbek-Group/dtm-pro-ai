@@ -1,0 +1,256 @@
+{
+ "level": "A1",
+ "purpose": "muloqot",
+ "unit": "Kundalik muloqot",
+ "title": "Bozorda va do‘konda",
+ "goal": "Bu darsdan keyin siz narx so‘rab, savdolashib, kerakli narsani sotib olasiz.",
+ "steps": [
+  {
+   "say": "Narxni so‘rash uchun bitta savol yetadi: Сколько стоит? Bir nechta narsa bo‘lsa: Сколько стоят?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Narx",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Сколько стоит** хлеб?",
+     "uz": "Non qancha turadi?"
+    },
+    {
+     "kind": "example",
+     "text": "Сколько стоят яблоки?",
+     "uz": "Olma qancha turadi?"
+    }
+   ]
+  },
+  {
+   "say": "Kerakli narsani so‘raymiz: Дайте, пожалуйста. Undan keyin nima va qancha.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Дайте**, пожалуйста, килограмм картошки.",
+     "uz": "Bir kilo kartoshka bering, iltimos."
+    },
+    {
+     "kind": "example",
+     "text": "**Покажите** эту куртку.",
+     "uz": "Mana bu kurtkani ko‘rsating."
+    }
+   ]
+  },
+  {
+   "say": "Miqdor so‘zlari: килограмм, литр, пачка, бутылка. Ulardan keyin so‘z oxiri o‘zgaradi: литр молока, бутылка воды.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "литр молок**а**",
+     "uz": "bir litr sut"
+    },
+    {
+     "kind": "example",
+     "text": "бутылка вод**ы**",
+     "uz": "bir shisha suv"
+    }
+   ]
+  },
+  {
+   "say": "Savdolashamiz: Дорого qimmat. Можно дешевле? Arzonroq bo‘ladimi?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savdolashish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Это **дорого**.",
+     "uz": "Bu qimmat."
+    },
+    {
+     "kind": "example",
+     "text": "**Можно дешевле?**",
+     "uz": "Arzonroq bo‘ladimi?"
+    },
+    {
+     "kind": "example",
+     "text": "Есть скидка?",
+     "uz": "Chegirma bormi?"
+    }
+   ]
+  },
+  {
+   "say": "Kiyim olganda o‘lchamni aytamiz: размер. Boshqa rang bormi deb so‘raymiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Какой **размер**?",
+     "uz": "Qaysi o‘lcham?"
+    },
+    {
+     "kind": "example",
+     "text": "Есть другой цвет?",
+     "uz": "Boshqa rangi bormi?"
+    }
+   ]
+  },
+  {
+   "say": "To‘lov: наличными naqd, картой karta bilan. Oxirida Чек, пожалуйста deysiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Можно **картой**?",
+     "uz": "Karta bilan bo‘ladimi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Чек**, пожалуйста.",
+     "uz": "Chek bering, iltimos."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "сколько",
+   "read": "skólka",
+   "uz": "qancha"
+  },
+  {
+   "word": "дорого",
+   "read": "dóraga",
+   "uz": "qimmat"
+  },
+  {
+   "word": "дёшево",
+   "read": "dyóshiva",
+   "uz": "arzon"
+  },
+  {
+   "word": "скидка",
+   "read": "skítka",
+   "uz": "chegirma"
+  },
+  {
+   "word": "хлеб",
+   "read": "hlyep",
+   "uz": "non"
+  },
+  {
+   "word": "молоко",
+   "read": "malakó",
+   "uz": "sut"
+  },
+  {
+   "word": "размер",
+   "read": "razmyér",
+   "uz": "o‘lcham"
+  },
+  {
+   "word": "цвет",
+   "read": "tsvyet",
+   "uz": "rang"
+  },
+  {
+   "word": "деньги",
+   "read": "dyéngi",
+   "uz": "pul"
+  },
+  {
+   "word": "карта",
+   "read": "kárta",
+   "uz": "karta"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Narxni qanday so‘raysiz?",
+   "options": [
+    "Сколько стоит?",
+    "Который час?",
+    "Как дела?",
+    "Где стоит?"
+   ],
+   "answer": 0,
+   "why": "Сколько стоит — qancha turadi."
+  },
+  {
+   "q": "«Arzonroq bo‘ladimi?» qaysi?",
+   "options": [
+    "Можно дороже?",
+    "Можно картой?",
+    "Можно войти?",
+    "Можно дешевле?"
+   ],
+   "answer": 3,
+   "why": "Дешевле — arzonroq."
+  },
+  {
+   "q": "литр молок___",
+   "options": [
+    "-о",
+    "-у",
+    "-а",
+    "-е"
+   ],
+   "answer": 2,
+   "why": "Miqdordan keyin молока."
+  },
+  {
+   "q": "«Дорого» nima degani?",
+   "options": [
+    "arzon",
+    "qimmat",
+    "yaxshi",
+    "yangi"
+   ],
+   "answer": 1,
+   "why": "Дорого — qimmat."
+  },
+  {
+   "q": "Karta bilan to‘lamoqchisiz:",
+   "options": [
+    "Есть скидка?",
+    "Дайте карту!",
+    "Какая карта?",
+    "Можно картой?"
+   ],
+   "answer": 3,
+   "why": "Картой — karta bilan."
+  },
+  {
+   "q": "«Размер» nima?",
+   "options": [
+    "rang",
+    "narx",
+    "o‘lcham",
+    "chek"
+   ],
+   "answer": 2,
+   "why": "Какой размер? — qaysi o‘lcham?"
+  },
+  {
+   "q": "Сколько ___ яблоки?",
+   "options": [
+    "стоит",
+    "стоят",
+    "стою",
+    "стоять"
+   ],
+   "answer": 1,
+   "why": "Яблоки ko‘plikda: стоят."
+  },
+  {
+   "q": "«Скидка» nima?",
+   "options": [
+    "chegirma",
+    "sumka",
+    "qaytim",
+    "navbat"
+   ],
+   "answer": 0,
+   "why": "Скидка 20 процентов — 20 foiz chegirma."
+  }
+ ]
+}

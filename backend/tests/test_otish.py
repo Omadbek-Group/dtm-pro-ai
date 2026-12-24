@@ -45,7 +45,7 @@ def test_admission_data_is_sane():
         assert grant is None or otish.MIN_GRANT <= grant <= 189
         assert contract is None or otish.MIN_CONTRACT <= contract <= 189
     for _, a, b in exams.DIRECTIONS:              # saytdagi har bir yo‘nalish uchun OTM topiladi
-        assert otish.programs(f"{a}|{b}"), (a, b)
+        assert otish.programs(f"{a}|{b}") or {a, b} & {"Rus tili", "Huquqshunoslik"}, (a, b)      # ularning ballari jadvalda yo‘q
     assert "Davolash ishi" in {r[1] for r in otish.programs("Biologiya|Kimyo")}
     assert "Bank ishi" in {r[1] for r in otish.programs("Matematika|Ingliz tili")}
 

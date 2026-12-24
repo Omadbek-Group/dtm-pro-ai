@@ -224,7 +224,7 @@ function SubjectsPanel({ notify, onChange }) {
         ))}
       </div>
       <form className="subjadd form" onSubmit={add}>
-        <input required minLength={2} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Yangi fan nomi, masalan: Geografiya" />
+        <input required minLength={2} maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Yangi fan nomi, masalan: Informatika" />
         <button className="primary" disabled={busy}>Fan qo‘shish</button>
       </form>
       <p className="muted small">Yangi fan qo‘shilgach, unga o‘qituvchi biriktirasiz va «Savollar bazasi»dan savol yuklaysiz. Fanda 10 tadan ko‘p savol bo‘lsa, o‘quvchilarga shu fan bo‘yicha mock ochiladi.</p>

@@ -1,0 +1,276 @@
+{
+ "level": "A2",
+ "purpose": "oqish",
+ "unit": "O‘qish uchun",
+ "title": "Darsda va universitetda",
+ "goal": "Bu darsdan keyin siz ruscha dars o‘tiladigan joyda savol berib, topshiriqni tushunasiz.",
+ "steps": [
+  {
+   "say": "Universitetda eshitadigan so‘zlar: лекция ma’ruza, семинар, экзамен imtihon, преподаватель o‘qituvchi, студент talaba.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Universitet",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**лекция**, **экзамен**",
+     "uz": "ma’ruza, imtihon"
+    },
+    {
+     "kind": "example",
+     "text": "**преподаватель**",
+     "uz": "universitet o‘qituvchisi"
+    }
+   ]
+  },
+  {
+   "say": "O‘qiyman deyishning uch yo‘li bor. Я учусь qayerda o‘qishni, я учу yodlashni, я читаю kitob o‘qishni bildiradi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "учусь, учу, читаю",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Я **учусь** в университете.",
+     "uz": "Universitetda o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "Я **учу** новые слова.",
+     "uz": "Yangi so‘zlarni yodlayapman."
+    },
+    {
+     "kind": "example",
+     "text": "Я **читаю** учебник.",
+     "uz": "Darslikni o‘qiyapman."
+    }
+   ]
+  },
+  {
+   "say": "Topshiriq so‘zlari: прочитайте o‘qing, напишите yozing, ответьте на вопросы savollarga javob bering, выберите tanlang.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Прочитайте** текст.",
+     "uz": "Matnni o‘qing."
+    },
+    {
+     "kind": "example",
+     "text": "**Ответьте** на вопросы.",
+     "uz": "Savollarga javob bering."
+    },
+    {
+     "kind": "example",
+     "text": "**Выберите** правильный ответ.",
+     "uz": "To‘g‘ri javobni tanlang."
+    }
+   ]
+  },
+  {
+   "say": "Savol berish: Можно вопрос? Что значит это слово? Bu so‘z nima degani?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol berish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Можно вопрос?**",
+     "uz": "Savol bersam bo‘ladimi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Что значит** это слово?",
+     "uz": "Bu so‘z nima degani?"
+    },
+    {
+     "kind": "example",
+     "text": "Как это по-русски?",
+     "uz": "Bu ruscha qanday bo‘ladi?"
+    }
+   ]
+  },
+  {
+   "say": "Jadvalni bilib olamiz: Когда экзамен? В понедельник в девять. Hafta kunlari kichik harf bilan yoziladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Когда экзамен?",
+     "uz": "Imtihon qachon?"
+    },
+    {
+     "kind": "example",
+     "text": "В **понедельник**, в девять часов.",
+     "uz": "Dushanba kuni, soat to‘qqizda."
+    },
+    {
+     "kind": "tip",
+     "text": "расписание — dars jadvali",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Dars qoldirsangiz, sababini ayting: Я не был на лекции, потому что болел. Keyin konspekt so‘rang.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я **болел**, поэтому не был на лекции.",
+     "uz": "Kasal edim, shuning uchun ma’ruzada bo‘lmadim."
+    },
+    {
+     "kind": "example",
+     "text": "Дай, пожалуйста, **конспект**.",
+     "uz": "Konspektni berib tur, iltimos."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "лекция",
+   "read": "lyéktsiya",
+   "uz": "ma’ruza"
+  },
+  {
+   "word": "экзамен",
+   "read": "ekzámin",
+   "uz": "imtihon"
+  },
+  {
+   "word": "учебник",
+   "read": "uchébnik",
+   "uz": "darslik"
+  },
+  {
+   "word": "преподаватель",
+   "read": "pripadavátil",
+   "uz": "o‘qituvchi"
+  },
+  {
+   "word": "расписание",
+   "read": "raspisániye",
+   "uz": "dars jadvali"
+  },
+  {
+   "word": "ответ",
+   "read": "atvyét",
+   "uz": "javob"
+  },
+  {
+   "word": "слово",
+   "read": "slóva",
+   "uz": "so‘z"
+  },
+  {
+   "word": "учиться",
+   "read": "uchítsa",
+   "uz": "o‘qimoq (joyda)"
+  },
+  {
+   "word": "общежитие",
+   "read": "abshijítiye",
+   "uz": "yotoqxona"
+  },
+  {
+   "word": "домашнее задание",
+   "read": "damáshniye zadániye",
+   "uz": "uy vazifasi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Я ___ в университете.",
+   "options": [
+    "учусь",
+    "учу",
+    "читаю",
+    "учит"
+   ],
+   "answer": 0,
+   "why": "Qayerda o‘qish: учусь."
+  },
+  {
+   "q": "Я ___ новые слова.",
+   "options": [
+    "учусь",
+    "учу",
+    "учится",
+    "учёба"
+   ],
+   "answer": 1,
+   "why": "Nimani yodlash: учу."
+  },
+  {
+   "q": "«Выберите правильный ответ» nima degani?",
+   "options": [
+    "Javobni yozing",
+    "Matnni o‘qing",
+    "Savol bering",
+    "To‘g‘ri javobni tanlang"
+   ],
+   "answer": 3,
+   "why": "Выберите — tanlang."
+  },
+  {
+   "q": "So‘z ma’nosini so‘raysiz:",
+   "options": [
+    "Где это слово?",
+    "Чьё это слово?",
+    "Что значит это слово?",
+    "Сколько слов?"
+   ],
+   "answer": 2,
+   "why": "Что значит — nima degani."
+  },
+  {
+   "q": "«Расписание» nima?",
+   "options": [
+    "imtihon",
+    "stipendiya",
+    "ma’ruza",
+    "dars jadvali"
+   ],
+   "answer": 3,
+   "why": "Расписание — jadval."
+  },
+  {
+   "q": "«Общежитие» nima?",
+   "options": [
+    "oshxona",
+    "kutubxona",
+    "yotoqxona",
+    "auditoriya"
+   ],
+   "answer": 2,
+   "why": "Студенты живут в общежитии."
+  },
+  {
+   "q": "Экзамен ___ понедельник.",
+   "options": [
+    "на",
+    "в",
+    "из",
+    "у"
+   ],
+   "answer": 1,
+   "why": "Hafta kuni bilan в."
+  },
+  {
+   "q": "«Преподаватель» kim?",
+   "options": [
+    "universitet o‘qituvchisi",
+    "talaba",
+    "rektor",
+    "kutubxonachi"
+   ],
+   "answer": 0,
+   "why": "Он преподаёт — u dars beradi."
+  }
+ ]
+}

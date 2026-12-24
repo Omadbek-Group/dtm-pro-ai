@@ -1,0 +1,276 @@
+{
+ "level": "A2",
+ "purpose": "ish",
+ "unit": "Ish uchun",
+ "title": "Ish suhbatida o‘zini tanishtirish",
+ "goal": "Bu darsdan keyin siz ish suhbatida o‘zingiz, tajribangiz va ko‘nikmangiz haqida gapirasiz.",
+ "steps": [
+  {
+   "say": "Ish suhbati ruscha собеседование deyiladi. Kirganda Здравствуйте deb, o‘zingizni to‘liq tanishtirasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Собеседование",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Здравствуйте! Меня зовут Азиз Каримов.",
+     "uz": "Assalomu alaykum! Ismim Aziz Karimov."
+    },
+    {
+     "kind": "example",
+     "text": "Я пришёл на **собеседование**.",
+     "uz": "Men ish suhbatiga keldim."
+    },
+    {
+     "kind": "tip",
+     "text": "Ayol kishi: я пришла",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Birinchi savol odatda Расскажите о себе bo‘ladi, o‘zingiz haqingizda gapirib bering. Yosh, shahar va kasbni aytamiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "**Расскажите о себе.**",
+     "uz": "O‘zingiz haqingizda gapiring."
+    },
+    {
+     "kind": "example",
+     "text": "Мне двадцать пять лет. Я из Самарканда.",
+     "uz": "Yoshim yigirma beshda. Samarqanddanman."
+    },
+    {
+     "kind": "example",
+     "text": "Я по профессии **электрик**.",
+     "uz": "Kasbim elektrik."
+    }
+   ]
+  },
+  {
+   "say": "Tajriba опыт работы. Necha yil ishlaganingizni shunday ayting: Я работал поваром три года. Kasb nomi oxiriga ом yoki ем qo‘shiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tajriba",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Я работал повар**ом** три года.",
+     "uz": "Uch yil oshpaz bo‘lib ishladim."
+    },
+    {
+     "kind": "example",
+     "text": "У меня есть **опыт работы**.",
+     "uz": "Ish tajribam bor."
+    },
+    {
+     "kind": "tip",
+     "text": "кем? → поваром, водителем, продавцом",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Nimani bilishingizni я умею bilan aytamiz: я умею готовить, я умею работать на компьютере.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я **умею** работать на компьютере.",
+     "uz": "Kompyuterda ishlay olaman."
+    },
+    {
+     "kind": "example",
+     "text": "Я **быстро учусь**.",
+     "uz": "Tez o‘rganaman."
+    }
+   ]
+  },
+  {
+   "say": "Ish shartlarini ham so‘rang, bu odatiy hol. График ish jadvali, зарплата oylik.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol berish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Какой **график** работы?",
+     "uz": "Ish jadvali qanday?"
+    },
+    {
+     "kind": "example",
+     "text": "Какая **зарплата**?",
+     "uz": "Oylik qancha?"
+    },
+    {
+     "kind": "example",
+     "text": "Когда можно начать?",
+     "uz": "Qachon boshlash mumkin?"
+    }
+   ]
+  },
+  {
+   "say": "Oxirida rahmat aytib, javobni qachon kutishni so‘raymiz.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Когда вы сообщите результат?",
+     "uz": "Natijani qachon aytasiz?"
+    },
+    {
+     "kind": "example",
+     "text": "Спасибо за внимание!",
+     "uz": "E’tiboringiz uchun rahmat!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "собеседование",
+   "read": "sabisyédavaniye",
+   "uz": "ish suhbati"
+  },
+  {
+   "word": "опыт работы",
+   "read": "ópit rabóti",
+   "uz": "ish tajribasi"
+  },
+  {
+   "word": "профессия",
+   "read": "prafyéssiya",
+   "uz": "kasb"
+  },
+  {
+   "word": "зарплата",
+   "read": "zarpláta",
+   "uz": "oylik"
+  },
+  {
+   "word": "график",
+   "read": "gráfik",
+   "uz": "ish jadvali"
+  },
+  {
+   "word": "уметь",
+   "read": "umyét",
+   "uz": "qila olmoq"
+  },
+  {
+   "word": "начальник",
+   "read": "nachálnik",
+   "uz": "boshliq"
+  },
+  {
+   "word": "договор",
+   "read": "dagavór",
+   "uz": "shartnoma"
+  },
+  {
+   "word": "сотрудник",
+   "read": "satrúdnik",
+   "uz": "xodim"
+  },
+  {
+   "word": "выходной",
+   "read": "vihadnóy",
+   "uz": "dam olish kuni"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Собеседование» nima?",
+   "options": [
+    "oylik",
+    "ish suhbati",
+    "shartnoma",
+    "tajriba"
+   ],
+   "answer": 1,
+   "why": "Ishga kirishdan oldingi suhbat."
+  },
+  {
+   "q": "Я работал повар___.",
+   "options": [
+    "-а",
+    "-у",
+    "-ом",
+    "-е"
+   ],
+   "answer": 2,
+   "why": "Кем? savoliga -ом."
+  },
+  {
+   "q": "Oylikni qanday so‘raysiz?",
+   "options": [
+    "Какая зарплата?",
+    "Какой график?",
+    "Где работа?",
+    "Кто начальник?"
+   ],
+   "answer": 0,
+   "why": "Зарплата — oylik."
+  },
+  {
+   "q": "«Tez o‘rganaman» qaysi?",
+   "options": [
+    "Я быстро учусь.",
+    "Я быстро учу вас.",
+    "Я много работаю.",
+    "Я хорошо живу."
+   ],
+   "answer": 0,
+   "why": "Учусь — o‘rganaman."
+  },
+  {
+   "q": "Yoshni qanday aytasiz?",
+   "options": [
+    "Я двадцать пять лет.",
+    "Меня двадцать пять лет.",
+    "У меня двадцать пять лет.",
+    "Мне двадцать пять лет."
+   ],
+   "answer": 3,
+   "why": "Yosh мне bilan aytiladi."
+  },
+  {
+   "q": "«Выходной» nima?",
+   "options": [
+    "ish kuni",
+    "ta’til puli",
+    "kirish joyi",
+    "dam olish kuni"
+   ],
+   "answer": 3,
+   "why": "Суббота и воскресенье — выходные."
+  },
+  {
+   "q": "Ayol kishi qaysi birini aytadi?",
+   "options": [
+    "Я пришёл на собеседование.",
+    "Я пришла на собеседование.",
+    "Я пришли на собеседование.",
+    "Я прийти на собеседование."
+   ],
+   "answer": 1,
+   "why": "O‘tgan zamonda ayollar uchun -ла."
+  },
+  {
+   "q": "«Договор» nima?",
+   "options": [
+    "ariza",
+    "buyruq",
+    "shartnoma",
+    "jadval"
+   ],
+   "answer": 2,
+   "why": "Трудовой договор — mehnat shartnomasi."
+  }
+ ]
+}

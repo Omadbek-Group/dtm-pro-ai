@@ -29,7 +29,7 @@ MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
 FOREIGN_LANGS = ("Ingliz tili", "Nemis tili", "Xitoy tili")
 # Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani), vazirlikning 2026/2027 fanlar majmuasi.
-# «Chet tili» — abituriyent tanlagan til. Bizda yo‘q fanlar (Geografiya, Rus tili, Huquqshunoslik) juftliklari kiritilmagan.
+# «Chet tili» — abituriyent tanlagan til. Rus tili bu ro‘yxatga kirmaydi: u alohida mutaxassislik fani (filologiya juftligi 2025/2026 majmuasidan).
 _MAJMUA = [
     ("Tibbiyot, stomatologiya, pediatriya", "Biologiya", "Kimyo"),
     ("Biologiya, qishloq xo‘jaligi", "Biologiya", "Kimyo"),
@@ -47,6 +47,13 @@ _MAJMUA = [
     ("Arxivshunoslik", "Tarix", "Matematika"),
     ("Psixologiya, maktabgacha ta’lim", "Biologiya", "Ona tili"),
     ("Boshlang‘ich ta’lim, kompyuter lingvistikasi", "Ona tili", "Matematika"),
+    ("Geografiya", "Geografiya", "Matematika"),
+    ("Kartografiya, meteorologiya, gidrologiya", "Matematika", "Geografiya"),
+    ("Tarix, arxeologiya, antropologiya", "Tarix", "Geografiya"),
+    ("Yurisprudensiya", "Huquqshunoslik", "Chet tili"),
+    ("Rus tili va adabiyoti o‘qituvchisi", "Rus tili", "Tarix"),
+    ("Filologiya: rus tili", "Rus tili", "Chet tili"),
+    ("Tarjimonlik: rus tili", "Rus tili", "Ona tili"),
 ]
 DIRECTIONS = [(name, *(lang if s == "Chet tili" else s for s in (a, b)))
               for name, a, b in _MAJMUA for lang in (FOREIGN_LANGS if "Chet tili" in (a, b) else ("",))]

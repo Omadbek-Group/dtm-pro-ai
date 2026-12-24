@@ -1,0 +1,280 @@
+{
+ "level": "A1",
+ "unit": "Fe’l",
+ "title": "Hozirgi zamon: я читаю, я говорю",
+ "goal": "Bu darsdan keyin siz har kuni nima qilishingizni ruscha ayta olasiz.",
+ "steps": [
+  {
+   "say": "Fe’l kim bajarayotganiga qarab oxirini o‘zgartiradi. O‘zbekchada ham o‘qiyman, o‘qiysan deymiz. Rus tilida ikki guruh bor. Birinchisi читать, o‘qimoq.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "читать — o‘qimoq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "я чита**ю**, ты чита**ешь**",
+     "uz": "men o‘qiyman, sen o‘qiysan"
+    },
+    {
+     "kind": "example",
+     "text": "он / она чита**ет**",
+     "uz": "u o‘qiydi"
+    }
+   ]
+  },
+  {
+   "say": "Ko‘plikda: мы читаем, вы читаете, они читают.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "мы чита**ем**",
+     "uz": "biz o‘qiymiz"
+    },
+    {
+     "kind": "example",
+     "text": "вы чита**ете**",
+     "uz": "siz o‘qiysiz"
+    },
+    {
+     "kind": "example",
+     "text": "они чита**ют**",
+     "uz": "ular o‘qiydi"
+    }
+   ]
+  },
+  {
+   "say": "Xuddi shunday: работать ishlamoq, знать bilmoq, делать qilmoq. Oxirgi harflar bir xil.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я работа**ю** в школе.",
+     "uz": "Men maktabda ishlayman."
+    },
+    {
+     "kind": "example",
+     "text": "Что ты дела**ешь**?",
+     "uz": "Nima qilyapsan?"
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi guruh говорить, gapirmoq. Bu yerda ешь o‘rniga ишь, ют o‘rniga ят bo‘ladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "говорить — gapirmoq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "я говор**ю**, ты говор**ишь**",
+     "uz": "men gapiraman, sen gapirasan"
+    },
+    {
+     "kind": "example",
+     "text": "он говор**ит**, они говор**ят**",
+     "uz": "u gapiradi, ular gapiradi"
+    }
+   ]
+  },
+  {
+   "say": "Inkor qilish juda oson: fe’ldan oldin не qo‘yamiz. Я не знаю, bilmayman.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я **не** знаю.",
+     "uz": "Men bilmayman."
+    },
+    {
+     "kind": "example",
+     "text": "Она **не** работает.",
+     "uz": "U ishlamaydi."
+    }
+   ]
+  },
+  {
+   "say": "Tilda gapirish haqida ajratib eslang: я говорю по-русски. По-русски ruscha, по-узбекски o‘zbekcha degani.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Я говорю **по-русски**.",
+     "uz": "Men ruscha gapiraman."
+    },
+    {
+     "kind": "example",
+     "text": "Вы говорите **по-узбекски**?",
+     "uz": "Siz o‘zbekcha gapirasizmi?"
+    },
+    {
+     "kind": "tip",
+     "text": "Savolda so‘z tartibi o‘zgarmaydi, ohang ko‘tariladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Birlashtiramiz: Я учусь в школе. Я читаю книги и говорю по-русски. Мой брат работает. Endi o‘zingiz haqingizda ikki gap ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘zim haqimda",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Я читаю книги и говорю по-русски.",
+     "uz": "Kitob o‘qiyman va ruscha gapiraman."
+    },
+    {
+     "kind": "example",
+     "text": "Мой брат работает.",
+     "uz": "Akam ishlaydi."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "читать",
+   "read": "chitát",
+   "uz": "o‘qimoq"
+  },
+  {
+   "word": "работать",
+   "read": "rabótat",
+   "uz": "ishlamoq"
+  },
+  {
+   "word": "знать",
+   "read": "znat",
+   "uz": "bilmoq"
+  },
+  {
+   "word": "делать",
+   "read": "dyélat",
+   "uz": "qilmoq"
+  },
+  {
+   "word": "говорить",
+   "read": "gavarít",
+   "uz": "gapirmoq"
+  },
+  {
+   "word": "понимать",
+   "read": "panimát",
+   "uz": "tushunmoq"
+  },
+  {
+   "word": "по-русски",
+   "read": "pa-rúski",
+   "uz": "ruscha"
+  },
+  {
+   "word": "школа",
+   "read": "shkóla",
+   "uz": "maktab"
+  },
+  {
+   "word": "что",
+   "read": "shto",
+   "uz": "nima"
+  },
+  {
+   "word": "не",
+   "read": "nye",
+   "uz": "emas, -ma-"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Я чита___ книгу.",
+   "options": [
+    "-ешь",
+    "-ю",
+    "-ет",
+    "-ют"
+   ],
+   "answer": 1,
+   "why": "Я bilan -ю."
+  },
+  {
+   "q": "Ты работа___?",
+   "options": [
+    "-ешь",
+    "-ю",
+    "-ет",
+    "-ем"
+   ],
+   "answer": 0,
+   "why": "Ты bilan -ешь."
+  },
+  {
+   "q": "Они говор___ по-русски.",
+   "options": [
+    "-ют",
+    "-ят",
+    "-ит",
+    "-им"
+   ],
+   "answer": 1,
+   "why": "Говорить ikkinchi guruh: они говорят."
+  },
+  {
+   "q": "«Men bilmayman» qaysi?",
+   "options": [
+    "Я нет знаю.",
+    "Не я знать.",
+    "Я не знать.",
+    "Я не знаю."
+   ],
+   "answer": 3,
+   "why": "Inkor: не + fe’l."
+  },
+  {
+   "q": "Мы дела___ уроки.",
+   "options": [
+    "-ете",
+    "-ют",
+    "-ешь",
+    "-ем"
+   ],
+   "answer": 3,
+   "why": "Мы bilan -ем."
+  },
+  {
+   "q": "«По-узбекски» nima degani?",
+   "options": [
+    "O‘zbekiston",
+    "o‘zbek",
+    "o‘zbekcha",
+    "O‘zbekistonda"
+   ],
+   "answer": 2,
+   "why": "По-…ски tilni bildiradi."
+  },
+  {
+   "q": "Он говор___.",
+   "options": [
+    "-ит",
+    "-ет",
+    "-ишь",
+    "-ят"
+   ],
+   "answer": 0,
+   "why": "Он bilan -ит."
+  },
+  {
+   "q": "«Понимать» nima degani?",
+   "options": [
+    "ishlamoq",
+    "yozmoq",
+    "tushunmoq",
+    "ko‘rmoq"
+   ],
+   "answer": 2,
+   "why": "Я понимаю — tushunaman."
+  }
+ ]
+}

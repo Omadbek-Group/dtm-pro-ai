@@ -1,0 +1,270 @@
+{
+ "level": "A1",
+ "unit": "Joy va narsa",
+ "title": "Где? У меня есть…",
+ "goal": "Bu darsdan keyin siz narsa qayerdaligini va sizda nima borligini ayta olasiz.",
+ "steps": [
+  {
+   "say": "Qayerda deb so‘rash uchun где deymiz. Javobda в ichida, на ustida degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Где? — Qayerda?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Где книга?",
+     "uz": "Kitob qayerda?"
+    },
+    {
+     "kind": "example",
+     "text": "**в** — ichida, **на** — ustida",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "В va на dan keyin so‘z oxiri ko‘pincha е bo‘ladi: стол — на столе, школа — в школе.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Книга на стол**е**.",
+     "uz": "Kitob stol ustida."
+    },
+    {
+     "kind": "example",
+     "text": "Я в школ**е**.",
+     "uz": "Men maktabdaman."
+    },
+    {
+     "kind": "tip",
+     "text": "где? → в / на + -е",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Lekin ия bilan tugasa, ии bo‘ladi: Россия — в России. Ь bilan tugagan женский so‘zlarda и: площадь — на площади.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Россия → в Росси**и**",
+     "uz": "Rossiyada"
+    },
+    {
+     "kind": "example",
+     "text": "площадь → на площад**и**",
+     "uz": "maydonda"
+    }
+   ]
+  },
+  {
+   "say": "Ba’zi joylar bilan на keladi, buni yodlaymiz: на работе ishda, на рынке bozorda, на улице ko‘chada.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "на работе, на рынке, на улице",
+     "uz": "ishda, bozorda, ko‘chada"
+    }
+   ]
+  },
+  {
+   "say": "Menda bor deyish uchun у меня есть deymiz. У тебя есть senda bor, у вас есть sizda bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Menda bor",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "У меня **есть** машина.",
+     "uz": "Menda mashina bor."
+    },
+    {
+     "kind": "example",
+     "text": "У вас **есть** вопрос?",
+     "uz": "Savolingiz bormi?"
+    }
+   ]
+  },
+  {
+   "say": "Yo‘q deyish uchun нет deymiz va so‘z oxiri o‘zgaradi: машина — нет машины, брат — нет брата.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "У меня **нет** брат**а**.",
+     "uz": "Menda aka yo‘q."
+    },
+    {
+     "kind": "example",
+     "text": "У меня **нет** машин**ы**.",
+     "uz": "Menda mashina yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Suhbat: Где ты? Я на работе. У тебя есть время? Да, есть. Endi siz qayerdaligingizni ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "— Где ты? — Я на работе.",
+     "uz": "— Qayerdasan? — Ishdaman."
+    },
+    {
+     "kind": "example",
+     "text": "— У тебя есть время? — Да, есть.",
+     "uz": "— Vaqting bormi? — Ha, bor."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "где",
+   "read": "gdye",
+   "uz": "qayerda"
+  },
+  {
+   "word": "работа",
+   "read": "rabóta",
+   "uz": "ish"
+  },
+  {
+   "word": "рынок",
+   "read": "rínak",
+   "uz": "bozor"
+  },
+  {
+   "word": "улица",
+   "read": "úlitsa",
+   "uz": "ko‘cha"
+  },
+  {
+   "word": "город",
+   "read": "górat",
+   "uz": "shahar"
+  },
+  {
+   "word": "машина",
+   "read": "mashína",
+   "uz": "mashina"
+  },
+  {
+   "word": "время",
+   "read": "vryémya",
+   "uz": "vaqt"
+  },
+  {
+   "word": "вопрос",
+   "read": "vaprós",
+   "uz": "savol"
+  },
+  {
+   "word": "у меня есть",
+   "read": "u minyá yest",
+   "uz": "menda bor"
+  },
+  {
+   "word": "здесь",
+   "read": "zdyes",
+   "uz": "shu yerda"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Книга ___ столе.",
+   "options": [
+    "в",
+    "у",
+    "из",
+    "на"
+   ],
+   "answer": 3,
+   "why": "Ustida — на."
+  },
+  {
+   "q": "Я в школ___.",
+   "options": [
+    "-е",
+    "-а",
+    "-у",
+    "-ы"
+   ],
+   "answer": 0,
+   "why": "Где? savoliga -е."
+  },
+  {
+   "q": "Мы живём в Росси___.",
+   "options": [
+    "-е",
+    "-и",
+    "-я",
+    "-ю"
+   ],
+   "answer": 1,
+   "why": "-ия bilan tugagan so‘z: -ии."
+  },
+  {
+   "q": "«Menda savol bor» qaysi?",
+   "options": [
+    "Я есть вопрос.",
+    "Мне есть вопрос.",
+    "У меня есть вопрос.",
+    "Меня вопрос есть."
+   ],
+   "answer": 2,
+   "why": "У меня есть — menda bor."
+  },
+  {
+   "q": "У меня нет брат___.",
+   "options": [
+    "-а",
+    "-у",
+    "-е",
+    "(hech narsa)"
+   ],
+   "answer": 0,
+   "why": "Нет dan keyin брат → брата."
+  },
+  {
+   "q": "«Ishda» qaysi?",
+   "options": [
+    "в работе",
+    "на работу",
+    "из работы",
+    "на работе"
+   ],
+   "answer": 3,
+   "why": "Bu so‘z bilan на keladi."
+  },
+  {
+   "q": "«Где» nima degani?",
+   "options": [
+    "qachon",
+    "kim",
+    "qayerda",
+    "nima uchun"
+   ],
+   "answer": 2,
+   "why": "Где — qayerda."
+  },
+  {
+   "q": "«Улица» nima degani?",
+   "options": [
+    "bozor",
+    "ko‘cha",
+    "shahar",
+    "uy"
+   ],
+   "answer": 1,
+   "why": "Улица — ko‘cha."
+  }
+ ]
+}

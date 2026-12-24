@@ -1,0 +1,259 @@
+{
+ "level": "DTM",
+ "unit": "Yer va vaqt",
+ "title": "Uzunlik va vaqt: soat farqini topish",
+ "goal": "Bu darsdan keyin siz ikki nuqtaning mahalliy vaqti farqini hisoblaysiz.",
+ "steps": [
+  {
+   "say": "Yer o‘z o‘qi atrofida 24 soatda 360 gradusga aylanadi. Demak bir soatda 15 gradus.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Asosiy son",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "360° : 24 = **15°** — 1 soat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "1° — **4 daqiqa**",
+     "uz": "60 : 15 = 4"
+    }
+   ]
+  },
+  {
+   "say": "Yer g‘arbdan sharqqa aylanadi. Shuning uchun sharqda quyosh oldin chiqadi va soat ko‘proq bo‘ladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Sharqda vaqt **ko‘p**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "G‘arbda vaqt **kam**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Sharqqa — qo‘shamiz, g‘arbga — ayiramiz",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Birinchi misol. 60 gradus sharqiy uzunlikda soat 12. 90 gradus sharqiy uzunlikda-chi? Farq 30 gradus, ya’ni 2 soat. Sharqda bo‘lgani uchun qo‘shamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ikkalasi sharqda",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "90° − 60° = 30°, 30 : 15 = 2",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "12:00 + 2 = **14:00**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ikkinchi misol. Biri g‘arbda, biri sharqda bo‘lsa, uzunliklarni qo‘shamiz, chunki orasida nol meridian bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Har xil yarimsharda",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "30° g‘.u. va 45° shq.u.",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "30° + 45° = 75°, 75 : 15 = 5 soat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "09:00 + 5 = **14:00**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mahalliy vaqt va mintaqa vaqti farq qiladi. Kundalik hayotda soat mintaqalaridan foydalanamiz. Toshkent UTC qo‘shuv 5 mintaqasida.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Toshkent: **UTC+5**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Toshkentda 15:00 → UTC da 10:00",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Samolyot masalasi: uchish vaqtiga parvoz vaqtini, keyin mintaqa farqini qo‘shamiz. G‘arbga uchsa, farqni ayiramiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Samolyot masalasi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "08:00 + 7 soat + 4 soat = **19:00**",
+     "uz": "UTC+5 dan UTC+9 ga"
+    }
+   ]
+  },
+  {
+   "say": "Tinch okeanida 180 gradusli meridian yaqinida sana o‘zgarish chizig‘i bor. G‘arbdan sharqqa o‘tilsa, bir kun ikki marta sanaladi, teskarisida bir kun tashlab ketiladi.",
+   "board": [
+    {
+     "kind": "example",
+     "text": "Sharqqa o‘tish: sana **takrorlanadi**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "G‘arbga o‘tish: bir kun **tashlanadi**",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "meridian",
+   "read": "",
+   "uz": "qutblarni tutashtiruvchi chiziq"
+  },
+  {
+   "word": "bosh meridian",
+   "read": "",
+   "uz": "0° uzunlik, Grinvich"
+  },
+  {
+   "word": "geografik uzunlik",
+   "read": "",
+   "uz": "bosh meridiandan sharq yoki g‘arbga burchak"
+  },
+  {
+   "word": "mahalliy vaqt",
+   "read": "",
+   "uz": "shu meridiandagi quyosh vaqti"
+  },
+  {
+   "word": "soat mintaqasi",
+   "read": "",
+   "uz": "bir xil vaqtli hudud, 15°"
+  },
+  {
+   "word": "UTC",
+   "read": "",
+   "uz": "butunjahon muvofiqlashtirilgan vaqti"
+  },
+  {
+   "word": "sana o‘zgarish chizig‘i",
+   "read": "",
+   "uz": "taxminan 180° meridian"
+  },
+  {
+   "word": "sutka",
+   "read": "",
+   "uz": "24 soat"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "15° necha soatga teng?",
+   "options": [
+    "1 soat",
+    "15 daqiqa",
+    "4 daqiqa",
+    "2 soat"
+   ],
+   "answer": 0,
+   "why": "360 : 24 = 15."
+  },
+  {
+   "q": "1° necha daqiqaga teng?",
+   "options": [
+    "4 daqiqa",
+    "15 daqiqa",
+    "1 daqiqa",
+    "6 daqiqa"
+   ],
+   "answer": 0,
+   "why": "60 : 15 = 4."
+  },
+  {
+   "q": "Sharqdagi nuqtada vaqt g‘arbdagiga nisbatan qanday?",
+   "options": [
+    "kamroq",
+    "bir xil",
+    "ko‘proq",
+    "doim 12 soat farq qiladi"
+   ],
+   "answer": 2,
+   "why": "Quyosh sharqda oldin chiqadi."
+  },
+  {
+   "q": "45° shq.u. da 10:00. 75° shq.u. da soat necha?",
+   "options": [
+    "08:00",
+    "11:00",
+    "12:00",
+    "13:00"
+   ],
+   "answer": 2,
+   "why": "30° — 2 soat, qo‘shamiz."
+  },
+  {
+   "q": "15° g‘.u. va 30° shq.u. orasidagi vaqt farqi?",
+   "options": [
+    "1 soat",
+    "3 soat",
+    "2 soat",
+    "45 daqiqa"
+   ],
+   "answer": 1,
+   "why": "15 + 30 = 45°, 45 : 15 = 3."
+  },
+  {
+   "q": "Toshkentda (UTC+5) 18:00. UTC+3 mintaqasida soat necha?",
+   "options": [
+    "20:00",
+    "16:00",
+    "15:00",
+    "13:00"
+   ],
+   "answer": 1,
+   "why": "G‘arbda 2 soat kam."
+  },
+  {
+   "q": "0° da 12:00. 60° g‘.u. da soat necha?",
+   "options": [
+    "16:00",
+    "06:00",
+    "10:00",
+    "08:00"
+   ],
+   "answer": 3,
+   "why": "60 : 15 = 4, ayiramiz."
+  }
+ ]
+}
