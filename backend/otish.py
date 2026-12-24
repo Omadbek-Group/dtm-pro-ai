@@ -103,19 +103,37 @@ def program(goal: dict) -> list | None:
     return next((r for r in programs(goal["pair"]) if r[:4] == [otm, goal["name"], goal["form"], goal["lang"]]), None)
 
 
+def fit(pair: str, latest: dict, certs: dict) -> list[dict]:
+    """{(fan, majburiymi): natija} dan shu juftlik imtihonining bloklari."""
+    found = [(s, latest.get((s["subject"], s["weight"] == exams.MANDATORY[0][2]))) for s in slots(pair, certs)]
+    return [{"subject": s["subject"], "weight": s["weight"], "score": b["score"], "max": b["max"]} for s, b in found if b]
+
+
+def pair_for(subject: str, goal: dict | None, mine: list[str]) -> str | None:
+    """Qisqa testdan keyin qaysi yo‘nalishlar ko‘rsatiladi: maqsadi, keyin tanlagan fanlari, bo‘lmasa shu fanning eng ko‘p yo‘nalishli juftligi."""
+    fits = lambda p: programs(p) and (not subject or subject in p.split("|"))
+    own = ([goal["pair"]] if goal else []) + (["|".join(mine), "|".join(mine[::-1])] if len(mine) == 2 else [])
+    for p in own:
+        if fits(p):
+            return p
+    s = subject or (mine[0] if mine else "")
+    name = "Chet tili" if is_lang(s) else s
+    near = [p for p in _data()["rows"] if s and name in p.split("|")]
+    if not near:
+        return None
+    best = max(near, key=lambda p: (p.split("|")[0] == name, len(_data()["rows"][p])))
+    return best.replace("Chet tili", s if is_lang(s) else exams.FOREIGN_LANGS[0])
+
+
 def goal_report(goal: dict, latest: dict, certs: dict) -> dict:
     """Maqsadgacha qancha qoldi. latest — {(fan, majburiymi): shu fandagi oxirgi DTM natijasi}; har fan o‘z bloki balliga o‘tkaziladi."""
-    done = []
-    for s in slots(goal["pair"], certs):
-        b = latest.get((s["subject"], s["weight"] == exams.MANDATORY[0][2]))
-        if b:
-            done.append({"subject": s["subject"], "weight": s["weight"], "score": b["score"], "max": b["max"]})
-    r, row = report(goal["pair"], done, certs), program(goal)
+    r, row = report(goal["pair"], fit(goal["pair"], latest, certs), certs), program(goal)
     return {"total": r["total"], "max": r["max"], "parts": r["parts"], "missing": r["missing"], "year": r["year"],
             "grant": row[4] if row else None, "contract": row[5] if row else None}
 
 
-def report(pair: str, breakdown: list[dict], certs: dict) -> dict:
+def report(pair: str, breakdown: list[dict], certs: dict, guess: bool = False) -> dict:
+    """guess — qisqa test: ma’lum bo‘lmagan fanlar ma’lumlarining o‘rtacha foizi bilan olinadi va «guess» deb belgilanadi."""
     done = {(b["subject"], b["weight"]): b for b in breakdown}
     parts = []
     for s in slots(pair, certs):
@@ -123,8 +141,12 @@ def report(pair: str, breakdown: list[dict], certs: dict) -> dict:
         # bazada savol kam bo‘lib blok qisqargan bo‘lsa, ball to‘liq blokka moslanadi
         test = round(b["score"] / b["max"] * s["max"], 2) if b and b["max"] else None
         parts.append({"name": exams.label(s["subject"], s["weight"] == exams.MANDATORY[0][2]), "max": s["max"], "test": test, "cert": s["cert"],
-                      "score": s["cert"] if s["cert"] is not None else test or 0})
-    return {"total": round(sum(p["score"] for p in parts), 1), "max": round(sum(p["max"] for p in parts), 1), "parts": parts,
+                      "score": s["cert"] if s["cert"] is not None else test or 0, "guess": False})
+    known = [p for p in parts if p["test"] is not None or p["cert"] is not None]
+    if guess and known:
+        share = sum(p["score"] for p in known) / sum(p["max"] for p in known)
+        parts = [p if p in known else {**p, "score": round(p["max"] * share, 2), "guess": True} for p in parts]
+    return {"pair": pair, "total": round(sum(p["score"] for p in parts), 1), "max": round(sum(p["max"] for p in parts), 1), "parts": parts,
             "missing": [p["name"] for p in parts if p["test"] is None and p["cert"] is None],
             "certs": certs, "programs": programs(pair), "year": _data()["yil"], "min_grant": MIN_GRANT, "min_contract": MIN_CONTRACT,
             "lang_first": is_lang(pair.split("|")[0]) and pair.split("|")[0] not in certs}

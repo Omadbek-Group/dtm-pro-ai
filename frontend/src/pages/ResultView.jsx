@@ -125,7 +125,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
 
       {result.kind === 'ielts' && <IeltsBands breakdown={result.breakdown} overall={result.score} />}
 
-      {result.kind === 'dtm' && result.pair && result.part !== 'ikki' && <AdmissionPanel attempt={result} />}
+      {result.kind === 'dtm' && <AdmissionPanel attempt={result} />}
 
       {weak.length > 0 && (
         <div className="panel noprint">
