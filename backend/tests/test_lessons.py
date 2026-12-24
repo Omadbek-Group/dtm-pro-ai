@@ -128,6 +128,22 @@ def test_each_subject_keeps_its_teacher(client, S, T, main):
     assert client.put("/api/me/subject", json={"subject": "Kimyo"}, headers=S).json()["teacher_id"] == t["id"]
 
 
+def test_har_til_darajasi_alohida_dars(client, S, gapir):
+    url, x = "/api/lessons/topic", {"subject": "Nemis tili", "topic": "Oila haqida gapirish"}
+    ids = [client.post(url, json={**x, "level": lv}, headers=S).json()["id"] for lv in ("", "A1", "B1", "A1")]
+    assert ids[1] == ids[3] and len(set(ids)) == 3
+    assert [b.get("level") for _, b in gapir] == [None, "A1", "B1"]
+    client.post(f"/api/lessons/t/{ids[2]}/ask", json={"step": 0, "text": "Nega?"}, headers=S)
+    assert gapir[-1][1]["level"] == "B1"                          # savolga javob ham dars darajasida
+    assert client.post(url, json={**x, "level": "Z9"}, headers=S).status_code == 422
+    assert client.post(url, json={"subject": "Biologiya", "topic": "Hujayra", "level": "A1"}, headers=S).status_code == 422
+    client.put("/api/me/subject", json={"subject": "Xitoy tili"}, headers=S)
+    levels = client.get("/api/lessons", headers=S).json()["levels"]
+    assert [v["name"] for v in levels] == [f"HSK {i}" for i in range(1, 7)] and all(len(set(v["topics"])) == 8 for v in levels)
+    client.put("/api/me/subject", json={"subject": "Biologiya"}, headers=S)
+    assert client.get("/api/lessons", headers=S).json()["levels"] == []
+
+
 def test_topic_lesson_made_once_and_shared(client, S, gapir, monkeypatch):
     url, x = "/api/lessons/topic", {"subject": "Biologiya", "topic": "Osmos bosimi"}
     n = client.post(url, json=x, headers=S).json()["id"]

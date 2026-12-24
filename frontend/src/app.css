@@ -323,7 +323,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 
 /* AI ustoz: ko‘k doska (mavzu), rangli ustozlar, darslar yo‘li */
 .tutor { display: grid; gap: 14px; } .secthead small { margin-left: 8px; font: 600 15px Onest, sans-serif; letter-spacing: 0; color: var(--ink2); } .tnote { margin: 8px 0 16px; font-size: 15.5px; line-height: 1.5; color: var(--ink2); }
-.thero { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 18px; padding: clamp(20px, 3.4vw, 48px); border-radius: var(--r, 0); background: var(--brand); color: #fff; }
+.thero { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: clamp(20px, 3.4vw, 48px); border-radius: var(--r, 0); background: var(--brand); color: #fff; }
 .thero::before { content: ''; position: absolute; z-index: -1; right: -70px; top: -90px; width: 330px; height: 330px; border-radius: 50%; background: #ffd873; } .thero .owl { position: absolute; z-index: -1; right: clamp(24px, 3.4vw, 48px); top: 34px; rotate: 6deg; }
 .thero h2 { margin: 0; max-width: calc(100% - 210px); font: 600 clamp(29px, 4.2vw, 60px)/1.03 var(--display); letter-spacing: -.04em; text-wrap: balance; } .thero p { margin: 0; max-width: min(46ch, calc(100% - 230px)); font-size: 16px; line-height: 1.5; }
 .topicask { display: flex; padding: 6px; max-width: 760px; border-radius: 99px; background: #fff; } .topicask:focus-within { outline: 3px solid #ffd873; outline-offset: 2px; }
@@ -353,3 +353,4 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .airow small { display: block; }
 .airow > :first-child { flex: 1 1 240px; } .aileft, .airow form { flex: 1 1 300px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .airow input { flex: 1 1 130px; min-width: 0; padding: 10px 14px; font: inherit; border: 1.5px solid var(--line); border-radius: 12px; }
+.lvls { display: flex; flex-wrap: wrap; gap: 8px; } .lvls button { min-height: 44px; padding: 0 18px; border-radius: 99px; background: #ffffff24; color: #fff; font: 600 16px Onest, sans-serif; } .lvls button:hover { background: #ffffff3d; } .lvls button[aria-pressed=true] { background: #ffd873; color: var(--ink); }

@@ -92,7 +92,7 @@ def notes(lesson: dict, steps: int | None = None) -> str:
 
 def ask(lesson: dict, step: int, text: str, mime: str, audio: str) -> dict:
     board = notes(lesson, step + 1)
-    body = {**speaking.course(course(lesson["subject"])), "title": lesson["title"], "level": "DTM", "board": board[-6000:],
+    body = {**speaking.course(course(lesson["subject"])), "title": lesson["title"], "level": lesson.get("level") or "DTM", "board": board[-6000:],
             **({"mime": mime, "audio": audio} if audio else {"text": text})}
     return _read(speaking.api("/api/ask", body, timeout=65), lambda r: {
         "question": str(r["question"]) or text, "say": str(r["say"]), "sig": sign(lesson["subject"], str(r["say"])),
@@ -103,8 +103,8 @@ def topic_key(topic: str) -> str:
     return re.sub(r"[\W_]+", " ", re.sub(r"[‘’ʻʼ'`]", "", topic.lower())).strip()
 
 
-def make(subject: str, topic: str, samples: list[str]) -> dict | None:
-    """Istalgan mavzuga yangi doska darsi. None — mavzu bu fanga tegishli emas."""
+def make(subject: str, topic: str, samples: list[str], level: str = "") -> dict | None:
+    """Istalgan mavzuga yangi doska darsi (level — til darajasi, bo‘sh bo‘lsa DTM). None — mavzu bu fanga tegishli emas."""
     def build(r: dict) -> dict | None:
         if not r["fits"]:
             return None
@@ -115,6 +115,6 @@ def make(subject: str, topic: str, samples: list[str]) -> dict | None:
         if not (steps and words and quiz and all(s["board"] for s in steps)
                 and all(0 <= q["answer"] < len(q["options"]) for q in quiz)):
             raise ValueError("dars to‘liq emas")
-        return {"title": topic, "goal": str(r["goal"]), "steps": steps, "words": words, "quiz": quiz}
-    body = {**speaking.course(course(subject)), "title": topic, "samples": [x[:1000] for x in samples]}
+        return {"title": topic, "level": level, "goal": str(r["goal"]), "steps": steps, "words": words, "quiz": quiz}
+    body = {**speaking.course(course(subject)), "title": topic, "samples": [x[:1000] for x in samples], **({"level": level} if level else {})}
     return _read(speaking.api("/api/lesson", body, timeout=170), build)

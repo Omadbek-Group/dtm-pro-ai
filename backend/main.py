@@ -34,6 +34,7 @@ import exams
 import importer
 import rasch
 import lessons
+import level_topics
 import otish
 import security
 import speaking
@@ -3726,6 +3727,7 @@ class LessonSay(BaseModel):
 class LessonTopic(BaseModel):
     subject: str = Field(min_length=2, max_length=60)
     topic: str = Field(min_length=3, max_length=120)
+    level: Literal["", "A1", "A2", "B1", "B2", "C1", "C2"] = ""      # til darajasi; bo‘sh — DTM
 
 
 class LessonFinish(BaseModel):
@@ -3797,7 +3799,7 @@ def lesson_home(u: dict = Depends(student_only)):
                 AND {exams.pool_sql(None)} AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT 16""", (subject,))]
         return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT, "subject": subject, "code": code,
                 "talk": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
-                "weak": weak_topics(c, u, subject), "topics": topics}
+                "weak": weak_topics(c, u, subject), "topics": topics, "levels": level_topics.for_course(code)}
 
 
 @app.post("/api/lessons/say")
@@ -3817,6 +3819,10 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
         speaking_ready(c, u)
         if x.subject not in all_subjects(c) or not key:
             raise HTTPException(422, "Fan yoki mavzu noto‘g‘ri")
+        if x.level:
+            if lessons.CODES.get(x.subject) not in level_topics.TOPICS:
+                raise HTTPException(422, "Bu fanda daraja tanlanmaydi")
+            key = f"{x.level}:{key}"      # bir mavzu har darajada alohida dars
         saved = c.execute("SELECT id FROM topic_lessons WHERE subject=? AND key=?", (x.subject, key)).fetchone()
         if saved:
             return {"id": saved["id"]}
@@ -3831,7 +3837,7 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
             if 0 <= i < len(opts):
                 samples.append(f"{r['prompt']} | to‘g‘ri javob: {opts[i]}")
     with daily_back(u["id"], "topic:"), ai_slot():
-        made = lessons.make(x.subject, topic, samples)
+        made = lessons.make(x.subject, topic, [] if x.level else samples, x.level)
     if not made:
         raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
     with db() as c:   # ikki kishi bir vaqtda so‘rasa, birinchisi qoladi
