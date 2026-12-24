@@ -8,6 +8,7 @@ DTM (abituriyent) formati:
   Jami: 90 savol, 189 ball, 180 daqiqa.
 
 Multilevel (ingliz, nemis va xitoy tili, ichki nomi "cefr"): Listening + Reading + Writing + Speaking, har biri 75 ballik shkalada.
+Darajali til sertifikati (ichki nomi "daraja", daraja — pair maydonida): Goethe-Zertifikat va boshqalar, tuzilishi daraja.py da.
 Fan sertifikati (ichki nomi "subject"): tuzilishi sertifikat.FANLAR da. O‘qituvchi yuklagan to‘plam yoki boshqa fan: 35 ta savol, 90 daqiqa.
 
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / Multilevel / Milliy sertifikat natijasi emas.
@@ -20,6 +21,7 @@ import random
 import sqlite3
 from collections import Counter
 
+import daraja
 import sertifikat
 import spets
 
@@ -61,7 +63,7 @@ SUBJECT_MOCK_SUBJECTS = ["Kimyo", "Biologiya"]
 SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "subject": "Fan sertifikati", "ielts": "IELTS"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -259,9 +261,10 @@ def formats(c: sqlite3.Connection) -> dict:
                                 for s, n in sorted(dtm_counts.items(), key=lambda x: (x[0] == CEFR_SUBJECT, x[0]))
                                 if n >= MIN_SPEC_QUESTIONS],
         },
+        "daraja": {"langs": [daraja.formats(s) for s in daraja.IMTIHON]},
         "cefr": {
             "langs": [{"value": s, "skills": sertifikat.SKILLS[s], "duration": duration_for("cefr"),
-                       "available": bool(passage_counts(c, s).get("listening"))} for s in FOREIGN_LANGS],
+                       "available": bool(passage_counts(c, s).get("listening"))} for s in FOREIGN_LANGS if s not in daraja.IMTIHON],
             "title": "Multilevel (Ingliz tili)",
             "duration": duration_for("cefr", [
                 {"section": "listening", "question_ids": [0] * min(CEFR_SECTION_COUNT, pc.get("listening", 0))},
@@ -292,7 +295,7 @@ def formats(c: sqlite3.Connection) -> dict:
             "subjects": [
                 {"value": s, "label": label(s), "available": cert.get(s, 0) >= 5, "duration": duration_for("subject", subject=s),
                  "sections": [{"name": name, "count": n} for name, _, n in sertifikat.FANLAR.get(s, (0, []))[1]]
-                 or [{"name": "Test", "count": SUBJECT_MOCK_COUNT}]}
+                 or [{"name": "Test", "count": SUBJECT_MOCK_COUNT}], "parts": sertifikat.bolimlar(s)}
                 for s in subject_mock_subjects(c)
             ],
             "grades": ["A+", "A", "B+", "B", "C+", "C"],
@@ -323,11 +326,12 @@ def passage_questions(c: sqlite3.Connection, pid: int) -> list[int]:
     return [r[0] for r in c.execute("SELECT id FROM questions WHERE passage_id=? ORDER BY id", (pid,))]
 
 
-def _sample_parts(c: sqlite3.Connection, subject: str, section: str) -> list[int]:
+def _sample_parts(c: sqlite3.Connection, subject: str, section: str, level: str | None = None) -> list[int]:
     """Sertifikat tuzilishi: bo‘limning har qismidan bittadan matn yoki topshiriq, o‘quvchi ko‘rmagani birinchi."""
     parts: dict = {}
     for r in c.execute("SELECT id, part FROM passages WHERE subject=? AND section=? AND IFNULL(part,'')<>'' "
-                       f"AND IFNULL(archived,0)=0 AND {center_sql()} ORDER BY part, id", (subject, section)).fetchall():
+                       f"AND IFNULL(archived,0)=0 AND {center_sql()} AND CASE WHEN source=? THEN level ELSE '' END=? ORDER BY part, id",
+                       (subject, section, daraja.SOURCE, level or "")).fetchall():
         if (ids := passage_questions(c, r[0])):
             parts.setdefault(r[1], []).append(ids)
     return [q for variants in parts.values() for q in spets.fresh(variants, 1, lambda ids: ids[0])[0]]
@@ -390,13 +394,23 @@ def from_display(letter: str | None, order: list[int] | None) -> str | None:
     return chr(65 + order[i]) if 0 <= i < len(order) else None
 
 
+def subject_parts(subject: str | None) -> dict:
+    return {p["part"]: p for p in sertifikat.bolimlar(subject or "")}
+
+
 def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: str | None,
                  source: str | None = None, part: str = "full") -> list[dict]:
     used: set = set()
     if kind == "dtm" and part not in DTM_PARTS:
         part = "full"
-    if kind not in ("ielts", "cefr", "dtm"):
+    if kind not in ("ielts", "cefr", "dtm", "daraja") and not (kind == "subject" and not source and part in subject_parts(subject)):
         part = "full"
+    if kind == "daraja":
+        if not daraja.bor(subject, pair):
+            raise ValueError("Bu daraja uchun savollar hali yo‘q")
+        names = dict(zip(daraja.MODULES, sertifikat.SKILLS[subject]))
+        return [{"name": names[m], "subject": subject, "section": m, "weight": 1.0, "question_ids": ids}
+                for m in daraja.modules(subject, pair) if part in ("full", m) and (ids := _sample_parts(c, subject, m, pair))]
     if part == "writing":        # faqat Writing — test savollari yo‘q
         return []
     if kind == "dtm" and part == "majburiy":
@@ -456,7 +470,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         if subject in sertifikat.FANLAR and not source:
             blocks = [{"name": name, "subject": subject, "section": sec, "weight": 1.0,
                        "question_ids": _sample(c, subject, n, used, None, "cert", "cert") if sec == "yopiq" else _sample_parts(c, subject, sec)}
-                      for name, sec, n in sertifikat.FANLAR[subject][1] if sec != "yozma"]
+                      for name, sec, n in sertifikat.FANLAR[subject][1] if sec != "yozma" and (part == "full" or sec in sertifikat.BOLIM[part][1])]
         else:
             blocks = [{"name": label(subject), "subject": subject, "weight": 1.0,
                        "question_ids": _sample(c, subject, SUBJECT_MOCK_COUNT, used, source, "cert", "cert")}]
@@ -467,9 +481,12 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     return blocks
 
 
-def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full", subject: str | None = None) -> int:
+def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full", subject: str | None = None,
+                 level: str | None = None) -> int:
     """Daqiqalarda. subject — rasmiy tuzilishdagi fan sertifikati (bloklar hali tuzilmagan bo‘lsa). IELTS/CEFR — bo‘limlar savollari soniga qarab (to‘liq IELTS = 30 + 60 + 60).
     Bitta bo‘lim (part) tanlansa — faqat o‘sha bo‘lim vaqti."""
+    if kind == "daraja":
+        return daraja.minutes(subject, level, part)
     if kind == "ielts":
         n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
         L = max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
@@ -477,7 +494,7 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         return {"listening": L, "reading": R, "writing": 60}.get(part, L + R + 60)
     if kind == "subject":
         subject = blocks[0]["subject"] if blocks and blocks[0].get("section") else subject
-        return sertifikat.FANLAR[subject][0] if subject in sertifikat.FANLAR else SUBJECT_MOCK_DURATION
+        return subject_parts(subject).get(part, {}).get("minutes") or (sertifikat.FANLAR[subject][0] if subject in sertifikat.FANLAR else SUBJECT_MOCK_DURATION)
     if kind == "cefr" and (not blocks or any(b.get("section") for b in blocks)):
         # Multilevel: Listening 45 daq / 35 savol (10 daqiqasi javoblarni ko‘chirishga), Reading 60 daq / 35 savol, Writing 60 daq
         n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
@@ -498,7 +515,12 @@ def title_for(kind: str, pair: str | None, subject: str | None, part: str = "ful
         return f"DTM · {label(subject)}"
     if kind == "dtm" and part == "ikki" and pair:
         return "DTM · " + " + ".join(label(s) for s in pair.split("|", 1))
+    if kind == "daraja":
+        name = dict(zip(daraja.MODULES, sertifikat.SKILLS[subject])).get(part)
+        return daraja.titles(subject, pair) + (f" · {name}" if name else "")
     base = _title(kind, pair, subject)
+    if kind == "subject" and part in subject_parts(subject):
+        return f"{base} · {subject_parts(subject)[part]['name']}"
     return base + (f" · {PART_LABEL[part]}" if kind in ("ielts", "cefr") and part in PART_LABEL and part != "full" else "")
 
 

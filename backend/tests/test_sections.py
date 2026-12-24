@@ -56,8 +56,8 @@ def test_cefr_sections_separately(client, main, S, T):
     ws = {x["task"]: x["id"] for x in client.get("/api/writings", headers=T).json() if x.get("attempt_id") == w["id"]}
     for k, sc in (("t11", 60), ("t12", 80), ("t2", 90)):
         client.post(f"/api/writings/{ws[k]}/grade", json={"score": sc}, headers=T)
-    # rasmiy 36 ball: 1.1 — 4,8, 1.2 — 7,2, 2 — 24 dan; 60/80/90 baho 30,24 xom ball = 66,4 / 75
-    assert client.get(f"/api/attempts/{w['id']}", headers=S).json()["percent"] == round(66.4 / 0.75, 2)
+    # rasmiy 16 ball: 1.1 va 1.2 — 5 tadan, 2 — 6; 60/80/90 baho 12,4 xom ball = 61,8 / 75
+    assert client.get(f"/api/attempts/{w['id']}", headers=S).json()["percent"] == round(61.8 / 0.75, 2)
     # to‘liq CEFR o‘zgarmagan: Writing bilan
     full = client.post("/api/attempts/start", json={"kind": "cefr"}, headers=S).json()
     assert full["part"] == "full" and full["writing_tasks"]

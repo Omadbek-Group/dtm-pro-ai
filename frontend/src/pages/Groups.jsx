@@ -92,7 +92,7 @@ export function GroupsPage({ nav, notify }) {
           <option value="30">Oxirgi 30 kun</option><option value="90">Oxirgi 3 oy</option><option value="365">Oxirgi 1 yil</option><option value="0">Barcha vaqt</option>
         </select>
         <select value={f.kind} onChange={set('kind')} aria-label="Imtihon turi">
-          <option value="">Barcha turlar</option><option value="dtm">DTM</option><option value="subject">Fan mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM</option><option value="subject">Fan mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK</option>
         </select>
         <select value={f.mock_id} onChange={set('mock_id')} aria-label="Mock">
           <option value="">Barcha imtihonlar</option>

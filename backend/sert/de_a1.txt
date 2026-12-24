@@ -1,0 +1,766 @@
+@L1 | Teil 1: Kurze Gespräche | Einkaufen und unterwegs
+^ Kundin w, Verkäufer m, Sara w, Jonas m, Frau w, Mann m
+~ 15
+Nummer eins.
+Kundin: Entschuldigung, was kostet die blaue Jacke hier?
+Verkäufer: Die kostet neunundachtzig Euro.
+Kundin: Oh, das ist aber teuer. Und die graue?
+Verkäufer: Die ist heute im Angebot. Gestern noch neunundsechzig Euro, heute nur neunundfünfzig.
+Kundin: Sehr schön! Dann nehme ich die graue.
+~ 8
+Nummer zwei.
+Jonas: Sara, das Konzert beginnt heute um acht. Wann treffen wir uns?
+Sara: Um sieben, vor der Halle?
+Jonas: Das ist zu früh. Ich muss bis halb sieben arbeiten. Geht auch halb acht?
+Sara: Ja, kein Problem. Also, bis halb acht!
+~ 8
+Nummer drei.
+Frau: Entschuldigung, wo ist hier eine Apotheke? Neben der Post?
+Mann: Nein, neben der Post ist nur ein Supermarkt. Gehen Sie hier links in die Gartenstraße. Da sehen Sie ein Kino, und direkt daneben ist die Apotheke.
+Frau: Ist das weit?
+Mann: Nein, nur fünf Minuten.
+~ 8
+Nummer vier.
+Frau: Guten Tag, was möchten Sie essen?
+Mann: Ich nehme die Fischsuppe, bitte.
+Frau: Tut mir leid, die Suppe ist schon aus. Möchten Sie vielleicht das Hähnchen mit Reis?
+Mann: Nein, danke, ich esse kein Fleisch. Dann bitte einen großen Salat.
+Frau: Gern.
+~ 8
+Nummer fünf.
+Jonas: Sara, fährst du immer mit dem Auto zur Arbeit?
+Sara: Nein, das Auto braucht mein Mann. Früher bin ich Bus gefahren, aber der kommt so oft zu spät.
+Jonas: Und jetzt?
+Sara: Jetzt nehme ich das Fahrrad. Das geht schnell und kostet nichts.
+~ 8
+Nummer sechs.
+Frau: Guten Morgen. Ich habe einen Termin bei Frau Lorenz. Das ist Zimmer zweihundertzwölf, richtig?
+Mann: Nein, Frau Lorenz sitzt jetzt in Zimmer hunderteinundzwanzig.
+Frau: Hundertzwanzig?
+Mann: Hunderteinundzwanzig. Das ist im ersten Stock, gleich neben der Treppe.
+Frau: Vielen Dank.
+~ 8
+? Wie viel bezahlt die Kundin?
++ 🧥 59 Euro
+- 🧥 69 Euro
+- 🧥 89 Euro
+? Wann treffen sich Sara und Jonas?
++ 🕢 19.30 Uhr
+- 🕖 19.00 Uhr
+- 🕗 20.00 Uhr
+? Wo ist die Apotheke?
++ 🎬 neben dem Kino
+- 📮 neben der Post
+- 🛒 neben dem Supermarkt
+? Was isst der Mann?
++ 🥗 Salat
+- 🍲 Suppe
+- 🍗 Hähnchen
+? Wie kommt Sara jetzt zur Arbeit?
++ 🚲 mit dem Fahrrad
+- 🚌 mit dem Bus
+- 🚗 mit dem Auto
+? In welches Zimmer muss die Frau gehen?
++ 🚪 Zimmer 121
+- 🚪 Zimmer 120
+- 🚪 Zimmer 212
+
+@L1 | Teil 1: Kurze Gespräche | Familie, Termine, Reise
+^ Lea w, Ali m, Frau w, Kellner m, Angestellte w, Herr Brandt m
+~ 15
+Nummer eins.
+Angestellte: Herr Brandt, Sie müssen nächste Woche noch einmal zum Doktor kommen. Geht es am Dienstag?
+Herr Brandt: Nein, am Dienstag arbeite ich den ganzen Tag.
+Angestellte: Dann am Mittwoch oder am Freitag?
+Herr Brandt: Am Freitag fahre ich weg. Also Mittwoch, bitte.
+Angestellte: Gut, bis dann.
+~ 8
+Nummer zwei.
+Ali: Lea, deine Mutter hat morgen Geburtstag. Hast du schon ein Geschenk?
+Lea: Nein. Blumen bekommt sie immer von meinem Vater.
+Ali: Und ein Buch?
+Lea: Ach, sie liest nicht so gern. Aber ihre Tasche ist schon sehr alt. Ich kaufe ihr eine neue.
+~ 8
+Nummer drei.
+Lea: So ein Wetter! Jetzt regnet es schon wieder.
+Ali: Ja, und gestern hatten wir sogar Schnee.
+Lea: Und morgen? Wir wollen doch wandern.
+Ali: Keine Angst, ich habe im Internet nachgesehen. Morgen scheint den ganzen Tag die Sonne.
+Lea: Super!
+~ 8
+Nummer vier.
+Ali: Mama, suchst du etwas?
+Frau: Ja, meine Brille. In meiner Tasche ist sie nicht.
+Ali: Liegt sie vielleicht auf dem Sofa?
+Frau: Nein, da habe ich schon gesucht.
+Ali: Warte mal. Ich war gerade in der Küche. Da liegt sie, neben dem Brot.
+Frau: Ach ja, danke!
+~ 8
+Nummer fünf.
+Herr Brandt: Entschuldigung, auf meinem Ticket nach Bremen steht Gleis acht. Aber hier ist kein Zug.
+Angestellte: Ja, das ist heute anders. Der Zug fährt von Gleis vierzehn.
+Herr Brandt: Gleis vier, danke.
+Angestellte: Nein, nein, vierzehn! Gehen Sie hier rechts und dann die Treppe hoch.
+~ 8
+Nummer sechs.
+Kellner: Guten Tag, was bekommen Sie?
+Frau: Ein Stück Apfelkuchen und einen Kaffee, bitte.
+Kellner: Kaffee haben wir heute leider nicht, die Maschine ist kaputt. Vielleicht einen Tee?
+Frau: Nein, es ist so warm heute. Haben Sie Orangensaft?
+Kellner: Ja, ganz frisch.
+Frau: Gut, den nehme ich.
+~ 8
+? Wann geht Herr Brandt wieder zum Arzt?
++ 📅 am Mittwoch
+- 📅 am Dienstag
+- 📅 am Freitag
+? Was schenkt Lea ihrer Mutter?
++ 👜 eine Tasche
+- 📖 ein Buch
+- 💐 Blumen
+? Wie wird das Wetter morgen?
++ ☀️ Sonne
+- 🌧️ Regen
+- ❄️ Schnee
+? Wo ist die Brille?
++ 🍞 in der Küche
+- 🛋️ auf dem Sofa
+- 👜 in der Tasche
+? Wo fährt der Zug nach Bremen ab?
++ 🚉 Gleis 14
+- 🚉 Gleis 4
+- 🚉 Gleis 8
+? Was trinkt die Frau?
++ 🧃 Saft
+- 🍵 Tee
+- ☕ Kaffee
+
+@L1 | Teil 1: Kurze Gespräche | Freizeit, Markt, Urlaub
+^ Nina w, David m, Frau Keller w, Verkäufer m, Angestellte w, Herr Roth m
+~ 15
+Nummer eins.
+David: Nina, kommst du am Samstag mit ins Kino?
+Nina: Am Samstag? Da kann ich leider nicht.
+David: Spielst du wieder Fußball?
+Nina: Nein, das Spiel ist erst am Sonntag. Am Samstag gehe ich mit meiner Schwester schwimmen.
+David: Schade! Dann viel Spaß.
+~ 8
+Nummer zwei.
+David: Entschuldigung, wie spät ist es, bitte? Die Uhr da oben zeigt Viertel vor neun.
+Frau Keller: Nein, die ist kaputt. Es ist schon Viertel nach neun.
+David: Oh nein! Mein Deutschkurs hat um neun angefangen.
+Frau Keller: Na, dann aber schnell!
+~ 8
+Nummer drei.
+Verkäufer: Guten Morgen, was möchten Sie?
+Frau Keller: Zwei Kilo Äpfel, bitte.
+Verkäufer: Äpfel habe ich erst morgen wieder. Aber die Tomaten sind heute sehr billig.
+Frau Keller: Nein, danke, Tomaten habe ich noch zu Hause. Dann nehme ich nur ein Kilo Kartoffeln.
+Verkäufer: Gern. Zwei Euro, bitte.
+~ 8
+Nummer vier.
+Frau Keller: Herr Roth, Sie haben ja nächste Woche Urlaub! Fahren Sie wieder ans Meer?
+Herr Roth: Nein, dieses Jahr nicht. Meine Frau möchte gern wandern.
+Frau Keller: Ach, dann fahren Sie in die Berge?
+Herr Roth: Ja, genau. Und im Herbst besuchen wir unsere Tochter in Hamburg.
+~ 8
+Nummer fünf.
+Angestellte: Guten Abend, kann ich Ihnen helfen?
+Herr Roth: Ja, ich habe Zimmer fünfzehn. Da ist etwas kaputt.
+Angestellte: Oh, der Fernseher?
+Herr Roth: Nein, der Fernseher und das Licht sind in Ordnung. Aber aus der Dusche kommt kein Wasser.
+Angestellte: Das tut mir leid. Mein Kollege kommt sofort.
+~ 8
+Nummer sechs.
+David: Nina, arbeitet deine Schwester noch im Restaurant?
+Nina: Nein, das war früher, als Studentin.
+David: Und jetzt? Ist sie Lehrerin, wie deine Mutter?
+Nina: Nein, in der Schule möchte sie nicht arbeiten. Sie ist jetzt Ärztin in einer Klinik, hier in der Stadt.
+~ 8
+? Was macht Nina am Samstag?
++ 🏊 schwimmen
+- ⚽ Fußball spielen
+- 🎬 ins Kino gehen
+? Wie spät ist es?
++ ⏰ 9.15 Uhr
+- ⏰ 9.00 Uhr
+- ⏰ 8.45 Uhr
+? Was kauft Frau Keller?
++ 🥔 Kartoffeln
+- 🍅 Tomaten
+- 🍎 Äpfel
+? Wohin fährt Herr Roth nächste Woche?
++ ⛰️ in die Berge
+- 🏖️ ans Meer
+- 🏙️ in die Stadt
+? Was ist im Zimmer kaputt?
++ 🚿 die Dusche
+- 📺 der Fernseher
+- 💡 die Lampe
+? Wo arbeitet Ninas Schwester jetzt?
++ 🏥 im Krankenhaus
+- 🍽️ im Restaurant
+- 🏫 in der Schule
+
+@L2 | Teil 2: Durchsagen | Bahnhof, Kaufhaus, Flughafen, Bus
+^ Ansagerin w, Ansager m, Frau Winter w, Busfahrer m
+~ 15
+Nummer eins.
+Ansagerin: Achtung, eine Information für die Reisenden nach Erfurt: Der Regionalzug um vierzehn Uhr zwanzig fährt heute nicht von Gleis fünf, sondern von Gleis neun. Bitte gehen Sie zu Gleis neun. Der Zug fährt in wenigen Minuten ab.
+~ 10
+Nummer zwei.
+Ansager: Liebe Kundinnen und Kunden, es ist jetzt zehn vor acht. In zehn Minuten schließt unser Kaufhaus. Bitte gehen Sie jetzt zur Kasse im Erdgeschoss. Morgen früh sind wir ab neun Uhr wieder für Sie da. Wir wünschen Ihnen einen schönen Abend.
+~ 10
+Nummer drei.
+Frau Winter: Meine Damen und Herren, das Flugzeug nach Wien hat leider eine Stunde Verspätung. Abflug ist jetzt um siebzehn Uhr. Bitte warten Sie noch und steigen Sie erst um halb fünf ein. Kaffee und Wasser bekommen Sie im Restaurant in Halle A.
+~ 10
+Nummer vier.
+Busfahrer: Liebe Fahrgäste, wir machen jetzt eine Pause. Hier links finden Sie Toiletten und ein kleines Café. Um halb eins fahren wir weiter. Bitte kommen Sie pünktlich zum Bus zurück, und nehmen Sie Ihr Geld und Ihre Handys mit.
+~ 10
+? Die Reisenden nach Erfurt sollen zu einem anderen Gleis gehen. => T
+? Die Kunden können noch eine Stunde einkaufen. => F
+? Die Passagiere nach Wien sollen jetzt einsteigen. => F
+? Die Fahrgäste sollen um 12.30 Uhr wieder am Bus sein. => T
+
+@L2 | Teil 2: Durchsagen | Supermarkt, Zug, Kaufhaus, Flugzeug
+^ Ansagerin w, Ansager m, Frau Peters w, Kapitän m
+~ 15
+Nummer eins.
+Ansager: Liebe Kundinnen und Kunden, heute ist bei uns der Käse besonders billig: Hundert Gramm kosten nur neunundneunzig Cent. Aber Achtung, morgen bezahlen Sie wieder den normalen Preis. Kommen Sie also gleich zu uns und probieren Sie! Wir sind neben dem Brot.
+~ 10
+Nummer zwei.
+Ansagerin: Meine Damen und Herren, dieser Zug fährt heute leider nur bis Göttingen. Bitte steigen Sie dort alle aus. Möchten Sie weiter nach Kassel fahren? Dann nehmen Sie bitte den Bus. Er wartet vor dem Bahnhof. Wir bitten um Entschuldigung.
+~ 10
+Nummer drei.
+Frau Peters: Eine Information für die Eltern von Emil: Emil ist vier Jahre alt und hat eine rote Jacke. Er sucht seine Mama und seinen Papa. Jetzt wartet er hier bei uns an der Information im ersten Stock. Bitte kommen Sie schnell!
+~ 10
+Nummer vier.
+Kapitän: Guten Tag, meine Damen und Herren, hier spricht Ihr Kapitän. In zwanzig Minuten sind wir in Zürich. Bitte gehen Sie jetzt zurück zu Ihren Plätzen und bleiben Sie dort sitzen. In Zürich scheint die Sonne, und es sind zweiundzwanzig Grad.
+~ 10
+? Der Käse kostet auch morgen nur 99 Cent. => F
+? Der Zug fährt heute bis Kassel. => F
+? Emils Eltern sollen in den ersten Stock kommen. => T
+? Das Flugzeug ist schon in Zürich. => F
+
+@L2 | Teil 2: Durchsagen | U-Bahn, Restaurant, Gepäck, Parkplatz
+^ Ansagerin w, Ansager m, Frau Lang w, Herr Busch m
+~ 15
+Nummer eins.
+Ansager: Achtung, liebe Fahrgäste: Die U-Bahn-Linie zwei fährt heute leider nicht. Bitte nehmen Sie den Bus Nummer vierzehn. Er fährt alle zehn Minuten direkt vor dem Bahnhof ab. Sie brauchen kein neues Ticket. Wir danken Ihnen.
+~ 10
+Nummer zwei.
+Frau Lang: Haben Sie Hunger, liebe Kunden? Dann besuchen Sie unser Restaurant im vierten Stock. Heute gibt es Nudeln mit Gemüse oder Fisch mit Kartoffeln für nur sieben Euro fünfzig. Kinder unter sechs Jahren essen kostenlos. Wir freuen uns auf Sie!
+~ 10
+Nummer drei.
+Ansagerin: Guten Abend, eine Information für die Passagiere aus Rom: Ihre Koffer sind leider noch nicht da. Es dauert noch ungefähr dreißig Minuten. Bitte bleiben Sie in Halle zwei. Dort bekommen Sie später auch Ihr Gepäck. Vielen Dank.
+~ 10
+Nummer vier.
+Herr Busch: Achtung, eine wichtige Information: Vor dem Eingang von unserem Supermarkt steht ein weißes Auto aus Lübeck. Dort ist Parken verboten. Ist das Ihr Auto? Dann kommen Sie bitte sofort und fahren Sie es weg. Hinter dem Haus sind noch Parkplätze frei.
+~ 10
+? Die Fahrgäste sollen heute mit dem Bus fahren. => T
+? Im Restaurant müssen auch kleine Kinder bezahlen. => F
+? Die Passagiere aus Rom sollen auf ihre Koffer warten. => T
+? Das weiße Auto darf nicht vor dem Eingang stehen. => T
+
+@L3 | Teil 3: Nachrichten am Telefon | Termine und Einladungen
+^ Praxis w, Felix m, Julia w, Herr Pflüger m, Museum w
+~ 15
+Nummer eins.
+Praxis: Guten Tag, Frau Nowak, hier ist die Zahnarztpraxis Doktor Seifert. Ihr Termin am Donnerstag um zehn Uhr geht leider nicht, der Doktor ist krank. Bitte kommen Sie am Montag um elf Uhr. Auf Wiederhören.
+~ 8
+Nummer zwei.
+Felix: Hallo Karim, hier ist Felix. Du, ich habe eine neue Handynummer. Schreib bitte mit: null eins sieben sechs, dreiundvierzig, fünfundachtzig, zwanzig. Ruf mich doch heute Abend mal an! Tschüs!
+~ 8
+Nummer drei.
+Julia: Hallo Marie, hier ist Julia. Danke für die Einladung, ich komme sehr gern zu deiner Party. Die Getränke kauft ja Tom, das hat er mir gesagt. Ich mache einen Obstsalat für alle. Hast du genug Stühle? Ich habe leider keine. Bis Samstag!
+~ 8
+Nummer vier.
+Herr Pflüger: Guten Tag, Herr Demir, hier ist das Autohaus Pflüger. Ihr Auto ist fertig. Bitte holen Sie es heute bis achtzehn Uhr ab, denn morgen, am Samstag, haben wir geschlossen. Sie müssen nicht vorher anrufen. Vielen Dank.
+~ 8
+Nummer fünf.
+Museum: Guten Tag. Hier ist das Stadtmuseum. Wir haben von Dienstag bis Sonntag geöffnet, immer von zehn bis siebzehn Uhr, am Donnerstag sogar bis zwanzig Uhr. Am Montag ist das Museum geschlossen. Eine Karte kostet sechs Euro. Wir freuen uns auf Ihren Besuch.
+~ 8
+? Wann soll Frau Nowak kommen?
++ Am Montag um 11 Uhr.
+- Am Donnerstag um 10 Uhr.
+- Am Donnerstag um 11 Uhr.
+? Wie ist die neue Nummer von Felix?
++ 0176 43 85 20
+- 0176 34 85 20
+- 0176 43 58 20
+? Was bringt Julia mit?
++ Einen Salat.
+- Getränke.
+- Stühle.
+? Herr Demir soll …
++ heute sein Auto abholen.
+- am Samstag zum Autohaus kommen.
+- zuerst im Autohaus anrufen.
+? Wann kann man das Museum nicht besuchen?
++ Am Montag.
+- Am Donnerstag.
+- Am Sonntag.
+
+@L3 | Teil 3: Nachrichten am Telefon | Kurs, Familie, Freizeit
+^ Ben m, Sprachschule w, Mama w, Möbelhaus m, Kino w
+~ 15
+Nummer eins.
+Ben: Hallo Sofia, hier ist Ben. Du, wir können uns heute nicht im Café treffen, das ist leider geschlossen. Ich bin jetzt am Theater und warte dort am Eingang auf dich. Vom Bahnhof sind das nur fünf Minuten zu Fuß. Bis gleich!
+~ 8
+Nummer zwei.
+Sprachschule: Guten Tag, Herr Karimov, hier ist die Sprachschule Wortweg. Ihr Deutschkurs beginnt nicht am zweiten, sondern am fünften Mai. Bitte kommen Sie um neun Uhr in Raum zwölf und bringen Sie Ihren Pass mit. Auf Wiederhören.
+~ 8
+Nummer drei.
+Mama: Hallo Leon, hier ist Mama. Ich bin noch im Büro und komme heute später. Das Essen ist schon fertig, es steht im Kühlschrank. Geh bitte noch mit dem Hund spazieren. Brot und Milch kaufe ich nachher selbst. Bis heute Abend!
+~ 8
+Nummer vier.
+Möbelhaus: Guten Tag, Frau Ebert, hier ist das Möbelhaus Lindgrün. Ihr Sofa ist da. Wir bringen es morgen zwischen acht und zehn Uhr zu Ihnen. Der Tisch und der Schrank kommen leider erst nächste Woche. Sind Sie morgen früh zu Hause? Bitte rufen Sie uns an.
+~ 8
+Nummer fünf.
+Kino: Guten Tag. Hier ist das Kino Kristall. Heute zeigen wir den Film „Ein Sommer am See“ um siebzehn Uhr und um zwanzig Uhr. Die Karten kosten neun Euro, für Studenten sieben Euro und für Kinder fünf Euro. Viel Spaß im Kino!
+~ 8
+? Wo wartet Ben?
++ Am Theater.
+- Im Café.
+- Am Bahnhof.
+? Wann beginnt der Deutschkurs?
++ Am 5. Mai.
+- Am 2. Mai.
+- Am 9. Mai.
+? Was soll Leon machen?
++ Mit dem Hund rausgehen.
+- Das Essen kochen.
+- Brot und Milch kaufen.
+? Was bekommt Frau Ebert morgen?
++ Ein Sofa.
+- Einen Tisch.
+- Einen Schrank.
+? Wie viel bezahlt ein Student?
++ 7 Euro.
+- 5 Euro.
+- 9 Euro.
+
+@L3 | Teil 3: Nachrichten am Telefon | Reise, Wohnung, Alltag
+^ Clara w, Herr Moser m, Sandra Pohl w, Pia w, Doktor Hartwig m
+~ 15
+Nummer eins.
+Clara: Hallo Papa, hier ist Clara. Ich sitze noch im Zug, wir haben Verspätung. Ich komme nicht um achtzehn Uhr an, sondern erst um achtzehn Uhr fünfundvierzig. Kannst du mich bitte abholen? Dann können wir um halb acht zusammen essen. Danke!
+~ 8
+Nummer zwei.
+Herr Moser: Guten Tag, Frau Aydin, hier ist Moser. Die Wohnung in der Lindenstraße ist noch frei. Sie hat drei Zimmer und kostet sechshundertfünfzig Euro. Sie können morgen um siebzehn Uhr kommen. Das Haus hat die Nummer sechsundfünfzig. Auf Wiederhören.
+~ 8
+Nummer drei.
+Sandra Pohl: Guten Tag, Herr Krüger, hier ist Sandra Pohl. Sie waren heute bei mir im Büro, und jetzt liegt hier noch Ihr Schlüssel. Ich bin bis achtzehn Uhr da. Später können Sie mich auf dem Handy anrufen. Und vielen Dank noch einmal für das Buch!
+~ 8
+Nummer vier.
+Pia: Hallo Elif, hier ist Pia. Ich kann heute leider nicht mit dir lernen. Nein, ich bin nicht mehr krank, aber meine Schwester muss heute arbeiten, und ihre kleine Tochter ist bei mir. Hast du morgen Nachmittag Zeit? Ruf mich an!
+~ 8
+Nummer fünf.
+Doktor Hartwig: Guten Tag, hier ist die Praxis Doktor Hartwig. Wir haben vom zweiten bis zum dreizehnten August Urlaub. Sind Sie krank und brauchen Hilfe? Dann gehen Sie bitte zu Frau Doktor Engel am Marktplatz. Ab dem sechzehnten August sind wir wieder für Sie da.
+~ 8
+? Wann kommt Clara an?
++ Um 18.45 Uhr.
+- Um 18.00 Uhr.
+- Um 19.30 Uhr.
+? Welche Hausnummer ist richtig?
++ Nummer 56.
+- Nummer 65.
+- Nummer 17.
+? Was hat Herr Krüger im Büro vergessen?
++ Seinen Schlüssel.
+- Sein Handy.
+- Sein Buch.
+? Warum kann Pia heute nicht lernen?
++ Ein Kind ist bei ihr.
+- Sie muss arbeiten.
+- Sie ist krank.
+? Sie sind am 5. August krank. Was sollen Sie tun?
++ Zu Frau Dr. Engel gehen.
+- Dr. Hartwig zu Hause anrufen.
+- Bis zum 16. August warten.
+@R1 | Teil 1: Kurze Mitteilungen | Umzug und Sprachkurs
+Text 1
+
+Liebe Nora,
+am Samstag ziehe ich um. Kannst du mir helfen? Wir fangen um 9 Uhr an. Mein Bruder kommt mit dem Auto, aber wir brauchen noch zwei Personen. Mittags kocht meine Mutter für alle. Bitte ruf mich heute noch an!
+Viele Grüße
+Timo
+
+Text 2
+
+Sehr geehrte Frau Azimova,
+vielen Dank für Ihre Anmeldung. Ihr Deutschkurs beginnt am Montag, dem 4. Mai, um 17 Uhr in Raum 12. Der Unterricht ist immer montags und donnerstags von 17 bis 19 Uhr. Das Buch bekommen Sie am ersten Tag von Ihrer Lehrerin. Bitte bringen Sie Ihren Ausweis und ein Foto mit. Bezahlen können Sie nur bei uns im Büro. Es ist von 8 bis 12 Uhr geöffnet.
+Mit freundlichen Grüßen
+Jutta Brandl
+Sprachschule am Markt
+? Text 1: Timo sucht Hilfe für Samstag. => T
+? Text 1: Nora soll Timo am Samstag anrufen. => F
+? Text 2: Frau Azimova hat dreimal pro Woche Unterricht. => F
+? Text 2: Frau Azimova bekommt das Buch im Kurs. => T
+? Text 2: Frau Azimova kann den Kurs am Nachmittag bezahlen. => F
+
+@R1 | Teil 1: Kurze Mitteilungen | Im Büro und im Urlaub
+Text 1
+
+Hallo Frau Winter,
+ich bin krank und gehe heute zum Arzt. Können Sie bitte um 14 Uhr mit Herrn Böhm telefonieren? Er möchte unsere neuen Preise wissen. Die Liste liegt auf meinem Schreibtisch. Am Donnerstag komme ich wieder ins Büro.
+Vielen Dank und viele Grüße
+Karin Sommer
+
+Text 2
+
+Lieber Jonas,
+viele Grüße aus Lindenau! Wir sind seit Sonntag hier und wohnen in einem kleinen Hotel direkt am See. Das Zimmer ist nicht groß, aber das Frühstück ist sehr gut. Gestern hat es den ganzen Tag geregnet. Da haben wir das Stadtmuseum besucht. Heute scheint die Sonne und wir gehen schwimmen. Am Freitag fahren wir mit dem Zug zurück. Kannst du uns um 18 Uhr vom Bahnhof abholen?
+Liebe Grüße
+Sabine und Olaf
+? Text 1: Frau Sommer arbeitet heute im Büro. => F
+? Text 1: Frau Winter soll Herrn Böhm anrufen. => T
+? Text 2: Das Hotel von Sabine und Olaf liegt am Wasser. => T
+? Text 2: Sabine und Olaf waren schon im Museum. => T
+? Text 2: Jonas soll am Freitag zum Hotel kommen. => F
+
+@R1 | Teil 1: Kurze Mitteilungen | Ausflug und Abschiedsfest
+Text 1
+
+Liebe Eltern,
+am Dienstag fährt die Klasse 5b in den Zoo. Wir treffen uns um 8 Uhr am Bahnhof, nicht in der Schule. Um 15 Uhr sind wir wieder zurück. Jedes Kind braucht 6 Euro für die Eintrittskarte und etwas zu trinken.
+Viele Grüße
+Petra Lang
+
+Text 2
+
+Liebe Kolleginnen und Kollegen,
+am Freitag, dem 12. Juni, ist mein letzter Arbeitstag. Ab Juli arbeite ich in Bremen. Vorher möchte ich noch mit euch feiern: am Freitag um 18 Uhr, nicht im Büro, sondern bei mir im Garten. Ich grille für alle Fleisch und Gemüse. Getränke habe ich schon gekauft. Wer kann einen Salat oder einen Kuchen mitbringen? Kommt bitte mit euren Familien! Antwortet mir bitte bis Mittwoch.
+Viele Grüße
+Martin
+? Text 1: Die Kinder sollen am Dienstag um 8 Uhr am Bahnhof sein. => T
+? Text 1: Die Kinder müssen Geld mitbringen. => T
+? Text 2: Das Fest ist in der Firma. => F
+? Text 2: Die Gäste sollen Getränke mitbringen. => F
+? Text 2: Die Kollegen können mit ihren Kindern kommen. => T
+
+@R2 | Teil 2: Anzeigen im Internet | Freizeit, Wohnen, Reisen
+? Sie möchten am Sonntag mit Ihren Kindern schwimmen gehen.
++ www.wellenbad-tiefental.de – Schwimmen und Spaß für Groß und Klein! Täglich von 9 bis 20 Uhr geöffnet. Familienkarte: 14 Euro
+- www.sportbad-nordufer.de – Schwimmkurse für Kinder ab 5 Jahren. Montag bis Freitag 8–19 Uhr, am Wochenende geschlossen
+? Sie suchen für drei Wochen ein Zimmer in Kassel.
++ www.zimmer-kassel-mitte.de – Zimmer mit Bett, Tisch und Schrank, Nähe Universität. 90 Euro pro Woche. Mietzeit: ab einer Woche
+- www.wohnen-in-kassel-west.de – Schöne, helle Zimmer in ruhigen Häusern. 280 Euro pro Monat, mit Küche. Mietzeit: ab einem Jahr
+? Sie möchten am Sonntag von Augsburg nach Ulm fahren und vor 12 Uhr ankommen.
++ www.zugplan-sued.de – Augsburg ab 10.50 Uhr, Ulm an 11.45 Uhr. Fährt täglich. Preis: 19 Euro
+- www.buslinie-donautal.de – Augsburg ab 9.30 Uhr, Ulm an 11.05 Uhr. Fährt Montag bis Samstag. Preis: 9 Euro
+? Sie möchten einen gebrauchten Computer kaufen.
++ www.pc-laden-wiesner.de – Billig und fast wie neu: Computer, ein bis zwei Jahre alt, ab 120 Euro. Mit Garantie!
+- www.computer-ankauf-roth.de – Ihr alter Computer ist noch gut? Wir kaufen ihn! Sie bekommen von uns bis zu 120 Euro.
+? Sie arbeiten bis 17 Uhr und möchten danach kochen lernen.
++ www.kochschule-pfannkuch.de – Neue Gerichte lernen in kleinen Gruppen! Dienstag und Donnerstag, 19–21 Uhr. Ein Abend: 25 Euro
+- www.kochstudio-loeffel.de – Unsere Kochkurse sind auch für Anfänger! Montag bis Freitag, 9–12 Uhr. Drei Stunden: 25 Euro
+
+@R2 | Teil 2: Anzeigen im Internet | Einkaufen, Arbeit, Gesundheit
+? Sie möchten Ihrer Freundin in Wien Blumen schicken.
++ www.blumenpost-heidrich.de – Heute bestellen, morgen da! Wir bringen Ihre Blumen in jede Stadt in Deutschland und Österreich.
+- www.blumen-am-stadttor.at – Frische Blumen für jedes Fest! Wir bringen sie auch zu Ihnen nach Hause, aber nur in Graz.
+? Sie sind Studentin und haben nur am Wochenende Zeit für einen Job.
++ www.cafe-himbeere.de – Wir suchen Hilfe für unsere Küche: Samstag und Sonntag, 10–16 Uhr, 14 Euro pro Stunde. Rufen Sie an!
+- www.baeckerei-kornblum.de – Wir suchen Verkäuferinnen und Verkäufer: Montag bis Freitag, 6–12 Uhr, 15 Euro pro Stunde. Schreiben Sie uns!
+? Ihr Sohn ist acht Jahre alt und möchte Gitarre lernen.
++ www.musikschule-tonleiter.de – Gitarre, Klavier und mehr. Einzelunterricht für Kinder und Erwachsene. 30 Minuten: 22 Euro
+- www.gitarrenstudio-saite.de – Gitarre lernen in zehn Wochen! Kleine Gruppen, nette Lehrer. Ab 16 Jahren. Eine Stunde: 18 Euro
+? Sie möchten morgen eine Radtour machen und brauchen Informationen über das Wetter.
++ www.wolke-und-wind.de – Brauchen Sie einen Regenschirm? Hier finden Sie die Antwort für Ihre Stadt, für heute und die nächsten sieben Tage.
+- www.radfahren-im-norden.de – Hier finden Sie 50 schöne Touren mit Karten und Fotos, für einen Tag oder für eine Woche.
+? Sie haben am Sonntag starke Schmerzen und brauchen einen Zahnarzt.
++ www.zahnarzt-ebelmann.de – Termine von Montag bis Freitag, 8–18 Uhr. Bei Schmerzen sind wir auch am Wochenende da.
+- www.zahnpraxis-rohdenburg.de – Sie haben Schmerzen? Kommen Sie ohne Termin! Montag bis Freitag 7–20 Uhr, Samstag 9–13 Uhr.
+
+@R2 | Teil 2: Anzeigen im Internet | Essen, Kino, Ferien
+? Sie essen kein Fleisch und suchen ein Restaurant.
++ www.gasthaus-gruene-gabel.de – Bei uns kochen wir nur mit Gemüse, Reis, Nudeln, Käse und Eiern. Täglich 11–22 Uhr
+- www.restaurant-zum-kessel.de – Hähnchen, Wurst und Schnitzel, zu jedem Essen ein Salat und Kartoffeln. Täglich 12–23 Uhr
+? Sie möchten Kinokarten im Internet kaufen.
++ www.kino-kometa.de – Filme heute um 18 und 20.30 Uhr. Hier Plätze wählen und gleich mit Karte bezahlen!
+- www.kino-am-ringplatz.de – Hier finden Sie das Programm für diese Woche. Karten gibt es nur an der Kasse, täglich ab 15 Uhr.
+? Sie möchten mit Ihrem Hund Urlaub am Meer machen.
++ www.hotel-duenenweg.de – Nur fünf Minuten zum Strand! Zimmer ab 60 Euro pro Nacht. Bei uns sind auch Tiere willkommen.
+- www.hundehaus-pfote.de – Sie fahren ans Meer? Ihr Hund kann in dieser Zeit bei uns wohnen! Ab 15 Euro pro Tag.
+? Sie möchten für einen Tag ein Fahrrad mieten.
++ www.radstation-seeblick.de – Ein Tag 12 Euro, eine Woche 60 Euro. Bringen Sie bitte Ihren Ausweis mit und fahren Sie los!
+- www.zweirad-hollmann.de – Neue und gebrauchte Fahrräder ab 80 Euro. Ihr Rad ist kaputt? Wir reparieren es an einem Tag.
+? Sie möchten ein Kinderbuch auf Spanisch kaufen.
++ www.buecherwelt-anders.de – Bücher für Groß und Klein auf Spanisch, Türkisch und Englisch ab 5 Euro. In drei Tagen bei Ihnen!
+- www.bibliothek-altendorf.de – Kinderbücher in vielen Sprachen, auch auf Spanisch! Sie können sie vier Wochen leihen. Das kostet nichts.
+
+@R3 | Teil 3: Schilder und Aushänge | In der Stadt
+Schild 1: An der Bibliothek
+Am Donnerstag schließen wir schon um 14 Uhr. Am Freitag sind wir wieder bis 19 Uhr für Sie da.
+
+Schild 2: Im Kaufhaus
+Neu: Kinderkleidung jetzt im 3. Stock! Im 1. Stock finden Sie ab heute Schuhe und Taschen.
+
+Schild 3: An der Haltestelle
+Vom 3. bis 10. Juni hält hier kein Bus. Bitte gehen Sie zur Haltestelle Rathaus (200 Meter).
+
+Schild 4: Im Krankenhaus
+Besuchszeit: täglich 14–18 Uhr. Bitte nur zwei Besucher pro Patient!
+
+Schild 5: An der Arztpraxis
+Wir machen Urlaub bis zum 20. August. Sie sind krank? Dann gehen Sie bitte zu Frau Dr. Arndt, Ringstraße 8.
+? Schild 1: Die Bibliothek ist am Donnerstag um 16 Uhr geöffnet. => F
+? Schild 2: Sie suchen eine Hose für Ihre kleine Tochter. Sie gehen in den 3. Stock. => T
+? Schild 3: Am 5. Juni können Sie hier in den Bus einsteigen. => F
+? Schild 4: Vier Personen dürfen zusammen einen Patienten besuchen. => F
+? Schild 5: Die Praxis ist am 15. August geschlossen. => T
+
+@R3 | Teil 3: Schilder und Aushänge | Reise und Alltag
+Schild 1: Im Hotel
+Frühstück: Montag bis Freitag 6.30–10 Uhr, Samstag und Sonntag 7.30–11 Uhr. Bitte sagen Sie uns Ihre Zimmernummer.
+
+Schild 2: Am Fahrkartenautomaten
+Dieser Automat ist leider kaputt. Fahrkarten bekommen Sie heute in der Bahnhofshalle, Schalter 4.
+
+Schild 3: Im Supermarkt
+Nur heute: 1 Kilo Äpfel für 1,50 Euro! Ab morgen wieder 2,80 Euro.
+
+Schild 4: Am Spielplatz
+Hier spielen Kinder! Hunde müssen draußen bleiben.
+
+Schild 5: Im Wohnhaus
+Achtung! Morgen gibt es von 9 bis 12 Uhr kein warmes Wasser. Die Heizung funktioniert.
+? Schild 1: Am Sonntag können Sie um halb elf frühstücken. => T
+? Schild 2: Sie können am Schalter eine Fahrkarte kaufen. => T
+? Schild 3: Morgen kostet ein Kilo Äpfel 1,50 Euro. => F
+? Schild 4: Sie dürfen mit Ihrem Hund nicht auf den Spielplatz gehen. => T
+? Schild 5: Morgen um 15 Uhr können Sie nicht warm duschen. => F
+
+@R3 | Teil 3: Schilder und Aushänge | Freizeit und Kurse
+Schild 1: Im Museum
+Fotografieren? Ja, gern! Aber bitte kein Essen und keine großen Taschen mit in die Räume nehmen.
+
+Schild 2: An der Pizzeria
+Dienstag geschlossen. Jede Pizza 8 Euro, auch zum Mitnehmen!
+
+Schild 3: In der Volkshochschule
+Der Englischkurs von Frau Moll ist heute nicht in Raum 5. Bitte gehen Sie in den 2. Stock, Raum 21.
+
+Schild 4: Auf dem Parkplatz
+Nur für Kunden der Apotheke! Sie dürfen hier eine Stunde parken.
+
+Schild 5: Bei der Post
+Montag bis Freitag 9–18 Uhr. Briefmarken bekommen Sie Tag und Nacht am Automaten vor der Tür.
+? Schild 1: Sie dürfen im Museum keine Fotos machen. => F
+? Schild 2: Sie können hier eine Pizza kaufen und zu Hause essen. => T
+? Schild 3: Der Englischkurs ist heute in einem anderen Raum. => T
+? Schild 4: Kunden der Apotheke können hier den ganzen Tag parken. => F
+? Schild 5: Sie können hier um 20 Uhr Briefmarken kaufen. => T
+@W1 | Teil 1: Formular | Schwimmkurs
+Ihr Freund Timur Nazarov wohnt mit seiner Frau und seinen zwei Kindern in Kassel, in der Gartenstraße 8. Seine Tochter Malika ist neun Jahre alt und schwimmt schon gut. Sein Sohn Rustam ist sechs und kann noch nicht schwimmen. Timur möchte ihn für einen Kurs anmelden. Von Montag bis Freitag hat die Familie keine Zeit. Timur bezahlt den Kurs heute, aber nicht mit Karte.
+
+In dem Formular fehlen fünf Informationen. Helfen Sie Ihrem Freund und schreiben Sie die fünf fehlenden Informationen in das Formular.
+
+SCHWIMMBAD AM PARK
+Anmeldung: Schwimmkurs für Kinder
+
+Familienname: Nazarov
+Vorname des Kindes: ____________ (1)
+Alter des Kindes: ____________ (2)
+Straße, Hausnummer: Gartenstraße 8
+Postleitzahl: 34117
+Wohnort: ____________ (3)
+Kurs am: ☐ Dienstag ☐ Donnerstag ☐ Samstag (4)
+Zahlung: ☐ mit Karte ☐ bar (5)
+Unterschrift: T. Nazarov
+
+? (1) Vorname des Kindes => Rustam
+? (2) Alter des Kindes => 6|sechs|6 Jahre|sechs Jahre|6 Jahre alt|sechs Jahre alt
+? (3) Wohnort => Kassel|in Kassel|34117 Kassel
+? (4) Kurs am: Dienstag, Donnerstag oder Samstag? => Samstag|am Samstag|samstags|Sa
+? (5) Zahlung: mit Karte oder bar? => bar|in bar
+
+@W1 | Teil 1: Formular | Bibliothek
+Ihre Kollegin Daria Kowalska kommt aus Polen und lebt seit zwei Jahren in Leipzig. Sie wohnt in der Lindenstraße 27. Daria ist am 14. Mai 1998 geboren. Sie arbeitet als Lehrerin in einer Musikschule. Daria liest gern und möchte einen Ausweis für die Stadtbibliothek. Sie braucht den Ausweis für ein Jahr.
+
+In dem Formular fehlen fünf Informationen. Helfen Sie Ihrer Kollegin und schreiben Sie die fünf fehlenden Informationen in das Formular.
+
+STADTBIBLIOTHEK LEIPZIG
+Anmeldung für einen Bibliotheksausweis
+
+Familienname: Kowalska
+Vorname: Daria
+Straße: Lindenstraße
+Hausnummer: ____________ (1)
+Wohnort: 04107 Leipzig
+Geburtsdatum: ____________ (2)
+Heimatland: ____________ (3)
+Beruf: ____________ (4)
+Ausweis für: ☐ 3 Monate ☐ 6 Monate ☐ 12 Monate (5)
+Unterschrift: Daria Kowalska
+
+? (1) Hausnummer => 27|Nr. 27|Nummer 27|siebenundzwanzig
+? (2) Geburtsdatum => 14.05.1998|14.5.1998|14. Mai 1998|14 Mai 1998|14.Mai 1998|14. 05. 1998|14. 5. 1998|14.05.98|14.5.98|14/05/1998|14/5/1998|14-05-1998|14-5-1998|14 05 1998|am 14. Mai 1998
+? (3) Heimatland => Polen|aus Polen
+? (4) Beruf => Lehrerin|Musiklehrerin|Lehrerin in einer Musikschule
+? (5) Ausweis für: 3, 6 oder 12 Monate? => 12 Monate|12|zwölf Monate|zwoelf Monate|zwölf|zwoelf|1 Jahr|ein Jahr
+
+@W1 | Teil 1: Formular | Beim Arzt
+Ihr Nachbar Minh Tran ist krank. Seit gestern hat er Fieber und Halsschmerzen. Heute, am Mittwoch, geht er zum ersten Mal zu Frau Doktor Seidel. Minh arbeitet als Busfahrer. Seine Krankenkasse heißt Blaukasse. Er wohnt mit seiner Ehefrau, seinen zwei Töchtern und seinem Sohn in Bremen.
+
+In dem Formular fehlen fünf Informationen. Helfen Sie Ihrem Nachbarn und schreiben Sie die fünf fehlenden Informationen in das Formular.
+
+PRAXIS DR. MED. HELGA SEIDEL
+Formular für neue Patienten
+
+Familienname: Tran
+Vorname: Minh
+Wohnort: 28195 Bremen
+Beruf: Busfahrer
+Familienstand: ☐ ledig ☐ verheiratet ☐ geschieden (1)
+Wie viele Kinder haben Sie? ____________ (2)
+Krankenkasse: ____________ (3)
+Welche Probleme haben Sie? Fieber und ____________ (4)
+Seit welchem Wochentag sind Sie krank? ____________ (5)
+Unterschrift: Minh Tran
+
+? (1) Familienstand: ledig, verheiratet oder geschieden? => verheiratet
+? (2) Wie viele Kinder haben Sie? => 3|drei|3 Kinder|drei Kinder
+? (3) Krankenkasse => Blaukasse|die Blaukasse|Blau-Kasse|Blau Kasse|bei der Blaukasse
+? (4) Welche Probleme haben Sie? Fieber und … => Halsschmerzen|Hals-Schmerzen|Halsschmerz|Halsweh
+? (5) Seit welchem Wochentag sind Sie krank? => Dienstag|seit Dienstag|Di
+
+@W2 | Teil 2: E-Mail | Einladung
+Ihre Freundin Nora hat eine neue Wohnung und möchte mit ihren Freunden feiern. Sie hat Sie für Samstag eingeladen. Sie kommen gern. Schreiben Sie Nora eine E-Mail:
+
+• Danken Sie für die Einladung.
+• Sagen Sie: Was bringen Sie mit?
+• Fragen Sie nach der Adresse.
+
+Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter).
+! Liebe Nora,
+! vielen Dank für deine Einladung! Ich komme am Samstag sehr gern. Ich bringe einen Salat und Blumen mit. Wo ist deine neue Wohnung? Schreib mir bitte die Adresse.
+! Viele Grüße
+! Aziza
+
+@W2 | Teil 2: E-Mail | Deutschkurs
+Sie machen einen Deutschkurs. Am Donnerstag können Sie nicht zum Unterricht kommen. Schreiben Sie eine E-Mail an Ihre Lehrerin, Frau Albers:
+
+• Warum schreiben Sie?
+• Sagen Sie: Warum haben Sie am Donnerstag keine Zeit?
+• Fragen Sie nach den Hausaufgaben.
+
+Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter).
+! Sehr geehrte Frau Albers,
+! leider kann ich am Donnerstag nicht zum Unterricht kommen. Meine Schwester heiratet und wir feiern mit der ganzen Familie. Welche Hausaufgaben soll ich für Freitag machen?
+! Mit freundlichen Grüßen
+! Jasur Karimov
+
+@W2 | Teil 2: E-Mail | Verlorene Tasche
+Sie sind gestern mit dem Bus gefahren. Zu Hause sehen Sie: Ihre Tasche ist nicht da. Vielleicht ist sie noch im Bus. Schreiben Sie eine E-Mail an die Busfirma:
+
+• Warum schreiben Sie?
+• Sagen Sie: Wie sieht Ihre Tasche aus?
+• Fragen Sie nach den Öffnungszeiten vom Büro.
+
+Schreiben Sie zu jedem Punkt ein bis zwei Sätze (circa 30 Wörter).
+! Sehr geehrte Damen und Herren,
+! ich habe gestern meine Tasche im Bus Nummer 12 vergessen. Die Tasche ist klein und blau. Haben Sie meine Tasche gefunden? Wann ist Ihr Büro geöffnet?
+! Mit freundlichen Grüßen
+! Dilnoza Saidova
+
+@S1 | Teil 1: Sich vorstellen | Familienname und Handynummer
+Name?
+Alter?
+Land?
+Wohnort?
+Sprachen?
+Beruf?
+Hobby?
+
+(Sie müssen nicht Ihre echte Handynummer sagen.)
+> Guten Tag! Mein Name ist Karin Vogt. Ich komme aus Österreich und wohne jetzt in Hannover. Ich bin Lehrerin und spreche Deutsch und Englisch. Mein Hobby ist Kochen. Und Sie? Bitte stellen Sie sich vor.
+> Vielen Dank. Wie schreibt man Ihren Familiennamen? Buchstabieren Sie bitte.
+> Danke. Und wie ist Ihre Handynummer, bitte?
+
+@S1 | Teil 1: Sich vorstellen | Vorname und Postleitzahl
+Name?
+Alter?
+Land?
+Wohnort?
+Sprachen?
+Beruf?
+Hobby?
+> Hallo und herzlich willkommen! Ich heiße Sabine Lorenz und bin zweiundvierzig Jahre alt. Ich wohne in Freiburg. Ich spreche Deutsch, Französisch und ein bisschen Spanisch. In meiner Freizeit fahre ich gern Rad. Jetzt sind Sie dran. Bitte stellen Sie sich vor.
+> Danke schön. Buchstabieren Sie jetzt bitte Ihren Vornamen.
+> Gut, danke. Und wie ist die Postleitzahl von Ihrem Wohnort?
+
+@S1 | Teil 1: Sich vorstellen | Straße und Telefonnummer
+Name?
+Alter?
+Land?
+Wohnort?
+Sprachen?
+Beruf?
+Hobby?
+
+(Sie müssen nicht Ihre echte Telefonnummer sagen.)
+> Guten Morgen! Ich möchte mich kurz vorstellen: Ich bin Petra Hansen. Ich komme aus der Schweiz, aber ich lebe schon lange in Rostock. Von Beruf bin ich Übersetzerin. Ich schwimme gern und höre viel Musik. Und wer sind Sie? Bitte stellen Sie sich vor.
+> Vielen Dank. In welcher Straße wohnen Sie? Buchstabieren Sie bitte den Namen der Straße.
+> Danke. Und jetzt noch eine Nummer: Wie ist Ihre Telefonnummer?
+
+@S2 | Teil 2: Um Informationen bitten und Informationen geben | Einkaufen und Wochenende
+Thema 1: Einkaufen
+Ihr Wort: Markt
+
+Thema 2: Wochenende
+Ihr Wort: Musik
+> Wir sprechen jetzt über das Thema Einkaufen. Ihr Wort ist: Markt. Bitte fragen Sie mich etwas.
+> Danke. Jetzt frage ich Sie: Was kaufen Sie oft im Supermarkt?
+> Und nun kommt das Thema Wochenende. Ihr Wort ist: Musik. Stellen Sie mir bitte eine Frage.
+> Vielen Dank. Und jetzt meine Frage: Was machen Sie am Sonntag gern?
+
+@S2 | Teil 2: Um Informationen bitten und Informationen geben | Wohnen und Verkehr
+Thema 1: Wohnen
+Ihr Wort: Küche
+
+Thema 2: Bus und Bahn
+Ihr Wort: Fahrkarte
+> Unser erstes Thema heißt: Wohnen. Auf Ihrer Karte steht das Wort Küche. Bitte stellen Sie mir eine Frage.
+> Danke schön. Ich habe auch eine Frage: Wie viele Zimmer hat Ihre Wohnung oder Ihr Haus?
+> Das zweite Thema heißt: Bus und Bahn. Auf Ihrer Karte steht das Wort Fahrkarte. Was möchten Sie mich fragen?
+> Danke. Nun bin ich dran: Wie kommen Sie zur Schule oder zur Arbeit?
+
+@S2 | Teil 2: Um Informationen bitten und Informationen geben | Essen und Beruf
+Thema 1: Essen und Trinken
+Ihr Wort: Obst
+
+Thema 2: Arbeit und Beruf
+Ihr Wort: Pause
+> Wir beginnen mit dem Thema Essen und Trinken. Sie haben das Wort Obst. Fragen Sie mich bitte.
+> Vielen Dank. Nun frage ich Sie: Was trinken Sie am Morgen?
+> Jetzt haben wir ein neues Thema: Arbeit und Beruf. Sie haben das Wort Pause. Bitte fragen Sie mich.
+> Danke. Dann habe ich auch eine Frage: Welchen Beruf finden Sie interessant?
+
+@S3 | Teil 3: Bitten formulieren und darauf reagieren | Im Deutschkurs
+Bild 1: ✏️
+
+Bild 2: 🚪
+> Sehen Sie bitte Bild eins an. Wir sind zusammen im Deutschkurs. Bitten Sie mich um etwas.
+> Ja, in Ordnung. Ich habe auch eine Bitte: Können Sie mir kurz Ihr Wörterbuch geben?
+> Nun sehen Sie bitte Bild zwei an. Was ist Ihre Bitte?
+> Ja, gut. Und jetzt bitte ich Sie: Sprechen Sie bitte etwas lauter.
+
+@S3 | Teil 3: Bitten formulieren und darauf reagieren | Im Büro
+Bild 1: ☕
+
+Bild 2: 📵
+> Hier ist Bild eins. Wir arbeiten zusammen in einem Büro. Formulieren Sie bitte eine Bitte.
+> Ja, gern. Und ich möchte Sie auch um etwas bitten: Es ist so dunkel hier. Machen Sie bitte das Licht an.
+> Jetzt kommt Bild zwei. Bitte formulieren Sie wieder eine Bitte.
+> Ja, in Ordnung. Jetzt habe ich noch eine Bitte: Meine Tasche ist so schwer. Können Sie mir bitte helfen?
+
+@S3 | Teil 3: Bitten formulieren und darauf reagieren | Zu Hause bei Freunden
+Bild 1: 🍞
+
+Bild 2: ☂️
+> Schauen Sie bitte auf Bild eins. Sie sind bei mir zu Hause und wir essen zusammen. Was ist Ihre Bitte?
+> Aber natürlich. Jetzt habe ich eine Bitte an Sie: Bringen Sie morgen bitte einen Kuchen mit.
+> Schauen Sie jetzt auf Bild zwei. Bitten Sie mich noch einmal um etwas.
+> Ja, kein Problem. Und ich bitte Sie auch um etwas: Rufen Sie mich heute Abend bitte an.

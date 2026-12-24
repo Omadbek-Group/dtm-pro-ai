@@ -3,6 +3,7 @@
 Fanlar tuzilishi: BMBA test spetsifikatsiyalari (gov.uz/oz/uzbmb/sections/view/49468). Tillar: «Ko‘p darajali» (Multilevel) formati.
 Rasmiy natija barcha ishtirokchilar javobi bilan standartlashadi, bu yerdagi ball esa taxmin.
 """
+import hashlib
 import os
 import re
 
@@ -31,14 +32,31 @@ FANLAR = {
     "Biologiya": (180, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Qisqa javob (36–40)", "ochiq", 5),
                         ("Yozma masalalar (41–43)", "yozma", 3)]),
 }
+# mashq uchun alohida qism: (nomi, savollar turlari). Rasmiy imtihonda qismlarga vaqt ajratilmagan: umumiy vaqtdan ulush, yozma — 60 daqiqa
+BOLIM = {"test": ("Test", ("yopiq", "moslash")), "reading": ("O‘qish savodxonligi", ("reading",)),
+         "ochiq": ("Qisqa javoblar", ("ochiq",)), "writing": ("Yozma qism", ("yozma",))}
+YOZMA_DAQIQA = 60
 FILES = {"ona": "Ona tili", "matem": "Matematika", "fizika": "Fizika", "tarix": "Tarix", "kimyo": "Kimyo", "bio": "Biologiya",
          "en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}
+SERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sert")
 TF = {"en": ("TRUE", "FALSE", "NOT GIVEN"), "de": ("richtig", "falsch", "nicht im Text"), "zh": ("对", "错", "没提到")}
 
-# (xom ball, 75 lik ball) nuqtalari, orasi chiziqli. Multilevel: 35 savoldan to‘g‘ri javoblar; Writing 36 ballik; esse 24 ballik
+# (xom ball, 75 lik ball) nuqtalari, orasi chiziqli. Multilevel: 35 savoldan to‘g‘ri javoblar; Writing 16 ballik (BMBA rasmiy jadvali); esse 24 ballik
 LR75 = ((0, 0), (10, 38), (18, 51), (28, 65), (35, 75))
-WRITING75 = ((0, 0), (12, 33), (18, 45), (24, 57), (30, 66), (36, 75))
+WRITING75 = ((0, 0), (0.5, 10), (1, 14), (1.5, 17), (2, 21), (2.5, 25), (3, 28), (3.5, 31), (4, 33), (4.5, 35), (5, 37), (5.5, 38), (6, 40), (6.5, 41), (7, 43),
+             (7.5, 45), (8, 47), (8.5, 48), (9, 50), (9.5, 51), (10, 53), (10.5, 55), (11, 57), (11.5, 59), (12, 61), (12.5, 62), (13, 63), (13.5, 64), (14, 65),
+             (14.5, 67), (15, 69), (15.5, 72), (16, 75))
 ESSE75 = ((0, 0), (12, 51), (23, 73), (24, 75))
+
+
+def bolimlar(subject: str) -> list[dict]:
+    """Fan sertifikatining alohida topshirsa bo‘ladigan qismlari: savollar soni va daqiqasi."""
+    total, blocks = FANLAR.get(subject, (0, []))
+    count = {part: sum(n for _, sec, n in blocks if sec in secs) for part, (_, secs) in BOLIM.items()}
+    rest = total - (YOZMA_DAQIQA if count["writing"] else 0)
+    asked = sum(count.values()) - count["writing"]
+    return [{"part": p, "name": "Esse" if p == "writing" and subject == "Ona tili" else BOLIM[p][0], "count": n,
+             "minutes": YOZMA_DAQIQA if p == "writing" else round(rest * n / asked / 5) * 5} for p, n in count.items() if n]
 
 
 def scale(points, x: float) -> float:
@@ -61,7 +79,7 @@ def written_ball(subject: str, tasks: list[dict], scores: dict) -> float:
     """scores — {topshiriq kaliti: 0–100}. Til Writing’i va esse jadval bo‘yicha, masalalar to‘g‘ridan-to‘g‘ri 75 ballda."""
     if subject in LANG_CODE:
         weights = sum(t.get("weight", 1) for t in tasks) or 1
-        return scale(WRITING75, 36 * sum(scores.get(t["key"], 0) * t.get("weight", 1) for t in tasks) / weights / 100)
+        return scale(WRITING75, 16 * sum(scores.get(t["key"], 0) * t.get("weight", 1) for t in tasks) / weights / 100)
     raw = sum(scores.get(t["key"], 0) / 100 * t["max"] for t in tasks)
     return scale(ESSE75, raw) if subject == "Ona tili" else round(raw, 1)
 
@@ -81,7 +99,7 @@ def writing_tasks(subject: str) -> list[dict]:
                 zip(("t11", "t12", "t2"), t["titles"], (10, 20, 30), t["min"], english.MULTILEVEL_WEIGHTS, prompts)]
     if subject == "Ona tili":
         full = lambda x: f"{x}\n\n{yozma.ESSE_SHART}"
-        return [{"key": "y45", "title": "45. Esse", "minutes": 60, "min_words": 200, "max": 24,
+        return [{"key": "y45", "title": "45. Esse", "minutes": 60, "min_words": 100, "max": 24,
                  "prompt": full(spets.fresh(yozma.ESSE, 1, full)[0])}]
     out = []
     for n, (ball, items) in yozma.MASALA.get(subject, {}).items():
@@ -93,13 +111,19 @@ def writing_tasks(subject: str) -> list[dict]:
 
 def public_tasks(tasks: list[dict]) -> list[dict]:
     """Imtihon paytida: yechim va baholash kalitlarisiz."""
-    return [{k: v for k, v in t.items() if k not in ("keys", "yechim")} for t in tasks]
+    return [{k: v for k, v in t.items() if k not in ("keys", "yechim", "mezon")} for t in tasks]
 
 
 def auto_grade(subject: str, task: dict, text: str) -> dict | None:
     if task.get("keys"):
         return autograde.check_points(text, task["keys"])
     return autograde.analyze(text, task.get("min_words", 150), task["prompt"], LANG_CODE.get(subject, "uz"))
+
+
+def voice_file(lang: str, text: str) -> str:
+    """Oldindan yozib qo‘yilgan ovoz (sert/audio); nomi — matn xeshi, matn o‘zgarsa eski yozuv ishlatilmaydi. Yo‘q bo‘lsa — bo‘sh."""
+    name = hashlib.sha1(f"{lang}|{text}".encode()).hexdigest()[:20] + ".mp3"
+    return name if os.path.isfile(os.path.join(SERT_DIR, "audio", name)) else ""
 
 
 _NAME = re.compile(r"^(?:[^\s:]{1,14}(?: [^\s:]{1,14})?:|[\u4e00-\u9fff]{1,5}：)\s*")
@@ -127,28 +151,41 @@ def _question(line: str, answers: list[str], opts: list[str], tf: tuple) -> dict
     return {"qtype": "text", "prompt": prompt, "options": [], "answer": right}
 
 
-def load(name: str) -> list[dict]:
-    """sert/<name>.txt: «@qism | mavzu | daraja», matn, «% umumiy variant», «? savol» va «+ to‘g‘ri», «- xato» yoki «=> javob»."""
-    subject, lang = FILES[name], name if name in TF else ""
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "sert", name + ".txt"), encoding="utf-8") as f:
-        chunks = re.split(r"^@", f.read(), flags=re.M)[1:]
+def parse(text: str, tf) -> list[dict]:
+    """Topshiriqlar matni: «@qism | mavzu | daraja», matn, «% umumiy variant», «? savol» va «+ to‘g‘ri», «- xato» yoki «=> javob».
+
+    Darajali imtihonlarda yana: «^ Ism w, Ism m» so‘zlovchilar (ayol/erkak ovozi), «~ 6» jimlik (soniya), «> » imtihon oluvchi gapi,
+    «! » namunaviy javob. tf(qism, javoblar) — T/F/N savollarining variantlari."""
     out = []
-    for chunk in chunks:
+    for chunk in re.split(r"^@", text, flags=re.M)[1:]:
         head, *lines = chunk.strip().split("\n")
         part, title, *level = [x.strip() for x in head.split(" | ")]
-        body, opts, raw = [], [], []
+        body, opts, raw, marks = [], [], [], {"^": [], "~": [], ">": [], "!": []}
         for ln in lines:
             if ln.startswith("? "):
                 raw.append((ln[2:], []))
             elif ln.startswith("% "):
                 opts.append(ln[2:])
             elif raw and ln.startswith(("+ ", "- ")):
-                raw[-1][1].append(ln[2:])
+                raw[-1][1].insert(0 if ln[0] == "+" else len(raw[-1][1]), ln[2:])
+            elif ln[:2] in ("^ ", "~ ", "> ", "! "):
+                marks[ln[0]].append(ln[2:].strip())
             else:
                 body.append(ln)
-        section = "listening" if part[0] == "L" else "reading" if part[0] == "R" else "moslash" if part == "33" else "ochiq"
-        tf = TF[lang][:3 if section == "reading" else 2] if lang else ()
-        out.append({"subject": subject, "part": part, "title": title, "level": level[0] if level else "", "section": section,
-                    "body": "\n".join(body).strip(), "topic": "" if lang else title,
-                    "questions": [_question(q, a, opts, tf) for q, a in raw]})
+        yesno = tf(part, [q.rpartition(" => ")[2] for q, _ in raw])
+        out.append({"part": part, "title": title, "level": level[0] if level else "", "body": "\n".join(body).strip(),
+                    "script": "\n".join(ln for ln in lines if ln.strip() and ln[:2] not in ("? ", "% ", "+ ", "- ")), "speakers": marks["^"], "says": marks[">"], "model": "\n".join(marks["!"]),
+                    "questions": [_question(q, a, opts, yesno) for q, a in raw]})
     return out
+
+
+def load(name: str) -> list[dict]:
+    """sert/<name>.txt: fan sertifikati va Multilevel topshiriqlari."""
+    subject, lang = FILES[name], name if name in TF else ""
+
+    def section(part):
+        return "listening" if part[0] == "L" else "reading" if part[0] == "R" else "moslash" if part == "33" else "ochiq"
+
+    with open(os.path.join(SERT_DIR, name + ".txt"), encoding="utf-8") as f:
+        parts = parse(f.read(), lambda part, _: TF[lang][:3 if section(part) == "reading" else 2] if lang else ())
+    return [{**p, "subject": subject, "section": section(p["part"]), "topic": "" if lang else p["title"]} for p in parts]

@@ -20,6 +20,7 @@ export const KIND = {
   cefr: { label: 'Multilevel', color: 'teal' },
   subject: { label: 'Fan sertifikati', color: 'orange' },
   ielts: { label: 'IELTS', color: 'indigo' },
+  daraja: { label: 'Til sertifikati', color: 'teal' },
 };
 
 export const STATE = {
@@ -86,6 +87,7 @@ export function levelTone(kind, level) {
   if (!level) return 'gray';
   if (kind === 'ielts') { const b = Number(level); return b >= 7 ? 'green' : b >= 6 ? 'teal' : b >= 5 ? 'amber' : 'red'; }
   if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', 'B1 dan past': 'amber', A2: 'amber', A1: 'red' }[level] || 'gray';
+  if (kind === 'daraja') return level === 'O‘tdi' ? 'green' : 'amber';
   if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
   return { 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
 }

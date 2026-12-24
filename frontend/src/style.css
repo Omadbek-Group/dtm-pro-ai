@@ -733,3 +733,16 @@ tr.lowrow td { background: #fff7f8; }
 .chg { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; white-space: nowrap; } .chg.up { color: var(--green); } .chg.down { color: var(--red); }
 .hardq { display: grid; grid-template-columns: 54px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; } .hardq b { color: var(--red); } .hardq p { margin: 0 0 4px; }
 .twocol .kindrow { grid-template-columns: minmax(0, 1.6fr) minmax(50px, 1fr) 54px; } .twocol > * { min-width: 0; }
+
+/* Darajali til sertifikati: daraja tanlash, bo‘limlar ro‘yxati, qismdagi savollar birga */
+.gq { border-top: 1px solid var(--line); padding: 18px 0; }
+.gq h3 { font-size: 17px; margin: 0 0 12px; }
+.gq .option { padding: 9px 4px; font-size: 16px; }
+.gq .option b { width: 34px; height: 34px; font-size: 14px; }
+.gq .options { grid-template-columns: 1fr; }
+.options.letters { display: flex; flex-wrap: wrap; gap: 8px; }
+.options.letters .option { border: 0; padding: 0; }
+.options.letters .option b { width: 42px; height: 42px; }
+.sharedopts { list-style: none; margin: 12px 0 18px; padding: 14px 16px; display: grid; gap: 8px; border: 1.5px solid var(--line); border-radius: 12px; }
+.sharedopts b { margin-right: 6px; }
+.aicheck { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }

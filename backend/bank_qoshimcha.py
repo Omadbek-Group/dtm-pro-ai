@@ -212,7 +212,7 @@ MATEMATIKA = [
     ("Kombinatorika", "0, 1, 2, 3 raqamlaridan (raqamlar takrorlanmasdan) nechta uch xonali son tuzish mumkin?", ["18", "24", "48", "12"], 0.5),
     ("Ehtimollik", "1 dan 20 gacha bo‘lgan natural sonlardan biri tasodifan tanlandi. Uning 5 ga bo‘linish ehtimolini toping.",
      ["0,2", "0,25", "0,05", "0,4"], 0.0),
-    ("Planimetriya", "Aylanaga ichki chizilgan burchak 35° ga teng. Shu yoyga tiralgan markaziy burchakni toping.", ["70°", "35°", "17,5°", "145°"], 0.0),
+    ("Planimetriya", "Aylanaga ichki chizilgan burchak 35° ga teng. Shu burchak tiralgan yoyga mos markaziy burchakni toping.", ["70°", "35°", "17,5°", "145°"], 0.0),
     ("Planimetriya", "Uchburchakning ikki tomoni 5 va 8 ga, ular orasidagi burchak 60° ga teng. Uchinchi tomonni toping.", ["7", "√89", "9", "√129"], 0.4),
     ("Planimetriya", "Ikki o‘xshash uchburchakning mos tomonlari nisbati 2 : 3. Ular yuzlarining nisbatini toping.", ["4 : 9", "2 : 3", "8 : 27", "1 : 3"], 0.2),
     ("Koordinatalar", "A(2; −1) va B(6; 3) nuqtalarni tutashtiruvchi kesma o‘rtasining koordinatalarini toping.", ["(4; 1)", "(4; 2)", "(8; 2)", "(2; 2)"], -0.1),

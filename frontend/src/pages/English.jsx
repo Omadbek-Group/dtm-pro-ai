@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Headphones, BookOpen, Play, Square, Trash2, Plus, Upload, Sparkles } from 'lucide-react';
 import { API, call, post, del } from '../api';
 import { Badge, Empty, RichText, Table } from '../ui';
+import { Fixes } from './Daraja';
 
 export const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 export const readFile = (file) => new Promise((res, rej) => {
@@ -113,8 +114,18 @@ export function ReadingText({ passage }) {
 }
 
 /* ───────── Yozma ishning avtomatik taxmini ───────── */
-export function AutoEstimate({ auto, kind }) {
+export function AutoEstimate({ auto, kind, max }) {
   if (!auto) return null;
+  if (auto.ai) {
+    return (
+      <div className="autoest">
+        <div className="autohead"><Sparkles size={16} /><b>AI bahosi: {num(auto.ai.score)} / {num(auto.ai.max)}</b><small className="muted">taxminiy, rasmiy natija emas</small></div>
+        <p>{auto.ai.comment}</p>
+        <Fixes mistakes={auto.ai.mistakes} tips={auto.ai.tips} />
+      </div>
+    );
+  }
+  if (kind === 'daraja') return <p className="muted small">Hozircha taxmin: {num(Math.round(auto.score * max) / 100)} / {max}. Matnda {auto.stats.words} {auto.lang === 'zh' ? 'belgi' : 'so‘z'}.</p>;
   return (
     <div className="autoest">
       <div className="autohead">

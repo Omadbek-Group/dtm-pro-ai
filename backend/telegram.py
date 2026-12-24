@@ -100,7 +100,7 @@ ABOUT = """DTM PRO AI: fanni tanlang, hamma narsa shu fanga moslashadi.
 
 🎙 Ovozli ustozlar: Qattiqqo‘l, Hazilkash, Tezkor va boshqalar. Mikrofonda savol beradi, xatoni darrov tuzatadi
 👨‍🏫 AI ustoz: istalgan mavzuni doskada yozib, ovoz bilan tushuntiradi
-📝 DTM test: testlar va xato qilgan mavzularingiz"""
+📝 Imtihonlar: sertifikat, DTM va xato qilgan mavzularingiz"""
 
 
 def set_webhook(public_url: str) -> Optional[str]:
@@ -146,7 +146,7 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     src = f"&src={source}" if source else ""
     return app_buttons(public_url, (
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
-        ("📝 DTM test", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
+        ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
 
 
 def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:

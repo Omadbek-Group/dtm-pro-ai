@@ -1,6 +1,6 @@
 # DTM PRO AI — DTM mock, IELTS, Multilevel va fan mocklari platformasi
 
-Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz, nemis, xitoy tili)**, **fan sertifikati** (Milliy sertifikat tuzilishida), o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
+Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DTM mock**, **IELTS**, **Multilevel (ingliz tili)**, **Goethe-Zertifikat A1–C1**, **HSK 1–6**, **fan sertifikati** (Milliy sertifikat tuzilishida), o‘qituvchi paneli, natija e’lon qilinadigan sana, reyting va narxlar.
 
 > Ball va darajalar **taxminiy**. Platforma rasmiy DTM, IELTS, Multilevel yoki Milliy sertifikat natijasini bermaydi.
 
@@ -22,7 +22,8 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - **Sertifikat va kirish balli** — to‘liq DTM oldidan o‘quvchi sertifikatini tanlaydi: o‘sha fandan savol berilmaydi, balli 578-son qaror bo‘yicha qo‘shiladi. Natijada umumiy ball va u qaysi universitet yo‘nalishlariga yetishi ko‘rinadi (`backend/otish.py`). Sertifikat haqiqiyligi tekshirilmaydi.
 - **Do‘stni bellashuvga chorlash** — do‘st aynan o‘sha savollarni ishlaydi, natijalar yonma-yon chiqadi (`backend/duel.py`).
 - **Multilevel** (oldingi «CEFR mock», ichki nomi `cefr`) — Listening + Reading + **Writing** (Task 1.1 norasmiy xat ~50 so‘z, Task 1.2 rasmiy xat 120–150 so‘z, Task 2 insho 180–200 so‘z). Ko‘nikmalar teng ulushda, natija 75 ballik shkalada: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65, undan past — «B1 dan past». Writing = 0,2·1.1 + 0,3·1.2 + 0,5·2; o‘qituvchi har topshiriqni 0–100 da baholaydi. Bazada matnlar bo‘lmasa — Reading · Grammar test qismi + Writing.
-- **Fan sertifikati** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — rasmiy tuzilishda: test, moslashtirish, ochiq savollar, Ona tilida esse, Kimyo va Biologiyada yozma masalalar (`backend/sertifikat.py`); 75 ballik natija va daraja (A+ … C). O‘qituvchi yuklagan to‘plamdan yaratilgan mock: 35 savol, 90 daqiqa.
+- **Darajali til sertifikati** (ichki nomi `daraja`) — nemis tili: Goethe A1–C1, xitoy tili: HSK 3.0 1–6. O‘quvchi avval darajani tanlaydi; bo‘limlar, savollar soni, vaqt, ball va o‘tish chegarasi `backend/daraja.py` da, savollar `backend/sert/de_*.txt`, `zh_*.txt` da, tinglash yozuvlari `backend/sert/audio/` da. Ovozlar kompyuterda yaratilgan (Supertonic 3 — OpenRAIL-M, Kokoro — Apache-2.0). Yozish va gapirishni AI baholaydi. Fan kartochkasi bosilganda ochiladigan sahifa hamma fan uchun bitta: `frontend/src/pages/Daraja.jsx` (`programs`, `CertHub`).
+- **Fan sertifikati** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — rasmiy tuzilishda: test, moslashtirish, ochiq savollar, Ona tilida esse, Kimyo va Biologiyada yozma masalalar (`backend/sertifikat.py`); 75 ballik natija va daraja (A+ … C). O‘qituvchi yuklagan to‘plamdan yaratilgan mock: 35 savol, 90 daqiqa. Har qismni alohida ishlasa ham bo‘ladi (`sertifikat.bolimlar`; daqiqalar rasmiy emas, umumiy vaqtdan ulush).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
 - **Rejalashtirilgan mocklar**: ro‘yxatdan o‘tish → to‘lov tasdiqlanadi → belgilangan oraliqda bir marta topshirish → natija va reyting **e’lon qilingan sanada** ochiladi.
@@ -223,13 +224,13 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **Speaking imtihoni** ochiladi.
 
-- **Fan** — sahifa tepasidagi «Fanim» tanlagichi (`PUT /api/me/subject`) butun saytni o‘sha fanga o‘tkazadi: DTM test, AI ustoz, mocklar va natijalar. Har bir fanning o‘qituvchisi eslab qolinadi.
+- **Fan** — sahifa tepasidagi «Fanim» tanlagichi (`PUT /api/me/subject`) butun saytni o‘sha fanga o‘tkazadi: imtihonlar, AI ustoz, mocklar va natijalar. Har bir fanning o‘qituvchisi eslab qolinadi.
 - **AI doska** — ustoz doskaga yozib, ovoz bilan tushuntiradi; o‘quvchi to‘xtatib yozma yoki ovozli savol beradi (kuniga 20 ta, `lessons.py`, `DAILY_ASKS`). Dars oxirida kartochkalar va test; keyingi dars 70% dan ochiladi.
 - **Istalgan mavzu** — o‘quvchi mavzuni yozadi yoki testda xato qilgan mavzusini bosadi. Darsni Gapir (`/api/lesson`) bir marta tuzadi, u `topic_lessons` jadvalida hammaga saqlanadi (bitta o‘quvchiga kuniga 5 ta yangi mavzu, `DAILY_TOPICS`). Bu darslarni o‘qituvchi tekshirmagan, o‘quvchiga shu haqda ogohlantirish chiqadi.
 - Tayyor darslar: `backend/lessons/<kod>-<nn>.json` (kodlar `lessons.py`, `CODES`). Qo‘lda tuzatsa bo‘ladi, matn o‘zgarsa ovozi o‘zi qayta yaratiladi.
 - Har bir gap ovozi bir marta yaratilib, serverda saqlanadi.
 
-- **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob). Ingliz, nemis, xitoy.
+- **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob), faqat ingliz tili. Goethe va HSK gapirish qismlari o‘z darajasi formatida.
   Savollarni AI ovozi o‘qiydi (bir marta yaratiladi, keyin `media` papkasidan beriladi). Javoblarni AI tinglab baholaydi: xom ball (21) → 75 ballik **taxminiy** ball, xatolar, maslahatlar.
   Audio saqlanmaydi. Bitta o‘quvchiga kuniga 3 ta imtihon (`speaking.py`, `DAILY_LIMIT`). Hozircha hamyondan pul yechilmaydi.
 - **Ovozli ustozlar** (Qattiqqo‘l, Talabchan, Hazilkash, Tezkor, Erinchoq, Shijoatli) — har bir fanda va har bir darsda. Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
@@ -242,7 +243,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 | `GAPIR_URL` | DTM | Gapir manzili (standart: `https://gapir-production.up.railway.app`) |
 
 ## Telegram bot ilovasi
-- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «Ovozli ustozlar», «AI ustoz: darslar», «DTM test», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
+- `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «Ovozli ustozlar», «AI ustoz: darslar», «Imtihonlar», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
 - Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.
 
 ## Xavfsizlik va zaxira nusxa

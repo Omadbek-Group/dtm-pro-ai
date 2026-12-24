@@ -24,7 +24,7 @@ import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
   ['home', 'Bosh sahifa', Home],
-  ['exams', 'DTM test', ClipboardList],
+  ['exams', 'Imtihonlar', ClipboardList],
   ['speaking', 'AI ustoz', GraduationCap],
   ['results', 'Natijalarim', Trophy],
   ['wallet', 'Hamyon', Wallet],
@@ -241,7 +241,7 @@ function App() {
   return (
     <div className="app">
       <aside className={'sidebar ' + (menu ? 'open' : '')}>
-        <Logo sub="DTM, IELTS, Multilevel" />
+        <Logo sub="DTM, IELTS, Goethe" />
         <div className="profile">
           <div className="avatar">{user.name[0]}</div>
           <div><b>{user.name}</b><small>{user.role === 'teacher' ? (user.is_dev ? 'Dasturchi · barcha markazlar' : user.is_admin ? `Bosh admin · ${user.center_name || ''}` : `${user.subject} o‘qituvchisi${user.center_name ? ' · ' + user.center_name : ''}`) : `O‘quvchi${user.study_subject ? ' · ' + user.study_subject : ''}${user.center_name ? ' · ' + user.center_name : ''}`}</small></div>

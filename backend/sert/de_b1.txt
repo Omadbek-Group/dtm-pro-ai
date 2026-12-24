@@ -1,0 +1,943 @@
+@L1 | Teil 1 | Ansagen und Nachrichten
+^ Sprecherin w, Sprecher m, Frau Lorenz w, Jonas m, Ansagerin w
+Nummer eins.
+Frau Lorenz: Guten Tag, Frau Aydin, hier ist Lorenz von der Zahnarztpraxis Doktor Winter. Sie haben am Donnerstag um zehn Uhr einen Termin zur Kontrolle. Leider muss Frau Doktor Winter an diesem Vormittag zu einer Fortbildung. Wir können Ihnen stattdessen Donnerstag um sechzehn Uhr oder Freitag um acht Uhr anbieten. Bitte rufen Sie uns bis morgen Mittag zurück. Und bringen Sie zum Termin bitte Ihre Versicherungskarte mit. Vielen Dank und auf Wiederhören.
+~ 8
+Nummer zwei.
+Sprecher: Und hier noch ein Hinweis für alle Autofahrer. Auf der Autobahn A sieben in Richtung Süden gibt es zwischen Neustadt und Waldheim fünf Kilometer Stau. Grund dafür ist ein Lastwagen, der einen Teil seiner Ladung verloren hat. Auf der Straße liegen viele Holzbretter. Die Polizei bittet Sie, bereits in Neustadt abzufahren und der Umleitung über die Bundesstraße zu folgen. Wir melden uns wieder, sobald die Strecke frei ist.
+~ 8
+Nummer drei.
+Ansagerin: Meine Damen und Herren an Gleis vier, eine Information zum Regionalzug nach Bergfelden, planmäßige Abfahrt vierzehn Uhr zwölf. Dieser Zug fährt heute nicht von Gleis vier, sondern von Gleis sieben. Außerdem hat er etwa zehn Minuten Verspätung. Reisende mit Fahrrädern steigen bitte ganz vorne ein, da sich das Fahrradabteil heute an der Spitze des Zuges befindet. Wir bitten um Ihr Verständnis.
+~ 8
+Nummer vier.
+Jonas: Hallo Mira, ich bin's, Jonas. Du, wegen Samstag: Das Grillen im Park fällt leider ins Wasser, es soll den ganzen Tag regnen. Wir treffen uns deshalb bei mir zu Hause und kochen zusammen Nudeln. Um sechs, wie geplant. Die Getränke habe ich schon gekauft. Könntest du vielleicht einen Nachtisch mitbringen? Dein Schokoladenkuchen war letztes Mal so lecker. Sag mir bitte kurz Bescheid. Tschüss!
+~ 8
+Nummer fünf.
+Sprecherin: Und nun unser Veranstaltungstipp für das Wochenende. Am Sonntag öffnet das Technikmuseum nach langer Renovierung wieder seine Türen. An diesem Tag ist der Eintritt für alle frei. Besonders spannend für Kinder: In der neuen Werkstatt dürfen sie selbst kleine Roboter bauen. Dafür muss man sich allerdings vorher im Internet anmelden, denn die Plätze sind begrenzt. Geöffnet ist von zehn bis achtzehn Uhr. Parkplätze gibt es kaum, nehmen Sie also am besten den Bus.
+~ 8
+? Sie hören nun fünf kurze Texte. Jeden Text hören Sie zweimal. Text 1: Frau Aydins Termin kann nicht wie geplant stattfinden. => T
+? Text 1: Was soll Frau Aydin tun?
++ die Praxis bis morgen Mittag anrufen
+- am Freitag ihre Versicherungskarte vorbeibringen
+- am Donnerstag um zehn Uhr in die Praxis kommen
+? Text 2: Der Stau ist wegen eines Unfalls mit mehreren Autos entstanden. => F
+? Text 2: Was sollen die Autofahrer machen?
++ die Autobahn schon in Neustadt verlassen
+- im Stau bis Waldheim langsam weiterfahren
+- auf der Autobahn in Richtung Norden wenden
+? Text 3: Der Zug nach Bergfelden fährt von einem anderen Gleis ab. => T
+? Text 3: Wo sollen Reisende mit Fahrrad einsteigen?
++ am Anfang des Zuges
+- in der Mitte des Zuges
+- am Ende des Zuges
+? Text 4: Jonas sagt das Treffen am Samstag ab. => F
+? Text 4: Was soll Mira mitbringen?
++ etwas Süßes
+- die Getränke
+- Nudeln zum Kochen
+? Text 5: Das Technikmuseum war längere Zeit geschlossen. => T
+? Text 5: Wofür muss man sich anmelden?
++ für das Bauen von Robotern
+- für den kostenlosen Eintritt
+- für einen Platz auf dem Parkplatz
+
+@L1 | Teil 1 | Informationen im Alltag
+^ Herr Brandt m, Sprecherin w, Lea w, Sprecher m, Verkäuferin w
+Nummer eins.
+Herr Brandt: Guten Tag, Frau Sommer, Brandt hier von der Fahrradwerkstatt am Markt. Sie haben gestern Ihr Rad zu uns gebracht. Die Bremsen sind schon repariert. Beim Kontrollieren haben wir aber gesehen, dass auch der Hinterreifen kaputt ist. Ein neuer Reifen kostet fünfundzwanzig Euro. Sollen wir ihn wechseln? Dann können Sie das Rad erst am Freitag abholen. Bitte geben Sie uns heute noch Bescheid. Auf Wiederhören.
+~ 8
+Nummer zwei.
+Sprecherin: Und jetzt das Wetter für morgen. Am Vormittag bleibt es in den Städten und Tälern neblig und ziemlich kühl, bei höchstens acht Grad. Ab Mittag löst sich der Nebel auf, und vor allem im Süden scheint dann die Sonne. Im Norden ziehen am Nachmittag dichte Wolken auf, am Abend beginnt es dort zu regnen. Wer in den Bergen wandern möchte, hat morgen beste Bedingungen, denn oben ist es von früh an sonnig.
+~ 8
+Nummer drei.
+Lea: Hi Tom, hier ist Lea. Ich sitze noch im Bus, und der steht seit einer Viertelstunde, weil die Brücke gesperrt ist. Ich schaffe es also nicht bis halb acht zum Kino. Geh bitte schon rein und hol die Karten, ich habe sie im Internet auf deinen Namen reserviert. Das Geld bekommst du nachher von mir zurück. Und kauf für mich nichts zu essen, ich habe schon gegessen. Bis gleich!
+~ 8
+Nummer vier.
+Sprecher: Haben Sie Lust auf eine Reise ans Meer? Dann machen Sie mit bei unserem großen Sommerspiel! Schicken Sie uns bis Sonntag ein Foto von Ihrem schönsten Platz in unserer Stadt. Die Hörerinnen und Hörer wählen dann im Internet das beste Bild. Wer die meisten Stimmen bekommt, gewinnt ein Wochenende für zwei Personen an der Ostsee. Die Fahrt mit dem Zug ist natürlich inklusive, das Abendessen im Hotel müssen Sie allerdings selbst bezahlen.
+~ 8
+Nummer fünf.
+Verkäuferin: Liebe Kundinnen und Kunden, heute feiert unsere Buchhandlung ihren zehnten Geburtstag. Feiern Sie mit uns! Im ersten Stock liest um fünfzehn Uhr die Autorin Paula Stein aus ihrem neuen Krimi. Danach schreibt sie gern ihren Namen in Ihr Buch. Im Erdgeschoss gibt es Saft und Kuchen für alle. Und nur heute bekommen Sie beim Kauf von zwei Kinderbüchern eine Stofftasche geschenkt. Wir wünschen Ihnen viel Spaß.
+~ 8
+? Sie hören nun fünf kurze Texte. Jeden Text hören Sie zweimal. Text 1: Herr Brandt hat bei dem Rad ein weiteres Problem gefunden. => T
+? Text 1: Was soll Frau Sommer heute machen?
++ sagen, ob der Reifen gewechselt werden soll
+- ihr repariertes Fahrrad in der Werkstatt abholen
+- fünfundzwanzig Euro für die Bremsen bezahlen
+? Text 2: Morgen regnet es schon am Vormittag im ganzen Land. => F
+? Text 2: Wo ist das Wetter morgen den ganzen Tag schön?
++ in den Bergen
+- im Süden
+- im Norden
+? Text 3: Lea kommt zu spät, weil sie den Bus verpasst hat. => F
+? Text 3: Was soll Tom tun?
++ die reservierten Karten abholen
+- Karten im Internet bestellen
+- für Lea etwas zu essen kaufen
+? Text 4: Bei dem Spiel kann man eine Reise gewinnen. => T
+? Text 4: Wer entscheidet, welches Foto gewinnt?
++ das Publikum des Senders
+- die Leute vom Radio
+- ein Hotel an der Ostsee
+? Text 5: Die Buchhandlung wurde vor Kurzem neu eröffnet. => F
+? Text 5: Was bekommt man heute, wenn man zwei Kinderbücher kauft?
++ eine Tasche
+- ein Stück Kuchen
+- einen Krimi
+
+@L2 | Teil 2 | Führung durch die Bibliothek
+^ Frau Keller w
+Frau Keller: Herzlich willkommen in der neuen Stadtbibliothek! Mein Name ist Keller, und ich zeige Ihnen heute unser Haus. Die Führung dauert ungefähr eine halbe Stunde. Ihre Jacken und großen Taschen lassen Sie bitte hier unten in den Schränken. Die Schränke kosten nichts, Sie brauchen nur eine Münze, die Sie später zurückbekommen.
+Frau Keller: Vielleicht wissen einige von Ihnen, dass dieses Gebäude früher eine Schokoladenfabrik war. Danach stand es viele Jahre leer. Einmal wollte man es sogar abreißen und hier einen Parkplatz bauen. Zum Glück haben viele Bürgerinnen und Bürger dagegen protestiert. Vor zwei Jahren wurde dann umgebaut, und seit dem letzten Herbst sind wir hier. An die alte Zeit erinnert heute noch der hohe Schornstein im Hof.
+~ 2
+Frau Keller: Wir beginnen im Erdgeschoss. Hier geben Sie Ihre Bücher zurück. Das geht an den Automaten, auch wenn wir geschlossen haben, denn einer steht draußen neben dem Eingang. Gleich links sehen Sie unser Lesecafé. Dort dürfen Sie Zeitungen lesen und etwas trinken. Essen Sie aber bitte nur im Café und nicht zwischen den Regalen.
+Frau Keller: Im ersten Stock ist die Abteilung für Kinder und Jugendliche. Jeden Mittwochnachmittag wird dort vorgelesen. Neu ist unsere Hausaufgabenhilfe: Montags und donnerstags sitzen dort Studentinnen und Studenten und erklären Schülern, was sie nicht verstanden haben. Dafür muss man sich nicht anmelden und auch nichts bezahlen.
+~ 2
+Frau Keller: Im zweiten Stock finden Sie Romane, Sachbücher und Filme. Und dort gibt es etwas, worauf wir besonders stolz sind: die Bibliothek der Dinge. Hier können Sie nicht nur Bücher ausleihen, sondern auch Gitarren, Zelte, Nähmaschinen und sogar ein Teleskop. Sehr viele Leute brauchen so etwas nur ein- oder zweimal im Jahr und müssen es dann nicht kaufen. Die Dinge darf man zwei Wochen behalten, Bücher dagegen vier Wochen.
+Frau Keller: Noch ein Wort zum Ausweis. Für Erwachsene kostet er zwanzig Euro im Jahr, für alle unter achtzehn ist er kostenlos. Wenn Sie ihn heute nach der Führung beantragen, bezahlen Sie im ersten Jahr nur die Hälfte. Sie brauchen dafür Ihren Pass oder Personalausweis. Ein Foto ist nicht nötig. So, und nun gehen wir zusammen die Treppe hinauf. Der Aufzug ist leider zu klein für unsere Gruppe.
+~ 10
+? Sie nehmen an einer Führung durch die neue Stadtbibliothek teil. Sie hören den Text einmal. Was war früher in dem Gebäude?
++ eine Fabrik
+- ein Parkhaus
+- eine Schule
+? Wann kann man Bücher zurückgeben?
++ auch außerhalb der Öffnungszeiten
+- nur, wenn das Lesecafé offen ist
+- jeden Mittwochnachmittag
+? Die Hausaufgabenhilfe
++ ist für die Schüler kostenlos.
+- wird von Lehrern angeboten.
+- findet nur mit Anmeldung statt.
+? Was ist die Besonderheit im zweiten Stock?
++ Man kann auch Gegenstände ausleihen.
+- Man kann dort günstig Instrumente kaufen.
+- Man darf alle Sachen vier Wochen behalten.
+? Wer den Ausweis heute beantragt,
++ bezahlt im ersten Jahr weniger.
+- muss ein Foto mitbringen.
+- bekommt ihn völlig umsonst.
+
+@L2 | Teil 2 | Start der Sportwoche
+^ Herr Wagner m
+Herr Wagner: Guten Morgen zusammen und herzlich willkommen zur Sportwoche im Jugendzentrum am See! Ich bin Markus Wagner und leite das Programm. Bevor es losgeht, möchte ich euch kurz erklären, wie die nächsten fünf Tage aussehen. Ihr seid dieses Jahr sechzig Teilnehmerinnen und Teilnehmer. So viele waren wir noch nie, im letzten Sommer waren es nur vierzig. Deshalb haben wir auch zwei neue Trainerinnen eingestellt.
+Herr Wagner: Jeden Vormittag macht ihr Sport in festen Gruppen. Ihr könnt zwischen Volleyball, Klettern, Tanzen und Kanufahren wählen. Schreibt euren Namen heute bis zum Mittagessen auf die Liste neben der Eingangstür. Jeder wählt nur eine Sportart und bleibt die ganze Woche dabei. Beim Klettern sind nur zwölf Plätze frei, also beeilt euch.
+~ 2
+Herr Wagner: Wer Kanu fahren möchte, muss schwimmen können. Bitte bringt dafür eine Bestätigung eurer Eltern mit. Wer sie heute vergessen hat, kann sie bis morgen früh nachreichen. Schwimmwesten bekommt ihr von uns, aber zieht bitte alte Turnschuhe an, die nass werden dürfen.
+Herr Wagner: Das Mittagessen gibt es um halb eins im großen Zelt. Unser Koch bereitet jeden Tag auch ein Gericht ohne Fleisch zu. Trinken könnt ihr Wasser und Tee, so viel ihr wollt. Bringt aber bitte eine eigene Flasche mit, denn Plastikbecher wollen wir nicht mehr verwenden.
+~ 2
+Herr Wagner: Am Nachmittag gibt es freie Angebote: Tischtennis, ein Fotokurs oder einfach Ausruhen am See. Baden dürft ihr allerdings nur, wenn eine Betreuerin oder ein Betreuer dabei ist. Am Mittwoch fällt das normale Programm aus. Da machen wir alle zusammen eine Radtour zu einem alten Bauernhof. Wer kein Fahrrad hat, kann sich bei uns kostenlos eins leihen.
+Herr Wagner: Noch ein paar Regeln, damit alles gut klappt. Wertsachen wie Geld oder teure Uhren lasst ihr am besten zu Hause. Wenn sich jemand verletzt oder sich nicht wohlfühlt, sagt ihr bitte sofort der Gruppenleitung Bescheid. Und denkt an Sonnencreme und eine Mütze, denn am Wasser merkt man oft gar nicht, wie stark die Sonne ist.
+Herr Wagner: Und zum Schluss: Am Freitagabend feiern wir ein Abschlussfest. Jede Gruppe zeigt dort etwas, was sie in der Woche gelernt hat. Eure Familien sind herzlich eingeladen. Falls ihr noch Fragen habt, findet ihr mich im Büro gleich hinter der Küche. So, und jetzt treffen wir uns alle draußen zum Aufwärmen!
+~ 10
+? Sie nehmen an einer Sportwoche teil und hören die Begrüßung. Sie hören den Text einmal. Was ist dieses Jahr anders als im letzten Sommer?
++ Es machen mehr Jugendliche mit.
+- Die Woche dauert länger.
+- Es gibt weniger Trainerinnen.
+? Die Sportart am Vormittag
++ kann man während der Woche nicht wechseln.
+- wird jeden Tag von der Gruppe neu gewählt.
+- muss man erst morgen früh aussuchen.
+? Was braucht man zum Kanufahren unbedingt?
++ ein Schreiben von den Eltern
+- eine eigene Schwimmweste
+- neue Sportschuhe
+? Am Mittwoch
++ unternehmen alle gemeinsam einen Ausflug.
+- darf man ohne Betreuer im See baden.
+- muss man ein eigenes Fahrrad mitbringen.
+? Was passiert am Freitagabend?
++ Die Gruppen führen etwas vor.
+- Die Familien kochen für alle.
+- Die Trainer verteilen Zeugnisse.
+
+@L3 | Teil 3 | Gespräch über einen Ausflug
+^ Nina w, Paul m
+Nina: Hallo Paul! Wartest du auch auf den Bus Nummer drei?
+Paul: Hallo Nina! Ja, schon seit zehn Minuten. Sag mal, du bist ja ganz braun. Warst du im Urlaub?
+Nina: Ach was, nur am Wochenende in den Bergen. Wir sind wandern gegangen.
+Paul: Wandern? Du? Ich dachte, du findest das langweilig.
+Nina: Dachte ich auch. Aber meine Cousine Sophie hat mich so lange überredet, bis ich Ja gesagt habe.
+Paul: Und, wie war's?
+Nina: Ehrlich gesagt, richtig schön. Obwohl es am Anfang gar nicht gut aussah. Wir wollten eigentlich mit dem Auto von Sophies Bruder fahren, aber das war kaputt.
+Paul: Oh nein. Und dann?
+Nina: Dann sind wir mit dem Zug gefahren. Hat zwar länger gedauert, aber wir haben die ganze Zeit Karten gespielt.
+Paul: Klingt doch gut. Wo habt ihr denn übernachtet? Im Zelt?
+Nina: Nee, dafür war es nachts viel zu kalt. Wir hatten zwei Betten in einer Berghütte. Die hat Sophie schon vor Wochen reserviert.
+Paul: War das teuer?
+Nina: Überhaupt nicht. Mit Studentenausweis haben wir nur die Hälfte bezahlt. Nur das Essen oben war nicht gerade billig.
+Paul: Das kenne ich. Eine Suppe kostet da so viel wie bei uns ein ganzes Menü.
+Nina: Genau! Aber geschmeckt hat sie fantastisch. Nach fünf Stunden Laufen schmeckt einfach alles.
+Paul: Fünf Stunden? Ich wäre nach zwei gestorben.
+Nina: Ich auch fast. Meine Füße haben so wehgetan, weil ich neue Schuhe anhatte.
+Paul: Neue Schuhe zum Wandern? Das macht man doch nicht!
+Nina: Ja, ja, jetzt weiß ich das auch. Zum Glück hatte Sophie Pflaster dabei.
+Paul: Und das Wetter?
+Nina: Am Samstag nur Sonne. Am Sonntagmorgen hat es dann geregnet, und wir haben lange gefrühstückt und gewartet. Gegen elf war wieder alles trocken.
+Paul: Aber oben war es bestimmt schön.
+Nina: Ja, total. Die Aussicht war unglaublich, man konnte bis zum nächsten Tal schauen.
+Paul: Und abends? In so einer Hütte ist doch nichts los.
+Nina: Von wegen! Ein älterer Herr hat Akkordeon gespielt, und am Ende haben alle mitgesungen.
+Paul: Du auch? Das hätte ich gern gesehen.
+Nina: Glaub ich dir. Zum Glück hat keiner ein Video gemacht.
+Paul: Habt ihr Tiere gesehen?
+Nina: Kühe natürlich, jede Menge. Ich wollte unbedingt ein Murmeltier sehen, aber wir haben nur eins gehört. Gesehen habe ich leider keins.
+Paul: Und machst du das noch mal?
+Nina: Auf jeden Fall. Im September will Sophie auf einen anderen Berg. Hast du nicht Lust mitzukommen?
+Paul: Ich? Hm. Im September habe ich Prüfungen, da muss ich lernen.
+Nina: Die sind doch nur in der ersten Woche, oder?
+Paul: Stimmt. Also gut, wenn wir erst Ende September fahren und keine neuen Schuhe nötig sind, überlege ich es mir.
+Nina: Super! Ich schicke dir heute Abend die Fotos, dann bekommst du bestimmt Lust.
+Paul: Mach das. Ah, da kommt der Bus.
+~ 10
+? Sie hören an der Bushaltestelle ein Gespräch einmal. Nina hat früher nicht gern gewandert. => T
+? Nina und Sophie sind mit dem Auto in die Berge gefahren. => F
+? Die beiden haben im Zelt geschlafen. => F
+? Für die Übernachtung haben sie weniger bezahlt, weil sie studieren. => T
+? Nina hatte beim Wandern Probleme mit den Füßen. => T
+? Am Sonntag hat es den ganzen Tag geregnet. => F
+? Paul will auf keinen Fall mitwandern. => F
+
+@L3 | Teil 3 | Gespräch über eine Feier
+^ Jana w, David m
+Jana: David! Du hier in der Straßenbahn? Fährst du nicht immer mit dem Rad?
+David: Hi Jana! Normalerweise schon, aber heute hatte es einen Platten. Und du, wohin fährst du?
+Jana: In die Stadt, ich muss ein Geschenk umtauschen. Ich hatte doch am Samstag Geburtstag.
+David: Stimmt, alles Gute nachträglich! Tut mir leid, dass ich nicht kommen konnte.
+Jana: Schon gut. Du musstest arbeiten, oder?
+David: Nein, meine Großeltern waren zu Besuch, und meine Mutter wollte, dass ich zu Hause bleibe. Erzähl mal, wie war die Feier?
+Jana: Total lustig. Aber vorher war ich ziemlich nervös. Ich wollte ja eigentlich im Garten feiern.
+David: Und das ging nicht?
+Jana: Doch, doch. Am Vormittag hat es zwar noch geregnet, aber am Nachmittag kam die Sonne raus, und wir konnten die ganze Zeit draußen bleiben.
+David: Da hattest du Glück. Wie viele Leute waren denn da?
+Jana: Ich hatte fünfzehn eingeladen, gekommen sind aber fast zwanzig. Einige haben einfach noch Freunde mitgebracht.
+David: Oje. Hat das Essen denn gereicht?
+Jana: Ja, locker. Mein Vater hat Pizza gebacken, im Steinofen, den er selbst gebaut hat.
+David: Dein Vater? Ich dachte, der kann gar nicht kochen.
+Jana: Kochen nicht, aber Pizza kann er. Nur die erste war ganz schwarz.
+David: Und was gab's zum Nachtisch?
+Jana: Eine Torte. Die wollte ich selbst backen, aber sie ist mir nicht gelungen. Dann habe ich schnell eine beim Bäcker geholt.
+David: Erzähl, habt ihr auch getanzt?
+Jana: Am Anfang wollte keiner. Aber dann hat meine kleine Schwester angefangen, und plötzlich haben alle mitgemacht. Sogar mein Opa!
+David: Dein Opa? Wie alt ist der denn?
+Jana: Vierundsiebzig. Er war fitter als wir alle zusammen.
+David: Und wann waren die letzten Gäste weg?
+Jana: So gegen Mitternacht. Danach habe ich noch eine Stunde Geschirr gespült, ich war vielleicht müde!
+David: Und die Nachbarn? Haben die sich nicht über den Lärm beschwert?
+Jana: Überhaupt nicht. Ich hatte ihnen vorher einen Zettel in den Briefkasten geworfen. Die von nebenan haben sogar kurz vorbeigeschaut und mir Blumen geschenkt.
+David: Wie nett. Und das Geschenk, das du umtauschen willst?
+Jana: Das ist ein Pullover von meiner Tante. Die Farbe finde ich eigentlich schön, aber er ist mir viel zu groß.
+David: Und was war das beste Geschenk?
+Jana: Karten für ein Konzert im März, von meinen Eltern. Zwei Stück! Ich weiß nur noch nicht, wen ich mitnehme.
+David: Also, ich hätte da eine Idee …
+Jana: Ha, das glaube ich dir. Mal sehen. Hilfst du mir denn am Freitag, die Holzbänke zurückzubringen? Die habe ich mir für den Garten ausgeliehen.
+David: Freitag? Da habe ich bis fünf Unterricht. Aber danach komme ich gern.
+Jana: Prima, danke! Hier muss ich raus. Tschüss!
+~ 10
+? Sie hören in der Straßenbahn ein Gespräch einmal. David fährt heute mit der Straßenbahn, weil sein Fahrrad kaputt ist. => T
+? David konnte nicht zur Feier kommen, weil er arbeiten musste. => F
+? Wegen des Wetters fand die Feier im Haus statt. => F
+? Es kamen mehr Gäste, als Jana eingeladen hatte. => T
+? Jana hat die Torte, die es gab, selbst gebacken. => F
+? Jana hatte die Nachbarn vorher über die Feier informiert. => T
+? David kann Jana am Freitag nicht helfen. => F
+
+@L4 | Teil 4 | Diskussion: Brauchen wir Hausaufgaben?
+^ Moderatorin w, Frau Berger w, Herr Yilmaz m
+Moderatorin: Guten Abend und willkommen bei unserer Sendung „Schule heute“. Unser Thema: Sollen die Hausaufgaben abgeschafft werden? Darüber spreche ich mit zwei Gästen. Frau Berger arbeitet seit zwölf Jahren als Lehrerin für Mathematik. Herr Yilmaz ist Vater von drei Kindern und Sprecher des Elternrats. Herr Yilmaz, Sie möchten die Hausaufgaben am liebsten streichen. Warum?
+Herr Yilmaz: Weil ich jeden Abend sehe, was sie in Familien anrichten. Meine Tochter ist zehn. Sie kommt um vier aus der Schule, und dann soll sie noch eine Stunde rechnen und schreiben. Sie ist müde, sie weint manchmal, und am Ende streiten wir. Für Sport oder Freunde bleibt kaum Zeit. Ein Erwachsener nimmt ja auch nicht jeden Tag Arbeit mit nach Hause.
+Moderatorin: Frau Berger, verstehen Sie das?
+Frau Berger: Ja, das verstehe ich gut. Wenn ein Kind abends weint, läuft etwas falsch. Aber das liegt meistens an der Menge oder an der Art der Aufgaben, nicht an den Hausaufgaben selbst. Wer etwas wirklich können will, muss es wiederholen. Das ist beim Rechnen genauso wie beim Klavierspielen. In der Stunde habe ich dafür oft nicht genug Zeit.
+Herr Yilmaz: Dann muss eben die Schule mehr Zeit dafür schaffen. Man könnte am Nachmittag feste Übungsstunden anbieten, in denen eine Lehrerin dabei ist. Dort kann jedes Kind fragen. Zu Hause geht das nicht. Ich habe zum Beispiel Koch gelernt und kann meinem Sohn bei Englisch überhaupt nicht helfen.
+Moderatorin: Das ist ein Punkt, den viele Zuhörer in ihren Nachrichten nennen: Nicht alle Kinder bekommen zu Hause Hilfe. Frau Berger, sind Hausaufgaben also ungerecht?
+Frau Berger: Sie können ungerecht sein, da hat Herr Yilmaz recht. Manche Eltern sitzen daneben und erklären alles, andere arbeiten abends und sind gar nicht da. Deshalb gebe ich nur noch Aufgaben, die die Kinder allein schaffen können. Wenn die Eltern helfen müssen, habe ich die Aufgabe schlecht gestellt.
+Herr Yilmaz: Das ist schön, aber nicht alle Lehrer machen das so. Mein Sohn hat letzte Woche an einem einzigen Tag Aufgaben in vier Fächern bekommen. Offenbar weiß ein Lehrer nicht, was der andere verlangt.
+Frau Berger: Da gebe ich Ihnen recht. Wir haben an unserer Schule deshalb einen Kalender im Internet eingeführt. Jeder Kollege trägt dort ein, was er aufgibt. So sieht man sofort, ob es zu viel wird. Das klappt nicht immer, aber viel besser als früher.
+Moderatorin: Manche Schulen haben ja schon neue Wege ausprobiert. Kennen Sie Beispiele?
+Herr Yilmaz: Ja, die Grundschule in unserem Nachbarort. Dort gibt es seit zwei Jahren keine Hausaufgaben mehr, dafür jeden Tag eine halbe Stunde Lesen und Üben in der Klasse. Die Familien, die ich kenne, sind begeistert. Endlich ist der Nachmittag wieder frei, und die Kinder gehen lieber zur Schule.
+Frau Berger: Das kann an einer Grundschule gut funktionieren, vor allem wenn es dafür genug Personal gibt. Aber genau daran fehlt es an vielen Orten. Wir finden im Moment nicht einmal genug Leute für den normalen Unterricht.
+Moderatorin: Kommen wir zur Selbstständigkeit. Viele sagen, durch Hausaufgaben lernen Kinder, ihre Zeit zu planen.
+Herr Yilmaz: In der Theorie vielleicht. Bei uns muss ich meine Kinder dreimal erinnern, bevor sie überhaupt anfangen. Planen lernt man besser, wenn man selbst etwas organisiert, zum Beispiel ein Turnier oder einen Ausflug.
+Frau Berger: Ich sehe das anders. Mit vierzehn oder fünfzehn muss man lernen, sich allein an den Tisch zu setzen. Spätestens in der Ausbildung oder an der Universität erinnert einen niemand mehr. Natürlich brauchen die Kleinen dabei noch Unterstützung.
+Moderatorin: Gibt es denn Forschung dazu?
+Frau Berger: Ja, und sie ist nicht so eindeutig, wie man glaubt. Bei jüngeren Kindern bringen Hausaufgaben offenbar wenig, bei älteren Schülern etwas mehr. Entscheidend ist, dass die Lehrkraft danach auch sagt, was gut war und was nicht.
+Herr Yilmaz: Und genau das passiert oft nicht. Meine Tochter sagt, die Hefte werden manchmal nur kurz angeschaut. Dann fragt sie sich natürlich, wozu sie sich Mühe gegeben hat.
+Moderatorin: Eine Hörerin schreibt uns, sie erfahre nur durch die Hefte, was ihr Sohn in der Schule macht.
+Frau Berger: Das höre ich auch bei Elternabenden. Hausaufgaben sind für viele Familien ein Fenster in den Unterricht.
+Herr Yilmaz: Dafür gibt es doch andere Möglichkeiten. Die Lehrer könnten zum Beispiel einmal im Monat kurz schreiben, was gerade behandelt wird. Oder die Kinder erzählen beim Abendessen davon, wenn sie nicht gerade wütend auf ihre Aufgaben sind.
+Moderatorin: Zum Schluss Ihre Wünsche. Ich selbst habe als Kind meine Aufgaben übrigens meistens morgens im Bus gemacht – empfehlen kann ich das nicht. Herr Yilmaz?
+Herr Yilmaz: Ich wünsche mir, dass die Schule ein Jahr lang ohne Hausaufgaben ausprobiert. Danach kann man ja vergleichen.
+Frau Berger: Und ich wünsche mir weniger Aufgaben, aber bessere. Ein Verbot für alle halte ich für falsch.
+Moderatorin: Vielen Dank an Sie beide und an unsere Hörerinnen und Hörer.
+~ 10
+% Moderatorin
+% Frau Berger
+% Herr Yilmaz
+? Sie hören eine Diskussion zweimal. Wer sagt das? Hausaufgaben führen zu Hause oft zu Konflikten. => C
+? Ohne Üben kann man den Stoff nicht sicher beherrschen. => B
+? Manche Eltern sind fachlich nicht in der Lage, ihren Kindern zu helfen. => C
+? Eine gute Aufgabe kann ein Kind ohne fremde Hilfe lösen. => B
+? Viele aus dem Publikum weisen darauf hin, dass nicht jedes Kind unterstützt wird. => A
+? Die Lehrkräfte sollten sehen können, was die anderen aufgeben. => B
+? Wie man seine Zeit einteilt, lernt man besser bei anderen Tätigkeiten. => C
+? Die Aufgaben morgens auf dem Schulweg zu erledigen, ist keine gute Idee. => A
+
+@L4 | Teil 4 | Diskussion: Ein Haustier für Kinder?
+^ Moderator m, Frau Hoffmann w, Herr Schubert m
+Moderator: Hallo und herzlich willkommen zum Familienmagazin. „Mama, Papa, ich will einen Hund!“ – diesen Satz kennen viele Eltern. Aber sollte man Kindern ein Haustier erlauben? Bei mir im Studio sind Frau Hoffmann, sie ist Tierärztin, und Herr Schubert, Vater von zwei Kindern. Herr Schubert, bei Ihnen zu Hause gibt es kein Tier. Warum nicht?
+Herr Schubert: Weil ich weiß, an wem die Arbeit am Ende hängen bleibt: an mir. Am Anfang versprechen die Kinder alles. Sie wollen füttern, putzen und spazieren gehen. Nach drei Wochen ist das Interesse weg. Ich habe das als Junge selbst erlebt, meine Mutter hat sich jahrelang allein um mein Kaninchen gekümmert.
+Moderator: Frau Hoffmann, ist das so?
+Frau Hoffmann: Sehr oft, ja. Ein Kind von sieben Jahren kann noch nicht die ganze Verantwortung tragen. Die Eltern müssen wissen, dass sie selbst zuständig sind. Wenn sie das akzeptieren, kann ein Tier für ein Kind aber etwas Wunderbares sein. Es lernt, Rücksicht zu nehmen und zu merken, was ein anderes Lebewesen braucht.
+Herr Schubert: Rücksicht lernt man auch mit Geschwistern. Und dafür muss ich nicht zweimal täglich bei Regen vor die Tür.
+Moderator: Ein Hund ist ja nicht die einzige Möglichkeit. Wie wäre es mit einem Hamster? Der ist klein und billig und macht wenig Arbeit.
+Frau Hoffmann: Das denken viele, aber ein Hamster ist für kleine Kinder überhaupt nicht geeignet. Er schläft am Tag und wird erst abends munter. Wenn man ihn weckt und in die Hand nimmt, hat er Angst und beißt vielleicht. Für Familien, die gern beobachten, sind Fische besser.
+Herr Schubert: Fische! Meine Tochter will ein Tier zum Streicheln. Mit einem Fisch brauche ich ihr gar nicht zu kommen.
+Moderator: Ab welchem Alter kann ein Kind denn wirklich mithelfen?
+Frau Hoffmann: Kleine Aufgaben gehen schon früh. Ein Fünfjähriger kann zum Beispiel frisches Wasser hinstellen, wenn ein Erwachsener dabei ist. Ab etwa zwölf Jahren können viele Kinder ein Tier schon recht selbstständig versorgen. Trotzdem sollte immer jemand nachsehen, ob es gefressen hat und gesund ist.
+Herr Schubert: Meine Kinder sind sechs und neun. Die vergessen ja sogar ihre eigenen Pausenbrote auf dem Küchentisch. Wie sollen sie da jeden Tag an ein Tier denken?
+Moderator: Vielleicht mit einem Plan an der Wand?
+Herr Schubert: So einen Plan hatten wir schon für das Aufräumen. Er hat genau eine Woche gehalten.
+Moderator: Sprechen wir über das Geld. Unterschätzt man die Kosten?
+Frau Hoffmann: Und wie! Futter ist nur ein Teil. Dazu kommen Impfungen, Versicherung und vielleicht eine Operation. In meiner Praxis erlebe ich Familien, die so eine Rechnung wirklich nicht bezahlen können. Ich rate deshalb, jeden Monat etwas zurückzulegen.
+Herr Schubert: Und dann ist da noch der Urlaub. Wir fahren jeden Sommer drei Wochen weg. Wer passt dann auf das Tier auf? Unsere Nachbarn sind alt, die möchte ich nicht darum bitten.
+Moderator: Eine Zuhörerin fragt, ob man nicht wegen Allergien vorsichtig sein muss.
+Frau Hoffmann: Unbedingt. Bevor ein Tier einzieht, sollte man beim Arzt testen lassen, ob jemand in der Familie allergisch reagiert. Es ist furchtbar traurig, wenn ein Kind sein Tier nach wenigen Wochen wieder abgeben muss. Für das Tier ist das natürlich auch nicht schön.
+Moderator: Viele Kinder wünschen sich ein Tier, weil sie oft allein sind. Kann ein Haustier da helfen?
+Frau Hoffmann: Es kann trösten. Viele Kinder erzählen ihrem Hund oder ihrer Katze Dinge, die sie sonst niemandem sagen. Aber ein Tier ersetzt keine Eltern und keine Freunde.
+Herr Schubert: Eben. Ich gehe lieber mit meinen Kindern am Wochenende auf einen Bauernhof. Dort dürfen sie Tiere anfassen und beim Füttern helfen, und am Abend fahren wir wieder nach Hause.
+Moderator: Ich muss gestehen, ich hatte als Kind eine Schildkröte, und ich denke noch heute gern an sie. Frau Hoffmann, was raten Sie Eltern, die noch unsicher sind?
+Frau Hoffmann: Probieren Sie es aus, bevor Sie etwas kaufen. Führen Sie zum Beispiel einige Wochen lang den Hund von Bekannten aus. Dann merkt die Familie, ob sie auch im Winter noch Lust dazu hat. Und wenn Sie sich dafür entscheiden, schauen Sie zuerst im Tierheim.
+Herr Schubert: Das mit dem Ausprobieren finde ich nicht schlecht. Vielleicht schlage ich das meinen Kindern vor. Versprechen möchte ich aber noch nichts.
+Moderator: Das war doch ein schönes Schlusswort. Danke für das Gespräch und bis nächste Woche!
+~ 10
+% Moderator
+% Frau Hoffmann
+% Herr Schubert
+? Sie hören eine Diskussion zweimal. Wer sagt das? Kinder verlieren schnell die Lust, sich um ein Tier zu kümmern. => C
+? Die Erwachsenen müssen bereit sein, die Verantwortung zu übernehmen. => B
+? Manche kleinen Tiere sind nicht so einfach, wie man glaubt. => B
+? Wenn die Familie verreist, weiß man nicht, wohin mit dem Tier. => C
+? Man sollte regelmäßig Geld für das Tier sparen. => B
+? Besuche bei Tieren auf dem Land sind eine gute Alternative. => C
+? An mein eigenes Tier habe ich schöne Erinnerungen. => A
+? Vor der Entscheidung sollte man testen, wie es ist, ein Tier zu versorgen. => B
+@R1 | Teil 1 | Eine E-Mail nach dem Umzug
+Liebe Carla,
+
+endlich schreibe ich dir! Entschuldige, dass du so lange nichts von mir gehört hast, aber bei uns war in den letzten Wochen wirklich viel los. Wie du weißt, sind wir Anfang August nach Lindenau gezogen, weil meine Mutter hier eine neue Stelle im Krankenhaus bekommen hat. Ehrlich gesagt hatte ich überhaupt keine Lust darauf. Ich wollte weder meine Schule noch euch alle verlassen.
+
+Der Umzug selbst war ziemlich chaotisch. Der Wagen kam zwei Stunden zu spät, und als er endlich da war, hat es in Strömen geregnet. Meine Bücherkisten sind ganz nass geworden. Zum Glück hat uns ein Nachbar geholfen, der uns noch gar nicht kannte. Er hat sogar Tee für uns gekocht, weil wir unseren Wasserkocher nicht finden konnten.
+
+Unsere neue Wohnung gefällt mir inzwischen richtig gut. Sie ist zwar kleiner als die alte, aber ich habe jetzt ein Zimmer im Dachgeschoss mit Blick auf den Fluss. Nur das Internet funktioniert immer noch nicht. Deshalb sitze ich gerade in der Bücherei, um dir diese Mail zu schicken.
+
+Vor dem ersten Schultag war ich furchtbar aufgeregt. Ich dachte, dass alle schon ihre festen Freunde haben und mich niemand beachtet. Aber es kam ganz anders: Ein Mädchen aus meiner Klasse, Emilia, hat mir gleich in der ersten Pause das Schulhaus gezeigt. Sie spielt auch Volleyball und hat mich zum Training mitgenommen. Die Trainerin ist strenger als unsere alte, doch ich lerne viel bei ihr.
+
+Schwierig finde ich nur Französisch. Meine neue Klasse ist viel weiter als wir, und ich muss einiges nachholen. Meine Mutter hat schon nach einem Nachhilfelehrer gesucht, aber das möchte ich nicht. Emilia und ich lernen jetzt zweimal pro Woche zusammen, dafür helfe ich ihr in Mathe.
+
+Du fehlst mir trotzdem sehr! Hast du in den Herbstferien schon etwas vor? Meine Eltern sagen, du kannst gern eine Woche bei uns wohnen. Die Zugfahrt dauert nur drei Stunden, und ich würde dich am Bahnhof abholen. Frag bitte bald deine Eltern und schreib mir, was sie meinen.
+
+Viele liebe Grüße
+deine Hanna
+
+? Hanna wollte am Anfang gern nach Lindenau ziehen. => F
+? Beim Umzug haben Hanna und ihre Familie Hilfe von einem Unbekannten bekommen. => T
+? In der neuen Wohnung hat Hanna mehr Platz als früher. => F
+? In der neuen Klasse hat Hanna schnell jemanden kennengelernt. => T
+? Hanna bekommt jetzt Unterricht bei einem Nachhilfelehrer. => F
+? Hanna möchte Carla in den Herbstferien besuchen. => F
+
+@R1 | Teil 1 | Ein Blog über das Tierheim
+Mein erster Monat im Tierheim
+
+Vor vier Wochen habe ich angefangen, jeden Samstag im Tierheim am Stadtrand mitzuhelfen. Die Idee kam eigentlich nicht von mir. Mein Onkel arbeitet dort als Hausmeister, und er hat so oft davon erzählt, dass ich neugierig geworden bin. Weil ich erst sechzehn bin, mussten meine Eltern schriftlich erlauben, dass ich mitmache.
+
+Am ersten Tag dachte ich, ich würde den ganzen Vormittag mit süßen Hunden spielen. Von wegen! Zuerst habe ich Näpfe gewaschen, dann Katzenklos geputzt und zum Schluss den Hof gekehrt. Am Abend war ich so müde, dass ich beim Essen fast eingeschlafen bin. Trotzdem wollte ich am nächsten Samstag wieder hin.
+
+Inzwischen darf ich auch mit den Hunden spazieren gehen, aber noch nicht allein. Eine erfahrene Helferin, Frau Nowak, kommt immer mit. Von ihr habe ich gelernt, wie man an der Körperhaltung erkennt, ob ein Tier Angst hat. Mein Liebling ist Bruno, ein alter brauner Hund. Am Anfang hat er mich angebellt und wollte nichts von mir wissen. Jetzt läuft er sofort zum Zaun, wenn er mich sieht.
+
+Letzte Woche wurde eine junge Katze abgeholt, um die ich mich oft gekümmert hatte. Ich habe mich für sie gefreut, weil die neue Familie sehr nett war. Ein bisschen traurig war ich natürlich auch.
+
+Viele meiner Freunde fragen mich, warum ich das mache, obwohl ich kein Geld dafür bekomme. Ich finde, man bekommt etwas anderes zurück. Früher war ich ziemlich schüchtern. Im Tierheim muss ich aber oft mit Besuchern sprechen und ihnen Fragen beantworten, und das fällt mir jetzt auch in der Schule leichter.
+
+Nur meine Mutter ist nicht ganz glücklich. Sie hat Angst, dass ich eines Tages mit einem Tier nach Hause komme. Dabei weiß ich selbst, dass unsere Wohnung für einen Hund viel zu klein ist. Ein Haustier will ich erst, wenn ich eine eigene Wohnung mit Garten habe. Bis dahin reicht mir der Samstag.
+
+Bis bald, euer Felix
+
+? Felix hat durch einen Verwandten vom Tierheim erfahren. => T
+? Am ersten Tag hat Felix vor allem mit den Hunden gespielt. => F
+? Felix geht jetzt ohne Begleitung mit den Hunden spazieren. => F
+? Der Hund Bruno mochte Felix nicht von Anfang an. => T
+? Felix findet, dass er durch die Arbeit offener geworden ist. => T
+? Felix möchte Bruno bald mit nach Hause nehmen. => F
+
+@R2 | Teil 2 | Zwei Zeitungsartikel
+Text 1: Reparieren statt wegwerfen
+
+Ein Toaster, der nicht mehr warm wird, oder eine Lampe mit Wackelkontakt: Solche Dinge landen oft im Müll, obwohl man sie leicht retten könnte. Im Gemeindehaus von Oberfeld trifft sich deshalb an jedem ersten Samstag im Monat das Reparaturcafé. Rund fünfzehn Freiwillige, unter ihnen eine Schneiderin und ein früherer Elektriker, helfen dort kostenlos. Nur wenn Ersatzteile nötig sind, müssen die Besucher diese selbst bezahlen.
+
+Wer kommt, darf allerdings nicht einfach sein Gerät abgeben und später wieder abholen. „Wir sind keine Werkstatt“, erklärt die Organisatorin Ruth Sander. Die Besucher sitzen mit am Tisch, schauen zu und machen möglichst viel selbst. So lernen sie, beim nächsten Mal allein zurechtzukommen. Während sie warten, gibt es Kaffee und selbst gebackenen Kuchen.
+
+Nicht alles kann repariert werden. Bei etwa jedem dritten Gegenstand müssen auch die Fachleute aufgeben, meistens weil sich das Gehäuse nicht öffnen lässt. Sander ärgert sich darüber: Viele Firmen würden ihre Produkte absichtlich so bauen. Dennoch wächst das Interesse. Seit diesem Jahr kommen sogar Schulklassen vorbei, und das Team sucht dringend neue Helfer, besonders für Fahrräder.
+
+(aus einer Regionalzeitung)
+
+Text 2: Lernen zwischen Tomaten
+
+Wo früher nur grauer Asphalt war, wachsen heute Tomaten, Bohnen und Kräuter. Die Gesamtschule am Nordring hat vor drei Jahren einen Teil ihres Schulhofs in einen Garten verwandelt. Die Schülerinnen und Schüler der fünften bis siebten Klassen arbeiten dort eine Stunde pro Woche, und zwar im normalen Unterricht.
+
+„Manche Kinder wussten nicht, dass Kartoffeln unter der Erde wachsen“, erzählt der Biologielehrer Jens Kroll, der das Projekt leitet. Doch es geht ihm nicht nur um Naturkunde. Im Garten rechnen die Klassen aus, wie viele Pflanzen in ein Beet passen, oder sie beschreiben ihre Beobachtungen in kurzen Texten. Kroll hat bemerkt, dass gerade unruhige Schüler sich draußen besser konzentrieren.
+
+Ein Problem waren anfangs die Sommerferien, denn niemand goss die Pflanzen. Inzwischen übernehmen das Familien aus der Nachbarschaft. Als Dank dürfen sie ernten, was in dieser Zeit reif wird. Der Rest der Ernte wird im Herbst in der Schulküche verarbeitet. Kroll träumt nun von einem kleinen Gewächshaus, für das allerdings noch das Geld fehlt.
+
+(aus einem Elternmagazin)
+
+? In Text 1 geht es um
++ einen Treffpunkt, an dem man Kaputtes gemeinsam repariert.
+- ein neues Café, in dem man gebrauchte Geräte kaufen kann.
+- eine Firma, die alte Elektrogeräte kostenlos abholt.
+? Die Besucher des Reparaturcafés
++ sollen bei der Arbeit selbst mitmachen.
+- müssen für die Hilfe der Fachleute bezahlen.
+- holen ihre Geräte am nächsten Tag wieder ab.
+? Ruth Sander kritisiert, dass
++ viele Geräte schwer zu öffnen sind.
+- sich immer weniger Menschen für Reparaturen interessieren.
+- Schulklassen die Arbeit der Helfer stören.
+? In Text 2 geht es um
++ eine Schule, die ihren eigenen Garten nutzt.
+- ein Restaurant, das Gemüse an Schulen liefert.
+- einen Park, in dem Familien Beete mieten können.
+? Herr Kroll findet den Garten auch deshalb gut, weil
++ einige Kinder dort aufmerksamer sind.
+- der Biologieunterricht dadurch ausfallen kann.
+- die Schüler dort keine Texte schreiben müssen.
+? In den Sommerferien
++ kümmern sich Nachbarn um die Pflanzen.
+- wird das Gemüse in der Schulküche gekocht.
+- wachsen die Pflanzen in einem Gewächshaus.
+
+@R2 | Teil 2 | Aus der Presse
+Text 1: Der Bücherbus kommt
+
+In vielen kleinen Dörfern gibt es weder eine Buchhandlung noch eine Bücherei. Im Landkreis Hochwald kommt die Bibliothek deshalb zu den Menschen. Seit fast zwanzig Jahren fährt ein großer Bus mit rund viertausend Büchern, Spielen und Hörbüchern durch die Region. Alle zwei Wochen hält er in jedem der dreißig Orte, meistens vor der Schule oder auf dem Dorfplatz.
+
+Am Steuer sitzt Andreas Falk. Er ist nicht nur Fahrer, sondern hat auch eine Ausbildung in der Bibliothek gemacht. „Ich kenne die meisten Leser mit Namen und weiß, was ihnen gefällt“, sagt er. Ältere Menschen kämen oft auch, um ein bisschen zu reden. Wer ein bestimmtes Buch sucht, kann es im Internet bestellen, und Falk bringt es beim nächsten Besuch mit.
+
+Vor zwei Jahren wollte der Landkreis sparen und den Bus verkaufen. Doch mehr als tausend Einwohner haben mit ihrer Unterschrift dagegen protestiert, und der Plan wurde aufgegeben. Seit diesem Frühjahr gibt es im Bus sogar Internet, sodass Jugendliche dort auch für die Schule recherchieren können.
+
+(aus einer Tageszeitung)
+
+Text 2: Honig vom Rathausdach
+
+Bienen gehören aufs Land, könnte man meinen. Doch in der Stadt geht es ihnen oft besser. Auf den Feldern wächst häufig nur eine einzige Pflanze, in Parks, Gärten und auf Balkonen dagegen blüht vom Frühling bis zum Herbst immer etwas. Deshalb stehen inzwischen auch auf dem Dach des Rathauses von Kronstetten sechs Bienenkästen.
+
+Betreut werden sie von Miriam Haas. Sie arbeitet eigentlich im Büro der Stadtverwaltung und hat für diese Aufgabe einen Kurs besucht. In ihrer Mittagspause steigt sie regelmäßig aufs Dach und kontrolliert die Völker. Angst vor Stichen brauche niemand zu haben, versichert sie, denn die Bienen fliegen hoch über den Köpfen der Menschen davon.
+
+Den Honig verkauft die Stadt im Informationsbüro, und mit dem Geld werden Blumenwiesen angelegt. Haas warnt jedoch davor, nun überall Bienenkästen aufzustellen. Wenn es zu viele Honigbienen gebe, finden wilde Bienen nicht genug Nahrung. Wer helfen wolle, solle lieber Blumen pflanzen, die Insekten mögen.
+
+(aus einem Stadtmagazin)
+
+? In Text 1 geht es um
++ eine Bibliothek, die von Ort zu Ort fährt.
+- eine neue Buslinie zwischen mehreren Schulen.
+- einen Buchladen, der Bücher mit der Post schickt.
+? Andreas Falk
++ kann seine Leser oft gut beraten.
+- arbeitet nur als Fahrer des Busses.
+- besucht jeden Ort einmal pro Woche.
+? Der Bus fährt heute noch, weil
++ viele Menschen sich dafür eingesetzt haben.
+- es dort seit diesem Frühjahr Internet gibt.
+- der Landkreis keinen Käufer gefunden hat.
+? In Text 2 geht es um
++ Bienen, die mitten in der Stadt leben.
+- Probleme durch Insektenstiche in Parks.
+- einen Bauern, der seinen Honig im Rathaus anbietet.
+? Miriam Haas
++ kümmert sich neben ihrem Beruf um die Bienen.
+- ist von der Stadt als Gärtnerin angestellt.
+- kontrolliert die Kästen erst nach Feierabend.
+? Frau Haas meint, dass
++ man nicht zu viele Honigbienen halten sollte.
+- jeder Haushalt einen Bienenkasten haben sollte.
+- wilde Bienen den Honigbienen schaden.
+
+@R3 | Teil 3 | Kurse und Angebote
+Sie und Ihre Freunde suchen Kurse und Freizeitangebote. Welche Anzeige passt zu welcher Person? Jede Anzeige passt höchstens einmal. Für eine Person gibt es keine passende Anzeige.
+
+a) TanzRaum Mitte – Hip-Hop für Jugendliche ab 14, immer dienstags um 18 Uhr. Keine Vorkenntnisse nötig. Die erste Stunde ist gratis. www.tanzraum-mitte.example
+
+b) Kochschule Löffel – Vegetarisch kochen an vier Samstagen. Wir kaufen gemeinsam auf dem Markt ein und essen danach zusammen. Anmeldung: info@loeffel.example
+
+c) Foto-Werkstatt Lichtblick – Wochenendkurs für Anfänger: Lerne, mit deiner Kamera oder deinem Handy bessere Bilder zu machen. Am Ende kleine Ausstellung. Tel. 0171 55 82 90
+
+d) Sprachinstitut Via – Spanisch für die Reise, Intensivkurs in den Osterferien, täglich 9 bis 12 Uhr. Für Anfänger ohne Vorkenntnisse. www.via-sprachen.example
+
+e) Musikhaus Tonleiter – Gitarrenunterricht einzeln, Termine nach Wunsch, auch am Abend. Leihgitarre für die ersten drei Monate kostenlos. kontakt@tonleiter.example
+
+f) Schwimmverein Delfin – Du kannst noch nicht schwimmen? Kurs für Jugendliche und Erwachsene, kleine Gruppen, freitags 19 Uhr im Südbad.
+
+g) Technik-Club Funke – Programmiere dein erstes eigenes Spiel! Für 13- bis 17-Jährige, mittwochnachmittags. Laptops sind vorhanden. www.funke-club.example
+
+h) Theatergruppe Vorhang auf – Wir suchen Jugendliche, die gern spielen oder Kulissen bauen. Proben montags, Teilnahme kostenlos. Auftritt im Juni.
+
+i) Nähstube Faden – Aus alt mach neu: Ändere deine Kleidung selbst. Sechs Abende, Nähmaschinen stehen bereit. Stoffreste gratis. Tel. 0160 23 47 11
+
+% Anzeige a
+% Anzeige b
+% Anzeige c
+% Anzeige d
+% Anzeige e
+% Anzeige f
+% Anzeige g
+% Anzeige h
+% Anzeige i
+% keine Anzeige passt
+? Mehmet möchte nächsten Sommer am Meer baden, ohne Angst vor tiefem Wasser zu haben. => F
+? Lisa trägt viele Hosen nicht mehr und will sie selbst verändern. => I
+? Jonas spielt gern am Computer und möchte nun selbst ein Spiel entwickeln. => G
+? Aylin will ein Instrument lernen, hat aber jede Woche zu anderen Zeiten frei. => E
+? David fährt im Mai nach Madrid und möchte in den Ferien vorher die Sprache lernen. => D
+? Sophie bastelt und malt gern und möchte bei Aufführungen hinter der Bühne helfen. => H
+? Emre sucht einen Kurs, in dem er lernt, sein kaputtes Fahrrad zu reparieren. => J
+
+@R3 | Teil 3 | Ferienjobs
+Sie und Ihre Bekannten suchen einen Ferienjob. Welche Anzeige passt zu welcher Person? Jede Anzeige passt höchstens einmal. Für eine Person gibt es keine passende Anzeige.
+
+a) Eiscafé Venezia – Verkäufer/in am Eisstand gesucht, Juli und August, nur nachmittags. Freundliches Auftreten wichtig, Mindestalter 16. Einfach vorbeikommen: Marktplatz 3.
+
+b) Gärtnerei Grünwald – Du arbeitest gern draußen? Hilfe beim Pflanzen und Gießen, täglich 6 bis 11 Uhr. Feste Schuhe mitbringen. Tel. 05121 48 30
+
+c) Familie Berg sucht Babysitter für Ben (4), zwei Abende pro Woche. Erfahrung mit kleinen Kindern erwünscht. familie.berg@post.example
+
+d) Stadtmuseum – Für unsere internationalen Gäste suchen wir junge Leute, die sicher Englisch sprechen und am Wochenende durch die Ausstellung führen. jobs@museum.example
+
+e) Druckerei Schwarz – Aushilfe im Lager: Pakete packen und sortieren, vier Wochen Vollzeit. Nur für Personen ab 18 Jahren. www.druck-schwarz.example
+
+f) Hundefreunde gesucht! Wer führt mittags meine freundliche Hündin Kira aus? Montag bis Freitag, je eine Stunde. Frau Lindner, Tel. 0152 77 12 09
+
+g) Wochenblatt – Zusteller gesucht: Zeitungen in deinem Viertel verteilen, immer mittwochs, Zeit frei einteilbar. Ab 13 Jahren. vertrieb@wochenblatt.example
+
+h) Seniorenheim Abendsonne – Ferienpraktikum für alle, die später in der Pflege arbeiten möchten. Du begleitest unser Team zwei Wochen lang. Mit Bescheinigung.
+
+i) Lernkreis Plus – Du bist gut in Mathe? Gib Kindern der Klassen 5 und 6 Nachhilfe, online von zu Hause aus. Bewerbung: team@lernkreis.example
+
+% Anzeige a
+% Anzeige b
+% Anzeige c
+% Anzeige d
+% Anzeige e
+% Anzeige f
+% Anzeige g
+% Anzeige h
+% Anzeige i
+% keine Anzeige passt
+? Kerem arbeitet gern mit Pflanzen und möchte jeden Tag schon mittags fertig sein. => B
+? Lara will Krankenpflegerin werden und möchte den Beruf kennenlernen. => H
+? Tim ist vierzehn und sucht eine Arbeit, bei der er selbst entscheidet, wann er sie an dem Tag erledigt. => G
+? Nora rechnet sehr gut und möchte am liebsten nicht aus dem Haus gehen. => I
+? Olga hat zwei Jahre in Kanada gelebt und möchte samstags arbeiten. => D
+? Marek ist neunzehn und will in kurzer Zeit den ganzen Tag arbeiten und möglichst viel verdienen. => E
+? Pia möchte in den Ferien in der Küche eines Restaurants beim Kochen helfen. => J
+
+@R4 | Teil 4 | Leserbriefe: Schuluniform
+In einer Zeitschrift lesen Sie Meinungen zu der Frage, ob es an Schulen eine Schuluniform geben soll. Ist die Person für eine Schuluniform?
+
+Leserbriefe
+
+Als meine Tochter jünger war, gab es jeden Morgen Streit vor dem Kleiderschrank. Seit sie eine Schule mit einheitlichen Pullovern besucht, ist damit Schluss. Wir sparen Zeit und Nerven, und teuer war die Kleidung auch nicht. Auch die anderen Eltern, die ich kenne, sind zufrieden. Ich möchte nicht mehr zurück.
+Sabine, 41, Hamburg
+
+Ich verstehe, dass man Kinder vor Spott schützen will. Aber wer andere ärgern möchte, findet dann eben die Schuhe oder das Handy. Eine Uniform versteckt das Problem nur. Besser wäre es, in der Klasse darüber zu sprechen, warum der Preis einer Jacke nichts über einen Menschen sagt.
+Lukas, 17, Graz
+
+Während eines Austauschjahres habe ich selbst eine Uniform getragen. Anfangs fand ich das schrecklich. Nach ein paar Wochen merkte ich aber, dass niemand mehr auf Marken achtete und ich leichter Anschluss fand. Schade, dass es das bei uns nicht gibt.
+Noemi, 19, Bern
+
+Klar, ich ziehe gern an, was mir gefällt. Trotzdem sehe ich, wie sehr manche Mitschüler leiden, weil ihre Eltern sich die neuesten Sachen nicht leisten können. Wenn ein dunkelblaues Shirt daran etwas ändert, verzichte ich gern auf meine bunten Pullis.
+Alina, 15, Linz
+
+Jugendliche müssen ausprobieren dürfen, wer sie sind, und dazu gehört auch die Kleidung. Wenn alle gleich aussehen sollen, nimmt man ihnen ein Stück Freiheit. Dass sie sich an Vorschriften halten müssen, erleben sie später im Beruf noch früh genug.
+Herr Albrecht, 56, Dresden
+
+Die Befürworter versprechen bessere Noten und mehr Zusammenhalt. Dafür habe ich als Lehrerin nie einen Beweis gesehen. Das Geld, das die Familien für die Uniform zusätzlich ausgeben müssten, wäre in Büchern und Ausflügen wirklich besser angelegt.
+Frau Ortner, 48, Salzburg
+
+Mein Sohn spielt Fußball und trägt im Verein natürlich ein Trikot. Niemand beschwert sich darüber, im Gegenteil: Die Kinder sind stolz darauf. Sie fühlen sich als Gruppe, egal wer wie viel Geld hat. Warum soll das, was in der Mannschaft so gut funktioniert, nicht auch im Klassenzimmer möglich sein?
+Murat, 38, Köln
+
+% Ja
+% Nein
+? Sabine => A
+? Lukas => B
+? Noemi => A
+? Alina => A
+? Herr Albrecht => B
+? Frau Ortner => B
+? Murat => A
+
+@R4 | Teil 4 | Leserbriefe: Handyverbot
+In einer Zeitschrift lesen Sie Meinungen zu der Frage, ob Handys in der Schule auch in den Pausen verboten sein sollen. Ist die Person für das Verbot?
+
+Leserbriefe
+
+Ich habe in der Pause immer nur Videos angeschaut und kaum mit jemandem geredet. Dann kam an unserer Schule die neue Regel. Zuerst war ich sauer, heute spiele ich mit den anderen Tischtennis und habe zwei neue Freunde gefunden.
+Jannik, 14, Bremen
+
+Meine Kinder haben einen langen Schulweg, und manchmal fällt der Bus aus. Dann müssen sie mich erreichen können, auch wenn gerade Pause ist. Natürlich soll im Unterricht nicht gespielt werden, aber das lässt sich auch regeln, ohne die Geräte den ganzen Tag wegzuschließen.
+Frau Kurz, 44, Innsbruck
+
+Jugendliche sollen lernen, vernünftig mit Technik umzugehen. Wie soll das gehen, wenn man sie ihnen einfach wegnimmt? Nach der Schule greifen sie doch sofort wieder zum Handy. Ich halte das für den falschen Weg. Sinnvoller sind gemeinsame Regeln, die die Klassen selbst aufstellen.
+Stefan, 33, Zürich
+
+Als Aufsicht im Pausenhof sehe ich den Unterschied jeden Tag. Früher saßen die Schüler stumm nebeneinander, jetzt ist es laut, und es wird gelacht. Sogar die Älteren haben wieder angefangen, Ball zu spielen. Dass niemand mehr heimlich Fotos von anderen machen kann, ist ein weiterer Vorteil.
+Herr Winkler, 52, Erfurt
+
+Verbote mag ich eigentlich überhaupt nicht. Aber seien wir ehrlich: Freiwillig schafft es kaum jemand, das Gerät in der Tasche zu lassen, ich selbst auch nicht. Ein paar Stunden Ruhe davon tun uns allen offenbar ganz gut.
+Selin, 18, Wien
+
+In meiner Freistunde lerne ich Vokabeln mit einer App und schaue, ob sich der Stundenplan geändert hat. Warum soll ich darauf verzichten, nur weil einige Jüngere ständig spielen? Man kann doch nicht alle gleich behandeln.
+Florian, 17, Mainz
+
+Unsere Tochter klagte oft über Kopfschmerzen und konnte sich schlecht konzentrieren. Seit die Telefone morgens abgegeben werden, kommt sie viel entspannter nach Hause. Von mir aus könnte diese Regel an jeder Schule gelten.
+Familie Jung, Basel
+
+% Ja
+% Nein
+? Jannik => A
+? Frau Kurz => B
+? Stefan => B
+? Herr Winkler => A
+? Selin => A
+? Florian => B
+? Familie Jung => A
+
+@R5 | Teil 5 | Ordnung der Jugendherberge
+Sie fahren mit Ihrer Klasse in eine Jugendherberge und lesen die Hausordnung.
+
+Jugendherberge Waldblick – Hausordnung
+
+Anreise: Die Zimmer sind ab 15 Uhr bezugsfertig. Wer früher ankommt, kann sein Gepäck im Raum neben der Rezeption abstellen.
+
+Bettwäsche: Bettwäsche ist im Preis enthalten und muss benutzt werden. Eigene Schlafsäcke sind aus hygienischen Gründen nicht erlaubt. Die Betten beziehen die Gäste selbst.
+
+Mahlzeiten: Frühstück gibt es von 7.30 bis 9 Uhr. Nach dem Essen räumt jeder sein Geschirr ab. Speisen dürfen nicht mit auf die Zimmer genommen werden. Für Ausflüge können Sie am Vorabend ein Lunchpaket bestellen.
+
+Ruhezeit: Zwischen 22 und 7 Uhr ist Ruhe im Haus und im Garten. Gruppen, die länger zusammensitzen möchten, dürfen mit ihrer Leitung bis 23 Uhr den Kellerraum nutzen.
+
+Schlüssel: Jedes Zimmer erhält einen Schlüssel. Bei Verlust berechnen wir 30 Euro. Die Haustür wird um 22 Uhr geschlossen; wer später kommt, braucht den Türcode von der Rezeption.
+
+Küche: Die Küche ist nur für unser Personal zugänglich. Heißes Wasser für Tee steht im Speisesaal bereit.
+
+Fahrräder: Fahrräder gehören in den Schuppen hinter dem Haus, nicht in den Flur.
+
+Abreise: Räumen Sie Ihr Zimmer bis 10 Uhr, ziehen Sie die Bettwäsche ab und bringen Sie sie in den Wagen im Erdgeschoss.
+
+? Was muss man bei der Abreise tun?
++ die benutzte Bettwäsche wegbringen
+- die Betten neu beziehen
+- den Flur vor dem Zimmer putzen
+? Nach 22 Uhr
++ darf eine Gruppe unter Bedingungen im Keller zusammensitzen.
+- kann niemand mehr in die Jugendherberge hinein.
+- darf man sich noch leise im Garten unterhalten.
+? Die Gäste dürfen
++ ihr Gepäck schon vor 15 Uhr dort lassen.
+- im eigenen Schlafsack übernachten.
+- sich in der Küche Tee kochen.
+? Wer unterwegs essen möchte,
++ muss das schon am Tag davor anmelden.
+- darf beim Frühstück Brötchen einpacken.
+- kann morgens an der Rezeption ein Paket kaufen.
+
+@R5 | Teil 5 | Ordnung im Sportzentrum
+Sie möchten im Sportzentrum trainieren und lesen die Nutzungsordnung.
+
+Sportzentrum Aktiv – Nutzungsordnung
+
+Alter: Jugendliche ab 14 Jahren dürfen an den Geräten trainieren, wenn die Eltern schriftlich zustimmen. Unter 16 ist das nur bis 19 Uhr möglich.
+
+Einweisung: Vor dem ersten Training ist eine Einführung durch unser Personal Pflicht. Sie ist für Mitglieder kostenlos und dauert etwa eine Stunde. Termine erhalten Sie an der Theke.
+
+Kleidung: Betreten Sie die Halle nur mit sauberen Sportschuhen, die Sie nicht auf der Straße getragen haben. Ein Handtuch als Unterlage auf den Geräten ist vorgeschrieben.
+
+Getränke: Trinkflaschen aus Kunststoff oder Metall sind erlaubt, Glasflaschen dagegen nicht. Essen ist nur im Eingangsbereich gestattet, wo auch Tische für Sie bereitstehen.
+
+Schränke: Taschen und Jacken gehören in die Schränke. Bringen Sie dafür ein eigenes Schloss mit und leeren Sie den Schrank nach jedem Besuch.
+
+Handys: Musik hören Sie bitte nur mit Kopfhörern. Fotografieren und Filmen sind in allen Räumen untersagt, außer die Leitung hat es vorher erlaubt.
+
+Gäste: Mitglieder dürfen einmal im Monat eine Begleitperson kostenlos mitbringen, und zwar montags bis freitags.
+
+Kurse: Für Gruppenkurse melden Sie sich online an. Wer nicht kommen kann, sagt bitte spätestens zwei Stunden vorher ab. Nach dreimaligem Fehlen ohne Absage wird die Anmeldung für vier Wochen gesperrt.
+
+? Jugendliche unter 16 Jahren
++ dürfen abends nach 19 Uhr nicht an die Geräte.
+- können nur gemeinsam mit den Eltern trainieren.
+- müssen für die Einführung extra bezahlen.
+? Was muss man selbst mitbringen, um den Schrank zu benutzen?
++ ein Schloss
+- eine Münze
+- einen Ausweis
+? Fotos darf man im Sportzentrum
++ nur mit Erlaubnis der Leitung machen.
+- nur im Eingangsbereich machen.
+- jederzeit ohne andere Personen machen.
+? Eine Begleitperson
++ kann ein Mitglied an einem Werktag umsonst mitnehmen.
+- darf jedes Wochenende kostenlos mittrainieren.
+- muss sich vorher online für einen Kurs anmelden.
+@W1 | Aufgabe 1: E-Mail an eine Freundin/einen Freund | Ferienjob
+Sie arbeiten seit zwei Wochen in den Ferien in einer Bäckerei. Eine Freundin/Ein Freund von Ihnen möchte wissen, wie Ihnen der Job gefällt.
+
+• Beschreiben Sie: Wie sieht Ihr Arbeitstag aus?
+• Begründen Sie: Welche Aufgabe gefällt Ihnen am besten und warum?
+• Machen Sie einen Vorschlag für ein Treffen.
+
+Schreiben Sie eine E-Mail (circa 80 Wörter).
+Schreiben Sie etwas zu allen drei Punkten. Denken Sie an die Anrede, eine kurze Einleitung, eine sinnvolle Reihenfolge und einen passenden Schluss.
+! Liebe Nora,
+! danke für deine Nachricht! Du wolltest wissen, wie mir mein Ferienjob in der Bäckerei gefällt. Er ist anstrengend, macht mir aber viel Spaß.
+! Ich fange jeden Tag um sieben Uhr an. Zuerst lege ich das Brot in die Regale, danach verkaufe ich bis zum Mittag und am Ende putze ich den Laden. Am liebsten bediene ich die Kunden, weil ich dabei viel Deutsch sprechen kann und die meisten sehr freundlich sind.
+! Wollen wir uns am Sonntag um 15 Uhr im Stadtpark treffen? Dann habe ich frei und bringe Kuchen mit. Sag mir bitte kurz Bescheid!
+! Liebe Grüße
+! Malika
+
+@W1 | Aufgabe 1: E-Mail an eine Freundin/einen Freund | Haustier
+Sie haben vor einer Woche einen Hund aus dem Tierheim zu sich nach Hause geholt. Eine Freundin/Ein Freund von Ihnen mag Tiere sehr, weiß aber noch nichts davon.
+
+• Beschreiben Sie: Wie ist der Hund?
+• Begründen Sie: Warum haben Sie sich für ein Tier aus dem Tierheim entschieden?
+• Machen Sie einen Vorschlag für ein Treffen.
+
+Schreiben Sie eine E-Mail (circa 80 Wörter).
+Schreiben Sie etwas zu allen drei Punkten. Denken Sie an die Anrede, eine kurze Einleitung, eine sinnvolle Reihenfolge und einen passenden Schluss.
+! Lieber Jonas,
+! wie geht es dir? Ich habe tolle Neuigkeiten: Seit einer Woche habe ich einen Hund!
+! Er heißt Bruno, ist vier Jahre alt und hat braunes, ganz weiches Fell. Am Anfang war er ziemlich ängstlich, aber jetzt spielt er gern und schläft jede Nacht neben meinem Bett. Ich habe ihn aus dem Tierheim geholt, denn dort warten so viele Tiere auf ein neues Zuhause. Außerdem haben mich die Mitarbeiter sehr gut beraten.
+! Möchtest du Bruno kennenlernen? Wir könnten am Samstagnachmittag zusammen am Fluss spazieren gehen. Passt dir 16 Uhr?
+! Viele Grüße
+! Timur
+
+@W1 | Aufgabe 1: E-Mail an eine Freundin/einen Freund | Neues Hobby
+Sie besuchen seit einem Monat einen Fotokurs. Sie möchten einer Freundin/einem Freund von Ihrem neuen Hobby erzählen.
+
+• Beschreiben Sie: Was machen Sie in dem Kurs?
+• Begründen Sie: Warum haben Sie gerade diesen Kurs gewählt?
+• Machen Sie einen Vorschlag für ein Treffen.
+
+Schreiben Sie eine E-Mail (circa 80 Wörter).
+Schreiben Sie etwas zu allen drei Punkten. Denken Sie an die Anrede, eine kurze Einleitung, eine sinnvolle Reihenfolge und einen passenden Schluss.
+! Hallo Elif,
+! wir haben lange nichts voneinander gehört. Stell dir vor, ich mache seit einem Monat einen Fotokurs!
+! Wir treffen uns jeden Mittwochabend in einer kleinen Gruppe. Zuerst erklärt uns die Lehrerin etwas über Licht oder Farben, dann gehen wir nach draußen und machen Fotos. Zum Schluss sehen wir uns die Bilder gemeinsam an. Ich habe den Kurs gewählt, weil ich auf Reisen gern fotografiere und endlich bessere Bilder machen möchte.
+! Hast du am nächsten Samstag Zeit? Wir könnten uns um elf Uhr am Rathaus treffen und in der Altstadt zusammen fotografieren.
+! Ich freue mich auf deine Antwort.
+! Bis bald
+! Daniel
+
+@W2 | Aufgabe 2: Beitrag im Online-Gästebuch | Gebrauchte Kleidung
+Sie haben im Fernsehen eine Diskussionssendung zum Thema „Kleidung – muss sie immer neu sein?“ gesehen. Im Online-Gästebuch der Sendung lesen Sie diese Meinung:
+
+Gästebuch
+Carina, 14.03., 19:42 Uhr
+Ich kaufe meine Kleidung fast nur noch gebraucht. Das ist viel billiger, und man findet oft Sachen, die sonst niemand hat. Außerdem werfen wir sowieso viel zu viel weg. Warum sollte ich also für eine neue Jacke viel Geld bezahlen?
+
+Schreiben Sie nun Ihre eigene Meinung zum Thema (circa 80 Wörter).
+! Ich finde die Meinung von Carina zum großen Teil richtig. Auch ich habe schon oft gebrauchte Kleidung gekauft, zum Beispiel einen fast neuen Wintermantel für nur fünfzehn Euro. So spart man Geld und schützt gleichzeitig die Umwelt, weil weniger neu produziert werden muss.
+! Allerdings gibt es auch Nachteile: Man muss manchmal lange suchen, bis man etwas in der richtigen Größe findet. Außerdem kann man die Sachen meistens nicht zurückgeben. Schuhe kaufe ich lieber neu, weil sie wirklich gut passen müssen.
+! Meiner Meinung nach sollte aber jeder zuerst in einen Secondhandladen gehen, bevor er etwas Neues kauft.
+
+@W2 | Aufgabe 2: Beitrag im Online-Gästebuch | Hausaufgaben
+Sie haben im Fernsehen eine Diskussionssendung zum Thema „Schule ohne Hausaufgaben?“ gesehen. Im Online-Gästebuch der Sendung lesen Sie diese Meinung:
+
+Gästebuch
+Markus, 02.10., 21:15 Uhr
+Mein Sohn sitzt jeden Nachmittag zwei Stunden an seinen Hausaufgaben und hat kaum noch Zeit für Sport oder Freunde. Lernen soll man in der Schule und nicht zu Hause! Ich bin dafür, dass Hausaufgaben ganz abgeschafft werden.
+
+Schreiben Sie nun Ihre eigene Meinung zum Thema (circa 80 Wörter).
+! Ich verstehe den Ärger von Markus, aber ich bin trotzdem gegen eine Schule ganz ohne Hausaufgaben.
+! Wenn man zum Beispiel eine Fremdsprache lernt, muss man die neuen Wörter regelmäßig wiederholen. Im Unterricht ist dafür oft nicht genug Zeit. Außerdem lernen Kinder durch Hausaufgaben, selbstständig zu arbeiten.
+! Auf der anderen Seite stimmt es, dass viele Schüler am Nachmittag zu viel tun müssen. Das habe ich in meiner Schulzeit selbst erlebt.
+! Ich denke deshalb, dass eine halbe Stunde pro Tag genug ist. So bleibt noch Zeit für Freunde, Sport und Erholung.
+
+@W2 | Aufgabe 2: Beitrag im Online-Gästebuch | Einkaufen im Internet
+Sie haben im Fernsehen eine Diskussionssendung zum Thema „Einkaufen: Brauchen wir noch Geschäfte?“ gesehen. Im Online-Gästebuch der Sendung lesen Sie diese Meinung:
+
+Gästebuch
+Henrik, 27.01., 20:08 Uhr
+Ich gehe kaum noch in Geschäfte. Im Internet ist die Auswahl größer, ich muss nichts nach Hause tragen und kann auch nachts um elf bestellen. In ein paar Jahren braucht meiner Meinung nach niemand mehr Läden in der Innenstadt.
+
+Schreiben Sie nun Ihre eigene Meinung zum Thema (circa 80 Wörter).
+! Anders als Henrik kaufe ich lieber im Geschäft ein. Dort kann ich die Sachen anfassen, anprobieren und sofort mitnehmen. Wenn ich eine Frage habe, bekomme ich gleich eine Antwort. Im Internet habe ich dagegen schon schlechte Erfahrungen gemacht: Eine Hose war viel zu klein und ich musste sie zurückschicken.
+! Natürlich ist es praktisch, dass man online rund um die Uhr bestellen kann, besonders für alte oder kranke Menschen. Aber ohne Läden wären unsere Innenstädte leer und langweilig, und viele Leute würden ihre Arbeit verlieren.
+! Ich finde deshalb, dass wir beides brauchen.
+
+@W3 | Aufgabe 3: Kurze formelle E-Mail | Töpferkurs
+Sie machen an der Volkshochschule einen Töpferkurs. Der Kursleiter heißt Herr Brandner. Am nächsten Dienstag können Sie nicht zum Kurs kommen.
+
+Schreiben Sie an Herrn Brandner. Entschuldigen Sie sich höflich und erklären Sie, warum Sie nicht kommen können.
+
+Schreiben Sie eine E-Mail (circa 40 Wörter).
+Vergessen Sie nicht die Anrede und den Gruß am Schluss.
+! Sehr geehrter Herr Brandner,
+! leider kann ich am nächsten Dienstag nicht zum Töpferkurs kommen. Meine Schwester kommt an diesem Abend aus dem Ausland zurück, und ich muss sie vom Flughafen abholen. Bitte entschuldigen Sie mich. In der Woche danach bin ich wieder dabei.
+! Mit freundlichen Grüßen
+! Dilnoza Karimova
+
+@W3 | Aufgabe 3: Kurze formelle E-Mail | Beratungstermin
+Frau Lindtner leitet Ihre Sprachschule. Morgen um zehn Uhr haben Sie bei ihr einen Beratungstermin für den nächsten Deutschkurs. Sie können aber nicht zu diesem Termin gehen.
+
+Schreiben Sie an Frau Lindtner. Entschuldigen Sie sich höflich und nennen Sie den Grund für Ihre Absage.
+
+Schreiben Sie eine E-Mail (circa 40 Wörter).
+Vergessen Sie nicht die Anrede und den Gruß am Schluss.
+! Sehr geehrte Frau Lindtner,
+! morgen um zehn Uhr habe ich einen Beratungstermin bei Ihnen. Leider muss ich absagen, weil ich seit gestern Abend Fieber habe und im Bett bleiben muss. Es tut mir sehr leid. Könnten Sie mir vielleicht einen neuen Termin in der nächsten Woche geben?
+! Vielen Dank und freundliche Grüße
+! Aziz Rahimov
+
+@W3 | Aufgabe 3: Kurze formelle E-Mail | Theatergruppe
+Sie spielen in der Theatergruppe Ihres Stadtteils mit. Die Gruppe wird von Frau Selmani geleitet. Am Freitagnachmittag ist die letzte Probe vor der Aufführung, aber Sie haben an diesem Tag keine Zeit.
+
+Schreiben Sie an Frau Selmani. Bitten Sie höflich um Entschuldigung und erklären Sie, warum Sie bei der Probe fehlen.
+
+Schreiben Sie eine E-Mail (circa 40 Wörter).
+Vergessen Sie nicht die Anrede und den Gruß am Schluss.
+! Sehr geehrte Frau Selmani,
+! leider kann ich am Freitag nicht zur letzten Probe kommen, denn ich habe an diesem Nachmittag eine wichtige Prüfung an der Universität. Ich bitte Sie um Entschuldigung. Meinen Text lerne ich natürlich zu Hause weiter, damit bei der Aufführung alles klappt.
+! Mit freundlichen Grüßen
+! Kamila Yusupova
+
+@S1 | Teil 1: Gemeinsam etwas planen | Kochabend
+Ihr Deutschkurs ist bald zu Ende. Zum Abschluss möchte die Gruppe einen internationalen Kochabend machen. Sie und Ihre Partnerin/Ihr Partner haben angeboten, den Abend zu organisieren.
+
+Überlegen Sie zusammen, was Sie tun müssen. Machen Sie Vorschläge, reagieren Sie auf die Ideen Ihrer Partnerin/Ihres Partners und entscheiden Sie gemeinsam.
+
+Einen Kochabend für den Deutschkurs organisieren
+• Wann? (Tag, Uhrzeit)
+• Wo? (Sprachschule, bei jemandem zu Hause, …)
+• Was kochen? (Gerichte, Einkauf)
+• Wer macht was? (Aufgaben, Kosten)
+• …
+> Hallo! Schön, dass wir den Kochabend zusammen organisieren. Wollen wir zuerst über den Termin sprechen? Ich würde den Freitagabend nehmen, so gegen achtzehn Uhr. Was meinst du?
+> Okay, verstehe. Jetzt brauchen wir noch einen Ort. Wir könnten bei mir zu Hause kochen, aber meine Küche ist ziemlich klein und wir sind fünfzehn Leute. Hast du eine bessere Idee?
+> Gut, den Ort schreibe ich gleich auf. Und was kochen wir? Ich finde, es sollte Gerichte aus verschiedenen Ländern geben. Aber ein paar Leute essen kein Fleisch. Was machen wir da, und wer kauft alles ein?
+> Ja, so könnte es gehen. Dann müssen wir noch die anderen Aufgaben verteilen, zum Beispiel Tische decken und hinterher aufräumen. Und wer bezahlt die Lebensmittel? Was schlägst du vor? Und haben wir noch etwas vergessen?
+
+@S1 | Teil 1: Gemeinsam etwas planen | Umzug
+Lena aus Ihrem Deutschkurs zieht am nächsten Wochenende in eine neue Wohnung am anderen Ende der Stadt. Eine Umzugsfirma ist ihr zu teuer. Deshalb möchten Sie und Ihre Partnerin/Ihr Partner Lena beim Umzug helfen.
+
+Überlegen Sie zusammen, was Sie tun müssen. Machen Sie Vorschläge, reagieren Sie auf die Ideen Ihrer Partnerin/Ihres Partners und entscheiden Sie gemeinsam.
+
+Einer Freundin beim Umzug helfen
+• Wann? (Tag, Uhrzeit)
+• Wie die Möbel transportieren? (Auto, Transporter, …)
+• Wer hilft noch? (Personen, Aufgaben)
+• Was mitbringen? (Essen, Getränke, Werkzeug)
+• …
+> Hallo! Du weißt ja, Lena zieht nächstes Wochenende um. Ich denke, wir helfen ihr am besten am Samstag und fangen schon um sieben Uhr an. Passt dir das, oder ist dir das zu früh?
+> Alles klar, das sagen wir dann auch Lena. Aber wie bringen wir die großen Möbel in die neue Wohnung? Einen Transporter zu mieten, ist ziemlich teuer. Vielleicht geht es auch mit dem Auto von meinem Bruder. Was denkst du?
+> Hm, das ist eine Möglichkeit. Zu zweit schaffen wir das aber nicht, denn die neue Wohnung ist im vierten Stock und es gibt keinen Aufzug. Wen könnten wir noch fragen, und wer soll was machen?
+> Gut, dann schreibe ich heute Abend allen eine Nachricht. Nach der Arbeit haben bestimmt alle Hunger. Sollen wir Pizza bestellen oder lieber selbst etwas mitbringen? Und woran müssen wir sonst noch denken?
+
+@S1 | Teil 1: Gemeinsam etwas planen | Flohmarkt
+Ihr Deutschkurs möchte im Sommer einen Ausflug machen, aber für viele ist die Fahrt zu teuer. Deshalb will der Kurs auf dem Flohmarkt in Ihrem Stadtteil gebrauchte Sachen verkaufen und so Geld für den Ausflug sammeln. Sie und Ihre Partnerin/Ihr Partner planen den Stand.
+
+Überlegen Sie zusammen, was Sie tun müssen. Machen Sie Vorschläge, reagieren Sie auf die Ideen Ihrer Partnerin/Ihres Partners und entscheiden Sie gemeinsam.
+
+Einen Stand auf dem Flohmarkt planen
+• Was verkaufen? (Bücher, Kleidung, …)
+• Wie teuer? (feste Preise, handeln)
+• Wer ist wann am Stand? (Zeiten, Personen)
+• Wie Werbung machen? (Plakate, Internet, …)
+• …
+> Hi! Wir wollten ja über unseren Stand auf dem Flohmarkt sprechen. Ich habe zu Hause viele alte Bücher, die könnten wir verkaufen. Was könnten wir sonst noch anbieten, und wie bekommen wir genug Sachen zusammen?
+> Okay, da kommt bestimmt einiges zusammen. Und was machen wir mit den Preisen? Ich würde alles ganz billig verkaufen, jedes Teil für einen Euro. Oder findest du das zu wenig?
+> Gut, das besprechen wir am besten auch noch mit den anderen. Der Flohmarkt dauert von acht bis sechzehn Uhr, und ich kann leider nur am Vormittag. Wie organisieren wir das, damit immer jemand am Stand ist?
+> Ja, so bekommen wir das hin. Jetzt fehlt noch die Werbung, damit auch wirklich viele Leute kommen. Ich könnte ein Plakat malen. Was können wir noch tun? Und gibt es sonst noch etwas, was wir klären müssen?
+
+@S2 | Teil 2: Ein Thema präsentieren | Verkehr in der Stadt
+Sie sollen Ihren Zuhörern ein aktuelles Thema präsentieren. Sprechen Sie zu allen fünf Folien (circa 3 Minuten).
+
+Thema: „Auto oder Bus und Bahn: Wie ist man in der Stadt besser unterwegs?“
+
+Folie 1: Auto oder Bus und Bahn?
+Nennen Sie Ihr Thema. Sagen Sie, worüber Sie sprechen und wie Ihr Vortrag aufgebaut ist.
+
+Folie 2: Meine persönlichen Erfahrungen
+Erzählen Sie von sich: Wie sind Sie in der Stadt unterwegs? Was haben Sie dabei erlebt?
+
+Folie 3: Die Situation in meinem Heimatland
+Berichten Sie, wie die Menschen in Ihrer Heimat fahren, und geben Sie Beispiele.
+
+Folie 4: Vor- und Nachteile & Meine Meinung
+Was spricht für das Auto, was spricht für Bus und Bahn? Was denken Sie selbst? Geben Sie auch hier Beispiele.
+
+Folie 5: Abschluss & Dank
+Beenden Sie Ihren Vortrag und bedanken Sie sich bei den Zuhörern.
+> Wir kommen jetzt zu Teil zwei. Sie haben das Thema „Auto oder Bus und Bahn“ vorbereitet. Bitte halten Sie nun Ihre Präsentation. Sie haben etwa drei Minuten Zeit. Wir hören Ihnen zu.
+
+@S2 | Teil 2: Ein Thema präsentieren | Bücher und E-Books
+Sie sollen Ihren Zuhörern ein aktuelles Thema präsentieren. Sprechen Sie zu allen fünf Folien (circa 3 Minuten).
+
+Thema: „Lesen: lieber ein Buch aus Papier oder ein E-Book?“
+
+Folie 1: Buch aus Papier oder E-Book?
+Nennen Sie Ihr Thema. Sagen Sie, worüber Sie sprechen und wie Ihr Vortrag aufgebaut ist.
+
+Folie 2: Meine persönlichen Erfahrungen
+Erzählen Sie von sich: Was und wie lesen Sie? Welche Erfahrungen haben Sie damit gemacht?
+
+Folie 3: Die Situation in meinem Heimatland
+Berichten Sie, wie die Menschen in Ihrer Heimat lesen, und geben Sie Beispiele.
+
+Folie 4: Vor- und Nachteile & Meine Meinung
+Was spricht für Bücher aus Papier, was spricht für E-Books? Was denken Sie selbst? Geben Sie auch hier Beispiele.
+
+Folie 5: Abschluss & Dank
+Beenden Sie Ihren Vortrag und bedanken Sie sich bei den Zuhörern.
+> Dann machen wir mit Teil zwei weiter. In Ihrer Präsentation geht es um das Lesen, also um Bücher aus Papier und um elektronische Bücher. Sie haben ungefähr drei Minuten Zeit. Bitte, fangen Sie an.
+
+@S2 | Teil 2: Ein Thema präsentieren | Wohnen
+Sie sollen Ihren Zuhörern ein aktuelles Thema präsentieren. Sprechen Sie zu allen fünf Folien (circa 3 Minuten).
+
+Thema: „Bei den Eltern oder allein: Wie sollten junge Erwachsene wohnen?“
+
+Folie 1: Bei den Eltern oder allein wohnen?
+Nennen Sie Ihr Thema. Sagen Sie, worüber Sie sprechen und wie Ihr Vortrag aufgebaut ist.
+
+Folie 2: Meine persönlichen Erfahrungen
+Erzählen Sie von sich: Wie wohnen Sie? Welche Erfahrungen haben Sie oder Ihre Freunde gemacht?
+
+Folie 3: Die Situation in meinem Heimatland
+Berichten Sie, wie junge Erwachsene in Ihrer Heimat wohnen, und geben Sie Beispiele.
+
+Folie 4: Vor- und Nachteile & Meine Meinung
+Was spricht für das Wohnen bei den Eltern, was spricht für eine eigene Wohnung? Was denken Sie selbst? Geben Sie auch hier Beispiele.
+
+Folie 5: Abschluss & Dank
+Beenden Sie Ihren Vortrag und bedanken Sie sich bei den Zuhörern.
+> So, nun ist Teil zwei an der Reihe. Sie möchten uns heute etwas darüber erzählen, wie junge Erwachsene wohnen sollten. Für Ihre Präsentation haben Sie circa drei Minuten. Wir sind gespannt, bitte beginnen Sie.
+
+@S3 | Teil 3: Über ein Thema sprechen | Verkehr in der Stadt
+Thema Ihrer Präsentation: „Auto oder Bus und Bahn: Wie ist man in der Stadt besser unterwegs?“
+
+Ihre Gesprächspartnerin/Ihr Gesprächspartner sagt etwas zu Ihrer Präsentation und stellt Ihnen eine Frage. Danach fragt die Prüferin/der Prüfer.
+Reagieren Sie auf die Rückmeldung und antworten Sie auf die Fragen.
+> Vielen Dank für deine Präsentation, das Thema finde ich wirklich wichtig. Ich selbst fahre fast immer mit dem Bus, aber morgens ist er oft schrecklich voll. Eine Frage habe ich noch: Was müsste sich in deiner Stadt ändern, damit mehr Leute das Auto stehen lassen?
+> Auch von mir vielen Dank. Ich möchte Sie noch etwas fragen: In manchen Städten dürfen im Zentrum gar keine Autos mehr fahren. Wie würden Sie das in Ihrer Stadt finden, und warum?
+
+@S3 | Teil 3: Über ein Thema sprechen | Bücher und E-Books
+Thema Ihrer Präsentation: „Lesen: lieber ein Buch aus Papier oder ein E-Book?“
+
+Ihre Gesprächspartnerin/Ihr Gesprächspartner sagt etwas zu Ihrer Präsentation und stellt Ihnen eine Frage. Danach fragt die Prüferin/der Prüfer.
+Reagieren Sie auf die Rückmeldung und antworten Sie auf die Fragen.
+> Danke, das war ein interessanter Vortrag. Mir hat gefallen, dass du auch von deinen eigenen Erfahrungen gesprochen hast. Ich lese fast nur noch auf dem Handy, weil ich es immer dabeihabe. Mich würde interessieren: Welches Buch würdest du mir empfehlen, und warum gerade dieses?
+> Vielen Dank. Ich habe auch noch eine Frage: Viele Kinder lesen heute kaum noch Bücher. Was können Eltern und Schulen Ihrer Meinung nach tun, damit Kinder wieder mehr Spaß am Lesen haben?
+
+@S3 | Teil 3: Über ein Thema sprechen | Wohnen
+Thema Ihrer Präsentation: „Bei den Eltern oder allein: Wie sollten junge Erwachsene wohnen?“
+
+Ihre Gesprächspartnerin/Ihr Gesprächspartner sagt etwas zu Ihrer Präsentation und stellt Ihnen eine Frage. Danach fragt die Prüferin/der Prüfer.
+Reagieren Sie auf die Rückmeldung und antworten Sie auf die Fragen.
+> Danke für deinen Vortrag, ich konnte dir gut folgen. Die Beispiele aus deiner Heimat fand ich spannend, denn in meiner Familie sind alle schon mit neunzehn ausgezogen. Mich interessiert noch: Was wäre für dich am schwierigsten, wenn du ganz allein leben müsstest?
+> Auch ich bedanke mich. Meine Frage ist: Manche jungen Leute ziehen in eine Wohngemeinschaft, also in eine Wohnung mit mehreren Mitbewohnern. Was halten Sie davon, und welche Probleme könnte es dort geben?

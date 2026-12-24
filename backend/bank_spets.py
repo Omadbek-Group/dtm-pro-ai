@@ -138,7 +138,7 @@ MATEMATIKA = [
     ("Tenglamalar sistemasi", "2x + y = 7 va x − y = 2 bo‘lsa, x ni toping.", ["3", "1", "5", "2"], -0.3),
     ("Tenglama", "x/3 + x/6 = 5 tenglamani yeching.", ["10", "15", "30", "5"], -0.2),
     ("Tenglama", "0,5x − 1,2 = 2,3 tenglamani yeching.", ["7", "2,2", "1,75", "3,5"], -0.3),
-    ("Matnli masala", "Otasi 36 yoshda, o‘g‘li 8 yoshda. Necha yildan keyin otasi o‘g‘lidan 3 marta katta bo‘ladi?", ["6", "4", "8", "12"], 0.3),
+    ("Matnli masala", "Ota 36 yoshda, o‘g‘li 8 yoshda. Necha yildan keyin otaning yoshi o‘g‘lining yoshidan 3 marta katta bo‘ladi?", ["6", "4", "8", "12"], 0.3),
     ("Planimetriya", "Uchburchakning ikki burchagi 50° va 60°. Uchinchi burchagini toping.", ["70°", "80°", "110°", "60°"], -1.0),
     ("Planimetriya", "To‘g‘ri to‘rtburchakning perimetri 30, bir tomoni 9. Uning yuzini toping.", ["54", "189", "45", "108"], 0.0),
     ("Planimetriya", "Teng tomonli uchburchakning tomoni 4 ga teng. Uning yuzini toping.", ["4√3", "8√3", "16√3", "8"], 0.2),

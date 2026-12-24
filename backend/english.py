@@ -171,7 +171,7 @@ MULTILEVEL_TASK2 = [
 ]
 
 
-MULTILEVEL_WEIGHTS = (2, 3, 10)      # rasmiy 36 ball: 1-topshiriq (1.1 va 1.2) 12, 2-topshiriq 24
+MULTILEVEL_WEIGHTS = (5, 5, 6)      # rasmiy xom ball (2025-yil oktabrdan): 1.1 — 5, 1.2 — 5, 2-topshiriq — 6
 
 
 def multilevel_tasks(situation: dict | None = None, essay: str | None = None) -> list[dict]:

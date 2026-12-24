@@ -130,7 +130,7 @@ def test_speaking_is_fourth_skill(client, main, S, monkeypatch):
     body = {"lang": "de", "attempt_id": a["id"]}
     assert client.post("/api/speaking/start", json=body, headers=S).status_code == 400      # avval imtihon topshirilsin
     r = submit(client, S, a, answer_key(main, a))
-    assert r["speaking"] == {"enabled": True, "done": False, "lang": "de"}
+    assert r["speaking"] == {"enabled": True, "done": False, "lang": "de", "level": ""}
     assert client.post("/api/speaking/start", json={**body, "lang": "en"}, headers=S).status_code == 400
     sp = client.post("/api/speaking/start", json=body, headers=S).json()
     answers = [{"mime": "audio/webm", "data": "AAAA"}] * len(sp["tasks"])
@@ -162,3 +162,21 @@ def test_language_mock(client, main, T):
     assert m["subjects"] == ["Nemis tili"] and m["duration"] == 165
     m = client.post("/api/teacher/mocks", json={**body, "kind": "subject", "subject": "Tarix"}, headers=T).json()
     assert m["duration"] == 90
+
+
+@pytest.mark.parametrize("subject", FANLAR)
+def test_subject_parts_can_be_taken_separately(client, main, S, subject):
+    """Har qism alohida topshiriladi: savollar soni e’lon qilinganidek, qismlar yig‘indisi to‘liq imtihonga teng."""
+    total, blocks = sertifikat.FANLAR[subject]
+    parts = sertifikat.bolimlar(subject)
+    assert sum(p["count"] for p in parts) == sum(n for *_, n in blocks) and abs(sum(p["minutes"] for p in parts) - total) <= 5
+    for p in parts:
+        a = start(client, S, kind="subject", subject=subject, part=p["part"])
+        asked = sum(len(b["questions"]) for b in a["blocks"])
+        double = 2 if p["part"] == "ochiq" and subject not in ("Kimyo", "Biologiya") else 1      # a) va b) javoblar
+        assert (len(a["writing_tasks"]), asked) == ((p["count"], 0) if p["part"] == "writing" else (0, p["count"] * double))
+        assert a["title"].endswith(p["name"])
+        res = submit(client, S, a, answer_key(main, a) if asked else {}, {t["key"]: "Yechim. " * 60 for t in a["writing_tasks"]})
+        assert subject in client.get("/api/me/attempts", headers=S).json()[0]["subjects"]
+        assert res["status"] == "submitted" and (res["percent"] > 60 or not asked)
+    assert start(client, S, kind="subject", subject=subject)["part"] == "full"

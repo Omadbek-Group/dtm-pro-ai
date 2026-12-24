@@ -44,7 +44,7 @@ const PART_RULES = {
   cefr: {
     listening: ['Faqat Listening (2 marta tinglash mumkin).'],
     reading: ['Faqat Reading.'],
-    writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija faqat Writing bahosidan: Task 1.1 va 1.2 — 12 ball, Task 2 — 24 ball, jami 36 ball 75 ballik shkalaga o‘tkaziladi.'],
+    writing: ['Faqat Writing: Task 1.1 (~50 so‘z), Task 1.2 (120–150 so‘z), Task 2 (180–200 so‘z) — 60 daqiqa.', 'Natija faqat Writing bahosidan: Task 1.1 va 1.2 — 5 balldan, Task 2 — 6 ball, jami 16 ball rasmiy jadval bo‘yicha 75 ballik shkalaga o‘tkaziladi.'],
   },
 };
 
@@ -58,7 +58,7 @@ export function ExamRules({ body, onStart, onCancel }) {
         <ShieldAlert size={30} className="rulesicon" />
         <h2>Imtihon qoidalari</h2>
         <ul className="ruleslist">
-          {(body.rules || PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []).map((r) => <li key={r}><Check size={14} /> {r}</li>)}
+          {[...(body.rules || PART_RULES[body.kind]?.[body.part] || KIND_RULES[body.kind] || []), ...(body.notes || [])].map((r) => <li key={r}><Check size={14} /> {r}</li>)}
           {body.certs && Object.keys(body.certs).length > 0 && <li><Check size={14} /> Sertifikatingiz bor fanlardan savol berilmaydi, vaqt ham shunga mos qisqaradi.</li>}
           {body.mock_id && <li><Check size={14} /> Bu rejalashtirilgan mock — faqat bir marta topshiriladi, natija e’lon kuni ochiladi.</li>}
           {body.cost && !body.mock_id && (
@@ -240,7 +240,17 @@ export default function ExamRunner({ attempt, onFinish }) {
   }, [attempt.id]);
 
   const q = flat[idx];
-  const choose = (letter) => q && setAnswers((a) => ({ ...a, [q.id]: letter }));
+  const pick = (id, v) => setAnswers((a) => ({ ...a, [id]: v }));
+  const choose = (letter) => q && pick(q.id, letter);
+  // darajali til imtihonida bitta qism (Teil) savollari haqiqiy varaqdagidek birga turadi
+  const grouped = attempt.kind === 'daraja';
+  const group = !q ? [] : grouped ? flat.filter((x) => x.block === q.block && x.passage_id === q.passage_id) : [q];
+  const from = flat.indexOf(group[0]);
+  const next = from + group.length;
+  const prev = grouped && from > 0 ? flat.findIndex((x) => x.block === flat[from - 1].block && x.passage_id === flat[from - 1].passage_id) : from - 1;
+  // bir xil variantlar ro‘yxati (moslashtirish) bir marta ko‘rsatiladi, savolda faqat harflar
+  const shared = group.length > 1 && group[0].options.length > 3 && group.every((x) => x.options.join('|') === group[0].options.join('|'));
+  useEffect(() => { if (grouped && !onWriting && q) document.getElementById('q' + q.id)?.scrollIntoView({ block: q.id === group[0]?.id ? 'end' : 'center' }); }, [idx, onWriting]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = (i) => { setOnWriting(false); setIdx(Math.max(0, Math.min(flat.length - 1, i))); };
 
   // klaviatura: A–D / 1–4 tanlash, ← → o‘tish
@@ -248,12 +258,13 @@ export default function ExamRunner({ attempt, onFinish }) {
     const h = (e) => {
       if (onWriting || confirm || ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
       const k = e.key.toUpperCase();
-      if (q?.qtype === 'text') return;
+      if (grouped && !e.key.startsWith('Arrow')) return;      // bir sahifada bir nechta savol: harf qaysi biriga tegishli ekani noma’lum
+      if (!grouped && q?.qtype === 'text') return;
       const n = q?.options.length || 4;
       if (/^[1-9]$/.test(k) && Number(k) <= n) choose(String.fromCharCode(64 + Number(k)));
       else if (/^[A-J]$/.test(k) && k.charCodeAt(0) - 64 <= n) choose(k);
-      else if (e.key === 'ArrowRight') go(idx + 1);
-      else if (e.key === 'ArrowLeft') go(idx - 1);
+      else if (e.key === 'ArrowRight') go(next);
+      else if (e.key === 'ArrowLeft') go(prev);
     };
     window.addEventListener('keydown', h);
     return () => window.removeEventListener('keydown', h);
@@ -343,40 +354,43 @@ export default function ExamRunner({ attempt, onFinish }) {
           ) : q ? (
             <div className={'question big' + (passage && passage.section !== 'listening' && passage.body ? ' withpassage' : '')}>
               {passage && passage.section !== 'listening' && <ReadingText key={passage.id} passage={passage} />}
-              {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={attempt.kind === 'ielts' ? 1 : 2} />}
+              {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={passage.plays || (attempt.kind === 'ielts' ? 1 : 2)} />}
               <div className="qside">
               <div className="qmeta">
-                <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : `Savol ${idx + 1} / ${flat.length}`}</span>
+                <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${from + 1}–${next} / ${flat.length}` : `Savol ${idx + 1} / ${flat.length}`}</span>
                 <span>{q.blockName}{q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
-              <RichText as="h3" text={q.prompt} />
+              {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={o} /></li>)}</ol>}
+              {group.map((q) => <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
+              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + q.prompt} />
               {q.qtype === 'text' ? (
                 <input className="gapinput" value={answers[q.id] || ''} maxLength={120} placeholder="Javobni yozing…"
-                  onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))} />
-              ) : <div className="options">
+                  onChange={(e) => pick(q.id, e.target.value)} />
+              ) : <div className={'options' + (shared ? ' letters' : '')}>
                 {q.options.map((opt, j) => {
                   const letter = String.fromCharCode(65 + j);
                   return (
-                    <button key={letter} className={'option ' + (answers[q.id] === letter ? 'chosen' : '')} onClick={() => choose(letter)}>
-                      <b>{letter}</b><RichText text={opt} />
+                    <button key={letter} className={'option ' + (answers[q.id] === letter ? 'chosen' : '')} aria-pressed={answers[q.id] === letter} onClick={() => pick(q.id, letter)}>
+                      <b>{letter}</b>{!shared && <RichText text={opt} />}
                     </button>
                   );
                 })}
               </div>}
+              </div>)}
               <div className="qnav">
-                <button className="ghost" onClick={() => go(idx - 1)} disabled={idx === 0}><ChevronLeft size={16} /> Oldingi</button>
-                <button className={'ghost ' + (flags[q.id] ? 'flagged' : '')} onClick={() => setFlags((f) => ({ ...f, [q.id]: !f[q.id] }))}>
+                <button className="ghost" onClick={() => go(prev)} disabled={from === 0}><ChevronLeft size={16} /> Oldingi</button>
+                {!grouped && <button className={'ghost ' + (flags[q.id] ? 'flagged' : '')} onClick={() => setFlags((f) => ({ ...f, [q.id]: !f[q.id] }))}>
                   <Flag size={15} /> {flags[q.id] ? 'Belgilangan' : 'Keyinroq qaytish'}
-                </button>
-                {idx < flat.length - 1 ? (
-                  <button className="primary" onClick={() => go(idx + 1)}>Keyingi <ChevronRight size={16} /></button>
+                </button>}
+                {next < flat.length ? (
+                  <button className="primary" onClick={() => go(next)}>{grouped ? 'Keyingi qism' : 'Keyingi'} <ChevronRight size={16} /></button>
                 ) : hasWriting ? (
                   <button className="primary" onClick={() => setOnWriting(tasks[0].key)}>Yozma qismga o‘tish <ChevronRight size={16} /></button>
                 ) : (
                   <button className="primary" onClick={() => setConfirm(true)}>Yakunlash <Send size={15} /></button>
                 )}
               </div>
-              <p className="hint">Klaviatura: harf yoki raqam — javob tanlash, ← → — savollar orasida o‘tish.</p>
+              {!grouped && <p className="hint">Klaviatura: harf yoki raqam — javob tanlash, ← → — savollar orasida o‘tish.</p>}
               </div>
             </div>
           ) : (
@@ -395,14 +409,14 @@ export default function ExamRunner({ attempt, onFinish }) {
               <div className="qgrid">
                 {flat.map((x, i) => x.block === bi && (
                   <button key={x.id} onClick={() => go(i)}
-                    className={[answers[x.id] && 'done', flags[x.id] && 'flag', !onWriting && i === idx && 'cur'].filter(Boolean).join(' ')}>
+                    className={[answers[x.id] && 'done', flags[x.id] && 'flag', !onWriting && (grouped ? i >= from && i < next : i === idx) && 'cur'].filter(Boolean).join(' ')}>
                     {x.no}
                   </button>
                 ))}
               </div>
             </div>
           ))}
-          {flat.length > 0 && <div className="legend"><span><i className="done" /> javob</span><span><i className="flag" /> belgilangan</span><span><i /> bo‘sh</span></div>}
+          {flat.length > 0 && <div className="legend"><span><i className="done" /> javob</span>{!grouped && <span><i className="flag" /> belgilangan</span>}<span><i /> bo‘sh</span></div>}
           {leaves > 0 && <p className="leavesnote"><ShieldAlert size={13} /> Oynadan chiqishlar: {leaves}</p>}
           <p className="lockednote"><Lock size={13} /> Imtihondan faqat «Yakunlash» tugmasi orqali chiqiladi.</p>
         </aside>

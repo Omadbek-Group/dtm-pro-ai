@@ -88,7 +88,7 @@ def build_tasks(lang: str) -> list[dict]:
 
 def question_text(t: dict) -> str:
     """Baholovchi AI uchun topshiriqning to‘liq matni."""
-    out = t["say"]
+    out = f"{t['card']}\nExaminer: {t['say']}" if t.get("card") else t["say"]
     if t.get("pictures"):
         out += "\nPictures: " + " | ".join(p["about"] for p in t["pictures"])
     if t.get("for"):
@@ -96,15 +96,17 @@ def question_text(t: dict) -> str:
     return out
 
 
-def score(lang: str, tasks: list[dict], answers: list[dict]) -> dict:
-    """AI bahosi. Xom ball (21) 75 ballik shkalaga o‘tkaziladi."""
+def score(lang: str, tasks: list[dict], answers: list[dict], exam: dict | None = None) -> dict:
+    """AI bahosi; percent — yig‘ilgan ballning eng yuqori ballga nisbati. exam — daraja.ai_exam (bo‘lmasa Multilevel, 21 ball)."""
+    top = {p["part"]: p["max"] for p in exam["parts"]} if exam else MAX_RAW
     items = [{"part": t["part"], "question": question_text(t), "mime": a["mime"], "audio": a["data"] or None}
+             if "data" in a else {"part": t["part"], "question": t["prompt"], "audio": None, "text": a["text"]}
              for t, a in zip(tasks, answers)]
     try:
-        r = json.loads(api("/api/score", {"lang": lang, "items": items}, timeout=170))
-        parts = [{"part": p["part"], "max": MAX_RAW[p["part"]], "comment": str(p["comment"]),
-                  "score": min(MAX_RAW[p["part"]], max(0, float(p["score"])))} for p in r["parts"]]
-        if {p["part"] for p in parts} != set(MAX_RAW) or len(parts) != len(MAX_RAW):
+        r = json.loads(api("/api/score", {"lang": lang, "items": items, **({"exam": exam} if exam else {})}, timeout=170))
+        parts = [{"part": p["part"], "max": top[p["part"]], "comment": str(p["comment"]),
+                  "score": min(top[p["part"]], max(0, float(p["score"])))} for p in r["parts"]]
+        if {p["part"] for p in parts} != set(top) or len(parts) != len(top):
             raise ValueError("qismlar to‘liq emas")
         result = {"parts": parts, "answers": [str(x) for x in r["answers"]], "tips": [str(x) for x in r["tips"]],
                   "mistakes": [{k: str(m[k]) for k in ("said", "correct", "why")} for m in r["mistakes"]]}
@@ -112,5 +114,5 @@ def score(lang: str, tasks: list[dict], answers: list[dict]) -> dict:
         print("Gapir javobi noto‘g‘ri:", repr(e))
         raise GapirError("AI bahosini o‘qib bo‘lmadi, qayta urinib ko‘ring")
     # shortcut: chiziqli o‘tkazish, rasmiy xom ball → 75 jadvali topilsa almashtirilsin
-    result["percent"] = round(sum(p["score"] for p in parts) / sum(MAX_RAW.values()) * 100, 2)
+    result["percent"] = round(sum(p["score"] for p in parts) / sum(top.values()) * 100, 2)
     return result

@@ -44,3 +44,13 @@ ALMASH = [
     ("Fizika", "Gorizontal sirtda sirpanayotgan 10 kg massali jismga ta’sir etuvchi ishqalanish kuchini toping. (μ = 0,2)",
      "Massasi 2 kg bo‘lgan jism 4 m radiusli aylana bo‘ylab 6 m/s tezlikda tekis harakatlanmoqda. Markazga intilma kuchni toping."),
 ]
+
+# 2-tuzatish (bank_fix_v2): faqat matni aniqlashtirilgan savollar (fan, eski, yangi)
+MATN = [
+    ("Matematika", "Markaziy burchak 140°. Shu yoyga tiralgan ichki chizilgan burchakni toping.",
+     "Aylanada markaziy burchak 140° ga teng. Shu burchak tiralgan yoyga tiralgan ichki chizilgan burchakni toping."),
+    ("Matematika", "Aylanaga ichki chizilgan burchak 35° ga teng. Shu yoyga tiralgan markaziy burchakni toping.",
+     "Aylanaga ichki chizilgan burchak 35° ga teng. Shu burchak tiralgan yoyga mos markaziy burchakni toping."),
+    ("Matematika", "Otasi 36 yoshda, o‘g‘li 8 yoshda. Necha yildan keyin otasi o‘g‘lidan 3 marta katta bo‘ladi?",
+     "Ota 36 yoshda, o‘g‘li 8 yoshda. Necha yildan keyin otaning yoshi o‘g‘lining yoshidan 3 marta katta bo‘ladi?"),
+]

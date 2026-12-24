@@ -207,7 +207,7 @@ export function TutorPage({ notify, nav, start, onStarted }) {
         <p>{name} bo‘yicha mikrofonda jonli gaplashing. Har bir ustozning o‘z xarakteri bor: savol beradi, xatoni darrov tuzatadi.{data.talk && ' DTMda gapirish yo‘q, bu til va sertifikat uchun mashq.'}</p>
         <ul className="faces">{TEACHERS.map(([face, who]) => <li key={who}><span aria-hidden="true">{face}</span>{who}</li>)}</ul>
         <button className="big" onClick={() => talk(null)}><MessagesSquare size={18} /> Ustozni tanlash</button>
-        {data.talk && <button className="big dim" onClick={() => show('exam')}><Mic size={18} /> Speaking imtihoni · 12 daqiqa</button>}
+        {data.talk && <button className="big dim" onClick={() => (code === 'en' ? show('exam') : nav('exams'))}><Mic size={18} /> {code === 'en' ? 'Speaking imtihoni · 12 daqiqa' : 'Sertifikat imtihoni: gapirish'}</button>}
       </section>
     </div>
   );

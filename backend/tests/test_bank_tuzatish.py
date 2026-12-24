@@ -53,3 +53,17 @@ def test_existing_site_is_fixed_once(client, main):
         main.migrate_bank_fixes(c)
         assert active() == n
         c.rollback()
+
+
+def test_wording_is_clarified_once(client, main):
+    bank = {(s, p) for s, _, p, _, _, _ in ALL}
+    with main.db() as c:
+        s, old, new = bt.MATN[0]
+        assert all((s, n) in bank and (s, o) not in bank for s, o, n in bt.MATN)
+        r = c.execute("SELECT id, answer FROM questions WHERE subject=? AND prompt=?", (s, new)).fetchone()
+        c.execute("UPDATE questions SET prompt=? WHERE id=?", (old, r["id"]))
+        c.execute("DELETE FROM meta WHERE key='bank_fix_v2'")
+        main.migrate_bank_wording(c)
+        now = c.execute("SELECT prompt, answer FROM questions WHERE id=?", (r["id"],)).fetchone()
+        assert (now["prompt"], now["answer"]) == (new, r["answer"])
+        c.rollback()

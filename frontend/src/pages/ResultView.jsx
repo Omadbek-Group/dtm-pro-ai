@@ -8,8 +8,10 @@ import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
 import { AdmissionPanel } from './Admission';
 import { DuelPanel } from './Duel';
+import { AiWriting, bigResult, DarajaResult } from './Daraja';
 
 const LEVEL_NOTE = {
+  daraja: 'Ballar rasmiy imtihon shkalasida.',
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
   cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Topshirilgan ko‘nikmalar teng ulushda.',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
@@ -59,7 +61,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
   const num = (n) => String(n).replace('.', ',');
   const cert = result.kind === 'subject';
   const wball = result.breakdown.find((b) => b.section === 'writing')?.ball;
-  const bigScore = ['dtm', 'ielts'].includes(result.kind) ? num(result.score) : ml75(result.percent);
+  const bigScore = bigResult(result);
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
@@ -78,28 +80,29 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
         <div className="bigscore">
-          {result.kind === 'dtm' ? (
+          {['dtm', 'daraja'].includes(result.kind) ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
           ) : (
             <><b>{ml75(result.percent)}</b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
           )}
-          {result.level && result.kind !== 'ielts' && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
+          {result.level && result.kind !== 'ielts' && !(result.daraja && !result.daraja.complete && result.part === 'full') && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
         </div>
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
       {(result.speaking?.enabled || result.speaking?.done) && (
         <section>
-          <p className="muted">{result.speaking.done ? 'Speaking natijasi yakuniy ballga qo‘shilgan.'
+          <p className="muted">{result.speaking.done ? 'Gapirish natijasi yakuniy ballga qo‘shilgan.'
+            : result.daraja ? 'Imtihonning gapirish qismi qoldi. Uni topshirsangiz, yakuniy natija chiqadi.'
             : 'Yakuniy ball hozircha uch ko‘nikma bo‘yicha. Speaking qismini ham topshirsangiz, u to‘rttasining o‘rtachasiga aylanadi.'}</p>
-          <SpeakingExam notify={notify} lang={result.speaking.lang} attemptId={result.id}
+          <SpeakingExam notify={notify} lang={result.speaking.lang} level={result.speaking.level} title={result.daraja?.name} attemptId={result.id}
             onScored={() => call('/attempts/' + result.id).then(setResult).catch((e) => notify(e.message, true))} />
         </section>
       )}
       {result.duel && <DuelPanel result={result} />}
-      {result.rasch && !['ielts', 'cefr'].includes(result.kind) && (
+      {result.rasch && !['ielts', 'cefr', 'daraja'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
@@ -132,7 +135,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
         </div>
       )}
 
-      <div className="panel">
+      {result.daraja ? <DarajaResult report={result.daraja} breakdown={result.breakdown} /> : <div className="panel">
         <h3>Bo‘limlar bo‘yicha natija</h3>
         <Table className="compact">
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
@@ -154,33 +157,34 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
             )))}
           </tbody>
         </Table>
-      </div>
+      </div>}
 
       {(result.writing_tasks?.length > 0 || (result.kind === 'cefr' && result.writing)) && (
         <div className="panel">
-          <h3>{cert ? 'Yozma qism' : 'Writing'}</h3>
+          <h3>{cert || result.daraja ? 'Yozma qism' : 'Writing'}</h3>
+          <AiWriting result={result} setResult={setResult} notify={notify} />
           {(result.writing_tasks?.length ? result.writing_tasks : [{ key: 'w1', title: 'Writing', prompt: result.writing_prompt }]).map((t) => {
             const w = (result.writings || []).find((x) => (x.task || 'w1') === t.key) || (t.key === 'w1' && !result.writings?.length ? result.writing : null);
             return (
               <div key={t.key} className="wtask">
                 <h4>{t.title}</h4>
                 <RichText as="p" className="muted" text={t.prompt} />
-                {t.yechim && <details className="rpassage"><summary>Namuna yechim</summary><RichText as="div" className="passagebody" text={t.yechim} /></details>}
+                {t.yechim && <details className="rpassage"><summary>{result.daraja ? 'Namuna javob' : 'Namuna yechim'}</summary><RichText as="div" className="passagebody" text={t.yechim} /></details>}
                 {w ? (
                   <>
                     <div className="workbody">{w.body}</div>
                     {w.status === 'checked' ? (
-                      <div className="graded">O‘qituvchi bahosi: <b>{result.kind === 'ielts' ? `Band ${num(w.band ?? Math.round(w.score / 100 * 18) / 2)}` : `${num(w.score)}/100`}</b>{w.feedback && ' · ' + w.feedback}</div>
+                      <div className="graded">O‘qituvchi bahosi: <b>{result.kind === 'ielts' ? `Band ${num(w.band ?? Math.round(w.score / 100 * 18) / 2)}` : result.daraja ? `${num(Math.round(w.score * t.max) / 100)} / ${t.max}` : `${num(w.score)}/100`}</b>{w.feedback && ' · ' + w.feedback}</div>
                     ) : (
                       <div className="pendingbox">O‘qituvchi tekshiruvida. Hozircha yakuniy natijada avtomatik taxmin hisobga olingan; o‘qituvchi baholagach natija yangilanadi.</div>
                     )}
-                    <AutoEstimate auto={w.auto} kind={result.kind} />
+                    <AutoEstimate auto={w.auto} kind={result.kind} max={t.max} />
                   </>
                 ) : <p className="muted">Topshirilmagan — 0 ball.</p>}
               </div>
             );
           })}
-          {result.kind === 'cefr' && <p className="muted small">Writing 36 balldan baholanadi (1.1 va 1.2 — 12, 2-topshiriq — 24) va 75 ballik shkalaga o‘tkaziladi. Yakuniy natija: <b>{ml75(result.percent)} / 75</b></p>}
+          {result.kind === 'cefr' && <p className="muted small">Writing 16 balldan baholanadi (1.1 va 1.2 — 5 tadan, 2-topshiriq — 6) va rasmiy jadval bo‘yicha 75 ballik shkalaga o‘tkaziladi. Yakuniy natija: <b>{ml75(result.percent)} / 75</b></p>}
         </div>
       )}
 

@@ -88,7 +88,7 @@ export function TeacherResults({ openAttempt, notify }) {
     <>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="subject">Fan mock</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK</option><option value="subject">Fan mock</option>
         </select>
         <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
           <option value="">Barcha (amaliy + mock)</option>
@@ -125,7 +125,7 @@ export function TeacherResults({ openAttempt, notify }) {
                       <td>{r.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
                       <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
-                      <td>{r.rasch_ball != null && r.kind !== 'cefr' && r.kind !== 'ielts' ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
+                      <td>{r.rasch_ball != null && !['cefr', 'ielts', 'daraja'].includes(r.kind) ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
                         <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>
                       <td>{r.minutes ? r.minutes + ' daq.' : '—'}{r.leaves > 0 && <><br /><small className="leavechip" title="Imtihon oynasidan chiqishlar">⚠ {r.leaves} chiqish</small></>}</td>
                       <td>{fmtDate(r.submitted_at)}</td>
@@ -162,7 +162,7 @@ const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili'];
 const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)'], ['ikki', 'Ikki fan (60 savol)']];
 
 /* mock berilsa — tahrirlash: turi va fani o‘zgarmaydi */
-function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources, user }) {
+function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas = [], sources, user }) {
   const base = new Date(); base.setDate(base.getDate() + 7); base.setHours(9, 0, 0, 0);
   const end = new Date(base); end.setHours(12);
   const res = new Date(base); res.setDate(res.getDate() + 2); res.setHours(18);
@@ -171,17 +171,20 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
     starts_at: toLocal(base), ends_at: toLocal(end), results_at: toLocal(res), price: user.is_admin ? null : 0, location: 'Onlayn', source: '', part: 'full',
   });
   const [sp] = useLoad(() => call('/public/overview').then((d) => d.section_prices));
-  const priceOf = (kind, part) => sp?.[kind]?.[(kind === 'ielts' || kind === 'cefr') ? part : 'full'] ?? '';
+  const priceOf = (kind, part) => sp?.[kind]?.[['ielts', 'cefr', 'daraja'].includes(kind) ? part : 'full'] ?? '';
   const price = f.price ?? priceOf(f.kind, f.part);   // null — hali tegilmagan: «Narxlar»dagi tavsiya
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const own = darajas.filter((l) => l.levels.length && (user.is_admin || l.value === user.subject));      // Goethe, HSK
+  const dl = own.find((l) => l.value === f.lang) || own[0];
+  const lv = dl?.levels.find((l) => l.value === f.level) || dl?.levels[0];
   // tur yoki bo‘lim o‘zgarsa — tavsiya etilgan narx qo‘yiladi (admin o‘zgartirishi mumkin)
   const setKindPart = (kind, part) => setF({ ...f, kind, part, price: user.is_admin ? priceOf(kind, part) : 0 });
   const save = async (e) => {
     e.preventDefault();
-    const subject = f.kind === 'ielts' ? f.module : f.kind === 'cefr' ? (user.is_admin ? f.lang || LANGS[0] : user.subject) : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
+    const subject = f.kind === 'ielts' ? f.module : f.kind === 'cefr' ? LANGS[0] : f.kind === 'daraja' ? dl.value : f.kind === 'dtm' && f.part === 'fan' ? (f.dtmSubject || dtmSubjects[0]?.value) : f.subject;
     try {
       if (mock) await put(`/teacher/mocks/${mock.id}`, { ...f, price: Number(f.price) });
-      else await post('/teacher/mocks', { ...f, subject, price: Number(price) });
+      else await post('/teacher/mocks', { ...f, subject, pair: f.kind === 'daraja' ? lv.value : f.pair, price: Number(price) });
       notify(mock ? 'O‘zgarishlar saqlandi.' : 'Mock yaratildi.'); onSaved();
     } catch (er) { notify(er.message, true); }
   };
@@ -193,7 +196,8 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
         {!mock && <><label>Turi<select value={f.kind} onChange={(e) => setKindPart(e.target.value, 'full')} disabled={!user.is_admin && !LANGS.includes(user.subject)}>
           {user.is_admin && <option value="dtm">DTM test</option>}
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option></>}
-          {(user.is_admin || LANGS.includes(user.subject)) && <option value="cefr">Multilevel (til sertifikati)</option>}
+          {(user.is_admin || user.subject === LANGS[0]) && <option value="cefr">Multilevel (ingliz tili)</option>}
+          {own.length > 0 && <option value="daraja">Til sertifikati: {own.map((l) => l.levels[0].name.replace(/ \S+$/, '')).join(', ')}</option>}
           <option value="subject">Fan sertifikati (rasmiy tuzilish, Rasch)</option>
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
@@ -207,13 +211,14 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, sources
         {f.kind === 'subject' && <label>Fan{user.is_admin
           ? <select value={f.subject} onChange={set('subject')}>{subjects.map((x) => <option key={x.value} value={x.value}>{x.label}</option>)}</select>
           : <input disabled value={user.subject} />}</label>}
-        {f.kind === 'cefr' && <label>Til{user.is_admin
-          ? <select value={f.lang || LANGS[0]} onChange={set('lang')}>{LANGS.map((x) => <option key={x}>{x}</option>)}</select>
-          : <input disabled value={user.subject} />}</label>}</>}
+        {f.kind === 'daraja' && dl && <>
+          <label>Til<select value={dl.value} onChange={set('lang')}>{own.map((l) => <option key={l.value}>{l.value}</option>)}</select></label>
+          <label>Daraja<select value={lv.value} onChange={set('level')}>{dl.levels.map((l) => <option key={l.value} value={l.value}>{l.name}</option>)}</select></label>
+        </>}</>}
       </div>
-      {!mock && (f.kind === 'ielts' || f.kind === 'cefr') && (
+      {!mock && ['ielts', 'cefr', 'daraja'].includes(f.kind) && (
         <div className="partfield"><span>Bo‘lim — to‘liq test yoki faqat bittasi (narx avtomatik qo‘yiladi)</span>
-          <PartPick value={f.part} onChange={(p) => setKindPart(f.kind, p)} prices={sp?.[f.kind]} />
+          <PartPick value={f.part} onChange={(p) => setKindPart(f.kind, p)} prices={sp?.[f.kind]} skills={f.kind === 'daraja' ? ['listening', 'reading', 'writing'].map((x) => lv.modules.find((m) => m.value === x)?.name) : null} />
         </div>
       )}
       <div className="row3">
@@ -287,7 +292,7 @@ export function TeacherMocks({ notify, openAttempt, user }) {
         <p className="muted">Mock sessiyalarini rejalashtiring: topshirish oralig‘i, narx va natija e’lon qilinadigan sana. Mock tugagach Rasch avtomatik hisoblanadi; «Rasch» tugmasi bilan hoziroq oraliq natijani ko‘rasiz, «Asl holiga» — bekor qiladi.{!user.is_admin && ` Siz faqat «${user.subject}» fan mocklarini boshqarasiz.`}</p>
         <button className="primary" onClick={() => setShowForm(!showForm)}><Plus size={15} /> {showForm ? 'Yopish' : 'Yangi mock'}</button>
       </div>
-      {showForm && fmt && <MockForm key={showForm.id || 'yangi'} mock={showForm.id ? showForm : null} pairs={fmt.dtm.pairs} dtmSubjects={fmt.dtm.single_subjects || []} subjects={fmt.subject.subjects} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
+      {showForm && fmt && <MockForm key={showForm.id || 'yangi'} mock={showForm.id ? showForm : null} pairs={fmt.dtm.pairs} dtmSubjects={fmt.dtm.single_subjects || []} subjects={fmt.subject.subjects} darajas={fmt.daraja?.langs} sources={qb?.sources || []} user={user} notify={notify} onSaved={() => { setShowForm(false); reload(); }} />}
       <div className="panel">
         {mocks?.length ? (
           <div className="tablewrap">
@@ -536,7 +541,7 @@ function SectionPricesEditor({ notify }) {
   const [v, setV] = useState(null);
   const cur = v || sp;
   if (!cur) return null;
-  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']],
+  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']], ['daraja', 'Goethe / HSK', ['listening', 'reading', 'writing', 'full']],
     ['dtm', 'DTM mock', ['full']], ['subject', 'Fan mock', ['full']]];
   const setP = (k, p, val) => setV({ ...cur, [k]: { ...cur[k], [p]: val } });
   const save = async () => {

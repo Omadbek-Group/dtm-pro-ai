@@ -1,0 +1,854 @@
+@L1 | Teil 1 | Alltagsgespräche und Durchsagen
+^ Frau Roth w, Herr Brandt m, Lisa w, Jan m, Sprecherin w, Sprecher m
+Teil eins. Sie hören fünf Gespräche und Äußerungen. Sie hören jeden Text einmal. Zu jedem Text lösen Sie zwei Aufgaben.
+~ 15
+Text eins.
+Herr Brandt: Guten Tag, ich habe vor drei Wochen einen Anwohnerparkausweis beantragt und noch nichts gehört.
+Frau Roth: Lassen Sie mich nachsehen. Ihr Antrag ist da, aber es fehlt eine Kopie Ihres Fahrzeugscheins.
+Herr Brandt: Die hatte ich doch mit hochgeladen.
+Frau Roth: Die Datei lässt sich leider nicht öffnen. Schicken Sie sie bitte noch einmal per E-Mail. Sie müssen dafür nicht extra herkommen, und die Gebühr ist ja schon bezahlt. In etwa einer Woche haben Sie den Ausweis dann im Briefkasten.
+~ 10
+Text zwei.
+Lisa: Na, wie war dein erster Abend im Chor?
+Jan: Ehrlich gesagt, hatte ich Angst, dass ich mich blamiere. Ich kann ja keine Noten lesen.
+Lisa: Und?
+Jan: Das war gar kein Problem, die meisten lernen die Lieder nach Gehör. Die Leute waren auch sehr nett. Nur die Uhrzeit ist blöd: Die Probe geht bis halb zehn, und mein letzter Bus fährt um neun Uhr zweiunddreißig. Ich musste richtig rennen.
+Lisa: Frag doch, ob dich jemand mitnimmt.
+~ 10
+Text drei.
+Sprecherin: Und nun ein Hinweis für alle, die am Wochenende zum Stadtlauf wollen. Wegen der Bauarbeiten an der Uferstraße wurde die Strecke geändert. Start und Ziel sind diesmal nicht am Rathaus, sondern im Stadtpark. Die Startzeit bleibt gleich. Wer sich noch nicht angemeldet hat, kann das nur noch bis Freitagabend im Internet tun. Am Lauftag selbst werden keine Anmeldungen mehr angenommen, weil im letzten Jahr die Warteschlangen viel zu lang waren.
+~ 10
+Text vier.
+Lisa: Hast du schon mit unserem Referat angefangen?
+Jan: Ja, ich habe gestern Material gesammelt. Über Stadtbäume gibt es wirklich genug.
+Lisa: Zu viel, finde ich. Wenn wir alles behandeln, reden wir eine Stunde. Wir haben aber nur fünfzehn Minuten.
+Jan: Dann nehmen wir nur das Thema Hitze im Sommer. Die Vögel und Insekten lassen wir weg.
+Lisa: Einverstanden. Und die Folien machen wir erst, wenn die Gliederung steht. Sonst arbeiten wir wieder doppelt.
+~ 10
+Text fünf.
+Sprecher: Liebe Kolleginnen und Kollegen, kurz zur neuen Kaffeeküche. Ich weiß, viele haben sich über die Baustelle geärgert. Jetzt ist alles fertig, und ich finde, das Warten hat sich gelohnt. Eine Bitte habe ich aber: Die neue Spülmaschine räumt sich nicht von selbst ein. In den ersten zwei Tagen standen abends überall Tassen herum. Einen Putzplan möchte ich eigentlich nicht einführen. Wenn jeder sein Geschirr selbst wegräumt, brauchen wir auch keinen.
+~ 10
+? Sie hören nun ein Gespräch in einem Amt. Herr Brandt erkundigt sich nach einem Antrag, den er gestellt hat. => T
+? Was soll Herr Brandt tun?
++ ein Dokument erneut senden
+- persönlich im Amt vorbeikommen
+- die Gebühr noch überweisen
+? Jan berichtet von einem Konzert, das er besucht hat. => F
+? Was war für Jan ein Problem?
++ dass die Probe so spät endet
+- dass er keine Noten lesen kann
+- dass die anderen wenig freundlich waren
+? Im Radio wird über Änderungen bei einer Sportveranstaltung informiert. => T
+? Was erfährt man über die Anmeldung?
++ Sie ist nur noch vorab im Internet möglich.
+- Sie ist am Lauftag im Stadtpark möglich.
+- Sie ist seit Freitag nicht mehr möglich.
+? Die beiden Studierenden sprechen über eine schriftliche Prüfung. => F
+? Worauf einigen sich die beiden?
++ das Thema stärker einzugrenzen
+- zuerst die Folien zu gestalten
+- länger als geplant zu sprechen
+? Der Sprecher wendet sich an Personen aus seinem Betrieb. => T
+? Was wünscht sich der Sprecher?
++ dass alle selbst für Ordnung sorgen
+- dass alle einen Putzplan beachten
+- dass man Geduld mit den Bauarbeiten hat
+
+@L1 | Teil 1 | Kurze Szenen aus Stadt und Studium
+^ Herr Kern m, Mara w, Timo m, Sprecherin w, Sprecher m
+Teil eins. Sie hören fünf Gespräche und Äußerungen. Sie hören jeden Text einmal. Zu jedem Text lösen Sie zwei Aufgaben.
+~ 15
+Text eins.
+Mara: Entschuldigung, ich wollte fragen, ob der Spanischkurs am Dienstag noch frei ist.
+Herr Kern: Der ist leider voll. Ich kann Sie auf die Warteliste setzen, aber viel Hoffnung mache ich Ihnen nicht.
+Mara: Schade. Gibt es eine Alternative?
+Herr Kern: Am Samstagvormittag läuft ein Parallelkurs mit derselben Lehrerin und demselben Buch. Da sind noch vier Plätze frei. Er kostet genauso viel. Sie sollten sich aber bald entscheiden, denn die Anmeldung endet am Montag.
+~ 10
+Text zwei.
+Timo: Du siehst ja zufrieden aus. Hat es mit der Wohnung geklappt?
+Mara: Ja, ich habe sie bekommen! Klein ist sie schon, und einen Balkon hat sie auch nicht.
+Timo: Aber?
+Mara: Aber ich kann zu Fuß zur Uni gehen. Das war mir am wichtigsten. Die Miete ist etwas höher, als ich wollte, doch dafür spare ich die Fahrkarte. Nächsten Monat ziehe ich ein. Hilfst du mir beim Tragen?
+Timo: Klar, wenn es Pizza gibt.
+~ 10
+Text drei.
+Sprecher: Haben Sie zu Hause Bücher, die Sie nie wieder lesen werden? Dann bringen Sie sie ab nächster Woche zum alten Kiosk am Marktplatz. Dort eröffnet ein offenes Bücherregal. Jeder darf etwas mitnehmen, ohne etwas dafür zu bezahlen oder selbst etwas hinzustellen. Betreut wird das Regal nicht von der Stadt, sondern von Schülerinnen und Schülern des Gymnasiums, die einmal pro Woche aufräumen. Lexika und beschädigte Bücher möchten sie allerdings nicht haben.
+~ 10
+Text vier.
+Timo: Wie lief dein Praktikumsgespräch?
+Mara: Ich glaube, ganz gut. Ich hatte mich auf Fragen zu meinen Noten vorbereitet, aber die wollte niemand wissen.
+Timo: Worum ging es dann?
+Mara: Die Chefin hat mir ein echtes Problem aus der Firma geschildert und gefragt, wie ich vorgehen würde. Ich musste erst überlegen und habe das auch offen gesagt. Sie meinte, genau das habe ihr gefallen. Die Antwort bekomme ich am Freitag.
+~ 10
+Text fünf.
+Sprecherin: Liebe Fahrgäste, der Zug nach Lindenau endet heute wegen eines umgestürzten Baumes bereits in Waldheim. Von dort bringen Sie Busse weiter. Die Busse stehen direkt auf dem Bahnhofsvorplatz. Ihre Fahrkarten bleiben gültig, ein Zuschlag ist nicht nötig. Bitte beachten Sie, dass Fahrräder in den Bussen nicht mitgenommen werden können. Wer mit dem Rad unterwegs ist, nimmt am besten den nächsten Zug zurück oder wendet sich an unser Personal.
+~ 10
+? Sie hören nun ein Gespräch in einer Sprachschule. Mara möchte sich für einen Kurs anmelden. => T
+? Was schlägt Herr Kern vor?
++ einen Kurs an einem anderen Tag zu nehmen
+- am Dienstag auf einen Platz zu warten
+- eine günstigere Lehrerin zu wählen
+? Mara erzählt, dass sie noch eine Wohnung sucht. => F
+? Was ist für Mara an der Wohnung entscheidend?
++ die Nähe zur Universität
+- der niedrige Preis
+- der schöne Balkon
+? Der Radiobeitrag informiert über ein neues kostenloses Angebot rund um Bücher. => T
+? Wer kümmert sich um das Regal?
++ Jugendliche einer Schule
+- Angestellte der Stadt
+- der Besitzer eines Kiosks
+? Mara berichtet von einer Prüfung an der Universität. => F
+? Was kam bei der Chefin gut an?
++ Maras Ehrlichkeit
+- Maras gute Noten
+- Maras schnelle Lösung
+? Die Durchsage richtet sich an Reisende, deren Zug nicht bis zum Ziel fährt. => T
+? Was gilt für die Weiterfahrt?
++ Räder dürfen nicht in die Busse.
+- Man braucht eine neue Fahrkarte.
+- Die Busse halten hinter dem Bahnhof.
+
+@L2 | Teil 2 | Interview: Leben unter Wasser
+^ Moderator m, Dr. Falk w
+Teil zwei. Sie hören im Radio ein Interview mit der Meeresbiologin Doktor Falk. Sie hören den Text zweimal. Lesen Sie jetzt die Aufgaben elf bis sechzehn.
+~ 20
+Moderator: Frau Doktor Falk, Sie erforschen Fische an Korallenriffen. Stimmt es, dass Sie als Kind Angst vor dem Wasser hatten?
+Dr. Falk: Angst wäre übertrieben. Ich bin aber weit weg vom Meer aufgewachsen und habe erst mit zwölf richtig schwimmen gelernt. Was mich damals fasziniert hat, waren eigentlich Ameisen. Ich konnte stundenlang zusehen, wie sie zusammenarbeiten. Erst im Studium, bei einem Ferienkurs an der Küste, habe ich gemerkt, dass man solche Fragen auch unter Wasser stellen kann. Seitdem bin ich dabei geblieben.
+Moderator: Viele stellen sich Ihren Beruf sehr romantisch vor: Sonne, blaues Wasser, bunte Fische.
+Dr. Falk: Das höre ich oft. Natürlich gibt es solche Momente. Aber auf eine Woche im Wasser kommen bei mir ungefähr zwei Monate am Schreibtisch. Ich werte Videoaufnahmen aus, rechne, schreibe Berichte und vor allem Anträge, damit die nächste Reise überhaupt bezahlt wird. Das Tauchen selbst ist übrigens auch Arbeit. Man friert nach einer Stunde, selbst in warmen Gewässern.
+Moderator: Was genau untersuchen Sie im Moment?
+Dr. Falk: Uns interessiert, welche Rolle Geräusche für junge Fische spielen. Ein gesundes Riff ist erstaunlich laut, es knackt und brummt überall. Die jungen Fische treiben nach dem Schlüpfen im offenen Meer und müssen später ein Zuhause finden. Offenbar hören sie, wo etwas los ist. Wir haben an beschädigten Riffen Lautsprecher aufgestellt und die Geräusche eines gesunden Riffs abgespielt. Dort haben sich deutlich mehr Fische angesiedelt als an den stillen Stellen.
+Moderator: Dann kann man kranke Riffe also einfach mit Lautsprechern retten?
+Dr. Falk: Schön wäre es. Die Fische helfen dem Riff zwar, aber wenn das Wasser zu warm ist, sterben die Korallen trotzdem. Lautsprecher können eine Erholung unterstützen, mehr nicht. An den Ursachen ändern sie gar nichts.
+Moderator: Arbeiten Sie dabei auch mit Menschen vor Ort zusammen?
+Dr. Falk: Ja, und ohne sie ginge es nicht. Die Fischer wissen genau, wo sich in den letzten Jahrzehnten etwas verändert hat. Am Anfang waren manche misstrauisch, weil sie dachten, wir wollten ihnen das Fischen verbieten. Inzwischen messen einige selbst mit und melden uns, was sie beobachten.
+Moderator: Was raten Sie jungen Leuten, die Meeresforschung betreiben möchten?
+Dr. Falk: Sie sollten nicht in erster Linie an das Tauchen denken. Wichtiger sind gute Kenntnisse in Statistik und die Geduld, auch dann weiterzumachen, wenn ein Versuch dreimal scheitert. Den Tauchschein kann man jederzeit nachholen.
+Moderator: Frau Doktor Falk, vielen Dank für das Gespräch.
+? Was interessierte Doktor Falk als Kind besonders?
++ das Verhalten von Insekten
+- das Leben im Meer
+- das Schwimmen in Seen
+? Was sagt sie über ihren Berufsalltag?
++ Die meiste Zeit verbringt sie im Büro.
+- Das Tauchen ist für sie reine Erholung.
+- Die Reisen werden automatisch bezahlt.
+? Was untersucht ihr Team zurzeit?
++ wie junge Fische ihren Lebensraum finden
+- wie Fische selbst Geräusche erzeugen
+- wie Lärm von Schiffen die Fische vertreibt
+? Was sagt Doktor Falk über den Einsatz von Lautsprechern?
++ Er kann das eigentliche Problem nicht lösen.
+- Er schützt die Korallen vor warmem Wasser.
+- Er hat bisher keine Wirkung auf Fische gezeigt.
+? Wie ist das Verhältnis zu den Fischern heute?
++ Einige unterstützen die Forschung aktiv.
+- Sie fürchten ein Verbot ihrer Arbeit.
+- Sie werden für ihre Messungen ausgebildet und angestellt.
+? Was sollten künftige Forschende nach ihrer Meinung vor allem mitbringen?
++ Ausdauer und Umgang mit Zahlen
+- viel Erfahrung beim Tauchen
+- Kenntnisse über den Fischfang
+
+@L2 | Teil 2 | Interview: Alte Bilder retten
+^ Moderatorin w, Herr Lorenz m
+Teil zwei. Sie hören im Radio ein Interview mit dem Restaurator Herrn Lorenz. Sie hören den Text zweimal. Lesen Sie jetzt die Aufgaben elf bis sechzehn.
+~ 20
+Moderatorin: Herr Lorenz, Sie restaurieren seit über zwanzig Jahren Gemälde. Wollten Sie früher selbst Maler werden?
+Herr Lorenz: Als Jugendlicher schon. Ich habe dann aber gemerkt, dass mir eigene Ideen fehlen. Was ich gut konnte, war genau hinsehen und etwas nachmachen. Eine Lehrerin hat mir damals von diesem Beruf erzählt, von dem ich noch nie gehört hatte. Nach einem Praktikum in einer Werkstatt war für mich alles klar.
+Moderatorin: Was passiert, wenn ein Bild bei Ihnen ankommt?
+Herr Lorenz: Viele glauben, ich greife sofort zum Pinsel. In Wahrheit fasse ich in den ersten Tagen gar nichts an, außer um das Bild zu fotografieren. Wir durchleuchten es, untersuchen die Farben und lesen, was in alten Unterlagen steht. Erst wenn ich weiß, woraus das Werk besteht und was früher damit gemacht wurde, entscheide ich, wie ich vorgehe.
+Moderatorin: Frühere Restauratoren haben also auch schon Hand angelegt?
+Herr Lorenz: Und wie! Das macht oft die meiste Mühe. Man hat früher mit den besten Absichten ganze Flächen übermalt. Bei einem Porträt, das ich kürzlich hatte, trug eine Frau einen dunklen Hut. Darunter kamen Blumen im Haar zum Vorschein. Den Hut hatte jemand viel später ergänzt, vermutlich weil er moderner wirkte.
+Moderatorin: Und wenn an einer Stelle die Farbe ganz fehlt? Malen Sie dann so, dass man nichts mehr sieht?
+Herr Lorenz: Ich ergänze die Stelle so, dass sie aus zwei Metern Entfernung nicht stört. Aus der Nähe soll man aber erkennen können, was original ist und was von mir stammt. Außerdem verwende ich Farben, die man später wieder entfernen kann. Vielleicht weiß man in fünfzig Jahren mehr als ich.
+Moderatorin: Bekommen Sie eigentlich auch Bilder aus Privatbesitz?
+Herr Lorenz: Sehr oft sogar. Meistens sind das keine berühmten Werke, sondern ein Porträt der Urgroßmutter oder eine Landschaft, die schon immer über dem Sofa hing. Ich sage den Leuten dann offen, dass die Arbeit mehr kosten kann, als das Bild auf dem Markt wert ist. Die meisten lassen es trotzdem machen, weil Erinnerungen daran hängen.
+Moderatorin: Gibt es auch Momente, in denen Sie nervös werden?
+Herr Lorenz: Beim Reinigen weniger, als man denkt, denn da teste ich vorher an winzigen Stellen. Unruhig werde ich eher, wenn die Besitzer ungeduldig sind und wissen wollen, ob das Bild nun in zwei Wochen fertig ist. Gute Arbeit lässt sich nicht beschleunigen.
+Moderatorin: Was braucht man für diesen Beruf?
+Herr Lorenz: Eine ruhige Hand ist nützlich, keine Frage. Aber man sollte auch Freude an Chemie haben. Viele Bewerber sind überrascht, wie viel Naturwissenschaft im Studium steckt.
+Moderatorin: Herzlichen Dank, Herr Lorenz.
+? Wie kam Herr Lorenz zu seinem Beruf?
++ Eine Lehrerin hat ihn darauf aufmerksam gemacht.
+- Er hatte schon als Kind davon geträumt.
+- Er ist als Maler bekannt geworden.
+? Was tut er, wenn er ein neues Bild bekommt?
++ Er untersucht es zunächst gründlich.
+- Er reinigt es sofort vorsichtig.
+- Er fragt andere Maler um Rat.
+? Was zeigt das Beispiel mit dem Porträt?
++ Das Bild wurde nachträglich verändert.
+- Die Frau wollte später anders aussehen.
+- Alte Farben werden mit der Zeit dunkler.
+? Wie ergänzt Herr Lorenz fehlende Stellen?
++ so, dass man seine Arbeit wieder rückgängig machen kann
+- so, dass niemand einen Unterschied entdecken kann
+- so, dass sie auch von Weitem sofort auffallen
+? Was macht ihn am ehesten nervös?
++ wenn er zeitlich unter Druck gesetzt wird
+- wenn er ein Gemälde reinigen muss
+- wenn die Besitzer bei der Arbeit zusehen
+? Was unterschätzen viele, die sich für den Beruf bewerben?
++ wie viel Naturwissenschaft dazugehört
+- wie wichtig eine ruhige Hand ist
+- wie lange man auf eine Stelle wartet
+
+@L3 | Teil 3 | Gespräch: Wohnen mit mehreren Generationen
+^ Moderatorin w, Frau Berger w, Herr Yildiz m
+Teil drei. Sie hören im Radio ein Gespräch mit mehreren Personen. Sie hören den Text einmal. Wählen Sie bei den Aufgaben siebzehn bis zweiundzwanzig: Wer sagt das? Lesen Sie jetzt die Aufgaben.
+~ 25
+Moderatorin: Willkommen zu unserer Sendung. Junge Familien suchen verzweifelt Wohnungen, während viele ältere Menschen allein in großen Häusern leben. Kann gemeinschaftliches Wohnen mehrerer Generationen eine Lösung sein? Darüber spreche ich mit Frau Berger, die seit sechs Jahren in einem solchen Haus wohnt, und mit Herrn Yildiz, der als Stadtplaner arbeitet. Frau Berger, wie muss man sich Ihr Haus vorstellen?
+Frau Berger: Wir sind siebzehn Parteien, vom Baby bis zur Fünfundachtzigjährigen. Jede hat eine eigene Wohnung mit Küche und Bad. Außerdem gibt es einen großen Gemeinschaftsraum, eine Werkstatt und den Garten. Niemand wird gezwungen mitzumachen, aber wer nur seine Ruhe haben will, ist bei uns falsch.
+Herr Yildiz: Diese gemeinsamen Flächen sind aus meiner Sicht das Entscheidende. Die privaten Wohnungen können dann nämlich kleiner sein. Man braucht kein eigenes Gästezimmer, wenn es eines für alle gibt. Das spart Platz und am Ende auch Geld.
+Frau Berger: Beim Geld wäre ich vorsichtig. Wir haben beim Bau deutlich mehr bezahlt als geplant. Wer glaubt, so ein Projekt sei ein billiger Weg zur eigenen Wohnung, wird enttäuscht.
+Moderatorin: Was mich interessiert: Funktioniert das mit der gegenseitigen Hilfe wirklich? In vielen Berichten klingt es so, als würden die Älteren die Kinder hüten und die Jungen für sie einkaufen.
+Frau Berger: Manchmal ist es so. Unsere Nachbarin liest freitags vor, und mein Sohn hat ihr das Videotelefon erklärt. Aber eine Pflege kann eine Hausgemeinschaft nicht ersetzen. Als ein Mitbewohner schwer krank wurde, mussten Fachleute kommen.
+Herr Yildiz: Dennoch sollte man den Wert dieser kleinen Hilfen nicht unterschätzen. Wer regelmäßig Kontakt hat, bleibt oft länger selbstständig. Für eine Stadt ist das ein großer Vorteil.
+Moderatorin: Und warum gibt es dann nicht viel mehr solcher Häuser? Liegt es daran, dass die Menschen lieber für sich bleiben?
+Herr Yildiz: Das Interesse ist groß, ich bekomme ständig Anfragen. Was fehlt, sind bezahlbare Grundstücke. Gruppen brauchen lange, um sich zu einigen und das Geld zusammenzubekommen. Bis dahin hat längst ein anderer Käufer zugeschlagen. Die Städte sollten deshalb einige Flächen für solche Projekte reservieren.
+Frau Berger: Wir haben vier Jahre gesucht. In dieser Zeit sind drei Familien abgesprungen.
+Moderatorin: Kommt es in Ihrem Haus eigentlich oft zu Streit?
+Frau Berger: Streit würde ich es nicht nennen, aber wir diskutieren viel. Einmal haben wir drei Abende über die Farbe der Haustür gesprochen. Inzwischen haben wir eine Regel: Kleine Dinge entscheidet eine Arbeitsgruppe, ohne dass alle gefragt werden.
+Moderatorin: Das klingt anstrengend. Ich gebe zu, ich wäre dafür vermutlich zu ungeduldig. Zum Schluss: Was raten Sie jemandem, der sich dafür interessiert?
+Herr Yildiz: Besuchen Sie bestehende Projekte, und zwar mehrere. Sie sind sehr unterschiedlich.
+Frau Berger: Und fragen Sie sich ehrlich, wie viel Nähe Ihnen guttut.
+Moderatorin: Ich danke Ihnen beiden. Nächste Woche sprechen wir über das Wohnen auf dem Land.
+% Moderatorin
+% Frau Berger
+% Herr Yildiz
+? Durch gemeinsam genutzte Räume kann jeder mit weniger privatem Platz auskommen. => C
+? Man sollte nicht erwarten, auf diese Weise günstig wohnen zu können. => B
+? Für schwierige gesundheitliche Situationen reicht die Nachbarschaftshilfe nicht aus. => B
+? Die Kommunen müssten solche Vorhaben bei der Vergabe von Bauland unterstützen. => C
+? Nicht alle Entscheidungen müssen von der ganzen Gemeinschaft getroffen werden. => B
+? Persönlich fehlte mir für so ein Leben wahrscheinlich die Geduld. => A
+
+@L3 | Teil 3 | Gespräch: Freiwilliges Engagement
+^ Moderator m, Frau Engel w, Herr Sommer m
+Teil drei. Sie hören im Radio ein Gespräch mit mehreren Personen. Sie hören den Text einmal. Wählen Sie bei den Aufgaben siebzehn bis zweiundzwanzig: Wer sagt das? Lesen Sie jetzt die Aufgaben.
+~ 25
+Moderator: Guten Abend. Vereine klagen, sie fänden keinen Nachwuchs mehr, gleichzeitig helfen bei Aktionen oft Hunderte mit. Wie steht es um das Ehrenamt? Bei mir im Studio sind Frau Engel, die eine Freiwilligenagentur leitet, und Herr Sommer, Vorsitzender eines Sportvereins. Herr Sommer, finden Sie noch Helfer?
+Herr Sommer: Für das Sommerfest sofort. Schwierig wird es, wenn jemand jeden Dienstag die Jugendgruppe trainieren soll, und zwar über Jahre. Da heben nur wenige die Hand.
+Frau Engel: Ich würde daraus aber nicht schließen, dass den Menschen alles egal ist. Ihr Alltag ist unberechenbarer geworden. Wer nicht weiß, wo er in einem Jahr wohnt, legt sich ungern fest. Deshalb sollten Vereine auch kurze, klar begrenzte Aufgaben anbieten.
+Herr Sommer: Kurze Einsätze sind schön und gut. Aber ein Kind braucht eine Trainerin, die es kennt, und nicht jede Woche ein neues Gesicht.
+Moderator: Ich habe selbst einmal in einem Verein mitgeholfen und nach einem halben Jahr aufgehört, weil ich nie so recht wusste, was ich eigentlich tun sollte. Ist das ein häufiges Problem?
+Frau Engel: Leider ja. Viele Vereine freuen sich über neue Leute und lassen sie dann allein. Es braucht eine Person, die sie einführt und bei Fragen erreichbar ist. Das kostet Zeit, zahlt sich aber aus.
+Herr Sommer: Die Zeit würde ich gern investieren, nur sitze ich abends über Formularen. Versicherungen, Förderanträge, Datenschutz: Die Verwaltung frisst inzwischen mehr Stunden als der Sport. Hier müsste die Politik dringend etwas vereinfachen.
+Moderator: Manche schlagen vor, Ehrenamtliche zu bezahlen. Wäre das ein Ausweg?
+Frau Engel: Davon halte ich wenig. Fahrtkosten sollte man selbstverständlich erstatten. Aber sobald es Lohn gibt, vergleichen die Leute ihn mit anderen Jobs, und die Freude an der Sache gerät in den Hintergrund.
+Herr Sommer: Ganz so streng sehe ich das nicht. Für einen Studenten kann eine kleine Entschädigung den Unterschied machen, ob er bei uns trainiert oder nebenher kellnert.
+Moderator: Wie erreicht man eigentlich junge Leute?
+Frau Engel: Am besten persönlich. Ein Plakat liest kaum jemand, aber wenn eine Freundin fragt, ob man mitkommt, sagen viele Ja. Auch Schulen sind wichtige Partner.
+Herr Sommer: Bei uns dürfen Jugendliche inzwischen selbst ein Turnier planen. Seitdem bleiben deutlich mehr dabei.
+Moderator: Und was bringt das Engagement den Helfern selbst?
+Herr Sommer: Ich habe durch den Verein gelernt, vor vielen Menschen zu sprechen. Früher hätte ich das nie gewagt.
+Frau Engel: Viele berichten Ähnliches. Allerdings rate ich davon ab, nur wegen des Lebenslaufs anzufangen. Das hält meist nicht lange. Man sollte etwas wählen, das einem wirklich Spaß macht.
+Moderator: Nach diesem Gespräch bin ich fast versucht, es noch einmal zu versuchen. Vielen Dank an Sie beide und Ihnen zu Hause einen schönen Abend.
+% Moderator
+% Frau Engel
+% Herr Sommer
+? Die Bereitschaft fehlt vor allem, wenn es um dauerhafte Verpflichtungen geht. => C
+? Die unsichere Lebensplanung erklärt, warum viele sich nicht binden möchten. => B
+? Unklare Aufgaben haben dazu geführt, dass ich mein Engagement beendet habe. => A
+? Der Aufwand für Bürokratie sollte verringert werden. => C
+? Eine Bezahlung kann die Motivation verändern. => B
+? Ein kleiner Geldbetrag kann für junge Leute durchaus sinnvoll sein. => C
+
+@L4 | Teil 4 | Vortrag: Gute Entscheidungen
+^ Referentin w
+Teil vier. Sie hören einen kurzen Vortrag zum Thema Entscheidungen. Sie hören den Text zweimal. Lesen Sie jetzt die Aufgaben dreiundzwanzig bis dreißig.
+~ 25
+Referentin: Guten Tag und herzlich willkommen. Ob Studienfach, Handy oder Mittagessen: Jeden Tag treffen wir unzählige Entscheidungen. Die meisten bemerken wir gar nicht, weil sie aus Gewohnheit geschehen. Und das ist gut so. Müssten wir über jeden Handgriff nachdenken, kämen wir morgens nicht einmal aus dem Haus. Heute soll es aber um jene Entscheidungen gehen, bei denen wir bewusst zögern.
+Referentin: Lange galt die Annahme: Je mehr Möglichkeiten, desto besser. Inzwischen wissen wir, dass eine sehr große Auswahl auch lähmen kann. Wer zwischen vierzig Handytarifen wählen soll, verschiebt die Sache häufig oder ist hinterher unzufrieden, weil er ständig daran denkt, was er verpasst haben könnte. Mein Rat ist deshalb, vor der Suche zwei oder drei Bedingungen festzulegen, die unbedingt erfüllt sein müssen. Alles andere fällt dann weg.
+Referentin: Ein zweiter Punkt betrifft das Bauchgefühl. Oft wird so getan, als stünde es im Gegensatz zum Verstand. Ich halte das für falsch. Das Gefühl ist gewissermaßen gespeicherte Erfahrung. Eine Ärztin mit zwanzig Berufsjahren spürt schnell, dass etwas nicht stimmt. Auf einem Gebiet, das wir überhaupt nicht kennen, sollten wir dem ersten Eindruck jedoch misstrauen.
+Referentin: Was aber tun, wenn zwei Möglichkeiten gleich gut erscheinen? Manche werfen dann eine Münze. Das klingt leichtsinnig, hat aber einen Nutzen: Während die Münze in der Luft ist, merkt man plötzlich, auf welches Ergebnis man hofft.
+Referentin: Häufig höre ich auch, man solle wichtige Fragen mit möglichst vielen Menschen besprechen. Freunde können tatsächlich helfen, aber sie antworten meist aus ihrer eigenen Sicht. Fragen Sie lieber jemanden, der selbst schon vor derselben Wahl stand, und zwar nicht, was Sie tun sollen, sondern was ihn im Nachhinein überrascht hat.
+Referentin: Schließlich die Angst vor dem Fehler. Viele glauben, eine falsche Wahl lasse sich nie wieder korrigieren. Dabei sind die wenigsten Entscheidungen endgültig. Ein Studienfach kann man wechseln, eine Stelle kündigen. Untersuchungen zeigen übrigens, dass Menschen rückblickend eher bereuen, was sie nicht gewagt haben, als das, was schiefgegangen ist.
+Referentin: Zum Schluss eine kleine Übung. Notieren Sie bei der nächsten größeren Entscheidung, warum Sie so gewählt haben und was Sie erwarten. Lesen Sie den Zettel ein halbes Jahr später. Unser Gedächtnis verändert die Gründe nämlich gern, und nur so lernen wir wirklich aus unseren Entscheidungen. Vielen Dank.
+? Die Referentin sagt, dass Gewohnheiten …
++ uns im Alltag sinnvoll entlasten.
+- meist zu schlechten Entscheidungen führen.
+- am Morgen bewusst geplant werden sollten.
+? Eine sehr große Auswahl kann dazu führen, dass man …
++ sich nachher weniger über das Gewählte freut.
+- schneller das Passende findet.
+- mehr Geld ausgibt als geplant.
+? Was empfiehlt sie vor der Suche nach einem Angebot?
++ wenige feste Anforderungen zu bestimmen
+- möglichst alle Möglichkeiten zu vergleichen
+- sich eine zeitliche Grenze zu setzen
+? Über das Bauchgefühl sagt sie, dass es …
++ auf vertrautem Gebiet nützlich sein kann.
+- dem Verstand grundsätzlich widerspricht.
+- besonders bei neuen Themen zuverlässig ist.
+? Eine Münze zu werfen kann helfen, weil …
++ man dabei den eigenen Wunsch erkennt.
+- man so die Verantwortung abgeben kann.
+- beide Möglichkeiten ohnehin gleich gut sind.
+? Wen sollte man nach Ansicht der Referentin um Rat fragen?
++ jemanden mit Erfahrung in derselben Lage
+- möglichst viele gute Freunde
+- eine Person, die einem klar sagt, was man tun soll
+? Im Rückblick bedauern Menschen eher, dass sie …
++ eine Gelegenheit nicht genutzt haben.
+- etwas versucht haben und gescheitert sind.
+- ihre Wahl später geändert haben.
+? Wozu dient die vorgeschlagene Übung?
++ die damaligen Gründe unverfälscht zu prüfen
+- das Gedächtnis allgemein zu trainieren
+- künftige Entscheidungen schneller zu treffen
+
+@L4 | Teil 4 | Vortrag: Grün gegen die Hitze
+^ Referent m
+Teil vier. Sie hören einen kurzen Vortrag zum Thema Sommerhitze in der Stadt. Sie hören den Text zweimal. Lesen Sie jetzt die Aufgaben dreiundzwanzig bis dreißig.
+~ 25
+Referent: Meine Damen und Herren, wer an einem heißen Augustabend aus der Innenstadt aufs Land fährt, spürt es sofort: Draußen ist es angenehm, zwischen den Häusern steht noch die Wärme. Der Unterschied kann nachts mehrere Grad betragen. Der Grund ist einfach. Asphalt und Mauern nehmen tagsüber Wärme auf und geben sie erst langsam wieder ab. Problematisch ist das vor allem in der Nacht, weil sich der Körper dann nicht erholen kann.
+Referent: Was hilft? Am häufigsten werden Bäume genannt, und das zu Recht. Sie spenden Schatten und verdunsten Wasser, was die Luft zusätzlich kühlt. Allerdings braucht ein junger Baum Jahrzehnte, bis seine Krone wirklich groß ist. Deshalb ist es viel sinnvoller, alte Bäume zu erhalten, als sie zu fällen und dafür zwei neue zu pflanzen.
+Referent: Außerdem leiden Stadtbäume selbst. Ihre Wurzeln haben wenig Platz, und der Regen fließt vom Pflaster direkt in die Kanalisation. Neue Konzepte versuchen, das Wasser unter der Straße in Speichern zu sammeln, sodass die Bäume in trockenen Wochen davon leben können. Fachleute sprechen von der Schwammstadt.
+Referent: Eine zweite Möglichkeit sind begrünte Dächer und Fassaden. Hier werden die Erwartungen oft überschätzt. Ein Gründach senkt vor allem die Temperatur in den Wohnungen direkt darunter. Unten auf der Straße merkt man davon wenig. Pflanzen an der Hauswand wirken dort deutlich stärker.
+Referent: Nun könnte man sagen: Wir haben doch Klimaanlagen. Für Krankenhäuser und Pflegeheime sind sie tatsächlich unverzichtbar. Als allgemeine Lösung taugen sie aber nicht, denn sie verbrauchen viel Strom und blasen die warme Luft nach draußen, also ausgerechnet dorthin, wo andere Menschen unterwegs sind.
+Referent: Auch Sie selbst können etwas tun. Lüften Sie früh morgens und spät abends, und halten Sie tagsüber die Fenster geschlossen. Am besten wirkt ein Sonnenschutz außen vor dem Fenster. Vorhänge innen sind besser als nichts, aber dann ist die Wärme bereits im Zimmer.
+Referent: Zum Schluss noch ein Gedanke, der mir besonders wichtig ist. Die Hitze trifft nicht alle gleich. Gerade in Vierteln mit niedrigen Mieten gibt es oft wenig Grün, und viele ältere Menschen wohnen dort allein. Wenn eine Stadt ihr Geld einsetzt, sollte sie deshalb nicht zuerst den schönen Platz vor dem Rathaus bepflanzen, sondern dort beginnen, wo die Belastung am größten ist. Ich danke für Ihre Aufmerksamkeit.
+? Die Hitze in der Innenstadt ist vor allem problematisch, weil …
++ die nächtliche Erholung darunter leidet.
+- die Temperaturen mittags stark schwanken.
+- auf dem Land weniger Wind weht.
+? Zum Thema Bäume sagt der Referent, dass man …
++ vorhandene große Bäume schützen sollte.
+- für jeden gefällten Baum zwei pflanzen sollte.
+- nur schnell wachsende Arten wählen sollte.
+? Was ist das Ziel der sogenannten Schwammstadt?
++ Regenwasser für trockene Zeiten zu speichern
+- Regenwasser möglichst schnell abzuleiten
+- die Straßen im Sommer nass zu reinigen
+? Begrünte Dächer …
++ wirken hauptsächlich auf die oberste Etage.
+- kühlen die Straße stärker als grüne Fassaden.
+- bringen für die Bewohner keinen Vorteil.
+? Klimaanlagen hält der Referent …
++ in bestimmten Einrichtungen für notwendig.
+- für die beste Lösung für alle Haushalte.
+- für grundsätzlich überflüssig.
+? Warum sind Klimaanlagen für die Stadt ein Problem?
++ Sie erwärmen die Umgebung zusätzlich.
+- Sie sind für viele Menschen zu laut.
+- Sie verbrauchen große Mengen Wasser.
+? Was rät der Referent für die eigene Wohnung?
++ die Sonne schon vor der Scheibe abzuhalten
+- auch mittags gründlich zu lüften
+- lieber Vorhänge als Rollläden außen zu verwenden
+? Wo sollte die Stadt nach seiner Meinung zuerst handeln?
++ in benachteiligten Wohngegenden
+- auf den bekannten Plätzen im Zentrum
+- rund um Krankenhäuser und Schulen
+@R1 | Teil 1 | Leben ohne eigenes Auto
+In einem Forum berichten vier Personen über ihre Erfahrungen mit dem Leben ohne eigenes Auto. Lesen Sie die Beiträge und ordnen Sie die Fragen zu. Die Personen können mehrmals gewählt werden.
+
+a) Nadine
+Als mein alter Wagen vor zwei Jahren den Geist aufgab, wollte ich eigentlich sofort einen neuen kaufen. Weil mir aber das Geld fehlte, habe ich es erst einmal ohne versucht. Heute muss ich zugeben, dass ich mich getäuscht hatte: Ich dachte, ohne Auto sei man ständig von anderen abhängig. Tatsächlich plane ich meine Wege nur etwas genauer. Zur Arbeit fahre ich mit dem Rad, auch wenn es regnet. Was mich überrascht hat: Ich schlafe besser und brauche das Fitnessstudio nicht mehr. Nur wenn ich meine Eltern auf dem Land besuche, wird es umständlich, denn dort kommt der Bus bloß dreimal am Tag. Dann leihe ich mir für ein Wochenende ein Fahrzeug. Gespart habe ich trotzdem eine Menge, und auf einen eigenen Parkplatz kann ich gut verzichten. Ob ich mir jemals wieder ein Auto anschaffe, weiß ich noch nicht.
+
+b) Tobias
+Ich habe nie ein Auto besessen und in der Stadt auch keines vermisst. Seit unsere Zwillinge da sind, sieht die Sache allerdings anders aus. Mit zwei Kindersitzen, Einkäufen und Kinderwagen in eine volle Straßenbahn zu steigen, ist wirklich kein Vergnügen. Trotzdem wollen meine Frau und ich vorerst bei unserer Entscheidung bleiben. Wir haben uns ein Lastenrad angeschafft, und Getränke lassen wir uns liefern. Was mich ärgert, sind Kommentare von Kollegen, die meinen, wir würden unseren Kindern etwas vorenthalten. Die beiden finden Bahnfahren großartig! Sollte die Stadt allerdings die Fahrpreise noch einmal erhöhen, muss ich neu rechnen, denn für eine vierköpfige Familie summieren sich die Tickets schnell. Bis dahin genießen wir es, dass niemand in der Familie nach einem Parkplatz suchen muss.
+
+c) Miriam
+Bei mir war es keine freiwillige Entscheidung: Ich wohne in einem kleinen Dorf und habe aus gesundheitlichen Gründen keinen Führerschein. Wer behauptet, man könne überall gut ohne Auto leben, sollte einmal eine Woche bei uns verbringen. Nach zwanzig Uhr fährt hier gar nichts mehr. Ohne meine Nachbarin, die mich oft mitnimmt, könnte ich nicht einmal zum Chor gehen. Dafür backe ich ihr regelmäßig Kuchen, und inzwischen sind wir gute Freundinnen geworden. Hoffnung macht mir der Rufbus, den unsere Gemeinde seit dem Frühjahr testet. Man bestellt ihn per Telefon, und er holt einen an der Haustür ab. Wenn das Angebot bleibt, wäre mir sehr geholfen. Leider ist die Finanzierung nur für ein Jahr gesichert. Ich habe dem Bürgermeister deshalb schon einen langen Brief geschrieben.
+
+d) Jonas
+Mein Auto habe ich vor einem halben Jahr verkauft, vor allem aus Umweltgründen. Ehrlich gesagt, hatte ich es mir leichter vorgestellt. Die Züge auf meiner Strecke sind so oft verspätet, dass ich schon zweimal Ärger mit meinem Chef hatte. Deshalb nehme ich jetzt eine Verbindung, die eine Stunde früher fährt. Die Zeit im Zug nutze ich zum Spanischlernen, das gefällt mir sogar. Was mir fehlt, ist die Spontaneität: Früher bin ich am Sonntag einfach an einen See gefahren, heute muss ich erst Fahrpläne studieren. Meine Freunde haben gewettet, dass ich spätestens im Winter wieder ein Auto habe. Diesen Gefallen werde ich ihnen nicht tun, auch wenn ich manchmal ins Zweifeln komme. Schließlich hatte ich gute Gründe für diesen Schritt.
+
+% Nadine
+% Tobias
+% Miriam
+% Jonas
+? Wer hatte erwartet, dass die Umstellung weniger Probleme macht? => D
+? Wer hat festgestellt, dass eine frühere Befürchtung unbegründet war? => A
+? Für wen hängt die weitere Entscheidung auch von den Kosten ab? => B
+? Wer ist im Alltag auf die Hilfe einer anderen Person angewiesen? => C
+? Wer bemerkt positive Folgen für die eigene Gesundheit? => A
+? Wer ärgert sich über die Meinung anderer Leute zur eigenen Lebensweise? => B
+? Wer setzt Erwartungen in ein neues Verkehrsangebot? => C
+? Wer hat durch die neue Situation Schwierigkeiten im Beruf bekommen? => D
+? Wer widerspricht der Meinung, man könne überall problemlos ohne Auto leben? => C
+
+@R1 | Teil 1 | Früh aufstehen
+In einem Forum diskutieren vier Personen darüber, ob es sich lohnt, sehr früh aufzustehen. Lesen Sie die Beiträge und ordnen Sie die Fragen zu. Die Personen können mehrmals gewählt werden.
+
+a) Selina
+Seit ich um fünf Uhr aufstehe, habe ich endlich Zeit für mich. Die Wohnung ist still, niemand schreibt mir Nachrichten, und ich kann in Ruhe an meinem Roman arbeiten. Abends wäre ich dafür viel zu müde. Allerdings klappt das nur, weil ich spätestens um halb zehn im Bett liege. Meine Mitbewohner lachen darüber, und manche Einladung muss ich absagen. Das fällt mir nicht immer leicht. Trotzdem möchte ich nicht zurück zu meinem alten Rhythmus, bei dem ich morgens ohne Frühstück zur Bahn gerannt bin. Wer es ausprobieren will, dem rate ich: Stellt den Wecker nicht plötzlich zwei Stunden früher, sondern jede Woche nur eine Viertelstunde. So gewöhnt sich der Körper langsam daran. Bei mir hat das ungefähr zwei Monate gedauert.
+
+b) Florian
+Ich habe das Experiment drei Monate lang durchgezogen, weil überall zu lesen war, erfolgreiche Menschen stünden vor Sonnenaufgang auf. Bei mir war das Ergebnis ernüchternd. Vormittags saß ich wie betäubt vor dem Bildschirm und machte Fehler, die mir sonst nie passieren. Inzwischen weiß ich, dass ich meine besten Ideen nach acht Uhr abends habe. Zum Glück erlaubt mein Arbeitgeber gleitende Arbeitszeiten, sodass ich erst um zehn anfangen kann. Ich finde, man sollte endlich aufhören, Langschläfer für faul zu halten. Entscheidend ist doch, was jemand leistet, und nicht, wann er damit beginnt. Wem das frühe Aufstehen guttut, der soll es machen, aber bitte ohne anderen Vorträge darüber zu halten. Jeder Mensch hat eben seinen eigenen Rhythmus, und den kann man nur begrenzt ändern.
+
+c) Carla
+Als Bäckerin in der Ausbildung bleibt mir gar nichts anderes übrig: Um drei Uhr klingelt der Wecker. Am Anfang habe ich ernsthaft überlegt, die Lehre abzubrechen, so erschöpft war ich. Geholfen hat mir ein fester Ablauf. Nach der Arbeit lege ich mich eine halbe Stunde hin, niemals länger, und auch am Wochenende stehe ich nicht viel später auf. Was ich heute genieße, sind die freien Nachmittage. Während andere noch im Büro sitzen, bin ich schon im Schwimmbad oder beim Amt, ohne lange anzustehen. Schwierig bleibt es mit Freunden, denn wenn sie sich treffen, gähne ich bereits. Einige haben dafür Verständnis, andere melden sich seltener, und das tut mir weh. Den Beruf würde ich trotzdem nicht mehr wechseln, dafür liebe ich ihn zu sehr.
+
+d) Ahmet
+Ich bin eigentlich ein Morgenmuffel, aber seit wir einen Hund haben, gehe ich um sechs Uhr vor die Tür. Freiwillig hätte ich das nie getan. Merkwürdigerweise macht es mir inzwischen Spaß: Man trifft dieselben Leute, wechselt ein paar Worte, und so habe ich unsere halbe Nachbarschaft kennengelernt. Von großen Theorien über den perfekten Tagesbeginn halte ich wenig. Ich werde weder klüger noch fleißiger, nur weil ich früher wach bin. Im Büro merke ich keinen Unterschied. Am Wochenende übernimmt übrigens meine Tochter die erste Runde, das war unsere Bedingung, bevor der Hund ins Haus kam. Sie hält sich meistens daran, und ich kann dann bis neun schlafen. Missen möchte ich die Spaziergänge trotzdem nicht mehr.
+
+% Selina
+% Florian
+% Carla
+% Ahmet
+? Wer ist durch eine neue Gewohnheit mit anderen Menschen in Kontakt gekommen? => D
+? Wer wehrt sich gegen ein Vorurteil? => B
+? Wer gibt anderen einen Rat, wie man sich umstellen kann? => A
+? Wer dachte anfangs daran, wegen der frühen Zeiten aufzugeben? => C
+? Wer nutzt die frühen Stunden für ein persönliches Projekt? => A
+? Wer hat beobachtet, dass sich die eigene Arbeit verschlechtert hat? => B
+? Wer sieht einen Vorteil darin, Dinge zu erledigen, wenn wenig los ist? => C
+? Wer stellt keinen Einfluss auf die eigene Leistung fest? => D
+? Für wen ist es schmerzlich, dass manche Freundschaften darunter leiden? => C
+
+@R2 | Teil 2 | Gärten für alle
+Lesen Sie den Artikel. Welche Sätze (a–h) passen in die Lücken? Zwei Sätze passen nicht.
+
+Gemüse zwischen Hochhäusern
+In vielen Städten pflanzen Nachbarn gemeinsam – und ernten weit mehr als Tomaten.
+
+Wo früher nur ein staubiger Parkplatz war, wachsen heute Bohnen, Salat und Sonnenblumen. Der Gemeinschaftsgarten im Norden der Stadt besteht seit vier Jahren und zählt inzwischen über sechzig Mitglieder. Wer mitmachen möchte, braucht weder Erfahrung noch ein eigenes Beet. [1] ______ Gegossen, gejätet und geerntet wird also gemeinsam.
+
+Am Anfang war die Skepsis allerdings groß. Viele Anwohner befürchteten, die Fläche werde nach wenigen Wochen verwahrlosen. [2] ______ Heute bringen sogar einige der damaligen Kritiker ihre Küchenabfälle zum Kompost.
+
+Die Ernte reicht natürlich nicht aus, um die Beteiligten zu versorgen. [3] ______ Viel wichtiger ist den meisten, dass sie hier Menschen treffen, denen sie sonst kaum begegnet wären. Eine pensionierte Lehrerin erklärt einem Studenten, wie man Kräuter trocknet, und er hilft ihr dafür mit dem Handy.
+
+Auch Kinder profitieren von dem Projekt. Einmal in der Woche kommt eine Klasse der nahen Grundschule vorbei. [4] ______ Manche probieren dann zum ersten Mal freiwillig rohen Kohlrabi.
+
+Probleme gibt es trotzdem. Im Sommer muss täglich jemand gießen, auch wenn viele im Urlaub sind. [5] ______ Seitdem ist keine Pflanze mehr vertrocknet.
+
+Die größte Sorge bleibt jedoch die Zukunft. Das Grundstück gehört der Stadt und wurde den Gärtnern nur vorübergehend überlassen. [6] ______ Die Mitglieder sammeln deshalb Unterschriften und hoffen, dass ihr grünes Stück Nachbarschaft noch lange bestehen darf.
+
+% Dort erleben die Schülerinnen und Schüler, wie aus einem winzigen Samen etwas Essbares wird.
+% Um das zu regeln, hat die Gruppe einen Plan eingeführt, in den sich jeder für bestimmte Tage einträgt.
+% Alle Flächen gehören nämlich der ganzen Gruppe.
+% Deshalb verkaufen die Mitglieder ihr Gemüse jeden Samstag mit gutem Gewinn auf dem Markt.
+% Darum geht es den Gärtnerinnen und Gärtnern aber auch gar nicht.
+% Sollte dort eines Tages gebaut werden, müssten sie ihre Beete räumen.
+% Aus diesem Grund darf jedes Mitglied nur sein eigenes Beet betreten.
+% Doch schon im ersten Sommer zeigte sich, dass diese Angst unbegründet war.
+? Lücke 1 => C
+? Lücke 2 => H
+? Lücke 3 => E
+? Lücke 4 => A
+? Lücke 5 => B
+? Lücke 6 => F
+
+@R2 | Teil 2 | Reparieren statt wegwerfen
+Lesen Sie den Artikel. Welche Sätze (a–h) passen in die Lücken? Zwei Sätze passen nicht.
+
+Zweite Chance für den Toaster
+In Reparaturcafés retten Freiwillige, was sonst im Müll landen würde.
+
+Jeden ersten Samstag im Monat wird aus dem Gemeindesaal eine Werkstatt. Auf langen Tischen liegen Lampen, Radios und eine Nähmaschine, die seit Jahren keinen Stich mehr gemacht hat. Wer etwas Kaputtes mitbringt, muss nichts bezahlen. [1] ______ Davon werden Werkzeug und Ersatzteile angeschafft.
+
+Die Idee dahinter ist einfach. Viele Geräte werden weggeworfen, obwohl nur eine Kleinigkeit defekt ist. [2] ______ Deshalb kaufen die meisten Leute lieber gleich etwas Neues.
+
+Im Café sieht das anders aus. Hier nimmt sich jemand Zeit, um nach dem Fehler zu suchen. Die Besucher sollen dabei allerdings nicht Kaffee trinken und warten. [3] ______ So lernen sie, beim nächsten Mal vielleicht selbst zum Schraubenzieher zu greifen.
+
+Nicht jeder Versuch gelingt. Bei manchen Produkten sind die Gehäuse so fest verklebt, dass man sie nicht öffnen kann, ohne sie zu zerstören. [4] ______ Immerhin etwa zwei von drei Gegenständen verlassen den Saal aber wieder funktionsfähig.
+
+Die Helfer sind übrigens keineswegs alle Fachleute. Neben einem ehemaligen Elektriker arbeiten eine Studentin und ein Zahnarzt mit, die einfach gern basteln. [5] ______ Dann wird gemeinsam überlegt, oft auch über mehrere Tische hinweg.
+
+Elektrohändler aus der Umgebung betrachteten das Angebot anfangs als Konkurrenz. [6] ______ Er schickt inzwischen sogar Kunden vorbei, deren alte Geräte er selbst nicht mehr annimmt.
+
+% Mindestens einer von ihnen hat seine Meinung jedoch geändert.
+% Weiß einer nicht weiter, fragt er die anderen.
+% In solchen Fällen bleibt auch dem geschicktesten Helfer nichts anderes übrig, als aufzugeben.
+% Eine Reparatur im Fachgeschäft lohnt sich aber oft nicht, weil sie fast so viel kostet wie ein neues Gerät.
+% Deshalb wurde das Café nach wenigen Monaten wieder geschlossen.
+% Willkommen ist jedoch eine kleine Spende.
+% Vielmehr sitzen sie neben den Helfern und packen selbst mit an.
+% Aus diesem Grund dürfen nur ausgebildete Techniker mitmachen.
+? Lücke 1 => F
+? Lücke 2 => D
+? Lücke 3 => G
+? Lücke 4 => C
+? Lücke 5 => B
+? Lücke 6 => A
+
+@R3 | Teil 3 | Schreiben mit der Hand
+Lesen Sie den Artikel und wählen Sie bei jeder Aufgabe die richtige Lösung.
+
+Der Stift ist noch nicht am Ende
+Warum eine alte Technik beim Lernen helfen kann
+
+In vielen Hörsälen hört man heute vor allem das Klappern von Tastaturen. Wer tippt, ist schneller, kann Texte mühelos ändern und muss später keine unleserlichen Notizen entziffern. Kein Wunder also, dass das Schreiben mit der Hand im Alltag immer seltener wird. Manche Menschen greifen nur noch zum Stift, um ein Formular zu unterschreiben oder einen Einkaufszettel zu kritzeln.
+
+Die Lernforscherin Dr. Annika Vollmer hält es trotzdem für voreilig, den Stift abzuschreiben. In einer Untersuchung ließ sie zweihundert Studierende denselben Vortrag hören. Die eine Hälfte machte Notizen am Computer, die andere auf Papier. Unmittelbar danach wussten beide Gruppen ungefähr gleich viel. Eine Woche später jedoch konnten diejenigen, die mit der Hand geschrieben hatten, die Zusammenhänge deutlich besser erklären. „Wer tippt, schreibt oft fast wörtlich mit“, sagt Vollmer. „Wer mit dem Stift arbeitet, schafft das nicht und muss deshalb schon beim Zuhören auswählen und umformulieren.“ Gerade diese Mühe sei der Gewinn.
+
+Die Forscherin warnt allerdings davor, ihre Ergebnisse als Argument gegen digitale Geräte zu verwenden. Entscheidend sei nicht das Werkzeug, sondern was im Kopf passiere. Studierende, die am Computer bewusst in eigenen Worten zusammenfassten, hätten in einem zweiten Versuch ähnlich gut abgeschnitten. Nur falle das den meisten schwer, weil die Tastatur dazu verführe, möglichst alles festzuhalten.
+
+An den Schulen wird unterdessen darüber gestritten, wie viel Zeit man noch für eine schöne Handschrift verwenden soll. Vollmer findet, dass es darauf am wenigsten ankommt. Wichtig sei vielmehr, dass Kinder flüssig schreiben können, ohne über die Form der Buchstaben nachzudenken. „Solange das Schreiben selbst anstrengt, bleibt für den Inhalt keine Aufmerksamkeit übrig“, erklärt sie.
+
+Und was rät sie Erwachsenen, die sich an das Tippen gewöhnt haben? Niemand müsse künftig seine Briefe mit Tinte verfassen. Es genüge, dort zum Papier zu greifen, wo man etwas wirklich verstehen oder durchdenken wolle, etwa beim Vorbereiten einer Prüfung. Sie selbst schreibt ihre Fachartikel am Computer – die erste Gliederung entsteht jedoch immer in einem abgenutzten Notizheft.
+
+? Im ersten Abschnitt wird gesagt, dass …
++ viele Menschen nur noch selten mit der Hand schreiben.
+- handschriftliche Notizen meistens schöner sind als getippte.
+- in Hörsälen Computer inzwischen vorgeschrieben sind.
+? Was zeigte die erste Untersuchung?
++ Der Vorteil des Handschreibens wurde erst nach einiger Zeit sichtbar.
+- Mit dem Stift konnte man sich sofort mehr Einzelheiten merken.
+- Am Computer machten die Studierenden weniger Notizen.
+? Laut Vollmer hilft das Schreiben mit dem Stift, weil man …
++ den Stoff sofort verarbeiten muss.
+- den Vortrag dabei vollständiger festhält.
+- dabei nicht durch andere Programme abgelenkt wird.
+? Die Forscherin betont, dass …
++ man auch beim Tippen erfolgreich lernen kann.
+- digitale Geräte in Vorlesungen verboten werden sollten.
+- man am Computer grundsätzlich nicht gut lernen kann.
+? Was ist nach Vollmers Ansicht bei Kindern besonders wichtig?
++ dass ihnen das Schreiben keine große Mühe mehr macht
+- dass ihre Buchstaben gleichmäßig und schön aussehen
+- dass sie möglichst früh auch das Tippen lernen
+? Erwachsenen empfiehlt Vollmer, …
++ den Stift bei anspruchsvollen Denkaufgaben zu benutzen.
+- alle längeren Texte zuerst auf Papier zu schreiben.
+- im Alltag wieder persönliche Briefe zu verfassen.
+
+@R3 | Teil 3 | Lob der Langeweile
+Lesen Sie den Artikel und wählen Sie bei jeder Aufgabe die richtige Lösung.
+
+Einfach einmal nichts tun
+Langeweile hat einen schlechten Ruf – zu Unrecht, meint ein Psychologe
+
+Drei Minuten an der Haltestelle, eine Schlange an der Kasse, eine Pause zwischen zwei Terminen: Kaum entsteht eine Lücke im Tag, wandert die Hand zum Telefon. Nachrichten, kurze Filme und Spiele sorgen dafür, dass niemand mehr untätig warten muss. Was auf den ersten Blick angenehm erscheint, sieht Professor Matthias Reuter mit Sorge.
+
+„Langeweile ist ein Signal“, erklärt der Psychologe. „Sie sagt uns, dass das, was wir gerade tun, uns nicht erfüllt, und fordert uns auf, etwas zu ändern.“ Wer dieses Gefühl sofort mit dem Bildschirm vertreibe, höre das Signal gar nicht mehr. Man sei dann zwar beschäftigt, aber nicht unbedingt zufriedener.
+
+Reuter hat mit seinem Team achtzig Freiwillige gebeten, eine Viertelstunde lang Knöpfe nach Farben zu sortieren. Anschließend sollten sie sich möglichst viele Verwendungsmöglichkeiten für einen alten Schuhkarton ausdenken. Die Sortierer hatten deutlich mehr Einfälle als eine Vergleichsgruppe, die vorher ein spannendes Video gesehen hatte. Offenbar beginnt das Gehirn bei eintönigen Aufgaben, sich selbst Anregungen zu suchen. Der Professor mahnt jedoch zur Vorsicht: Die Gruppe sei klein gewesen, und aus einem einzigen Versuch dürfe man nicht schließen, dass Langeweile jeden Menschen erfinderisch mache.
+
+Besonders am Herzen liegen ihm die Kinder. Viele Eltern hätten ein schlechtes Gewissen, wenn der Nachwuchs am Nachmittag klagt, er wisse nichts mit sich anzufangen, und böten sofort ein Programm an. Reuter rät zur Gelassenheit. Man solle die Klage ernst nehmen, aber nicht gleich die Lösung liefern. Meist dauere es nicht lange, bis aus Stühlen und Decken eine Höhle entstehe.
+
+Heißt das nun, dass Langeweile grundsätzlich guttut? Keineswegs. Wer sich über Monate bei der Arbeit oder in der Schule langweilt, werde häufig mutlos und gereizt. In solchen Fällen helfe kein Abwarten, sondern nur ein Gespräch über neue Aufgaben. Für die kleinen Lücken im Alltag aber hat der Forscher einen schlichten Vorschlag: das Telefon in der Tasche lassen und aus dem Fenster schauen. Am Anfang fühle sich das seltsam an, gibt er zu. Nach ein paar Tagen merke man jedoch, dass die Gedanken dabei ganz eigene Wege gehen.
+
+? Professor Reuter findet es problematisch, dass viele Menschen …
++ jede freie Minute sofort mit dem Telefon füllen.
+- an Haltestellen und Kassen ungeduldig werden.
+- zu viele Termine an einem Tag vereinbaren.
+? Nach Reuters Ansicht ist Langeweile …
++ ein Hinweis, dass man etwas anders machen sollte.
+- ein Zeichen dafür, dass man Erholung braucht.
+- eine Folge davon, dass man zu lange am Bildschirm sitzt.
+? Was sagt der Professor über seinen Versuch?
++ Seine Ergebnisse sollte man nicht verallgemeinern.
+- Er beweist, dass eintönige Arbeit alle Menschen kreativ macht.
+- Er wurde abgebrochen, weil zu wenige Freiwillige kamen.
+? Wenn Kinder sich langweilen, sollten Eltern nach Reuters Meinung …
++ ihnen Zeit lassen, selbst eine Idee zu entwickeln.
+- gemeinsam mit ihnen etwas bauen.
+- ihre Beschwerden möglichst überhören.
+? Dauerhafte Langeweile bei der Arbeit …
++ kann sich negativ auf die Stimmung auswirken.
+- verschwindet meistens nach einiger Zeit von selbst.
+- führt oft dazu, dass man neue Ideen entwickelt.
+? Am Ende empfiehlt Reuter, …
++ kurze Wartezeiten ohne Ablenkung zu verbringen.
+- das Telefon mehrere Tage lang auszuschalten.
+- in Pausen bewusst über Probleme nachzudenken.
+
+@R4 | Teil 4 | Alltagswissen als Schulfach?
+Braucht die Schule ein Fach „Alltagskompetenzen“? Lesen Sie die Meinungen. Welche Äußerung passt zu welcher Überschrift? Eine Äußerung passt nicht.
+
+a) Ich habe nach dem Abitur nicht gewusst, was in einem Mietvertrag steht. Gedichte konnte ich analysieren, aber beim ersten eigenen Zimmer war ich völlig hilflos. So etwas sollte vor dem Abschluss Thema sein. Meinen Mitschülern ging es später genauso. (Lea, Bremen)
+
+b) Kochen, Wäsche waschen oder Geld einteilen habe ich zu Hause gelernt. Das ist Aufgabe der Familie. Die Schule kann nicht alles übernehmen, was Eltern ihren Kindern selbst beibringen können. Lehrkräfte haben ohnehin genug zu tun. (Murat, Kassel)
+
+c) Gern, aber woher sollen die Stunden kommen? Unser Stundenplan ist jetzt schon randvoll. Wenn dafür Sport oder Musik gekürzt wird, bin ich strikt dagegen. Gerade diese Fächer brauchen wir als Ausgleich. (Paula, Linz)
+
+d) Ein eigenes Fach ist gar nicht nötig. Prozente kann man in Mathematik an Handyverträgen üben und Bewerbungen im Deutschunterricht schreiben. Man muss die vorhandenen Stunden nur lebensnäher gestalten. (Stefan, Jena)
+
+e) Bei uns zu Hause hatte niemand Ahnung von Steuern oder Versicherungen. Wer nur auf die Eltern setzt, benachteiligt Kinder, die dort keine Hilfe bekommen. Die Schule erreicht alle. Nur so haben am Ende alle dieselben Voraussetzungen. (Aylin, Essen)
+
+f) An unserer Schule gab es eine Projektwoche dazu, mit Leuten aus Bank und Handwerk. Die haben viel anschaulicher erklärt als jedes Lehrbuch. Solche Gäste sollten öfter kommen. Sie wissen schließlich, wie es in der Praxis läuft. (Niklas, Bozen)
+
+g) In der siebten Klasse interessiert sich doch niemand für Versicherungen. Solches Wissen merkt man sich erst, wenn man es wirklich braucht. Und dann findet man im Internet schnell eine Erklärung. Vorher ist das verschwendete Zeit. (Jana, Ulm)
+
+% Lea, Bremen
+% Murat, Kassel
+% Paula, Linz
+% Stefan, Jena
+% Aylin, Essen
+% Niklas, Bozen
+% Jana, Ulm
+? Gleiche Chancen für alle Jugendlichen => E
+? Das gehört in die bestehenden Fächer => D
+? Nicht auf Kosten anderer Stunden => C
+? Fachleute von außen sind eine Bereicherung => F
+? Dafür sind die Eltern zuständig => B
+? Zu früh gelernt ist schnell vergessen => G
+
+@R4 | Teil 4 | Leihen statt kaufen
+Sollte man Dinge lieber leihen als kaufen? Lesen Sie die Meinungen. Welche Äußerung passt zu welcher Überschrift? Eine Äußerung passt nicht.
+
+a) Eine Bohrmaschine benutze ich vielleicht zweimal im Jahr. Warum soll sie die übrige Zeit bei mir im Keller verstauben? In meiner kleinen Wohnung bin ich froh über jeden freien Zentimeter. Seit ich leihe, passt endlich alles in den Schrank. (Katrin, Mainz)
+
+b) Ich habe mir einmal ein Zelt geliehen, und es hatte ein großes Loch. Seitdem kaufe ich lieber selbst. Bei fremden Sachen weiß man nie, wie andere damit umgegangen sind. Und am Ende ärgert man sich im Urlaub. (David, Chur)
+
+c) Seit ich im Haus nach einer Leiter oder einem Mixer frage, kenne ich endlich die Leute nebenan. Aus dem Ausleihen wird oft ein längeres Gespräch an der Wohnungstür. Früher habe ich nur kurz gegrüßt. (Elif, Hamm)
+
+d) Klingt vernünftig, aber rechnen Sie einmal nach: Wer jede Woche eine Gebühr zahlt, hat nach einem Jahr mehr ausgegeben als für das Gerät selbst. Für regelmäßige Nutzung ist das Unsinn. Da lohnt sich der Kauf eindeutig. (Oliver, Trier)
+
+e) Unsere Kinder wachsen so schnell, dass Skier nach einem Winter nicht mehr passen. Wir leihen sie deshalb jedes Jahr neu und haben immer die richtige Größe. Mit den Schlittschuhen machen wir es genauso. (Sandra, Steyr)
+
+f) Weniger produzieren heißt weniger Rohstoffe verbrauchen. Wenn sich zehn Haushalte ein Gerät teilen, müssen neun davon gar nicht erst hergestellt werden. Das hilft dem Klima. Und am Ende entsteht auch weniger Müll. (Felix, Kiel)
+
+g) Ich würde ja gern, doch die Ausleihstelle liegt am anderen Ende der Stadt und hat nur vormittags offen. Solange das so umständlich ist, werden die wenigsten mitmachen. Eine Station in jedem Viertel wäre ideal. (Nora, Halle)
+
+% Katrin, Mainz
+% David, Chur
+% Elif, Hamm
+% Oliver, Trier
+% Sandra, Steyr
+% Felix, Kiel
+% Nora, Halle
+? Ein Gewinn für die Umwelt => F
+? Praktisch, wenn man den Dingen bald entwächst => E
+? Auf Dauer zu teuer => D
+? Man kommt miteinander in Kontakt => C
+? Das Angebot muss besser erreichbar sein => G
+? Mehr Platz zu Hause => A
+
+@R5 | Teil 5 | Benutzungsordnung der Bibliothek
+Lesen Sie die Abschnitte aus der Benutzungsordnung einer Stadtbibliothek. Welche Überschrift aus dem Inhaltsverzeichnis passt zu welchem Abschnitt? Vier Überschriften werden nicht gebraucht.
+
+§ 1
+Zur Ausleihe berechtigt ist, wer über einen gültigen Bibliotheksausweis verfügt. Dieser wird auf Antrag gegen Vorlage eines amtlichen Lichtbildausweises ausgestellt. Minderjährige benötigen zusätzlich die schriftliche Einwilligung einer erziehungsberechtigten Person, die sich damit zugleich zur Begleichung anfallender Forderungen verpflichtet.
+
+§ 2
+Die Leihfrist kann vor ihrem Ablauf bis zu zweimal verlängert werden, sofern für das betreffende Medium keine Vormerkung durch Dritte vorliegt. Die Verlängerung ist persönlich, telefonisch oder über das Benutzerkonto möglich. Auf Verlangen ist das entliehene Medium dabei vorzulegen.
+
+§ 3
+Entliehene Medien sind sorgfältig zu behandeln und vor Veränderung, Verschmutzung und Beschädigung zu bewahren. Bei Verlust oder Beschädigung haben die Benutzerinnen und Benutzer Ersatz zu leisten, auch wenn sie kein persönliches Verschulden trifft. Die Weitergabe an Dritte ist nicht gestattet.
+
+% Öffnungszeiten
+% Anmeldung
+% Gebühren bei Überschreitung
+% Verlängerung der Ausleihdauer
+% Ausschluss von der Benutzung
+% Umgang mit Medien und Haftung
+% Nutzung der Computerarbeitsplätze
+? § 1 => B
+? § 2 => D
+? § 3 => F
+
+@R5 | Teil 5 | Ordnung für das Studierendenwohnheim
+Lesen Sie die Abschnitte aus der Hausordnung eines Studierendenwohnheims. Welche Überschrift aus dem Inhaltsverzeichnis passt zu welchem Abschnitt? Vier Überschriften werden nicht gebraucht.
+
+§ 1
+In der Zeit von 22 Uhr bis 7 Uhr sowie an Sonn- und Feiertagen ganztägig sind Tätigkeiten zu unterlassen, durch die andere Bewohnerinnen und Bewohner erheblich gestört werden können. Musikinstrumente und Tonwiedergabegeräte dürfen während dieser Zeiten nur in Zimmerlautstärke betrieben werden.
+
+§ 2
+Wer Gäste über Nacht beherbergt, hat dies der Hausverwaltung vorab in Textform anzuzeigen. Ein Aufenthalt von mehr als drei aufeinanderfolgenden Nächten bedarf der ausdrücklichen Zustimmung. Für das Verhalten der Besuchenden sowie für von ihnen verursachte Schäden haftet die gastgebende Person.
+
+§ 3
+Küchen, Flure und Waschräume sind nach jeder Benutzung in sauberem Zustand zu hinterlassen. Persönliche Gegenstände dürfen dort nicht dauerhaft abgestellt werden. Die Verwaltung ist berechtigt, zurückgelassene Sachen nach vorheriger Ankündigung auf Kosten der Eigentümerin oder des Eigentümers zu entfernen.
+
+% Mietzahlung und Kaution
+% Gemeinschaftlich genutzte Räume
+% Haustiere
+% Ruhezeiten
+% Kündigung des Mietverhältnisses
+% Besuch
+% Abfallentsorgung
+? § 1 => D
+? § 2 => F
+? § 3 => B
+@W1 | Teil 1: Forumsbeitrag | Billige Kleidung
+Sie schreiben einen Beitrag für ein Internetforum. Das aktuelle Thema lautet: „Immer neu, immer billig – wie kaufen wir Kleidung?“
+
+• Äußern Sie Ihre Meinung zu sehr billiger Kleidung.
+• Nennen Sie Gründe, warum viele Menschen so oft neue Kleidung kaufen.
+• Nennen Sie andere Möglichkeiten, sich gut und preiswert zu kleiden.
+• Nennen Sie Vorteile dieser anderen Möglichkeiten.
+
+Schreiben Sie auch eine Einleitung und einen Schluss. Verbinden Sie Ihre Sätze und Abschnitte gut miteinander und achten Sie auf sprachliche Richtigkeit.
+Schreiben Sie mindestens 150 Wörter.
+! In vielen Geschäften und Online-Shops kostet ein T-Shirt heute weniger als ein Mittagessen. Zu dieser Entwicklung möchte ich hier meine Meinung äußern.
+! Ich halte sehr billige Kleidung für problematisch. Zwar können sich dadurch auch Menschen mit wenig Geld modisch anziehen, aber viele Sachen gehen schon nach wenigen Wochen kaputt und landen im Müll. Außerdem arbeiten die Näherinnen oft unter schlechten Bedingungen.
+! Dass trotzdem ständig neue Kleidung gekauft wird, hat meiner Ansicht nach mehrere Gründe. Zum einen wechseln die Trends sehr schnell, und besonders junge Leute lassen sich von Videos in sozialen Netzwerken beeinflussen. Zum anderen ist das Bestellen so bequem geworden, dass man kaum noch überlegt, ob man etwas wirklich braucht.
+! Es gibt jedoch gute Alternativen: Man kann in Secondhandläden einkaufen, mit Freunden Kleidung tauschen oder beschädigte Sachen reparieren lassen, statt sie wegzuwerfen. Wer das tut, spart nicht nur Geld, sondern schont auch die Umwelt, weil weniger produziert werden muss. Darüber hinaus findet man auf diese Weise oft Einzelstücke, die sonst niemand trägt.
+! Zusammenfassend bin ich der Meinung, dass wir seltener, dafür aber bewusster einkaufen sollten. Wie seht ihr das?
+
+@W1 | Teil 1: Forumsbeitrag | Ständige Erreichbarkeit
+Sie schreiben einen Beitrag für ein Internetforum. Das aktuelle Thema lautet: „Feierabend, aber das Handy bleibt an – müssen Berufstätige immer erreichbar sein?“
+
+• Äußern Sie Ihre Meinung zur Erreichbarkeit nach der Arbeit.
+• Begründen Sie, warum viele Berufstätige auch in ihrer Freizeit Nachrichten aus der Firma beantworten.
+• Nennen Sie andere Möglichkeiten, wie Firmen dringende Fragen am Abend oder am Wochenende regeln können.
+• Nennen Sie Vorteile dieser anderen Möglichkeiten.
+
+Schreiben Sie auch eine Einleitung und einen Schluss. Verbinden Sie Ihre Sätze und Abschnitte gut miteinander und achten Sie auf sprachliche Richtigkeit.
+Schreiben Sie mindestens 150 Wörter.
+! Dank Smartphone und Laptop kann man heute überall arbeiten, sogar abends auf dem Sofa. Doch sollte man deshalb auch immer erreichbar sein? Über diese Frage wird viel diskutiert.
+! Meiner Meinung nach muss die Freizeit wirklich frei bleiben. Wer noch um zehn Uhr abends E-Mails liest, kann sich nicht richtig erholen und ist am nächsten Tag müde und unkonzentriert.
+! Trotzdem antworten viele Berufstätige sofort, wenn sich die Firma meldet. Einerseits haben sie Angst, bei den Vorgesetzten einen schlechten Eindruck zu machen. Andererseits möchten sie ihre Kolleginnen und Kollegen nicht im Stich lassen, besonders wenn ein Projekt bald fertig sein muss.
+! Dabei gibt es durchaus andere Lösungen. Firmen könnten zum Beispiel einen Bereitschaftsdienst einrichten, bei dem jede Woche eine andere Person für Notfälle zuständig ist. Eine weitere Möglichkeit wäre, dass E-Mails, die spät am Abend geschrieben werden, automatisch erst am nächsten Morgen ankommen.
+! Solche Regelungen haben den Vorteil, dass alle genau wissen, wann sie frei haben. Dadurch sinkt der Stress, und die Beschäftigten werden seltener krank. Gleichzeitig bekommen Kunden bei echten Problemen weiterhin schnell Hilfe.
+! Alles in allem finde ich, dass klare Regeln sowohl den Beschäftigten als auch den Firmen nützen.
+
+@W1 | Teil 1: Forumsbeitrag | Mit dem Auto zur Schule
+Sie schreiben einen Beitrag für ein Internetforum. Das aktuelle Thema lautet: „Stau vor dem Schultor – sollen Eltern ihre Kinder mit dem Auto zur Schule bringen?“
+
+• Äußern Sie Ihre Meinung zu Schulfahrten mit dem Auto.
+• Nennen Sie Gründe, warum sich viele Eltern für das Auto entscheiden.
+• Nennen Sie andere Möglichkeiten, wie Kinder sicher zur Schule kommen können.
+• Nennen Sie Vorteile dieser anderen Möglichkeiten.
+
+Schreiben Sie auch eine Einleitung und einen Schluss. Verbinden Sie Ihre Sätze und Abschnitte gut miteinander und achten Sie auf sprachliche Richtigkeit.
+Schreiben Sie mindestens 150 Wörter.
+! Jeden Morgen kann man vor vielen Schulen dasselbe beobachten: Ein Auto steht hinter dem anderen, und dazwischen laufen Kinder über die Straße. Deshalb finde ich es wichtig, über dieses Thema zu sprechen.
+! Ich bin der Ansicht, dass Kinder nur in Ausnahmefällen mit dem Auto gebracht werden sollten. Durch die vielen Fahrzeuge entsteht nämlich genau die Gefahr, vor der die Eltern ihre Kinder schützen wollen.
+! Natürlich kann ich die Eltern auch verstehen. Manche haben Angst vor Unfällen, andere wohnen weit von der Schule entfernt. Hinzu kommt, dass viele Mütter und Väter ohnehin mit dem Auto zur Arbeit fahren und ihre Kinder unterwegs schnell absetzen können.
+! Es geht aber auch anders. Kinder aus derselben Straße könnten gemeinsam zu Fuß gehen und dabei abwechselnd von einem Erwachsenen begleitet werden. Ältere Schüler können das Fahrrad nehmen, sofern es sichere Radwege gibt. Für längere Strecken wäre ein Schulbus ideal.
+! Diese Möglichkeiten haben klare Vorteile. Die Kinder bewegen sich mehr, lernen das richtige Verhalten im Verkehr und werden selbstständiger. Außerdem sparen die Eltern Zeit, und die Luft vor der Schule wird besser.
+! Insgesamt bin ich davon überzeugt, dass weniger Autos vor dem Schultor allen helfen würden. Welche Erfahrungen habt ihr gemacht?
+
+@W2 | Teil 2: Nachricht im Beruf | Dienstplan im Hotel
+Sie arbeiten neben dem Studium an der Rezeption eines Hotels. Im neuen Dienstplan sind Sie für fünf Spätschichten eingeteilt, und zwar genau in der Woche vor einer wichtigen Prüfung. Schreiben Sie eine Nachricht an Ihre Vorgesetzte, Frau Lindner.
+
+• Machen Sie einen Vorschlag, wer Ihre Schichten übernehmen könnte.
+• Bitten Sie um Verständnis für Ihre Situation.
+• Beschreiben Sie, warum der Dienstplan für Sie ein Problem ist.
+• Zeigen Sie Verständnis dafür, dass die Planung nicht einfach ist.
+
+Bringen Sie die Inhaltspunkte in eine passende Reihenfolge. Vergessen Sie Anrede und Gruß am Schluss nicht.
+Schreiben Sie mindestens 100 Wörter.
+! Sehr geehrte Frau Lindner,
+! ich habe gerade den neuen Dienstplan gesehen und festgestellt, dass ich vom 12. bis zum 16. Mai für fünf Spätschichten eingeteilt bin. Leider ist das für mich ein Problem, weil ich am Montag darauf eine wichtige Prüfung an der Universität habe und abends lernen muss.
+! Mir ist bewusst, dass die Planung im Frühling nicht einfach ist, da wir besonders viele Gäste haben. Deshalb habe ich bereits mit meinem Kollegen Jonas Reuter gesprochen. Er wäre bereit, drei meiner Schichten zu übernehmen. Dafür würde ich an den beiden folgenden Wochenenden für ihn arbeiten.
+! Ich bitte Sie um Verständnis für meine Situation und würde mich freuen, wenn Sie diesem Tausch zustimmen könnten.
+! Vielen Dank im Voraus für Ihre Rückmeldung.
+! Mit freundlichen Grüßen
+! Dilnoza Karimova
+
+@W2 | Teil 2: Nachricht im Beruf | Falsches Angebot
+Sie arbeiten in der Kundenbetreuung einer Firma für Büromöbel. Gestern haben Sie einem wichtigen Kunden ein Angebot mit falschen Preisen geschickt. Der Kunde hat sich daraufhin bei Ihrem Vorgesetzten, Herrn Brandt, beschwert. Schreiben Sie Herrn Brandt eine Nachricht.
+
+• Erklären Sie, wie es zu dem Fehler gekommen ist.
+• Machen Sie einen Vorschlag, wie man solche Fehler in Zukunft vermeiden kann.
+• Zeigen Sie Verständnis für den Ärger des Kunden.
+• Entschuldigen Sie sich für den Vorfall.
+
+Bringen Sie die Inhaltspunkte in eine passende Reihenfolge. Vergessen Sie Anrede und Gruß am Schluss nicht.
+Schreiben Sie mindestens 100 Wörter.
+! Sehr geehrter Herr Brandt,
+! ich habe heute erfahren, dass sich die Firma Hollmann bei Ihnen über mein Angebot beschwert hat. Für diesen Vorfall möchte ich mich in aller Form entschuldigen.
+! Der Fehler ist passiert, weil ich aus Versehen die Preisliste aus dem vergangenen Jahr verwendet habe. Da ich gestern mehrere Anfragen gleichzeitig bearbeiten musste, habe ich die Zahlen vor dem Absenden nicht noch einmal kontrolliert.
+! Ich kann gut verstehen, dass der Kunde verärgert ist, denn er hatte seine Bestellung bereits nach diesen Preisen geplant. Das korrigierte Angebot habe ich inzwischen vorbereitet.
+! Damit so etwas nicht wieder vorkommt, schlage ich vor, alte Preislisten aus dem gemeinsamen Ordner zu löschen. Außerdem könnten größere Angebote immer von einer zweiten Person geprüft werden.
+! Mit freundlichen Grüßen
+! Aziz Rahimov
+
+@W2 | Teil 2: Nachricht im Beruf | Lärm im Großraumbüro
+Sie arbeiten seit einigen Monaten bei einer Softwarefirma. In Ihrem Großraumbüro wird viel telefoniert, und Sie können sich oft nicht konzentrieren. Bald beginnt ein schwieriges Projekt, für das Sie verantwortlich sind. Schreiben Sie eine Nachricht an Ihre Vorgesetzte, Frau Albrecht.
+
+• Bitten Sie um ein persönliches Gespräch.
+• Zeigen Sie Verständnis für die Kolleginnen und Kollegen, die telefonieren müssen.
+• Schlagen Sie eine Lösung vor.
+• Beschreiben Sie, welche Folgen der Lärm für Ihre Arbeit hat.
+
+Bringen Sie die Inhaltspunkte in eine passende Reihenfolge. Vergessen Sie Anrede und Gruß am Schluss nicht.
+Schreiben Sie mindestens 100 Wörter.
+! Sehr geehrte Frau Albrecht,
+! ich wende mich heute wegen der Situation in unserem Großraumbüro an Sie. Dort ist es leider oft so laut, dass ich mich kaum konzentrieren kann. Das führt dazu, dass ich für viele Aufgaben länger brauche und manchmal sogar Fehler übersehe. Da nächste Woche das neue Projekt beginnt, macht mir das Sorgen.
+! Natürlich verstehe ich, dass die Kolleginnen und Kollegen aus dem Kundendienst telefonieren müssen, denn das gehört schließlich zu ihrer Arbeit.
+! Eine Lösung könnte sein, dass ich an zwei Tagen pro Woche von zu Hause aus arbeite. Alternativ könnte ich vormittags den kleinen Besprechungsraum nutzen, der meistens leer steht.
+! Gern würde ich persönlich mit Ihnen darüber sprechen. Hätten Sie in den nächsten Tagen Zeit für ein kurzes Gespräch?
+! Mit freundlichen Grüßen
+! Malika Yusupova
+
+@S1 | Teil 1: Vortrag halten | Freiwilliges Engagement
+Sie nehmen an einem Seminar teil und halten dort einen kurzen Vortrag. Sprechen Sie etwa vier Minuten. Gliedern Sie Ihren Vortrag in Einleitung, Hauptteil und Schluss. Danach beantworten Sie zwei Fragen.
+
+Thema: Sich freiwillig engagieren
+
+• Beschreiben Sie mehrere Bereiche, in denen man freiwillig helfen kann.
+• Beschreiben Sie einen Bereich genauer.
+• Nennen Sie Vor- und Nachteile und bewerten Sie diese.
+> Guten Tag und herzlich willkommen im Seminar. Heute hören wir Ihren Vortrag zum Thema „Sich freiwillig engagieren“. Wir sind schon gespannt. Bitte beginnen Sie.
+> Vielen Dank für Ihren interessanten Vortrag. Ich habe gleich eine Frage dazu: Viele Leute sagen, dass sie neben Schule oder Beruf keine Zeit für ein Ehrenamt haben. Was würden Sie diesen Leuten antworten?
+> Danke. Auch ich möchte Ihnen noch eine Frage stellen: Sollten Universitäten oder Arbeitgeber es bei der Bewerbung berücksichtigen, wenn sich jemand freiwillig engagiert hat? Warum oder warum nicht?
+
+@S1 | Teil 1: Vortrag halten | Auslandsaufenthalt
+Sie nehmen an einem Seminar teil und halten dort einen kurzen Vortrag. Sprechen Sie etwa vier Minuten. Gliedern Sie Ihren Vortrag in Einleitung, Hauptteil und Schluss. Danach beantworten Sie zwei Fragen.
+
+Thema: Als junger Mensch eine Zeit lang im Ausland leben
+
+• Beschreiben Sie mehrere Möglichkeiten, einige Monate oder länger im Ausland zu verbringen.
+• Nennen Sie Vor- und Nachteile und bewerten Sie diese.
+• Beschreiben Sie eine Möglichkeit genauer.
+> Guten Tag. Schön, dass Sie heute in unserem Seminar einen Vortrag halten. Ihr Thema ist: Als junger Mensch eine Zeit lang im Ausland leben. Sie haben jetzt das Wort.
+> Herzlichen Dank, das war sehr anregend. Eine Sache würde mich noch interessieren: Viele haben im Ausland am Anfang großes Heimweh. Was kann man Ihrer Meinung nach tun, damit man sich schneller einlebt?
+> Ich habe ebenfalls noch eine Frage an Sie: Heute kann man Sprachen online lernen und mit Menschen aus aller Welt per Video sprechen. Ist ein Aufenthalt im Ausland dann überhaupt noch nötig? Wie sehen Sie das?
+
+@S1 | Teil 1: Vortrag halten | Nachrichten und Medien
+Sie nehmen an einem Seminar teil und halten dort einen kurzen Vortrag. Sprechen Sie etwa vier Minuten. Gliedern Sie Ihren Vortrag in Einleitung, Hauptteil und Schluss. Danach beantworten Sie zwei Fragen.
+
+Thema: Sich über aktuelle Ereignisse informieren
+
+• Beschreiben Sie mehrere Wege, wie man sich über Neuigkeiten informieren kann.
+• Beschreiben Sie einen Weg genauer.
+• Nennen Sie Vor- und Nachteile und bewerten Sie diese.
+> Guten Tag, liebe Teilnehmerinnen und Teilnehmer. Im heutigen Seminar geht es darum, wie man sich über aktuelle Ereignisse informiert. Dazu hören wir jetzt Ihren Vortrag. Bitte schön, fangen Sie an.
+> Danke schön, ich habe Ihnen gern zugehört. Meine Frage ist: Im Internet verbreiten sich falsche Nachrichten oft sehr schnell. Woran erkennen Sie persönlich, ob Sie einer Nachricht glauben können?
+> Auch von mir vielen Dank. Ich würde gern noch wissen: Manche Menschen lesen und hören bewusst keine Nachrichten mehr, weil sie sich dadurch gestresst fühlen. Können Sie das nachvollziehen? Begründen Sie bitte Ihre Meinung.
+
+@S2 | Teil 2: Diskussion führen | Kostenlose Busse und Bahnen
+Sie sind Mitglied in einem Debattierclub und diskutieren mit Ihrer Partnerin oder Ihrem Partner über diese Frage:
+
+Sollte der öffentliche Nahverkehr für alle kostenlos sein?
+
+• Sagen Sie, welchen Standpunkt Sie haben, und begründen Sie ihn.
+• Gehen Sie auf die Argumente Ihres Gegenübers ein.
+• Fassen Sie am Ende zusammen, ob Sie dafür oder dagegen sind.
+
+Diese Stichpunkte können Ihnen helfen:
+• Weniger Autos in der Stadt?
+• Wer bezahlt die Kosten?
+• Entlastung für Menschen mit wenig Geld?
+• Überfüllte Busse und Bahnen?
+> Guten Tag! Unsere Frage heute lautet: Sollte der öffentliche Nahverkehr für alle kostenlos sein? Ich sage es gleich ganz offen: Ich bin dagegen. Fahrer, Fahrzeuge und Reparaturen kosten viel Geld, und am Ende müssten wir das alle über die Steuern bezahlen, auch die Leute, die nie mit dem Bus fahren. Wie stehen Sie dazu, und was ist Ihr wichtigstes Argument?
+> Gut, das ist also Ihre Sicht. Eine Behauptung, die man in dieser Diskussion oft hört, überzeugt mich allerdings gar nicht: dass dann viele Leute auf ihr Auto verzichten würden. Ich denke, wer ein Auto hat, fährt weiter damit, weil es einfach bequemer ist. Oder glauben Sie, dass die Menschen wirklich umsteigen würden? Warum?
+> Darüber kann man sicher lange streiten. Man muss aber auch an die Qualität denken. Schon heute sind viele Busse morgens überfüllt. Wenn niemand mehr eine Fahrkarte braucht, wird es noch voller, und für neue Fahrzeuge fehlt das Geld. Ich fände es besser, wenn nur Schüler, Studierende und Rentner weniger bezahlen müssten. Was halten Sie von diesem Vorschlag?
+> Unsere Zeit ist fast um. Ich bleibe bei meiner Meinung: lieber gute Busse und Bahnen zu einem fairen Preis als schlechte, die nichts kosten. Fassen Sie bitte zum Schluss Ihre Argumente noch einmal zusammen. Sind Sie dafür oder dagegen, und was hat Sie am meisten überzeugt?
+
+@S2 | Teil 2: Diskussion führen | Schule ohne Noten
+Sie sind Mitglied in einem Debattierclub und diskutieren mit Ihrer Partnerin oder Ihrem Partner über diese Frage:
+
+Sollte man Schulnoten abschaffen?
+
+• Sagen Sie, welchen Standpunkt Sie haben, und begründen Sie ihn.
+• Gehen Sie auf die Argumente Ihres Gegenübers ein.
+• Fassen Sie am Ende zusammen, ob Sie dafür oder dagegen sind.
+
+Diese Stichpunkte können Ihnen helfen:
+• Weniger Stress und Angst?
+• Lernen ohne Druck?
+• Noten als gerechte Bewertung?
+• Auswahl für Universität und Ausbildung?
+> Hallo und willkommen im Debattierclub! Wir sprechen heute darüber, ob man Schulnoten abschaffen sollte. Ich bin ganz klar dafür. Viele Schüler lernen nur für die nächste Prüfung und vergessen danach alles wieder. Außerdem haben manche vor lauter Angst vor schlechten Noten keine Freude mehr am Lernen. Was ist Ihre Meinung dazu?
+> Aha, so sehen Sie das also. Nun behaupten ja viele, dass Noten gerecht und objektiv sind. Da muss ich widersprechen: Für denselben Aufsatz gibt die eine Lehrerin eine Zwei und die andere eine Vier. Eine schriftliche Beurteilung, in der die Stärken und Schwächen stehen, sagt meiner Meinung nach viel mehr aus. Was spricht aus Ihrer Sicht für oder gegen solche Beurteilungen?
+> Das ist ein wichtiger Aspekt. Häufig kommt an dieser Stelle der Einwand, dass Schüler ohne Noten faul werden. Ich glaube das nicht. Wer sich für ein Thema interessiert, lernt auch ohne Druck, zum Beispiel in Projekten. Und Universitäten könnten eigene Aufnahmeprüfungen machen. Wie denken Sie darüber: Brauchen junge Menschen Noten, damit sie sich anstrengen?
+> Wir müssen langsam zum Ende kommen. Für mich steht fest: Ohne Noten würden Schüler mit mehr Freude und weniger Angst lernen. Nun sind Sie noch einmal an der Reihe. Nennen Sie bitte kurz Ihre wichtigsten Argumente und sagen Sie, ob Sie am Ende für oder gegen die Abschaffung der Noten sind.
+
+@S2 | Teil 2: Diskussion führen | Vier-Tage-Woche
+Sie sind Mitglied in einem Debattierclub und diskutieren mit Ihrer Partnerin oder Ihrem Partner über diese Frage:
+
+Sollte die Arbeitswoche nur noch vier Tage haben?
+
+• Sagen Sie, welchen Standpunkt Sie haben, und begründen Sie ihn.
+• Gehen Sie auf die Argumente Ihres Gegenübers ein.
+• Fassen Sie am Ende zusammen, ob Sie dafür oder dagegen sind.
+
+Diese Stichpunkte können Ihnen helfen:
+• Mehr Zeit für Familie und Hobbys?
+• Gleiche Arbeit in weniger Zeit?
+• Höhere Kosten für die Firmen?
+• Für alle Berufe geeignet?
+> Schön, dass Sie da sind! Heute diskutieren wir die Frage: Sollte die Arbeitswoche nur noch vier Tage haben? Ich bin da sehr skeptisch und sage Nein. Die Arbeit wird ja nicht weniger, nur weil ein Tag wegfällt. Die Leute müssten also in vier Tagen alles schaffen, wofür sie jetzt fünf haben. Welche Position vertreten Sie, und warum?
+> Ich verstehe. Dann möchte ich etwas anderes zu bedenken geben: In einem Büro mag so etwas vielleicht funktionieren. Aber was ist mit Krankenhäusern, Schulen oder Restaurants? Dort bräuchte man deutlich mehr Personal, und schon heute werden in vielen Berufen Leute gesucht. Wie könnte man dieses Problem Ihrer Meinung nach lösen?
+> Ganz so einfach ist es sicher nicht. Befürworter sagen gern, dass ausgeruhte Menschen besser arbeiten. Dagegen spricht aus meiner Sicht, dass die Tage länger und anstrengender werden. Ich hätte lieber flexible Arbeitszeiten, damit jeder selbst entscheiden kann, wann er anfängt und aufhört. Wäre das für Sie eine bessere Lösung als ein freier Tag? Begründen Sie bitte.
+> Danke für die lebhafte Diskussion. Mein Fazit lautet: Eine Vier-Tage-Woche für alle ist nicht realistisch, flexible Arbeitszeiten sind es schon. Bitte ziehen Sie jetzt auch Ihr Fazit: Sind Sie für oder gegen die Vier-Tage-Woche, und welche Gründe sind für Sie entscheidend?

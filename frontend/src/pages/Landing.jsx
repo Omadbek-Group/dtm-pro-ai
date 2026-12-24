@@ -8,7 +8,7 @@ import '../landing.css';
 
 const STEPS = [
   ['Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
+  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
   ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -31,10 +31,10 @@ const FOR_TEACHERS = [
 ];
 
 const FAQ = [
-  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat va Multilevel formatidagi og‘zaki imtihon ham bor.'],
+  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis va xitoy tilida jonli suhbat va sertifikat imtihonidagidek og‘zaki qism ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
-  ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Ingliz, nemis va xitoy tili bor.'],
+  ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Multilevel ingliz tili uchun; nemis tilida Goethe, xitoy tilida HSK darajasini o‘zingiz tanlaysiz.'],
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
@@ -227,7 +227,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
         <h1>Haqiqiy imtihonni oldindan sinab ko‘ring</h1>
         <div>
           <p>
-            DTM, IELTS va Multilevel bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
+            DTM, IELTS, Multilevel va Goethe bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
             ball va har bir xato tahlili. {data ? `Bazada ${data.stats.questions} ta savol va ${directions} ta yo‘nalish bor.` : ''}
           </p>
           <div className="xbtns">
@@ -338,7 +338,7 @@ export default function Landing({ onAuth }) {
           <Split parts={[['Listening', 30, '30 daqiqa'], ['Reading', 60, '60 daqiqa'], ['Writing Task 1 va 2', 60, '60 daqiqa']]} />
         </section>
         <section className="xpanel ink" data-scrub="panel">
-          <div><h2>Multilevel</h2><p>Ingliz, nemis va xitoy tili. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
+          <div><h2>Til sertifikati</h2><p>Ingliz tilida Multilevel, nemis tilida Goethe, xitoy tilida HSK. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
           <strong>C1 <small>75 ballik shkala</small></strong>
           <Split scale={75} parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
         </section>
@@ -353,7 +353,7 @@ export default function Landing({ onAuth }) {
 
       <Directions pairs={pairs} onStart={start} />
 
-      <Drift rows={[['DTM', 'IELTS', 'Multilevel', 'Milliy sertifikat'], ['Biologiya', 'Kimyo', 'Matematika', 'Fizika', 'Ona tili']]} />
+      <Drift rows={[['DTM', 'IELTS', 'Multilevel', 'Goethe', 'Milliy sertifikat'], ['Biologiya', 'Kimyo', 'Matematika', 'Fizika', 'Ona tili']]} />
 
       <section id="ustoz" className="xband xtutor">
         <div>

@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, SkipForward, X, Volume2, Hourglass } from 'lucide-react';
 import { API, call, post } from '../api';
-import { Badge, Empty, fmtDate, levelTone, ml75 } from '../ui';
+import { Badge, Empty, fmtDate, levelTone, ml75, RichText } from '../ui';
 import { num, readFile } from './English';
+import { Fixes } from './Daraja';
 import { useLoad } from './Student';
 
 const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN' };
 const PART_NAME = { 1.1: 'Shaxsiy savollar', 1.2: 'Rasmlarni taqqoslash', 2: 'Mavzu bo‘yicha nutq', 3: 'Ikki tomonlama fikr' };
+const partName = (exam, t) => (exam.exam ? t.title : `Part ${t.part}`);
+const total = (item) => (item.exam ? `${num(item.result.parts.reduce((s, p) => s + p.score, 0))} / ${item.result.parts.reduce((s, p) => s + p.max, 0)}` : `${ml75(item.percent)} / 75`);
 const VOICE_WAIT = 12000; // AI ovozi shuncha kutiladi, keyin brauzer ovozi
 const BUSY_WAIT = 8000; // AI band bo‘lsa (503) shuncha kutib, qayta yuboriladi
 const BUSY_TRIES = 15;
@@ -41,12 +44,13 @@ function chime(ctx) {
 function TaskView({ task }) {
   return (
     <>
+      {task.card && <RichText as="div" className="taskprompt" text={task.card} />}
       {task.pictures && (
         <div className="spkpics">
           {task.pictures.map((p) => <figure key={p.about}><span aria-hidden="true">{p.emoji}</span><figcaption>{p.about}</figcaption></figure>)}
         </div>
       )}
-      {task.say.split('\n').map((q) => <p className="spkq" key={q}>{q}</p>)}
+      {!task.hide && task.say.split('\n').map((q) => <p className="spkq" key={q}>{q}</p>)}
       {task.for && (
         <div className="spkargs">
           <div><b>FOR</b><ul>{task.for.map((x) => <li key={x}>{x}</li>)}</ul></div>
@@ -187,7 +191,7 @@ function Runner({ exam, media, onDone, onExit }) {
   return (
     <dialog className="spk" ref={box} aria-label="Speaking imtihoni" onCancel={(e) => { e.preventDefault(); exit(); }}>
       <div className="spkhead">
-        <div><b>Part {task.part}</b><small className="muted">{PART_NAME[task.part]} · {i + 1} / {exam.tasks.length}</small></div>
+        <div><b>{partName(exam, task)}</b><small className="muted">{exam.exam ? exam.title : PART_NAME[task.part]} · {i + 1} / {exam.tasks.length}</small></div>
         {(phase === 'prep' || phase === 'record') && <div className={'timer' + (left <= 5 ? ' danger' : '')} role="timer">{clock(left)}</div>}
         <button className="iconbtn" onClick={exit} aria-label="Imtihondan chiqish"><X size={18} /></button>
       </div>
@@ -219,19 +223,19 @@ export function SpeakingResult({ item, langs, onBack }) {
     <>
       {onBack && <button className="ghost" onClick={onBack}>← Orqaga</button>}
       <div className="bands spkbands">
-        <div className="bandcard total"><small>Umumiy ball (taxminiy)</small><b>{ml75(item.percent)}</b><span className="small">75 dan · {item.level} · {langs[item.lang]}</span></div>
+        <div className="bandcard total"><small>Umumiy ball (taxminiy)</small><b>{total(item)}</b><span className="small">{item.level} · {item.title || langs[item.lang]}</span></div>
         {r.parts.map((p) => (
-          <div className="bandcard" key={p.part}><small>Part {p.part}</small><b>{num(p.score)}</b><span className="muted small">{p.max} dan</span><p className="small">{p.comment}</p></div>
+          <div className="bandcard" key={p.part}><small>{item.exam ? (item.tasks.find((t) => t.part === p.part)?.title || 'Talaffuz') : `Part ${p.part}`}</small><b>{num(p.score)}</b><span className="muted small">{p.max} dan</span><p className="small">{p.comment}</p></div>
         ))}
       </div>
       {r.mistakes.length > 0 && (
         <div className="panel"><h3>Xatolar ustida ishlash</h3>
-          {r.mistakes.map((m) => <div className="spkfix" key={m.said + m.correct}><s>{m.said}</s><b>{m.correct}</b><small className="muted">{m.why}</small></div>)}
+          <Fixes mistakes={r.mistakes} />
         </div>
       )}
       {r.tips.length > 0 && <div className="panel"><h3>Maslahatlar</h3><ul className="tips">{r.tips.map((t) => <li key={t}>{t}</li>)}</ul></div>}
       <div className="panel"><h3>Javoblaringiz matni</h3>
-        {item.tasks.map((t, n) => <div className="spkfix" key={t.say}><small className="muted">Part {t.part} · {t.say}</small><span>{r.answers[n] || 'Javob eshitilmadi'}</span></div>)}
+        {item.tasks.map((t, n) => <div className="spkfix" key={t.part + t.say}><small className="muted">{partName(item, t)} · {t.say}</small><span>{r.answers[n] || 'Javob eshitilmadi'}</span></div>)}
       </div>
       <p className="muted small">Bahoni AI qo‘ydi. Bu mashq uchun taxminiy ball, rasmiy natija emas.</p>
     </>
@@ -253,7 +257,7 @@ export function LiveTalk({ lesson }) {
 }
 
 /* attemptId: shu Multilevel imtihonining Speaking qismi; baholangach onScored chaqiriladi */
-export function SpeakingExam({ notify, lang, attemptId, onScored }) {
+export function SpeakingExam({ notify, lang, level = '', title, attemptId, onScored }) {
   const [data, reload, loadErr] = useLoad(() => call('/speaking'));
   const [exam, setExam] = useState(null); // { exam, media }
   const [shown, setShown] = useState(null);
@@ -269,7 +273,7 @@ export function SpeakingExam({ notify, lang, attemptId, onScored }) {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) throw new Error('Bu brauzer ovoz yozishni qo‘llamaydi. Saytni Chrome yoki Safari’da oching.');
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
         .catch(() => { throw new Error('Mikrofonga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering.'); });
-      const fresh = await post('/speaking/start', { lang, attempt_id: attemptId });
+      const fresh = await post('/speaking/start', { lang, level, attempt_id: attemptId });
       if (!mounted.current) throw new Error('Imtihon boshlanmadi: sahifadan chiqib ketdingiz');
       setExam({ exam: fresh, media: { stream, ctx } });
     } catch (e) {
@@ -287,6 +291,7 @@ export function SpeakingExam({ notify, lang, attemptId, onScored }) {
     return <Runner exam={exam.exam} media={exam.media} onExit={() => setExam(null)}
       onDone={(r) => { setExam(null); setShown(r); reload(); onScored?.(); window.scrollTo(0, 0); }} />;
   }
+  const mine = level ? data.items.filter((x) => x.lang === lang && x.exam === level) : data.items.filter((x) => !x.exam);
   const own = attemptId && data.items.find((x) => x.attempt_id === attemptId);
   if (own) return <SpeakingResult item={own} langs={data.langs} />;
   if (shown) return <SpeakingResult item={shown} langs={data.langs} onBack={attemptId ? null : () => setShown(null)} />;
@@ -294,8 +299,8 @@ export function SpeakingExam({ notify, lang, attemptId, onScored }) {
   return (
     <>
       <div className="panel">
-        <h3>Multilevel Speaking imtihoni · {data.langs[lang]}</h3>
-        <p className="muted">Rasmiy formatdagi 4 qism, 8 topshiriq, 12 daqiqacha. Savollarni AI ovoz chiqarib o‘qiydi, signaldan keyin gapirasiz. Oxirida 75 ballik taxminiy baho, xatolar tahlili va maslahatlar chiqadi.</p>
+        <h3>{level ? `${title}: gapirish` : `Multilevel Speaking imtihoni · ${data.langs[lang]}`}</h3>
+        <p className="muted">{level ? 'Rasmiy imtihondagi qismlar. Suhbatdosh va imtihon oluvchi o‘rnida AI gapiradi, signaldan keyin siz javob berasiz.' : 'Rasmiy formatdagi 4 qism, 8 topshiriq, 12 daqiqacha. Savollarni AI ovoz chiqarib o‘qiydi, signaldan keyin gapirasiz.'} Oxirida taxminiy ball, xatolar tahlili va maslahatlar chiqadi.</p>
         <div className="spkstart">
           <button className="primary" disabled={busy || !data.left} onClick={start}><Mic size={15} /> {busy ? 'Tayyorlanmoqda…' : 'Imtihonni boshlash'}</button>
           <span className="muted small">Bugun yana {data.left} ta imtihon topshirish mumkin. Audio saqlanmaydi.</span>
@@ -303,10 +308,10 @@ export function SpeakingExam({ notify, lang, attemptId, onScored }) {
       </div>
       {!attemptId && <div className="panel">
         <h3>Natijalarim</h3>
-        {data.items.length ? data.items.map((x) => (
+        {mine.length ? mine.map((x) => (
           <div className="minirow" key={x.id}>
-            <div><b>{data.langs[x.lang]} · {ml75(x.percent)} / 75</b><p>{fmtDate(x.created_at)}</p></div>
-            <Badge color={levelTone('cefr', x.level)}>{x.level}</Badge>
+            <div><b>{x.title || data.langs[x.lang]} · {total(x)}</b><p>{fmtDate(x.created_at)}</p></div>
+            <Badge color={levelTone(x.exam ? 'daraja' : 'cefr', x.level)}>{x.level}</Badge>
             <button className="ghost sm" onClick={() => { setShown(x); window.scrollTo(0, 0); }}>Tahlil</button>
           </div>
         )) : <Empty>Hali speaking imtihoni topshirilmagan.</Empty>}

@@ -69,7 +69,7 @@ export function WalletPage({ notify }) {
           <Table className="compact pricetable">
             <thead><tr><th></th><th>Listening</th><th>Reading</th><th>Writing</th><th>To‘liq</th></tr></thead>
             <tbody>
-              {[['ielts', 'IELTS'], ['cefr', 'Multilevel']].map(([k, l]) => (
+              {[['ielts', 'IELTS'], ['cefr', 'Multilevel'], ['daraja', 'Goethe / HSK']].map(([k, l]) => (
                 <tr key={k}><td><b>{l}</b></td><td>{som(p[k]?.listening)}</td><td>{som(p[k]?.reading)}</td><td>{som(p[k]?.writing)}</td><td><b>{som(p[k]?.full)}</b></td></tr>
               ))}
             </tbody>

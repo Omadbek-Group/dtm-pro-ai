@@ -1,0 +1,219 @@
+@L1 | 听力 第一部分 (1–5)
+
+第一题。
+喝茶。
+~ 7
+第二题。
+看书。
+~ 7
+第三题。
+下雨了。
+~ 7
+第四题。
+三个苹果。
+~ 7
+第五题。
+他在睡觉。
+~ 7
+
+? 第1题
++ 🍵 bir piyola choy
+- 🥛 bir stakan sut
+- 🍚 bir kosa guruch
+? 第2题
++ 📖 kitob o‘qiyotgan odam
+- 📺 televizor ko‘rayotgan odam
+- ✍️ xat yozayotgan odam
+? 第3题
++ 🌧️ yomg‘ir
+- ☀️ quyoshli kun
+- ❄️ qor
+? 第4题
++ 🍎🍎🍎 uchta olma
+- 🍎 bitta olma
+- 🍎🍎🍎🍎🍎 beshta olma
+? 第5题
++ 😴 uxlayotgan odam
+- 🏃 yugurayotgan odam
+- 🍽️ ovqat yeyotgan odam
+
+@L2 | 听力 第二部分 (6–10)
+
+第六题。
+你叫什么名字？
+~ 7
+第七题。
+你今年多大了？
+~ 7
+第八题。
+现在几点了？
+~ 7
+第九题。
+谢谢你！
+~ 7
+第十题。
+你怎么去学校？
+~ 7
+
+? 第6题
++ 我叫王明。 (Wǒ jiào Wáng Míng.)
+- 他是我朋友。 (Tā shì wǒ péngyou.)
+- 我很好。 (Wǒ hěn hǎo.)
+? 第7题
++ 我十二岁。 (Wǒ shí'èr suì.)
+- 今天八号。 (Jīntiān bā hào.)
+- 我家有四口人。 (Wǒ jiā yǒu sì kǒu rén.)
+? 第8题
++ 十点半。 (Shí diǎn bàn.)
+- 星期三。 (Xīngqīsān.)
+- 三十块钱。 (Sānshí kuài qián.)
+? 第9题
++ 不客气。 (Bú kèqi.)
+- 没关系。 (Méi guānxi.)
+- 再见。 (Zàijiàn.)
+? 第10题
++ 我坐车去。 (Wǒ zuò chē qù.)
+- 我八点去。 (Wǒ bā diǎn qù.)
+- 学校很大。 (Xuéxiào hěn dà.)
+
+@L3 | 听力 第三部分 (11–15)
+
+^ 女 w, 男 m
+第十一题。
+女：你想吃什么？
+男：我想吃面条儿。
+~ 7
+第十二题。
+男：你的小狗呢？
+女：在椅子下面。
+~ 7
+第十三题。
+女：喂，你在哪儿？
+男：我在医院看病。
+~ 7
+第十四题。
+男：天气太热了！
+女：我们去买点儿水果吧。
+男：好，买几个大苹果。
+~ 7
+第十五题。
+女：爸爸在做什么？
+男：他在开车。
+~ 7
+
+% 🚗 mashina haydayotgan erkak
+% 🍎 olmalar
+% 🏥 shifoxona
+% 🐶 stul tagidagi kuchukcha
+% 🍜 bir kosa ugra
+? 第11题 => E
+? 第12题 => D
+? 第13题 => C
+? 第14题 => B
+? 第15题 => A
+
+@L4 | 听力 第四部分 (16–20)
+
+第十六题。
+今天是星期五，明天我不去学校。
+明天星期几？
+~ 7
+第十七题。
+我妈妈是老师，爸爸是医生。
+爸爸做什么工作？
+~ 7
+第十八题。
+这个杯子十块钱，那个杯子八块钱。
+那个杯子多少钱？
+~ 7
+第十九题。
+我哥哥喜欢打球，我喜欢唱歌。
+哥哥喜欢做什么？
+~ 7
+第二十题。
+桌子上有两本书和一个本子。
+桌子上有几本书？
+~ 7
+
+? 第16题
++ 星期六 (xīngqīliù)
+- 星期五 (xīngqīwǔ)
+- 星期四 (xīngqīsì)
+? 第17题
++ 医生 (yīshēng)
+- 老师 (lǎoshī)
+- 学生 (xuésheng)
+? 第18题
++ 八块 (bā kuài)
+- 十块 (shí kuài)
+- 十八块 (shíbā kuài)
+? 第19题
++ 打球 (dǎ qiú)
+- 唱歌 (chàng gē)
+- 看书 (kàn shū)
+? 第20题
++ 两本 (liǎng běn)
+- 一本 (yì běn)
+- 三本 (sān běn)
+
+@R1 | 阅读 第一部分 (21–25)
+
+% 🍚 bir kosa guruch
+% 🐱 mushuk
+% ✈️ samolyot
+% 📞 telefonda gaplashayotgan odam
+% 👨‍👩‍👧 uch kishilik oila
+? 他们坐飞机去北京。 (Tāmen zuò fēijī qù Běijīng.) => C
+? 我家有三口人。 (Wǒ jiā yǒu sān kǒu rén.) => E
+? 米饭很好吃。 (Mǐfàn hěn hǎochī.) => A
+? 她在打电话。 (Tā zài dǎ diànhuà.) => D
+? 你看，那是我的小猫。 (Nǐ kàn, nà shì wǒ de xiǎo māo.) => B
+
+@R2 | 阅读 第二部分 (26–30)
+
+% 他在商店。 (Tā zài shāngdiàn.)
+% 我会说一点儿。 (Wǒ huì shuō yìdiǎnr.)
+% 很好，不冷也不热。 (Hěn hǎo, bù lěng yě bú rè.)
+% 是我妹妹。 (Shì wǒ mèimei.)
+% 九月一号。 (Jiǔ yuè yī hào.)
+? 你会说汉语吗？ (Nǐ huì shuō Hànyǔ ma?) => B
+? 那个女孩儿是谁？ (Nàge nǚháir shì shéi?) => D
+? 你们几月几号去学校？ (Nǐmen jǐ yuè jǐ hào qù xuéxiào?) => E
+? 爸爸在哪儿？ (Bàba zài nǎr?) => A
+? 今天天气怎么样？ (Jīntiān tiānqì zěnmeyàng?) => C
+
+@R3 | 阅读 第三部分 (31–35)
+
+% 喜欢 (xǐhuan)
+% 认识 (rènshi)
+% 本 (běn)
+% 什么 (shénme)
+% 医院 (yīyuàn)
+? 我很（　）吃水果。 (Wǒ hěn (　) chī shuǐguǒ.) => A
+? 我买了一（　）书。 (Wǒ mǎile yì (　) shū.) => C
+? 他病了，现在在（　）。 (Tā bìng le, xiànzài zài (　).) => E
+? 很高兴（　）你。 (Hěn gāoxìng (　) nǐ.) => B
+? A：你在看（　）？ B：我在看电影。 (A: Nǐ zài kàn (　)? B: Wǒ zài kàn diànyǐng.) => D
+
+@R4 | 阅读 第四部分 (36–40)
+
+? 我八点去学校，下午四点回家。 (Wǒ bā diǎn qù xuéxiào, xiàwǔ sì diǎn huí jiā.) ★ 我几点回家？ (Wǒ jǐ diǎn huí jiā?)
++ 四点 (sì diǎn)
+- 八点 (bā diǎn)
+- 十点 (shí diǎn)
+? 今天很冷，你多穿点儿衣服。 (Jīntiān hěn lěng, nǐ duō chuān diǎnr yīfu.) ★ 今天天气怎么样？ (Jīntiān tiānqì zěnmeyàng?)
++ 很冷 (hěn lěng)
+- 很热 (hěn rè)
+- 下雨 (xià yǔ)
+? 小明的妈妈在饭店工作。 (Xiǎomíng de māma zài fàndiàn gōngzuò.) ★ 小明的妈妈在哪儿工作？ (Xiǎomíng de māma zài nǎr gōngzuò?)
++ 饭店 (fàndiàn)
+- 学校 (xuéxiào)
+- 商店 (shāngdiàn)
+? 我有一个哥哥和两个姐姐。 (Wǒ yǒu yí ge gēge hé liǎng ge jiějie.) ★ 我有几个姐姐？ (Wǒ yǒu jǐ ge jiějie?)
++ 两个 (liǎng ge)
+- 一个 (yí ge)
+- 三个 (sān ge)
+? 我不喜欢喝牛奶，我喜欢喝茶。 (Wǒ bù xǐhuan hē niúnǎi, wǒ xǐhuan hē chá.) ★ 我喜欢喝什么？ (Wǒ xǐhuan hē shénme?)
++ 茶 (chá)
+- 牛奶 (niúnǎi)
+- 水 (shuǐ)

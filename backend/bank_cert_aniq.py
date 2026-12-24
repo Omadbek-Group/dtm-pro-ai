@@ -41,7 +41,7 @@ MATEMATIKA = [
     ("Parametr", "m ning qanday qiymatida x² − 4x + m = 0 tenglama bitta (ikki karrali) ildizga ega?", ["4", "−4", "2", "16"], 0.4),
     ("Ko‘pburchaklar", "Qavariq o‘nburchakning nechta diagonali bor?", ["35", "45", "40", "70"], 0.5),
     ("Ko‘pburchaklar", "Muntazam ko‘pburchakning ichki burchagi 150°. Uning nechta tomoni bor?", ["12", "10", "15", "8"], 0.5),
-    ("Aylana", "Markaziy burchak 140°. Shu yoyga tiralgan ichki chizilgan burchakni toping.", ["70°", "140°", "110°", "35°"], 0.3),
+    ("Aylana", "Aylanada markaziy burchak 140° ga teng. Shu burchak tiralgan yoyga tiralgan ichki chizilgan burchakni toping.", ["70°", "140°", "110°", "35°"], 0.3),
     ("Planimetriya", "To‘g‘ri burchakli uchburchakning katetlari 6 va 8. Gipotenuzaga tushirilgan medianani toping.",
      ["5", "10", "7", "4,8"], 0.5),
     ("Analitik geometriya", "(3; 4) nuqtadan 3x + 4y − 5 = 0 to‘g‘ri chiziqqacha bo‘lgan masofani toping.", ["4", "5", "20", "3"], 0.7),
