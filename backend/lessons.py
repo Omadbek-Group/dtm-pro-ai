@@ -90,16 +90,6 @@ def notes(lesson: dict, steps: int | None = None) -> str:
     return "\n".join(f"- {b['text']} {b['uz']}".strip() for s in lesson["steps"][:steps] for b in s["board"])
 
 
-def voices() -> tuple[list, list]:
-    """Tayyor darslarning ovozi kerak gaplari: har fanning hammaga ochiq 1-darsi va qolgan darslar."""
-    out: tuple[list, list] = ([], [])
-    for n in range(1, max(map(len, COURSES.values())) + 1):
-        for code in COURSES:
-            if (x := get(code, n)):
-                out[n > 1].extend((course(x["subject"]), s["say"]) for s in x["steps"])
-    return out
-
-
 def ask_key(lesson: dict, step: int, text: str) -> str:
     """Bir xil savolning kaliti. Katta-kichik harf farqi saqlanadi (CO va Co), faqat birinchi harf va oxiridagi belgi e’tiborsiz."""
     q = " ".join(re.sub(r"[‘’ʻʼ`]", "'", text).split()).rstrip("?. ")

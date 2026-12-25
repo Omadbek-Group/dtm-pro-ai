@@ -128,10 +128,11 @@ def test_birdan_berilgan_savol_bir_marta_sanaladi(client, S, gapir, monkeypatch)
     assert codes == [200] * 5 and len(gapir) == 1
 
 
-def test_dars_ovozlari_royxati():
-    first, later = lessons.voices()
-    assert first[0] == ("en", lessons.get("en", 1)["steps"][0]["say"])
-    assert len(first) + len(later) == sum(len(x["steps"]) for c in lessons.COURSES.values() for x in c)
+def test_ochilmagan_darsga_token_ketmaydi(client, main, gapir, monkeypatch):
+    monkeypatch.setattr(main.time, "sleep", lambda sec: None)
+    main._warm_voices()
+    said = {p["text"] for path, p in gapir}
+    assert not said & {s["say"] for c in lessons.COURSES.values() for x in c for s in x["steps"]}
 
 
 def test_birdan_kelgan_sorovlar_bitta_ovoz(client, main, gapir, monkeypatch):

@@ -3811,13 +3811,12 @@ def voice_quota_left() -> Optional[int]:
 
 
 def _warm_voices() -> None:
-    """Dars va Listening ovozlarini oldindan tayyorlaydi: sekin, AI limitini o‘quvchilardan olib qo‘ymaslik uchun."""
+    """Listening imtihoni ovozlarini oldindan, sekin tayyorlaydi. Dars ovozi faqat darsga kirilganda yaratiladi: hech kim ochmagan darsga token ketmasin."""
     with db() as c:
         rows = c.execute("SELECT subject, body FROM passages WHERE section='listening' AND IFNULL(part,'')<>'' AND IFNULL(audio,'')='' "
                          "AND IFNULL(archived,0)=0 AND subject=? ORDER BY part", (exams.CEFR_SUBJECT,)).fetchall()
     listening = [(sertifikat.LANG_CODE[r["subject"]], t) for r in rows for t in sertifikat.voice_chunks(r["body"])]
-    first, later = lessons.voices()
-    for lang, text in first + listening + later:
+    for lang, text in listening:
         while True:
             started = time.monotonic()
             try:
