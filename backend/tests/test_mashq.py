@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
+import lessons  # noqa: E402
 import mashq  # noqa: E402
 
 
@@ -104,6 +105,18 @@ def test_work_after_lesson(client, S, gapir):
     assert r.status_code == 200, r.text
     assert "She is my friend" in gapir[-1][1]["board"]
     assert client.post("/api/lessons/en/1/work", json={"text": "qisqa"}, headers=S).status_code == 422
+
+
+def test_bir_xil_ish_bir_marta_tekshiriladi(client, S, gapir, monkeypatch):
+    monkeypatch.setattr(lessons, "DAILY_ASKS", 2)
+    url, x = "/api/lessons/en/1/work", {"text": "He is a doctor. We are happy."}
+    first = client.post(url, json=x, headers=S).json()
+    again = [client.post(url, json={"text": " He is a doctor.\n We are happy. "}, headers=S) for _ in range(3)]
+    assert all(r.status_code == 200 and r.json() == first for r in again) and len(gapir) == 1      # kunlik hisobga ham kirmadi
+    assert client.post(url, json={"text": "He are a doctor. We is happy."}, headers=S).status_code == 200
+    assert len(gapir) == 2                                             # boshqa ish alohida tekshiriladi
+    assert client.post(url, json={"text": "They are my friends today."}, headers=S).status_code == 429
+    assert client.post(url, json=x, headers=S).status_code == 200      # limit tugasa ham tayyori ochiq
 
 
 def test_goal_and_level(client, S, T):

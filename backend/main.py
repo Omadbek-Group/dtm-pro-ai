@@ -4116,6 +4116,12 @@ def lesson_say(x: LessonSay, u: dict = Depends(student_only)):
     return ai_voice(lessons.course(x.subject), x.text)
 
 
+def topic_refused(c, key: str) -> bool:
+    """AI shu mavzuni so‘nggi 30 kunda «bu fanga tegishli emas» deganmi. Muddat bor: AI adashgan bo‘lsa, mavzu butunlay yopilib qolmasin."""
+    r = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+    return bool(r) and r["value"] >= ts(now() - timedelta(days=30))
+
+
 @app.post("/api/lessons/topic")
 def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
     """Istalgan mavzuga dars. Birinchi so‘raganda AI tayyorlaydi, keyin hammaga tayyor turadi."""
@@ -4129,9 +4135,13 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
             if lessons.CODES.get(x.subject) not in level_topics.TOPICS:
                 raise HTTPException(422, "Bu fanda daraja tanlanmaydi")
             key = f"{x.level}:{key}"      # bir mavzu har darajada alohida dars
+        unfit = HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
+        no = f"nofit:{x.subject}:{key}"
         saved = c.execute("SELECT id FROM topic_lessons WHERE subject=? AND key=?", (x.subject, key)).fetchone()
         if saved:
             return {"id": saved["id"]}
+        if topic_refused(c, no):
+            raise unfit
         use_daily(c, u["id"], "topic:", lessons.DAILY_TOPICS,
                   f"Bugungi {lessons.DAILY_TOPICS} ta yangi mavzu tugadi. Tayyor darslarni o‘qing yoki ertaga davom eting")
         samples = []
@@ -4145,16 +4155,20 @@ def lesson_topic(x: LessonTopic, u: dict = Depends(student_only)):
     find = "SELECT id FROM topic_lessons WHERE subject=? AND key=?"
     with daily_back(u["id"], "topic:"), ai_slot(), ai_lock(f"topic:{x.subject}:{key}"):
         with db() as c:   # kutib turganda boshqasi tayyorlab bo‘ldi
-            saved = c.execute(find, (x.subject, key)).fetchone()
+            saved, refused = c.execute(find, (x.subject, key)).fetchone(), topic_refused(c, no)
         if saved:
             return {"id": saved["id"]}
+        if refused:
+            raise unfit
         made = lessons.make(x.subject, topic, [] if x.level else samples, x.level)
         if made:
             with db() as c:
                 c.execute("INSERT INTO topic_lessons(subject,key,lesson,created_at) VALUES(?,?,?,?) ON CONFLICT(subject,key) DO NOTHING",
                           (x.subject, key, json.dumps(made, ensure_ascii=False), ts(now())))
                 return {"id": c.execute(find, (x.subject, key)).fetchone()["id"]}
-    raise HTTPException(422, f"«{topic}» mavzusi {exams.label(x.subject)} faniga tegishli emasga o‘xshaydi. Boshqacha yozib ko‘ring")
+        with db() as c:
+            c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (no, ts(now())))
+    raise unfit
 
 
 @app.get("/api/lessons/{code}/{n}")
@@ -4224,14 +4238,37 @@ class LessonWork(BaseModel):
     text: str = Field(min_length=10, max_length=3000)
 
 
+def ai_review(u: dict, subject: str, title: str, level: str, board: str, work: str) -> dict:
+    """Yozma ish tekshiruvi. Aynan shu ish oldin tekshirilgan bo‘lsa, tayyor javob beriladi va kunlik hisobga kirmaydi."""
+    parts = [subject, title, level, board, " ".join(work.split())]
+    key = "work:" + hashlib.sha1(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+
+    def ready() -> Optional[dict]:
+        with db() as c:
+            saved = c.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+        r = saved and json.loads(saved["value"])
+        return r and {**r, "sig": lessons.sign(subject, r["say"])}
+    if (done := ready()):
+        return done
+    with ai_slot(), ai_lock(key):
+        if (done := ready()):      # kutib turganda boshqasi tekshirtirib bo‘ldi
+            return done
+        with db() as c:
+            use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
+        with daily_back(u["id"], ""):
+            r = lessons.review(subject, title, level, board, work)
+        with db() as c:
+            c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING",
+                      (key, json.dumps({k: r[k] for k in ("say", "board")}, ensure_ascii=False)))
+    return r
+
+
 @app.post("/api/lessons/{code}/{n}/work")
 def lesson_work(code: str, n: int, x: LessonWork, u: dict = Depends(student_only)):
-    """Darsdan keyingi yozma vazifani AI ustoz tekshiradi. Matn saqlanmaydi."""
+    """Darsdan keyingi yozma vazifani AI ustoz tekshiradi. Ishning o‘zi saqlanmaydi, faqat ustozning javobi."""
     with db() as c:
         lesson = open_lesson(c, u, code, n)
-        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
-    with daily_back(u["id"], ""), ai_slot():
-        return lessons.review(lesson["subject"], lesson["title"], lesson.get("level") or "DTM", lessons.notes(lesson), x.text)
+    return ai_review(u, lesson["subject"], lesson["title"], lesson.get("level") or "DTM", lessons.notes(lesson), x.text)
 
 
 # ───────────────────────────── Yozma mashq (matematika) ─────────────────────────────
@@ -4284,14 +4321,12 @@ def mashq_answer(qid: str, x: MashqAnswer, u: dict = Depends(student_only)):
 
 @app.post("/api/mashq/{qid}/work")
 def mashq_work(qid: str, x: LessonWork, u: dict = Depends(student_only)):
-    """O‘quvchi yozgan yechimni AI ustoz qadam-baqadam tekshiradi. Matn saqlanmaydi."""
+    """O‘quvchi yozgan yechimni AI ustoz qadam-baqadam tekshiradi. Ishning o‘zi saqlanmaydi, faqat ustozning javobi."""
     q = mashq_task(qid)
     with db() as c:
         speaking_ready(c, u)
-        use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
-    with daily_back(u["id"], ""), ai_slot():
-        return lessons.review(mashq.SUBJECT, mashq.TOPICS[q["topic"]], "DTM",
-                              f"Masala: {q['prompt']}\nTo‘g‘ri javob: {mashq.answer_text(q)}\nYechim: {q['solution']}", x.text)
+    return ai_review(u, mashq.SUBJECT, mashq.TOPICS[q["topic"]], "DTM",
+                     f"Masala: {q['prompt']}\nTo‘g‘ri javob: {mashq.answer_text(q)}\nYechim: {q['solution']}", x.text)
 
 
 # ───────────────────────────── Rasch ─────────────────────────────

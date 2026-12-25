@@ -212,6 +212,16 @@ def test_topic_lesson_made_once_and_shared(client, S, gapir, monkeypatch):
     assert client.post(url, json=x, headers=S).status_code == 200   # tayyori cheklanmaydi
 
 
+def test_rad_etilgan_mavzu_qayta_soralmaydi(client, main, S, gapir):
+    url, x = "/api/lessons/topic", {"subject": "Fizika", "topic": "Futbol"}
+    first = client.post(url, json=x, headers=S)
+    again = client.post(url, json={**x, "topic": "futbol!"}, headers=S)
+    assert first.status_code == again.status_code == 422 and len(gapir) == 1
+    with main.db() as c:      # 30 kundan keyin AI dan qayta so‘raladi
+        assert c.execute("UPDATE meta SET value='2020-01-01T00:00:00' WHERE key='nofit:Fizika:futbol'").rowcount == 1
+    assert client.post(url, json=x, headers=S).status_code == 422 and len(gapir) == 2
+
+
 def test_failed_topic_is_not_counted(client, S, gapir, monkeypatch):
     monkeypatch.setattr(lessons, "DAILY_TOPICS", 1)
     url, x, ok = "/api/lessons/topic", {"subject": "Biologiya", "topic": "Genetik kod"}, speaking.api
