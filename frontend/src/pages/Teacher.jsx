@@ -11,6 +11,7 @@ import { PURPOSES } from './Goal';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { uploadPhoto } from './English';
+import { speller } from '../alifbo';
 import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
@@ -548,12 +549,12 @@ export function QuestionBank({ notify, user }) {
         </form>
       )}
       <div className="panel">
-        {d?.questions?.length ? d.questions.map((q, i) => (
+        {d?.questions?.length ? d.questions.map((q) => ({ ...q, say: speller(q.subject, q) })).map((q, i) => (
           <div className="qrow" key={q.id}>
             <span className="qn">{i + 1}</span>
             <div>
-              <RichText as="p" text={q.prompt} />
-              <div className="rqopts">{q.qtype === 'text' && <span className="right"><b>Javob</b> {q.answer}</span>}{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
+              <RichText as="p" text={q.say(q.prompt)} />
+              <div className="rqopts">{q.qtype === 'text' && <span className="right"><b>Javob</b> <RichText text={q.say(q.answer)} /></span>}{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={q.say(o)} /></span>; })}</div>
               <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · <span className="nowrap">qiyinlik {q.difficulty}</span>{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
               <small className="origin">{q.center_id ? <Badge color="green">{q.origin}</Badge> : q.origin}</small>
             </div>

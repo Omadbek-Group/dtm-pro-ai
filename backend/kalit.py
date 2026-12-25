@@ -70,6 +70,10 @@ def pretty(key: str) -> str:
     return " ".join(f"{i}{a}" for i, a in enumerate(key, 1))
 
 
+def pretty_pairs(key: dict[int, str]) -> str:
+    return " ".join(f"{i}{a}" for i, a in sorted(key.items()))
+
+
 def create(c, u: dict, title: str, key: str, files: list[str], at: str) -> dict:
     while True:
         code = str(10000 + secrets.randbelow(90000))

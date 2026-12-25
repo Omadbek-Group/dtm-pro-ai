@@ -390,3 +390,4 @@ tr[class*=sk-] .bar { background: var(--s); } tr[class*=sk-] .bar i { background
 .varaqa p { margin: 0 0 12px; font-size: 14px; }
 .varaqa footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-top: 14px; border-top: 1px solid #b9a95c; font-size: 13.5px; color: #5d5838; }
 @media print { .varaqa { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; } }
+.authmain p.authhint { margin: 8px 0 18px; }

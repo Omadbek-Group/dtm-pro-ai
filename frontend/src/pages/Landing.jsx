@@ -95,7 +95,7 @@ function GoogleButton({ onAuth, onError }) {
   return <><div className="gbtn" ref={box} /><div className="ordiv">yoki</div></>;
 }
 
-export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false }) {
+export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false, teacher = false }) {
   const [mode, setMode] = useState(initial);
   const [f, setF] = useState({ username: '', password: '', name: '', phone: '' });
   const [err, setErr] = useState('');
@@ -137,12 +137,12 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
         <div className="authmain">
         <button className="iconbtn close" onClick={close} aria-label="Yopish"><X size={18} /></button>
         <div className="logo"><svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>
-        <h2 key={'h-' + mode}>{mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
-        <div className="tabs">
+        <h2 key={'h-' + mode}>{teacher ? 'O‘qituvchi bo‘lib kirish' : mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
+        {teacher ? <p className="muted authhint">Login-parolni o‘quv markazingiz administratori beradi.</p> : <><div className="tabs">
           <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirish</button>
           <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Ro‘yxatdan o‘tish</button>
         </div>
-        <GoogleButton onAuth={onAuth} onError={setErr} />
+        <GoogleButton onAuth={onAuth} onError={setErr} /></>}
         <form onSubmit={submit} className="form" key={mode}>
           {mode === 'register' && (
             <label>Ism-familiya<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Aziza Karimova" /></label>
@@ -158,7 +158,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
         </form>
         {mode === 'login' && demo && (
           <div className="demo">
-            Demo o‘quvchi: <b>student</b> / <b>student123</b><br />Demo o‘qituvchi: <b>teacher</b> / <b>teacher123</b>
+            Demo o‘quvchi: <b>student</b> / <b>student123</b><br />Demo o‘qituvchi: <b translate="no">teacher</b> / <b translate="no">teacher123</b>
           </div>
         )}
         </div>
@@ -284,9 +284,9 @@ function Directions({ pairs, onStart }) {
   );
 }
 
-export default function Landing({ onAuth }) {
+export default function Landing({ onAuth, teacher = false }) {
   const [data, setData] = useState(null);
-  const [auth, setAuth] = useState(null);
+  const [auth, setAuth] = useState(teacher ? 'login' : null);
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -295,7 +295,7 @@ export default function Landing({ onAuth }) {
 
   const formats = data?.formats;
   const root = useRef(null);
-  const [intro, setIntro] = useState(introDue);
+  const [intro, setIntro] = useState(() => !teacher && introDue());
   const go = useScrollScenes(root, !!auth || intro);
   const start = () => setAuth('register');
   const pairs = (formats?.dtm.pairs || []).filter((p) => p.group === 'direction');
@@ -425,7 +425,7 @@ export default function Landing({ onAuth }) {
         <Credit />
       </footer>
 
-      {auth && <AuthModal mode={auth} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}
+      {auth && <AuthModal mode={auth} teacher={teacher && auth === 'login'} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}
     </div>
   );
 }

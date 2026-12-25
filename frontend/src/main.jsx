@@ -71,6 +71,9 @@ const askedPage = query.get('page');
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
 const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+// botdagi «O‘qituvchi bo‘lib kirish» tugmasi: o‘quvchi akkaunti o‘zi ochilib ketmasin, login oynasi chiqsin
+const asTeacher = query.get('kirish') === 'ustoz';
+const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
 const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData, source }).then((r) => { setToken(r.token); return r.user; });
 
 function PasswordModal({ onClose, notify, onChanged }) {
@@ -113,7 +116,7 @@ function App() {
   const [pwOpen, setPwOpen] = useState(false);
   const [choiceOpen, setChoiceOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [booting, setBooting] = useState(!!(getToken() || tgInitData));
+  const [booting, setBooting] = useState(!!(getToken() || (tgInitData && !asTeacher)));
   const [page, setPage] = useState('home');
   const [attempt, setAttempt] = useState(null); // davom etayotgan imtihon
   const [result, setResult] = useState(null); // ko‘rilayotgan natija
@@ -133,14 +136,18 @@ function App() {
   };
 
   useEffect(() => {
-    if (!getToken() && !tgInitData) return;
+    if (!getToken() && (!tgInitData || asTeacher)) return;
     (getToken() ? call('/auth/me') : telegramAuth())
       .catch((e) => {
         setToken(null);
-        if (!tgInitData) throw e;
+        if (!tgInitData || asTeacher) throw e;
         return telegramAuth(); // eski sessiya tugagan bo‘lsa
       })
-      .then((u) => { setUser(u); setPage(startPage(u)); resumeOpen(u); })
+      .then((u) => {
+        if (asTeacher && u.role !== 'teacher') return;      // login oynasi ochiladi
+        if (asTeacher && tgInitData) attachTelegram().catch(() => {});
+        setUser(u); setPage(startPage(u)); resumeOpen(u);
+      })
       .catch(() => {})
       .finally(() => setBooting(false));
   }, []);
@@ -158,8 +165,8 @@ function App() {
   }, [notice]);
 
   const onAuth = (u) => {
-    // bot ichida parol bilan kirildi: keyingi safar bot shu akkauntni ochadi
-    if (tgInitData && u.role === 'student') post('/me/telegram/app', { init_data: tgInitData }).catch(() => {});
+    // bot ichida parol bilan kirildi: bot endi shu akkauntni taniydi
+    if (tgInitData) attachTelegram().then((r) => r.message && notify(r.message)).catch((e) => u.role === 'teacher' && notify(e.message, true));
     resumeOpen(u);
     wipe(() => { setUser(u); setPage(startPage(u)); window.scrollTo(0, 0); });
   };
@@ -219,7 +226,7 @@ function App() {
   };
 
   if (booting) return <div className="boot"><svg viewBox="0 0 36 36" width="36" height="36" aria-label="Yuklanmoqda"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>;
-  if (!user) return <Landing onAuth={onAuth} />;
+  if (!user) return <Landing onAuth={onAuth} teacher={asTeacher} />;
 
   const rulesModal = rules && (
     <ExamRules

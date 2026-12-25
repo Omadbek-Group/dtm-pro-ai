@@ -256,7 +256,7 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
     assert info["linked"] is False and info["add_url"] == "https://t.me/dtm_test_bot?startchannel&admin=invite_users"
     code = client.post("/api/me/telegram/link", headers=L).json()["url"].split("start=")[1]
     client.post("/api/telegram/webhook", headers=hook, json={"message": {"chat": {"type": "private", "id": 77}, "text": "/start " + code, "from": {"id": 77}}})
-    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"] == info["add_url"]
+    assert "/kanal" in [b.get("callback_data") for row in sent[-1][1]["reply_markup"]["inline_keyboard"] for b in row]
     n = len(sent)
     assert add(new="left") == add(kind="supergroup") == add(old="administrator") == "" and len(sent) == n     # olib tashlash, guruh, huquq tahriri
     assert add(username="") == "" and "yopiq kanal" in sent[-1][1]["text"]

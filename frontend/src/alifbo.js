@@ -1,14 +1,25 @@
 /* Yangi o‘zbek alifbosi (O‘RQ-1184): o‘ → ö, g‘ → ğ, sh → ş, ch → ç. Faqat ko‘rinish: baza, serverga ketadigan matn va fayllar o‘zgarmaydi.
-   translate="no" ichidagi matn (imtihon savollari, chet tili, loginlar) qanday yozilgan bo‘lsa, shunday qoladi. */
+   translate="no" ichidagi matn (chet tili, loginlar; savollarni speller() o‘giradi) qanday yozilgan bo‘lsa, shunday qoladi. */
 const KEY = 'dtm_alifbo';
 export const newLetters = localStorage.getItem(KEY) !== 'eski';
 export const switchLetters = () => { localStorage.setItem(KEY, newLetters ? 'eski' : 'yangi'); window.location.reload(); };
 
 const MAP = { o: 'ö', g: 'ğ', s: 'ş', c: 'ç', O: 'Ö', G: 'Ğ', S: 'Ş', C: 'Ç' };
-// o‘zbekcha bo‘lmagan so‘zlar: English, Rasch, Deutsch, school, Click; login, pochta va havola
-const FOREIGN = /w|sch|ck|^[^\p{L}]*(english|rasch|chrome|speech|chat|match|french)|[@_\\]|:\/\/|\p{L}\.\p{L}|[a-z]\d/iu;
+// Qoidalar botdagi backend/alifbo.py bilan bir xil bo‘lishi shart (tests/test_alifbo.py solishtiradi).
+// o‘zbekcha bo‘lmagan so‘zlar: English, Rasch, Deutsch, school, Click; login, pochta va havola; formulalar: CH₄, g'(x)
+const FOREIGN = /w|sch|ck|^[^\p{L}]*(english|rasch|chrome|speech|chat|match|french)|[@_\\]|:\/\/|\p{L}\.\p{L}|[a-z][\d₀-₉]|ch[=≡]|≡ch|(^|[^\p{L}\d_])[og][‘’ʻʼ'`]([^\p{L}\d_]|$)/iu;
 export const toNew = (text) => text.replace(/\S+/g, (word) => (FOREIGN.test(word) ? word
   : word.replace(/([og])[‘’ʻʼ'`]|([sc])h/gi, (_, a, b) => MAP[a || b])));
+
+// harfning o‘zi haqidagi savollar: yangi yozuvda javobi o‘zgarib qoladi
+const LETTERS = /harf|tovush|imlo|orfo|alifbo|bo.g.in|talaffuz|yozil|undosh|unli|jarangli|jarangsiz|tutuq|fonet/i;
+const ENGLISH = /\b(the|which|what)\b/i;
+/* Savol matnini o‘giruvchi: chet tili, inglizcha matn va harflar haqidagi ona tili savollari o‘z holicha qoladi */
+export function speller(subject, q) {
+  const text = [q.prompt, ...(q.options || [])].join(' ');
+  const keep = !newLetters || !subject || ENGLISH.test(text) || (subject.endsWith(' tili') && (subject !== 'Ona tili' || LETTERS.test(text)));
+  return keep ? (t) => t : toNew;
+}
 
 const SKIP = '[translate=no], [contenteditable], textarea, script, style, code, option:not([value])';
 const ATTRS = ['placeholder', 'title', 'aria-label', 'label'];

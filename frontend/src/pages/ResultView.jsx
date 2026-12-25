@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
-import { Badge, Bar, fmtDate, levelTone, RichText, ml75, sk, Table } from '../ui';
+import { speller } from '../alifbo';
+import { Badge, Bar, FOREIGN_EXAMS, fmtDate, levelTone, RichText, ml75, sk, Table } from '../ui';
 import { call } from '../api';
 import { AutoEstimate, IeltsBands } from './English';
 import { SpeakingExam } from './Speaking';
@@ -58,7 +59,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
     );
   }
 
-  const all = result.blocks.flatMap((b) => b.questions.map((q) => ({ ...q, blockName: b.name })));
+  const all = result.blocks.flatMap((b) => b.questions.map((q) => ({ ...q, subject: b.subject, blockName: b.name, say: speller(b.subject, q) })));
   const shown = all.filter((q) => filter === 'all' || (filter === 'wrong' ? !q.is_correct : q.is_correct));
   const num = (n) => String(n).replace('.', ',');
   const cert = result.kind === 'subject';
@@ -67,7 +68,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
-    <div className="resultpage" translate={['ielts', 'cefr', 'daraja', 'sat'].includes(result.kind) ? 'no' : undefined}>
+    <div className="resultpage" translate={FOREIGN_EXAMS.includes(result.kind) ? 'no' : undefined}>
       <div className="resulthead">
         <button className="ghost" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
         <button className="ghost noprint" onClick={() => window.print()}><Printer size={16} /> Chop etish / PDF</button>
@@ -206,7 +207,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
             {q.passage_id && result.passages?.[q.passage_id] && shown[i - 1]?.passage_id !== q.passage_id && (
               <details className="rpassage">
                 <summary>{result.passages[q.passage_id].section === 'listening' ? 'Tinglash matni' : result.passages[q.passage_id].section === 'reading' ? 'O‘qish matni' : 'Topshiriq sharti'}: {result.passages[q.passage_id].title}</summary>
-                <RichText as="div" className="passagebody" text={result.passages[q.passage_id].body} />
+                <RichText as="div" className="passagebody" text={speller(q.subject, { prompt: result.passages[q.passage_id].body })(result.passages[q.passage_id].body)} />
               </details>
             )}
             <div className={'rq ' + (q.is_correct ? 'ok' : q.chosen ? 'bad' : 'skip')}>
@@ -219,18 +220,18 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
                   </small>
                 )}
               </div>
-              <RichText as="p" text={q.prompt} />
+              <RichText as="p" text={q.say(q.prompt)} />
               {q.qtype === 'text' ? (
                 <div className="rqopts">
-                  {q.chosen && <span className={q.is_correct ? 'right' : 'wrong'}><b>Sizning javobingiz</b> {q.chosen}</span>}
-                  {!q.is_correct && <span className="right"><b>To‘g‘ri javob</b> {q.answer}</span>}
+                  {q.chosen && <span className={q.is_correct ? 'right' : 'wrong'}><b>Sizning javobingiz</b> <RichText text={q.say(q.chosen)} /></span>}
+                  {!q.is_correct && <span className="right"><b>To‘g‘ri javob</b> <RichText text={q.say(q.answer)} /></span>}
                 </div>
               ) : (
                 <div className="rqopts">
                   {q.options.map((o, j) => {
                     const L = String.fromCharCode(65 + j);
                     const cls = L === q.answer ? 'right' : L === q.chosen ? 'wrong' : '';
-                    return <span key={L} className={cls}><b>{L}</b> <RichText text={o} /></span>;
+                    return <span key={L} className={cls}><b>{L}</b> <RichText text={q.say(o)} /></span>;
                   })}
                 </div>
               )}

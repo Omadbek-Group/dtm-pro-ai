@@ -15,6 +15,8 @@ import urllib.parse
 import urllib.request
 from typing import Optional
 
+import alifbo
+
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 _me: dict = {}
 
@@ -29,6 +31,8 @@ def enabled() -> bool:
 
 def api(method: str, _file: Optional[bytes] = None, **params) -> dict:
     """Telegram Bot API chaqiruvi (testlarda almashtiriladi). _file — «attach://file» deb ko‘rsatilgan JPG rasm."""
+    if method != "sendPoll":                    # quiz savoli chet tilida bo‘lishi mumkin, uni botquiz.poll o‘zi o‘giradi
+        params = alifbo.shown(params)
     data, kind = json.dumps(params).encode(), "application/json"
     if _file is not None:
         mark = secrets.token_hex(16)
@@ -138,7 +142,9 @@ def set_webhook(public_url: str) -> Optional[str]:
     api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
                                                                       {"command": "stop", "description": "Quizni to‘xtatish"}])
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
-                                {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"}])
+                                {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"},
+                                {"command": "reyting", "description": "Guruhdagi o‘rningiz"},
+                                {"command": "ustoz", "description": "O‘qituvchi bo‘lib kirish, guruh ochish"}])
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
     return public_url
@@ -189,13 +195,14 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
     if kb:
-        kb["inline_keyboard"].append([{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}])
+        kb["inline_keyboard"] += [[{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
+                                  [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}]]
     return kb
 
 
 def ask_subscribe(chat_id: int, channels: list[str], start: str) -> None:
     """start — asl «/start …» yoki «/quiz …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi."""
-    data = start if start.startswith(("/start", "/quiz")) and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
+    data = start if start.startswith("/") and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
     send(chat_id, "Assalomu alaykum! Botdan foydalanish uchun avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing 👇",
          {"inline_keyboard": [*([{"text": f"📢 {ch}", "url": link(ch)}] for ch in channels),
                               [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]})

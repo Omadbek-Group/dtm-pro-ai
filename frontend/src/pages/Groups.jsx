@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { call, del, download, post } from '../api';
 import { Badge, Bar, Empty, RichText, fmtDate, Table } from '../ui';
+import { speller } from '../alifbo';
 import { useLoad } from './Student';
 
 const num = (n) => String(n).replace('.', ',');
@@ -37,7 +38,7 @@ function GroupDetails({ g, low, exp }) {
             {g.hard.length > 0 && <>
               <h3 className="mt">Guruh eng ko‘p xato qilgan savollar</h3>
               {g.hard.map((q) => (
-                <div className="hardq" key={q.id}><b>{num(q.percent)}%</b><div><RichText as="p" text={q.prompt} /><small className="muted">{q.subject}{q.topic && `, ${q.topic}`}. {q.answers} marta javob berilgan</small></div></div>
+                <div className="hardq" key={q.id}><b>{num(q.percent)}%</b><div><RichText as="p" text={speller(q.subject, q)(q.prompt)} /><small className="muted">{q.subject}{q.topic && `, ${q.topic}`}. {q.answers} marta javob berilgan</small></div></div>
               ))}
             </>}
           </div>

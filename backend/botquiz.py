@@ -5,6 +5,7 @@ Guruhda savolga hamma birga javob beradi, keyingi savol vaqt tugagach keladi, ox
 """
 import json
 
+import alifbo
 import exams
 
 SCHEMA = """
@@ -70,7 +71,8 @@ def board_text(rows, subject: str, total: int) -> str:
     return f"🏁 {subject} quizi tugadi! Qatnashdi: {len(rows)} kishi\n\n" + "\n".join(lines) + ("\n…" if len(rows) > 30 else "")
 
 
-def poll(q: dict, no: int, total: int, seconds: int = SECONDS) -> dict:
+def poll(q: dict, no: int, total: int, subject: str, seconds: int = SECONDS) -> dict:
     """sendPoll maydonlari. q — main.load_questions bergan savol: variantlar aralashgan, javob shunga mos harf."""
-    return {"question": f"{no}/{total}. {q['prompt']}", "options": [{"text": o} for o in q["options"]], "type": "quiz",
+    say = alifbo.to_new if alifbo.convertible(subject, " ".join([q["prompt"], *q["options"]])) else str
+    return {"question": f"{no}/{total}. {say(q['prompt'])}", "options": [{"text": say(o)} for o in q["options"]], "type": "quiz",
             "correct_option_ids": [ord(q["answer"]) - 65], "is_anonymous": False, "open_period": seconds}

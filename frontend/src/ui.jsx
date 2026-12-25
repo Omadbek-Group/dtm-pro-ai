@@ -100,7 +100,7 @@ export function levelTone(kind, level) {
 
 /* Savol matni: [[img:fayl]] — rasm, ^{…} — yuqori indeks, _{…} — quyi indeks, yangi qator. */
 const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
-/* translate="no": savol matni muallif yozganidek qoladi (harflar haqidagi savollar va chet tili buzilmasin) */
+/* translate="no": matn o‘zi o‘girilmaydi, savolni chaqiruvchi alifbo.js dagi speller() bilan o‘giradi */
 export function RichText({ text, as: Tag = 'span', className, translate = 'no' }) {
   const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
   return (
@@ -118,6 +118,9 @@ export function RichText({ text, as: Tag = 'span', className, translate = 'no' }
 
 /* Multilevel natijasi 75 ballik shkalada (ichki foiz × 0,75) */
 export const ml75 = (percent) => String(Math.round((percent || 0) * 0.75 * 10) / 10).replace('.', ',');
+
+/* Interfeysi ham chet tilida bo‘lgan imtihonlar */
+export const FOREIGN_EXAMS = ['ielts', 'cefr', 'daraja', 'sat'];
 
 export const PARTS = [['full', 'To‘liq test'], ['listening', 'Listening'], ['reading', 'Reading'], ['writing', 'Writing']];
 export const PART_LABEL = Object.fromEntries(PARTS);

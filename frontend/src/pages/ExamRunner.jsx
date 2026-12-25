@@ -1,4 +1,5 @@
-import { RichText, sk } from '../ui';
+import { FOREIGN_EXAMS, RichText, sk } from '../ui';
+import { speller } from '../alifbo';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check, Lock } from 'lucide-react';
 import { post, put } from '../api';
@@ -277,10 +278,11 @@ export default function ExamRunner({ attempt, onFinish }) {
   const wc = (t) => (zh ? (t?.match(/\p{Script=Han}/gu) || []).length : t && t.trim() ? t.trim().split(/\s+/).length : 0);
   const task = tasks.find((t) => t.key === onWriting);
   const passage = q?.passage_id ? passages[q.passage_id] : null;
+  const say = (x) => speller(attempt.blocks[x.block].subject, x);
   const danger = left < 5 * 60 * 1000;
 
   return (
-    <div className="runner noselect" translate="no">
+    <div className="runner noselect" translate={FOREIGN_EXAMS.includes(attempt.kind) ? 'no' : undefined}>
       {alert && <div className="examalert"><ShieldAlert size={16} /> {alert}</div>}
       {(away || (!fullscreen && document.fullscreenEnabled && !fsDenied)) && !submitted.current && (
         <div className="lockscreen">
@@ -353,18 +355,18 @@ export default function ExamRunner({ attempt, onFinish }) {
             </div>
           ) : q ? (
             <div className={'question big' + (passage && passage.section !== 'listening' && passage.body ? ' withpassage' : '') + sk(attempt.blocks[q.block].section)}>
-              {passage && passage.section !== 'listening' && <ReadingText key={passage.id} passage={passage} />}
+              {passage && passage.section !== 'listening' && <ReadingText key={passage.id} passage={{ ...passage, body: speller(attempt.blocks[q.block].subject, { prompt: passage.body })(passage.body) }} />}
               {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={passage.plays || (attempt.kind === 'ielts' ? 1 : 2)} />}
               <div className="qside">
               <div className="qmeta">
                 <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${from + 1}–${next} / ${flat.length}` : `Savol ${idx + 1} / ${flat.length}`}</span>
                 <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
-              {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={o} /></li>)}</ol>}
+              {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={say(q)(o)} /></li>)}</ol>}
               {group.map((q) => { const cut = attempt.kind === 'sat' ? q.prompt.lastIndexOf('\n\n') : -1;      // SATda matn oddiy, savolning o‘zi qalin
               return <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
               {cut > 0 && <RichText as="div" className="qtext" text={q.prompt.slice(0, cut)} />}
-              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + (cut > 0 ? q.prompt.slice(cut + 2) : q.prompt)} />
+              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + say(q)(cut > 0 ? q.prompt.slice(cut + 2) : q.prompt)} />
               {q.qtype === 'text' ? (
                 <input className="gapinput" value={answers[q.id] || ''} maxLength={120} placeholder="Javobni yozing…"
                   onChange={(e) => pick(q.id, e.target.value)} />
@@ -373,7 +375,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                   const letter = String.fromCharCode(65 + j);
                   return (
                     <button key={letter} className={'option ' + (answers[q.id] === letter ? 'chosen' : '')} aria-pressed={answers[q.id] === letter} onClick={() => pick(q.id, letter)}>
-                      <b>{letter}</b>{!shared && <RichText text={opt} />}
+                      <b>{letter}</b>{!shared && <RichText text={say(q)(opt)} />}
                     </button>
                   );
                 })}

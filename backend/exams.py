@@ -120,8 +120,12 @@ def ielts_overall(bands: list) -> float:
     return ielts_round(sum(bands) / len(bands)) if bands else 0.0
 
 
+# savol yangi alifboda ko‘rinadi: «şahar» deb yozgan ham, «shahar» deb yozgan ham to‘g‘ri
+_LETTERS = str.maketrans({"’": "'", "‘": "'", "ş": "sh", "ç": "ch", "ö": "o'", "ğ": "g'"})
+
+
 def norm_text(x: str | None) -> str:
-    return " ".join((x or "").lower().replace("’", "'").replace("‘", "'").strip(" .,!?;:").split())
+    return " ".join((x or "").lower().translate(_LETTERS).strip(" .,!?;:").split())
 
 
 _NUMBER = re.compile(r"-?(\d{1,9}(\.\d{0,9})?|\.\d{1,9}|\d{1,9}/[1-9]\d{0,8})")
