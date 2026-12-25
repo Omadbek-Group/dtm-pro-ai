@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, X, ArrowUpRight, Pause, Play } from 'lucide-react';
-import { call, post, setToken, source } from '../api';
+import { Check, X, ArrowUpRight, Pause, Play, Send, Eye, EyeOff } from 'lucide-react';
+import { call, post, setToken, source, duelToken } from '../api';
 import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
 import Intro, { introDue } from '../Intro';
 import BubbleField from '../BubbleField';
@@ -8,7 +8,7 @@ import { calm, useScrollScenes } from '../motion';
 import '../landing.css';
 
 const STEPS = [
-  ['Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
+  ['Kiring', 'Google yoki Telegram bilan bir bosishda. Telefon raqam va parol bilan ham bo‘ladi.'],
   ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, SAT, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
   ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
@@ -39,7 +39,7 @@ const FAQ = [
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['SAT qanday o‘tadi?', 'Raqamli SAT tuzilishida: Reading and Writing 54 savol, 64 daqiqa, Math 44 savol, 70 daqiqa. Har bo‘lim 200–800 ball, jami 1600. Bo‘limlarni alohida ham topshirsa bo‘ladi. Savollarni o‘zimiz tuzganmiz, ball taxminiy.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
-  ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
+  ['Saytga qanday kiraman?', '«Kirish»ni bosib, Google yoki Telegram’ni tanlang: akkaunt o‘zi ochiladi, parol kerak emas. Telefon raqam va parol bilan ham kirsa bo‘ladi.'],
   ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy va Koreys tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
@@ -56,12 +56,9 @@ const FAQ = [
 ];
 
 /* Google bilan kirish: server GOOGLE_CLIENT_ID sozlangan bo‘lsa ko‘rinadi. */
-function GoogleButton({ onAuth, onError }) {
+function GoogleButton({ cid, onAuth, onError }) {
   const box = React.useRef(null);
-  const [cid, setCid] = useState('');
-  useEffect(() => { call('/auth/config').then((c) => setCid(c.google_client_id || '')).catch(() => {}); }, []);
   useEffect(() => {
-    if (!cid) return undefined;
     let alive = true;
     const init = () => {
       if (!alive || !window.google?.accounts?.id || !box.current) return;
@@ -75,7 +72,7 @@ function GoogleButton({ onAuth, onError }) {
           } catch (e) { onError(e.message); }
         },
       });
-      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: 320 });
+      window.google.accounts.id.renderButton(box.current, { theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(320, box.current.clientWidth) });
     };
     if (window.google?.accounts?.id) init();
     else {
@@ -83,7 +80,7 @@ function GoogleButton({ onAuth, onError }) {
       if (!sc) {
         sc = document.createElement('script');
         sc.id = 'gsi-script';
-        sc.src = 'https://accounts.google.com/gsi/client';
+        sc.src = 'https://accounts.google.com/gsi/client?hl=uz';
         sc.async = true;
         document.head.appendChild(sc);
       }
@@ -91,72 +88,92 @@ function GoogleButton({ onAuth, onError }) {
     }
     return () => { alive = false; };
   }, [cid]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!cid) return null;
-  return <><div className="gbtn" ref={box} /><div className="ordiv">yoki</div></>;
+  return <div className="gbtn" ref={box} />;
 }
 
-export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false, teacher = false }) {
-  const [mode, setMode] = useState(initial);
-  const [f, setF] = useState({ username: '', password: '', name: '', phone: '' });
+// Google bunday ichki brauzerlarda kirishga ruxsat bermaydi
+const IN_APP = /Instagram|FBAN|FBAV/.test(navigator.userAgent);
+
+/* onTelegram — sayt bot ichida ochilgan: Telegram akkaunti bilan darhol kiriladi */
+function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false }) {
+  const [mode, setMode] = useState(teacher ? 'login' : '');      // '' — Google/Telegram, 'login' yoki 'register' — parol bilan
+  const [cfg, setCfg] = useState(null);
+  const [f, setF] = useState({ username: '', password: '', name: '' });
+  const [show, setShow] = useState(false);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const go = (m) => { setMode(m); setErr(''); };
   const close = () => (calm() ? onClose() : setClosing(true)); // yopilish animatsiyasi tugagach onClose
   useEffect(() => {
+    call('/auth/config').then(setCfg).catch(() => setCfg({}));
     const esc = (e) => e.key === 'Escape' && close();
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const google = !IN_APP && !onTelegram && cfg?.google_client_id;
+  const bot = cfg?.telegram_bot;
+  const quick = !teacher && (google || bot || onTelegram);
+  const form = mode || (cfg && !quick ? 'login' : '');
+  const register = form === 'register';
+
+  const run = async (job) => {
     setErr('');
     setBusy(true);
-    try {
-      const r = mode === 'login'
-        ? await post('/auth/login', { username: f.username, password: f.password })
-        : await post('/auth/register', { ...f, source });
+    try { onAuth(await job()); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+  };
+  const submit = (e) => {
+    e.preventDefault();
+    run(async () => {
+      const phone = /^[+\d\s()-]{7,}$/.test(f.username.trim()) ? f.username.trim() : '';
+      const r = await (register ? post('/auth/register', { ...f, phone, source }) : post('/auth/login', { username: f.username, password: f.password }));
       setToken(r.token);
-      onAuth(r.user);
-    } catch (e2) {
-      setErr(e2.message);
-    } finally {
-      setBusy(false);
-    }
+      return r.user;
+    });
   };
 
   return (
     <div className={'modalbg authbg' + (closing ? ' closing' : '')} data-lenis-prevent onMouseDown={(e) => e.target === e.currentTarget && close()}
       onAnimationEnd={(e) => closing && e.target === e.currentTarget && onClose()}>
-      <div className="modal authbox" role="dialog" aria-modal="true" aria-label={mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}>
+      <div className="modal authbox" role="dialog" aria-modal="true" aria-labelledby="auth-title">
         <div className="authart">
-          <BubbleField text={mode === 'login' ? 'DTM' : 'A+'} line="#ffffff" fill="#ffffff" />
-          <p>{mode === 'login' ? 'Javoblaringiz va natijalaringiz joyida turibdi.' : 'Ro‘yxatdan o‘ting va birinchi testni bepul yeching.'}</p>
+          <BubbleField text="DTM" line="#ffffff" fill="#ffffff" />
+          <p>Birinchi testni bepul yeching.</p>
         </div>
         <div className="authmain">
         <button className="iconbtn close" onClick={close} aria-label="Yopish"><X size={18} /></button>
-        <div className="logo"><svg viewBox="0 0 36 36" width="28" height="28" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>
-        <h2 key={'h-' + mode}>{teacher ? 'O‘qituvchi bo‘lib kirish' : mode === 'login' ? 'Tizimga kirish' : 'Ro‘yxatdan o‘tish'}</h2>
-        {teacher ? <p className="muted authhint">Login-parolni o‘quv markazingiz administratori beradi.</p> : <><div className="tabs">
-          <button className={mode === 'login' ? 'on' : ''} onClick={() => setMode('login')}>Kirish</button>
-          <button className={mode === 'register' ? 'on' : ''} onClick={() => setMode('register')}>Ro‘yxatdan o‘tish</button>
-        </div>
-        <GoogleButton onAuth={onAuth} onError={setErr} /></>}
-        <form onSubmit={submit} className="form" key={mode}>
-          {mode === 'register' && (
-            <label>Ism-familiya<input required minLength={2} value={f.name} onChange={set('name')} placeholder="Masalan: Aziza Karimova" /></label>
-          )}
-          <label>Login {mode === 'register' && <span className="hint2">— lotin harflari, email yoki telefon raqam (bo‘sh joysiz)</span>}
-            <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev' : 'login, email yoki telefon'} /></label>
-          <label>Parol {mode === 'register' && <span className="hint2">— kamida 8 belgi, harf va raqam</span>}<input required type="password" minLength={mode === 'register' ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
-          {mode === 'register' && (
-            <label>Telefon<input value={f.phone} onChange={set('phone')} placeholder="+998 90 123 45 67" /></label>
-          )}
-          {err && <p className="error">{err}</p>}
-          <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : mode === 'login' ? 'Kirish' : 'Akkaunt ochish'}</button>
-        </form>
-        {mode === 'login' && demo && (
+        <h2 id="auth-title">{teacher ? 'O‘qituvchi bo‘lib kirish' : register ? 'Yangi akkaunt' : 'Kirish'}</h2>
+        {teacher && <p className="muted authhint">Login-parolni o‘quv markazingiz administratori beradi.</p>}
+        {!form && (
+          <div className="authquick">
+            <p className="muted">Birini bosing. Yangi bo‘lsangiz, akkaunt o‘zi ochiladi.</p>
+            {google && <GoogleButton cid={google} onAuth={onAuth} onError={setErr} />}
+            {onTelegram ? <button className="tgbtn" disabled={busy} onClick={() => run(onTelegram)}><Send size={18} /> Telegram bilan kirish</button>
+              : bot && <a className="tgbtn" target="_blank" rel="noopener noreferrer"
+                href={`https://t.me/${bot}?start=${duelToken ? 'duel_' + duelToken : 's_' + encodeURIComponent(source || 'sayt')}`}><Send size={18} /> Telegram bilan kirish</a>}
+            {err && <p className="error" role="alert">{err}</p>}
+            {cfg && <button className="authlink" onClick={() => go('login')}>Login va parol bilan kirish</button>}
+          </div>
+        )}
+        {form && <form onSubmit={submit} className="form" key={form}>
+          {register && <label>Ismingiz<input required minLength={2} value={f.name} onChange={set('name')} autoComplete="name" placeholder="Aziza Karimova" /></label>}
+          <label>{register ? 'Telefon raqamingiz' : 'Telefon raqam yoki login'}
+            <input required minLength={3} value={f.username} onChange={set('username')} type={register ? 'tel' : 'text'} autoComplete="username" autoCapitalize="none" placeholder={register ? '90 123 45 67' : ''} /></label>
+          <label>Parol {register && <span className="hint2">kamida 8 belgi, harf va raqam</span>}
+            <span className="pwbox"><input required type={show ? 'text' : 'password'} minLength={register ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={register ? 'new-password' : 'current-password'} />
+              <button type="button" onClick={() => setShow(!show)} aria-label={show ? 'Parolni yashirish' : 'Parolni ko‘rsatish'}>{show ? <EyeOff size={19} /> : <Eye size={19} />}</button></span></label>
+          {err && <p className="error" role="alert">{err}</p>}
+          <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : register ? 'Akkaunt ochish' : 'Kirish'}</button>
+        </form>}
+        {form && !teacher && (
+          <div className="authmore">
+            <button className="authlink" onClick={() => go(register ? 'login' : 'register')}>{register ? 'Akkauntim bor' : 'Akkauntim yo‘q'}</button>
+            {quick && <button className="authlink" onClick={() => go('')}>{google ? 'Google yoki Telegram' : 'Telegram'} bilan kirish</button>}
+          </div>
+        )}
+        {form === 'login' && demo && (
           <div className="demo">
             Demo o‘quvchi: <b>student</b> / <b>student123</b><br />Demo o‘qituvchi: <b translate="no">teacher</b> / <b translate="no">teacher123</b>
           </div>
@@ -284,9 +301,9 @@ function Directions({ pairs, onStart }) {
   );
 }
 
-export default function Landing({ onAuth, teacher = false }) {
+export default function Landing({ onAuth, onTelegram, teacher = false }) {
   const [data, setData] = useState(null);
-  const [auth, setAuth] = useState(teacher ? 'login' : null);
+  const [auth, setAuth] = useState(teacher);
   const [err, setErr] = useState('');
 
   useEffect(() => {
@@ -296,8 +313,8 @@ export default function Landing({ onAuth, teacher = false }) {
   const formats = data?.formats;
   const root = useRef(null);
   const [intro, setIntro] = useState(() => !teacher && introDue());
-  const go = useScrollScenes(root, !!auth || intro);
-  const start = () => setAuth('register');
+  const go = useScrollScenes(root, auth || intro);
+  const start = () => setAuth(true);
   const pairs = (formats?.dtm.pairs || []).filter((p) => p.group === 'direction');
   const subjects = (formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya';
 
@@ -314,8 +331,7 @@ export default function Landing({ onAuth, teacher = false }) {
           <button onClick={() => go('faq')}>Savollar</button>
         </div>
         <div className="xcta">
-          <button className="xbtn line" onClick={() => setAuth('login')}>Kirish</button>
-          <button className="xbtn" onClick={start}>Ro‘yxatdan o‘tish</button>
+          <button className="xbtn" onClick={start}>Kirish</button>
         </div>
       </nav>
       {intro && <Intro onDone={() => setIntro(false)} />}
@@ -425,7 +441,7 @@ export default function Landing({ onAuth, teacher = false }) {
         <Credit />
       </footer>
 
-      {auth && <AuthModal mode={auth} teacher={teacher && auth === 'login'} demo={!!data?.demo} onClose={() => setAuth(null)} onAuth={onAuth} />}
+      {auth && <AuthModal teacher={teacher} demo={!!data?.demo} onClose={() => setAuth(false)} onAuth={onAuth} onTelegram={onTelegram} />}
     </div>
   );
 }

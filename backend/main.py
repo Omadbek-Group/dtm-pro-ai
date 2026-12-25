@@ -1092,11 +1092,18 @@ async def too_big_number(_: Request, __: OverflowError):
 
 
 def norm_login(raw: str) -> str:
-    """Login: lotin harflari/raqam yoki email yoki telefon (+998 90 123-45-67 → 998901234567)."""
+    """Login: lotin harflari/raqam yoki email yoki telefon (+998 90 123-45-67 va 90 123 45 67 → 998901234567)."""
     s = (raw or "").strip().lower()
     if re.fullmatch(r"\+?[\d\s()\-]{7,}", s):
-        return re.sub(r"\D", "", s)
+        s = re.sub(r"\D", "", s)
+        return "998" + s if len(s) == 9 else s
     return s
+
+
+def login_rows(c, uname: str) -> list:
+    """Shu logindagi akkauntlar. Avval ochilganlarida telefon 998 siz (9 raqam) saqlangan bo‘lishi mumkin."""
+    old = uname[3:] if re.fullmatch(r"998\d{9}", uname) else uname
+    return c.execute("SELECT * FROM users WHERE username IN (?,?) ORDER BY username=? DESC", (uname, old, uname)).fetchall()
 
 
 class Register(BaseModel):
@@ -1128,13 +1135,14 @@ def login(x: Login, request: Request):
     if wait:
         too_many(wait)
     with db() as c:
-        row = c.execute("SELECT * FROM users WHERE username=?", (uname,)).fetchone()
-        if not row or not check_pw(x.password, row["password_hash"]):
+        rows = login_rows(c, uname)
+        row = next((r for r in rows if check_pw(x.password, r["password_hash"])), None)
+        if not row:
             LOGIN_FAIL_USER.hit(key)
             LOGIN_FAIL_NAME.hit(uname)
             LOGIN_FAIL_IP.hit(ip)
             c.execute("INSERT INTO login_log(username,user_id,ip,ok,reason,created_at) VALUES(?,?,?,0,?,?)",
-                      (uname[:64], row["id"] if row else None, ip, "password" if row else "no_user", ts(now())))
+                      (uname[:64], rows[0]["id"] if rows else None, ip, "password" if rows else "no_user", ts(now())))
             c.commit()
             raise HTTPException(401, "Login yoki parol noto‘g‘ri")
         LOGIN_FAIL_USER.reset(key)
@@ -1163,8 +1171,8 @@ def register(x: Register, request: Request):
     if not re.fullmatch(r"[a-z0-9_.@+\-]{3,64}", username):
         raise HTTPException(422, "Login lotin harflari va raqamlardan iborat bo‘lsin (email yoki telefon raqam ham bo‘ladi)")
     with db() as c:
-        if c.execute("SELECT 1 FROM users WHERE username=?", (username,)).fetchone():
-            raise HTTPException(409, "Bu login band, boshqasini tanlang")
+        if login_rows(c, username):
+            raise HTTPException(409, "Bu raqam yoki login bilan akkaunt bor. «Akkauntim bor»ni bosib kiring")
         cur = c.execute(
             "INSERT INTO users(username,password_hash,name,role,phone,group_name,created_at,source) VALUES(?,?,?,?,?,?,?,?)",
             (username, hash_pw(x.password), x.name.strip(), "student", x.phone.strip(), x.group_name.strip(), ts(now()),
@@ -1183,7 +1191,11 @@ def google_client_id() -> str:
 
 @app.get("/api/auth/config")
 def auth_config():
-    return {"google_client_id": google_client_id()}
+    try:
+        bot = telegram.bot().get("username") or ""
+    except telegram.TgError:      # Telegram javob bermasa ham kirish oynasi ochilsin
+        bot = ""
+    return {"google_client_id": google_client_id(), "telegram_bot": bot}
 
 
 def verify_google_token(credential: str) -> dict:

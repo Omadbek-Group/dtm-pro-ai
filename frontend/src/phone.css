@@ -106,7 +106,6 @@
   .chform { grid-template-columns: minmax(0, 1fr); } .chform button { min-height: 44px; }
   .form .row2, .form .row3 { row-gap: 0; } .form label { margin-bottom: 18px; } .dropzone label { margin: 0; } .dropzone.small { margin-bottom: 12px; }
   .paysettings .check { margin-bottom: 18px; } .paysteps { margin-bottom: 14px; }
-  .authmain .tabs::before { display: none; } .authmain .tabs button { flex: 1 1 auto; white-space: nowrap; } .authmain .tabs button.on { background: var(--brand); }
   .seg, .seg.wrap { display: inline-flex; flex-wrap: wrap; border-radius: 22px; max-width: 100%; }
   .seg button { flex: none; white-space: nowrap; padding: 0 13px; }
 

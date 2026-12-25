@@ -170,7 +170,6 @@
 }
 @media (max-width: 600px) {
   .landing { --nav: 64px; font-size: 16px; }
-  .xcta .xbtn:not(.line) { display: none; }
   .xscores p { margin: 0; flex-basis: 100%; }
   .xsplit { flex-direction: column; gap: 7px; }
   .xsplit li { flex: none; border-top: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }

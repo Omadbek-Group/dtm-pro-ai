@@ -52,7 +52,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [f, setF] = useState({ goal: user.goal || (user.needs_setup ? undefined : null), level: user.study_level, lang_goal: user.lang_goal, mode: user.center_id ? 'center' : user.solo ? 'solo' : '', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
+  const [f, setF] = useState({ goal: user.goal || null, level: user.study_level, lang_goal: user.lang_goal, mode: user.center_id ? 'center' : 'solo', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
   useEffect(() => {
     call('/choices').then(setD).catch((e) => setErr(e.message));
   }, []);
@@ -65,13 +65,12 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   useEffect(() => { if (d) setErr(''); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async (e) => {
     e.preventDefault();
-    if (!f.mode) { setErr('Mustaqil yoki o‘quv markazida tayyorlanishingizni tanlang'); return; }
     const solo = f.mode === 'solo';
     if (!solo && !f.center_id) { setErr('O‘quv markazini tanlang'); return; }
-    if (f.goal === undefined) { setErr('Universitet va yo‘nalishni tanlang yoki «Hali bilmayman»ni belgilang'); return; }
-    if (!f.level) { setErr('Darajangizni tanlang'); return; }
+    if (f.goal === undefined) { setErr('Yo‘nalishni ham tanlang yoki «Hali bilmayman»ni belgilang'); return; }
     const [subject, subject2 = ''] = f.subjects;
-    if (!subject) { setErr('Bitta yoki ikkita fan tanlang'); return; }
+    if (!subject) { setErr('Fan tanlang'); return; }
+    if (!f.level) { setErr('Darajangizni tanlang'); return; }
     if (lang && !f.lang_goal) { setErr(`${lang}ni nima uchun o‘rganishingizni tanlang`); return; }
     setBusy(true); setErr('');
     try {
@@ -80,25 +79,49 @@ export function ChoiceModal({ user, onSaved, onClose }) {
     } catch (er) { setErr(er.message); }
     setBusy(false);
   };
+  // yangi o‘quvchidan faqat fan va daraja so‘raladi, bular yopiq turadi
+  const more = d && (
+    <details className="certs" open={!user.needs_setup}>
+      <summary>Universitet, o‘quv markazi yoki guruh parolim bor</summary>
+      <GroupCode user={user} onJoined={(u, msg) => { setF({ ...f, mode: 'center', center_id: u.center_id, subjects: mySubjects(u), teachers: { [u.study_subject]: u.teacher_id, [u.study_subject2]: u.teacher2_id } }); onSaved(u, msg); }} />
+      <GoalPick value={f.goal} subjects={d.subjects.map((s) => s.value)} onChange={(goal) => setF({ ...f, goal, subjects: goal ? goal.pair.split('|') : f.subjects })} />
+      <fieldset className="picks">
+        <legend className="sr">Mustaqil yoki o‘quv markazida</legend>
+        <Pick name="mode" icon={UserRound} title="Mustaqil" sub="Umumiy testlar va mocklar" checked={f.mode === 'solo'} onChange={() => setF({ ...f, mode: 'solo' })} />
+        <Pick name="mode" icon={Building2} title="O‘quv markazida" sub="Markazim mocklari va o‘qituvchim ham qo‘shiladi" checked={f.mode === 'center'} onChange={() => setF({ ...f, mode: 'center' })} />
+      </fieldset>
+      {f.mode === 'center' && <fieldset className="picks">
+        <legend>O‘quv markazim</legend>
+        {d.centers.map((c) => (
+          <Pick key={c.id} name="center" icon={Building2} title={c.name} sub={c.city}
+            checked={String(f.center_id) === String(c.id)} onChange={() => setF({ ...f, center_id: String(c.id) })} />
+        ))}
+      </fieldset>}
+      {f.mode === 'center' && f.center_id && f.subjects.map((s) => (
+        <fieldset className="picks" key={s}>
+          <legend>{s} o‘qituvchim</legend>
+          {teachersOf(s).length ? (
+            <>
+              {teachersOf(s).map((t) => (
+                <Pick key={t.id} name={'teacher ' + s} icon={UserCheck} title={t.name} sub="Natijalaringizni ko‘radi, yozma ishni tekshiradi"
+                  checked={teacherOf(s) === t.id} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: t.id } })} />
+              ))}
+              <Pick name={'teacher ' + s} icon={GraduationCap} title="Hozircha o‘qituvchisiz" checked={!teacherOf(s)} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: null } })} />
+            </>
+          ) : <p className="muted">Bu fandan markazda hali o‘qituvchi yo‘q. Keyin tanlasangiz ham bo‘ladi.</p>}
+        </fieldset>
+      ))}
+    </details>
+  );
   return (
     <div className="modalbg">
       <form className="modal choicemodal" onSubmit={save}>
-        <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Universitet, daraja va fanlar'}</h2>
+        <h2>{user.needs_setup ? 'Qaysi fandan tayyorlanasiz?' : 'Universitet, daraja va fanlar'}</h2>
         <p className="muted">Testlar va AI ustoz tanlagan faningizga moslashadi. Keyin istalgan payt almashtirasiz.</p>
-        <GroupCode user={user} onJoined={(u, msg) => { setF({ ...f, mode: 'center', center_id: u.center_id, subjects: mySubjects(u), teachers: { [u.study_subject]: u.teacher_id, [u.study_subject2]: u.teacher2_id } }); onSaved(u, msg); }} />
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
           <>
-            <fieldset className="picks">
-              <legend className="sr">Mustaqil yoki o‘quv markazida</legend>
-              <Pick name="mode" icon={UserRound} title="Mustaqil" sub="Umumiy testlar va mocklar" checked={f.mode === 'solo'} onChange={() => setF({ ...f, mode: 'solo' })} />
-              <Pick name="mode" icon={Building2} title="O‘quv markazida" sub="Markazim mocklari va o‘qituvchim ham qo‘shiladi" checked={f.mode === 'center'} onChange={() => setF({ ...f, mode: 'center' })} />
-            </fieldset>
-            <GoalPick value={f.goal} subjects={d.subjects.map((s) => s.value)} onChange={(goal) => setF({ ...f, goal, subjects: goal ? goal.pair.split('|') : f.subjects })} />
-            <fieldset className="picks">
-              <legend>Hozirgi darajam</legend>
-              {LEVELS.map(([v, title, sub]) => <Pick key={v} name="level" icon={LEVEL_ICON[v]} title={title} sub={sub} checked={f.level === v} onChange={() => setF({ ...f, level: v })} />)}
-            </fieldset>
+            {!user.needs_setup && more}
             <fieldset className="picks tiles3">
               <legend>Fanlarim: bitta yoki ikkitasini tanlang</legend>
               {d.subjects.map((s) => (
@@ -110,27 +133,11 @@ export function ChoiceModal({ user, onSaved, onClose }) {
               <legend>{lang}ni nima uchun o‘rganasiz?</legend>
               {PURPOSES.map(([v, title, sub]) => <Pick key={v} name="lang_goal" icon={PURPOSE_ICON[v]} title={title} sub={sub} checked={f.lang_goal === v} onChange={() => setF({ ...f, lang_goal: v })} />)}
             </fieldset>}
-            {f.mode === 'center' && <fieldset className="picks">
-              <legend>O‘quv markazim</legend>
-              {d.centers.map((c) => (
-                <Pick key={c.id} name="center" icon={Building2} title={c.name} sub={c.city}
-                  checked={String(f.center_id) === String(c.id)} onChange={() => setF({ ...f, center_id: String(c.id) })} />
-              ))}
-            </fieldset>}
-            {f.mode === 'center' && f.center_id && f.subjects.map((s) => (
-              <fieldset className="picks" key={s}>
-                <legend>{s} o‘qituvchim</legend>
-                {teachersOf(s).length ? (
-                  <>
-                    {teachersOf(s).map((t) => (
-                      <Pick key={t.id} name={'teacher ' + s} icon={UserCheck} title={t.name} sub="Natijalaringizni ko‘radi, yozma ishni tekshiradi"
-                        checked={teacherOf(s) === t.id} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: t.id } })} />
-                    ))}
-                    <Pick name={'teacher ' + s} icon={GraduationCap} title="Hozircha o‘qituvchisiz" checked={!teacherOf(s)} onChange={() => setF({ ...f, teachers: { ...f.teachers, [s]: null } })} />
-                  </>
-                ) : <p className="muted">Bu fandan markazda hali o‘qituvchi yo‘q. Keyin tanlasangiz ham bo‘ladi.</p>}
-              </fieldset>
-            ))}
+            <fieldset className="picks">
+              <legend>Hozirgi darajam</legend>
+              {LEVELS.map(([v, title, sub]) => <Pick key={v} name="level" icon={LEVEL_ICON[v]} title={title} sub={sub} checked={f.level === v} onChange={() => setF({ ...f, level: v })} />)}
+            </fieldset>
+            {user.needs_setup && more}
           </>
         )}
         {err && <p className="error" role="alert" ref={(el) => el?.scrollIntoView({ block: 'center' })}>{err}</p>}

@@ -18,6 +18,8 @@ def test_register_with_email_phone_and_clear_errors(client):
     r = reg(client, "+998 (90) 123-45-67")
     assert r.status_code == 200 and r.json()["user"]["username"] == "998901234567"
     login(client, "+998901234567", "parol2026")                     # telefon har xil yozilsa ham kiradi
+    login(client, "90 123 45 67", "parol2026")                      # 998 siz ham
+    assert reg(client, "901234567").status_code == 409
     bad = reg(client, "ali valiyev")
     assert bad.status_code == 422 and "bo‘sh joy" in bad.json()["detail"]
     short = reg(client, "al", "123", "A")
@@ -27,8 +29,18 @@ def test_register_with_email_phone_and_clear_errors(client):
     assert reg(client, "student").status_code == 409
 
 
+def test_old_phone_login_without_country_code(client, main):
+    """Avval 998 siz ochilgan akkauntga ikkala yozuvda ham kirsa bo‘ladi."""
+    assert reg(client, "901112233").json()["user"]["username"] == "998901112233"
+    with main.db() as c:
+        c.execute("UPDATE users SET username='901112233' WHERE username='998901112233'")
+    login(client, "901112233", "parol2026")
+    login(client, "+998 90 111 22 33", "parol2026")
+    assert client.post("/api/auth/login", json={"username": "901112233", "password": "xato"}).status_code == 401
+
+
 def test_google_login(client, main, monkeypatch):
-    assert client.get("/api/auth/config").json() == {"google_client_id": ""}
+    assert client.get("/api/auth/config").json() == {"google_client_id": "", "telegram_bot": ""}
     assert client.post("/api/auth/google", json={"credential": "x" * 30}).status_code == 503
     monkeypatch.setenv("GOOGLE_CLIENT_ID", "abc.apps.googleusercontent.com")
     assert client.get("/api/auth/config").json()["google_client_id"].startswith("abc")

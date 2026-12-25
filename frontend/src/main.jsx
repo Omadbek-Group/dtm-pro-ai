@@ -226,7 +226,7 @@ function App() {
   };
 
   if (booting) return <div className="boot"><svg viewBox="0 0 36 36" width="36" height="36" aria-label="Yuklanmoqda"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>;
-  if (!user) return <Landing onAuth={onAuth} teacher={asTeacher} />;
+  if (!user) return <Landing onAuth={onAuth} onTelegram={tgInitData && telegramAuth} teacher={asTeacher} />;
 
   const rulesModal = rules && (
     <ExamRules

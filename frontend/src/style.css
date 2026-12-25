@@ -104,7 +104,6 @@ label.inline { display: grid; gap: 6px; font-size: 12px; font-weight: 700; color
 .widemodal { width: min(980px, 100%); }
 .modalbtns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .close { position: absolute; top: 14px; right: 14px; }
-.authbox .logo { width: 50px; height: 50px; border-radius: 15px; background: var(--brandsoft); color: var(--brand); display: grid; place-items: center; margin-bottom: 12px; }
 .tabs { display: flex; background: #f1f3f9; padding: 4px; border-radius: 11px; margin: 14px 0 18px; }
 .tabs button { flex: 1; padding: 9px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--mute); }
 .tabs button.on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px #1a24440f; }
@@ -411,8 +410,6 @@ small.warn { color: var(--amber); font-weight: 700; }
 .pqopts label input:not([type=radio]) { flex: 1; min-width: 0; }
 .featureicon.indigo { background: var(--brandsoft); color: var(--brand); }
 .gbtn { display: flex; justify-content: center; margin: 4px 0 10px; min-height: 44px; }
-.ordiv { display: flex; align-items: center; gap: 10px; color: var(--ink2); font-size: 12px; margin: 4px 0 12px; }
-.ordiv::before, .ordiv::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .hint2 { color: var(--ink2); font-weight: 400; font-size: 11.5px; }
 .noselect .passagebody, .noselect .question h3, .noselect .option { user-select: none; -webkit-user-select: none; }
 .examalert { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 60; background: #fff4e5; color: #9a5b00; border: 1px solid #f5c77e; border-radius: 12px; padding: 10px 16px; display: flex; gap: 8px; align-items: center; font-weight: 700; font-size: 13px; box-shadow: 0 8px 30px #0002; }
