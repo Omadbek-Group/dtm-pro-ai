@@ -361,8 +361,10 @@ export default function ExamRunner({ attempt, onFinish }) {
                 <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={o} /></li>)}</ol>}
-              {group.map((q) => <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
-              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + q.prompt} />
+              {group.map((q) => { const cut = attempt.kind === 'sat' ? q.prompt.lastIndexOf('\n\n') : -1;      // SATda matn oddiy, savolning o‘zi qalin
+              return <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
+              {cut > 0 && <RichText as="div" className="qtext" text={q.prompt.slice(0, cut)} />}
+              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + (cut > 0 ? q.prompt.slice(cut + 2) : q.prompt)} />
               {q.qtype === 'text' ? (
                 <input className="gapinput" value={answers[q.id] || ''} maxLength={120} placeholder="Javobni yozing…"
                   onChange={(e) => pick(q.id, e.target.value)} />
@@ -376,7 +378,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                   );
                 })}
               </div>}
-              </div>)}
+              </div>; })}
               <div className="qnav">
                 <button className="ghost" onClick={() => go(prev)} disabled={from === 0}><ChevronLeft size={16} /> Oldingi</button>
                 {!grouped && <button className={'ghost ' + (flags[q.id] ? 'flagged' : '')} onClick={() => setFlags((f) => ({ ...f, [q.id]: !f[q.id] }))}>

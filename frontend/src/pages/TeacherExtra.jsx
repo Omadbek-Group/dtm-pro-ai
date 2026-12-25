@@ -64,7 +64,7 @@ export function TeacherLive({ openAttempt }) {
                   <tr key={r.id}>
                     <td><b>{r.student_name}</b></td><td>{r.title}</td>
                     <td>{String(r.score).replace('.', ',')} / {String(r.max_score).replace('.', ',')} <small className="muted">({r.percent}%)</small></td>
-                    <td>{r.rasch_ball != null ? <><b>{r.rasch_ball}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
+                    <td>{r.rasch ? <><b>{r.rasch.ball}</b> <Badge color="teal">{r.rasch.grade}</Badge></> : '—'}</td>
                     <td>{fmtDate(r.submitted_at)}</td>
                     <td><button className="link" onClick={() => openAttempt(r.id)}>Tahlil</button></td>
                   </tr>
@@ -397,7 +397,7 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
             <label>To‘plam nomi (mockda tanlash uchun)<input value={meta.source} onChange={(e) => setMeta({ ...meta, source: e.target.value })} /></label>
             <label>Mavzu (ixtiyoriy)<input value={meta.topic} onChange={(e) => setMeta({ ...meta, topic: e.target.value })} /></label>
             <label>Qaysi imtihon uchun<select value={meta.pool} onChange={(e) => setMeta({ ...meta, pool: e.target.value })}>
-              <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>
+              <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>{['Ingliz tili', 'Matematika'].includes(meta.subject) && <option value="sat">Faqat SAT</option>}
             </select></label>
           </div>
           <div className="formfoot"><span />

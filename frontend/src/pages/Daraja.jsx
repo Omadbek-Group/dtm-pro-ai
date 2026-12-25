@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, BookOpen, Headphones, Keyboard, ListChecks, Mic, PenLine, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, Calculator, Headphones, Keyboard, ListChecks, Mic, PenLine, Play, Sparkles } from 'lucide-react';
 import { post } from '../api';
 import { Badge, Bar, ml75, Table } from '../ui';
 import { num } from './English';
@@ -7,12 +7,24 @@ import { SpeakingExam } from './Speaking';
 
 const CODE = { 'Ingliz tili': 'en', 'Nemis tili': 'de', 'Xitoy tili': 'zh' };
 /* bo‘lim: [ikonka, o‘zbekcha nomi] */
-const SKILL = { listening: [Headphones, 'Tinglash'], reading: [BookOpen, 'O‘qish'], writing: [PenLine, 'Yozish'], speaking: [Mic, 'Gapirish'], test: [ListChecks, 'Variantli'], ochiq: [Keyboard, 'Variantsiz'] };
+const SKILL = { listening: [Headphones, 'Tinglash'], reading: [BookOpen, 'O‘qish'], writing: [PenLine, 'Yozish'], speaking: [Mic, 'Gapirish'], test: [ListChecks, 'Variantli'], ochiq: [Keyboard, 'Variantsiz'], verbal: [BookOpen, 'O‘qish va yozish'], math: [Calculator, 'Matematika'] };
 const facts = (m) => [m.questions > 0 && `${m.questions} savol`, m.tasks > 0 && `${m.tasks} topshiriq`, `${m.minutes} daqiqa`].filter(Boolean);
 const short = (name) => name.replace(/ \(.*/, '');
 
+/* SAT biror fanga bog‘liq emas, hamma o‘quvchiga ko‘rinadi */
+function sat(f) {
+  const scale = (max) => `Natija ${max / 4}–${max} ballik shkalada, taxminiy: rasmiy jadval har variantda boshqacha.`;
+  const math = ['Mathda har to‘rtinchi savolning javobi yoziladi: 5, 3/4 yoki 0.75 ko‘rinishida. Savollar kalkulyatorsiz yechiladi, oddiy kalkulyatordan foydalansa ham bo‘ladi.'];
+  const common = ['Savollar ingliz tilida. Ularni o‘zimiz tuzganmiz, matnlardagi odamlar va tadqiqotlar o‘ylab topilgan.', 'Haqiqiy SATda 2-modul qiyinligi 1-modul natijasiga bog‘liq bo‘ladi, bu yerda ikkala modul bir xil qiyinlikda. Vaqt umumiy, modullar orasida qaytish mumkin.'];
+  const about = (p) => `${p.name}: 2 modul, ${p.questions} savol, ${p.minutes} daqiqa.`;
+  return { id: 'sat', name: 'SAT', range: '400–1600', skills: f.parts.map((p) => p.name), options: [{ value: '', title: 'SAT', minutes: f.duration, off: !f.available,
+    rule: scale(1600) + ' Har bo‘lim 200–800 ball. Savollarni o‘zimiz tuzganmiz, ular rasmiy variant emas.', full: { kind: 'sat', part: 'full', rules: [...f.parts.map(about), ...math, ...common, scale(1600)] },
+    modules: f.parts.map((p) => ({ ...p, off: !f.available, note: '800 ball', body: { kind: 'sat', part: p.value, rules: [about(p), ...(p.value === 'math' ? math : []), ...common, scale(800)] } })) }] };
+}
+
 /* Fanning sertifikatlari bir xil ko‘rinishda: { id, name, range, options: [{ value, title, full, minutes, rule, modules }] } */
 export function programs(subject, f) {
+  if (subject === 'SAT') return [sat(f.sat)];
   const daraja = f.daraja.langs.find((l) => l.value === subject && l.levels.length);
   const cefr = f.cefr.langs.find((l) => l.value === subject);
   const fan = f.subject.subjects.find((s) => s.value === subject);
@@ -94,7 +106,7 @@ export function CertHub({ subject, list, cost, go, busy, onSpeak, onBack }) {
       <button className="ghost" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
       <div className="certhub">
         <section className="certhero">
-          <small>{subject}</small>
+          <small>{subject === 'SAT' ? 'Chet el universitetlari uchun' : subject}</small>
           <h2>{opt ? opt.title : prog.name}</h2>
           {list.length > 1 && <div className="certtabs" role="group" aria-label="Sertifikat">{list.map((p) => <button key={p.id} aria-pressed={p.id === id} onClick={() => setId(p.id)}>{p.name}</button>)}</div>}
           {prog.options.length > 1 && <>
@@ -179,4 +191,4 @@ export function Fixes({ mistakes, tips }) {
   );
 }
 
-export const bigResult = (r) => (r.daraja ? num(r.score) : ['dtm', 'ielts'].includes(r.kind) ? num(r.score) : ml75(r.percent));
+export const bigResult = (r) => (r.daraja ? num(r.score) : ['dtm', 'ielts', 'sat'].includes(r.kind) ? num(r.score) : ml75(r.percent));

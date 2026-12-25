@@ -6,7 +6,7 @@ import {
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
-  Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
+  SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
   'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
 };
 import { AutoEstimate, WritingFiles, readFile } from './English';
@@ -311,7 +311,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
     if (!w) return null;
     if (!w.practice_paid) return { label: 'bepul', price: 0 };
     const p = w.prices[kind] || {};
-    const price = (['ielts', 'cefr', 'dtm', 'daraja'].includes(kind)) ? (p[part] ?? p.full) : p.full;
+    const price = (['ielts', 'cefr', 'dtm', 'daraja', 'sat'].includes(kind)) ? (p[part] ?? p.full) : p.full;
     if (!price) return { label: 'bepul', price: 0 };
     if (w.free_left > 0) return { label: 'bepul sinov', price: 0, free: true };
     return { label: fmtMoney(price), price, short: w.balance < price };
@@ -363,11 +363,11 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
         </div>
       )}
       <div className="examgrid">
-        {subjs.map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
+        {[...subjs, 'SAT'].map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
           <div className="ticket lead opens" key={s}>
             <div>
               <h3>{s}</h3>
-              <p className="certnames">{list.map((p) => p.name).join(' va ')}</p>
+              <p className="certnames">{s === 'SAT' ? 'Chet el universitetlari uchun' : list.map((p) => p.name).join(' va ')}</p>
               <p className="small">{list[0].skills.join(' · ')}</p>
               <Ic className="ghosticon" size={88} />
             </div>
@@ -545,7 +545,7 @@ export function MyResults({ openAttempt, resume, user }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{r.kind === 'dtm' ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.kind === 'cefr' ? `${ml75(r.percent)} / 75` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.kind === 'cefr' ? `${ml75(r.percent)} / 75` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>
@@ -722,6 +722,7 @@ function SectionPrices({ sp }) {
           <div className="sechead"><b>DTM va fan mocklari</b><small>Bir martalik</small></div>
           <div className="secrow"><span>DTM mock (90 savol)</span><b>{so(sp.dtm.full)} so‘m</b></div>
           <div className="secrow"><span>Fan sertifikati</span><b>{so(sp.subject.full)} so‘m</b></div>
+          <div className="secrow"><span>SAT (98 savol)</span><b>{so(sp.sat.full)} so‘m</b></div>
           <div className="secrow full"><span>Amaliy testlar</span><b>Bepul</b></div>
         </div>
       </div>

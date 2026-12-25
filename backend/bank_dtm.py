@@ -4,7 +4,8 @@ DTM (davlat imtihoni) savollar banki: majburiy fanlar va mutaxassislik fanlari.
 Savollar «pool» ustuni bilan ajratiladi:
   dtm     — faqat DTM mockda ishlatiladi
   cert    — faqat Milliy sertifikat uslubidagi fan mockida
-  ''      — umumiy (ikkalasida ham)
+  sat     — faqat SAT imtihonida (bank_sat.py)
+  ''      — umumiy (DTM va sertifikatda ham)
   archive — eski, juda oson namuna savollar: imtihonlarga tushmaydi, eski natijalar uchun saqlanadi
 """
 from bank_dtm_fanlar import BIOLOGIYA, FIZIKA, INGLIZ_TILI, KIMYO
@@ -24,8 +25,9 @@ import bank_tillar
 SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
 SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
-PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE)
-POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "archive": "Arxiv"}
+SAT_SOURCE = "DTM PRO: SAT savollari"
+PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE)
+POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "archive": "Arxiv"}
 
 BY_SUBJECT = {
     "Ona tili": ONA_TILI, "Matematika": MATEMATIKA, "Tarix": TARIX,

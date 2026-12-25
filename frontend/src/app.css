@@ -100,6 +100,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .question, .qgridpanel { border: 1.5px solid var(--line); border-radius: 0; }
 .question.big { padding: clamp(20px, 3vw, 44px); }
 .qmeta { font-size: 14.5px; }
+.qtext { margin-top: 22px; font-size: 18px; line-height: 1.65; } .noselect .qtext { user-select: none; -webkit-user-select: none; }
 .question h3 { font-size: clamp(19px, 1.7vw, 25px); margin: 22px 0 28px; }
 .options { gap: 0 32px; }
 .option { background: none; border: 0; border-top: 1.5px solid var(--line); border-radius: 0; padding: 16px 4px; font-size: 17px; color: var(--ink); gap: 16px; }
@@ -287,7 +288,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 /* Sertifikat tayyorlovi: chapda to‘liq imtihon, o‘ngda bo‘limlar. Bo‘lim rangi vaqt chizig‘ida ham shu */
 .ticket.opens { position: relative; } .ticket.opens .primary::after { content: ''; position: absolute; inset: 0; } .ticket.opens .tear { position: static; } .ticket.opens .primary { padding: 14px 22px; font-size: 16px; }
 .ticket.opens p { margin: 0; } .ticket.opens .certnames { margin-bottom: 6px; font-size: 18px; font-weight: 600; }
-.sk-listening, .sk-ochiq { --t: #ffd873; --s: #fff0c7; } .sk-reading { --t: #9db4ff; --s: #dfe7ff; } .sk-writing { --t: #ff9fb0; --s: #ffe1e6; } .sk-speaking, .sk-test { --t: #7fdcb4; --s: #d3f3e4; }
+.sk-listening, .sk-ochiq { --t: #ffd873; --s: #fff0c7; } .sk-reading, .sk-verbal { --t: #9db4ff; --s: #dfe7ff; } .sk-writing { --t: #ff9fb0; --s: #ffe1e6; } .sk-speaking, .sk-test, .sk-math { --t: #7fdcb4; --s: #d3f3e4; }
 .certhub { display: grid; gap: 14px; margin-top: 14px; }
 .certhero { min-width: 0; display: flex; flex-direction: column; padding: clamp(20px, 3vw, 40px); border-radius: var(--r, 0); background: var(--ink); color: #fff; }
 .certhero > small { font-size: 14px; font-weight: 600; color: #cfd6f6; } .certhero h2 { margin: 8px 0 18px; font: 600 clamp(25px, 3vw, 42px)/1.1 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; } .certhero p { margin: 0 0 16px; font-size: 15px; color: #cfd6f6; }

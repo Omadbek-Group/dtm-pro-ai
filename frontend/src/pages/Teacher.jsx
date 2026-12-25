@@ -92,7 +92,7 @@ export function TeacherResults({ openAttempt, notify }) {
     <>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK</option><option value="subject">Fan mock</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK</option><option value="sat">SAT</option><option value="subject">Fan mock</option>
         </select>
         <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
           <option value="">Barcha (amaliy + mock)</option>
@@ -129,7 +129,7 @@ export function TeacherResults({ openAttempt, notify }) {
                       <td>{r.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
                       <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
-                      <td>{r.rasch_ball != null && !['cefr', 'ielts', 'daraja'].includes(r.kind) ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
+                      <td>{r.rasch_ball != null && !['cefr', 'ielts', 'daraja', 'sat'].includes(r.kind) ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
                         <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>
                       <td>{r.minutes ? r.minutes + ' daq.' : '—'}{r.leaves > 0 && <><br /><small className="leavechip" title="Imtihon oynasidan chiqishlar">⚠ {r.leaves} chiqish</small></>}</td>
                       <td>{fmtDate(r.submitted_at)}</td>
@@ -207,6 +207,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
           {(user.is_admin || user.subject === 'Ingliz tili') && <><option value="ielts">IELTS (Listening, Reading, Writing)</option></>}
           {(user.is_admin || user.subject === LANGS[0]) && <option value="cefr">Multilevel (ingliz tili)</option>}
           {own.length > 0 && <option value="daraja">Til sertifikati: {own.map((l) => l.levels[0].name.replace(/ \S+$/, '')).join(', ')}</option>}
+          {user.is_admin && <option value="sat">SAT (Reading and Writing, Math)</option>}
           <option value="subject">Fan sertifikati (rasmiy tuzilish, Rasch)</option>
         </select></label>
         {f.kind === 'ielts' && <label>Modul<select value={f.module} onChange={set('module')}><option value="academic">Academic</option><option value="general">General Training</option></select></label>}
@@ -407,9 +408,9 @@ export function TeacherWritings({ notify }) {
   );
 }
 
-const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
-const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', archive: 'Arxiv' };
-const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', archive: 'amber' };
+const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['sat', 'SAT'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
+const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', sat: 'SAT', archive: 'Arxiv' };
+const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', sat: 'orange', archive: 'amber' };
 
 export function QuestionBank({ notify, user }) {
   const [subject, setSubject] = useState(user.subject || 'Kimyo');
@@ -419,7 +420,7 @@ export function QuestionBank({ notify, user }) {
   const [pool, setPool] = useState('all');
   const [owner, setOwner] = useState(user.is_dev ? 'base' : 'teacher');      // o‘qituvchilar kiritgani va platforma bazasi alohida
   const [d, reload] = useLoad(() => call('/teacher/questions?owner=' + owner + '&subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool, owner]);
-  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: pool === 'cert' ? 'cert' : pool === 'dtm' ? 'dtm' : '' };
+  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: ['cert', 'dtm', 'sat'].includes(pool) ? pool : '' };
   const pc = d?.pools?.[subject] || {};
   const setQPool = async (q, value) => {
     try { const r = await put(`/teacher/questions/${q.id}/pool`, { pool: value }); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
@@ -474,8 +475,8 @@ export function QuestionBank({ notify, user }) {
           ))}
         </div>
         <div className="seg wrap">
-          {POOLS.map(([k, l]) => (
-            <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
+          {POOLS.filter(([k]) => k !== 'sat' || pc.sat).map(([k, l]) => (
+            <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.sat || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
           ))}
         </div>
       </div>
@@ -520,7 +521,7 @@ export function QuestionBank({ notify, user }) {
           </div>
           <p className="muted small">{inSet ? `«${inSet.source}» testida hozir ${inSet.count} ta savol${inSet.balls ? `, jami ${num(inSet.balls)} ball` : ''}. ` : ''}Tayyor testni o‘quvchilarga ochish: {user.is_admin ? '«Mock va to‘lovlar»' : '«Fan mocklari»'} sahifasida «Yangi mock», turi «DTM test», «Bitta fan» va shu to‘plam. To‘liq DTM va mashqda rasmiy ballar qoladi.</p>
           <label className="inline">Qaysi imtihon uchun<select value={f.pool} onChange={(e) => setF({ ...f, pool: e.target.value })}>
-            <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>
+            <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>{['Ingliz tili', 'Matematika'].includes(f.subject) && <option value="sat">Faqat SAT</option>}
           </select></label>
           <label>Savol matni (formula: x^{2}, H_{2}O, √(9), a/b)<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
           <div className="formfoot">
@@ -552,7 +553,7 @@ export function QuestionBank({ notify, user }) {
             <span className="qn">{i + 1}</span>
             <div>
               <RichText as="p" text={q.prompt} />
-              <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
+              <div className="rqopts">{q.qtype === 'text' && <span className="right"><b>Javob</b> {q.answer}</span>}{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
               <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · <span className="nowrap">qiyinlik {q.difficulty}</span>{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
               <small className="origin">{q.center_id ? <Badge color="green">{q.origin}</Badge> : q.origin}</small>
             </div>
@@ -560,7 +561,7 @@ export function QuestionBank({ notify, user }) {
               {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
                 {q.source && !q.source.startsWith('DTM PRO:') && <input className="smallinput" type="number" step="0.1" min={0.1} max={100} key={q.ball ?? ''} defaultValue={q.ball ?? ''} placeholder="Ball" aria-label="Savol bali" title="Savol bali (bitta fanlik DTM testida)" onBlur={(e) => setBall(q, e.target.value)} />}
                 <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
-                  <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option><option value="archive">Arxiv</option>
+                  <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option>{(q.pool === 'sat' || ['Ingliz tili', 'Matematika'].includes(q.subject)) && <option value="sat">SAT</option>}<option value="archive">Arxiv</option>
                 </select>
               {q.pool !== 'archive' && !q.source?.startsWith('DTM PRO:') && <button className="iconbtn" title="Tahrirlash" onClick={() => edit(q)}><Pencil size={15} /></button>}
               <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>
@@ -578,8 +579,8 @@ function SectionPricesEditor({ notify }) {
   const [v, setV] = useState(null);
   const cur = v || sp;
   if (!cur) return null;
-  const rows = [['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']], ['daraja', 'Goethe / HSK', ['listening', 'reading', 'writing', 'full']],
-    ['dtm', 'DTM mock', ['full']], ['subject', 'Fan mock', ['full']]];
+  const rows = [['sat', 'SAT', ['', 'verbal', 'math', 'full']], ['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']], ['daraja', 'Goethe / HSK', ['listening', 'reading', 'writing', 'full']],
+    ['dtm', 'DTM mock', ['', '', '', 'full']], ['subject', 'Fan mock', ['', '', '', 'full']]];
   const setP = (k, p, val) => setV({ ...cur, [k]: { ...cur[k], [p]: val } });
   const save = async () => {
     const prices = Object.fromEntries(Object.entries(cur).map(([k, o]) => [k, Object.fromEntries(Object.entries(o).map(([p, x]) => [p, Number(x) || 0]))]));
@@ -593,8 +594,8 @@ function SectionPricesEditor({ notify }) {
         <thead><tr><th>Imtihon</th><th>Listening</th><th>Reading</th><th>Writing</th><th>To‘liq / bitta mock</th></tr></thead>
         <tbody>{rows.map(([k, l, parts]) => (
           <tr key={k}><td><b>{l}</b></td>
-            {['listening', 'reading', 'writing', 'full'].map((p) => <td key={p}>{parts.includes(p)
-              ? <input className="smallinput" type="number" min={0} step={1000} value={cur[k][p]} onChange={(e) => setP(k, p, e.target.value)} /> : '—'}</td>)}
+            {parts.map((p, i) => <td key={i}>{p
+              ? <><input className="smallinput" type="number" min={0} step={1000} value={cur[k][p]} onChange={(e) => setP(k, p, e.target.value)} />{p === 'math' && <small className="muted"> Math</small>}</> : '—'}</td>)}
           </tr>))}</tbody>
       </Table></div>
       <div className="formfoot"><small>So‘mda. Mavjud mocklar narxi o‘zgarmaydi — ularni «Mock va to‘lovlar»da tahrirlang.</small><button className="primary" disabled={!v} onClick={save}>Saqlash</button></div>

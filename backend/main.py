@@ -48,6 +48,7 @@ import time
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
+import bank_sat
 import bank_tuzatish
 import guruh
 
@@ -205,6 +206,7 @@ SECTION_PRICES = {
     "dtm": {"full": 10000},
     "subject": {"full": 7000},
     "daraja": {"listening": 4000, "reading": 4000, "writing": 5000, "full": 10000},
+    "sat": {"verbal": 5000, "math": 5000, "full": 9000},
 }
 
 
@@ -379,7 +381,7 @@ MIGRATIONS = [
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
     ("questions", "author", "TEXT DEFAULT ''"),     # savolni kiritgan o‘qituvchi ismi
-    ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
+    ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | sat | '' (umumiy) | archive
     ("passages", "center_id", "INTEGER"),
     ("passages", "part", "TEXT DEFAULT ''"),            # sertifikat qismi: L1–L6, R1–R5 yoki topshiriq raqami (33–45)
     ("speakings", "attempt_id", "INTEGER"),            # Multilevel imtihonining Speaking qismi
@@ -560,6 +562,17 @@ def migrate_spets_bank(c) -> None:
         c.execute("INSERT INTO meta(key,value) VALUES(?,'1')", (key,))
 
 
+def migrate_sat_bank(c) -> None:
+    """Bir martalik: SAT savollari (bank_sat.py). Javobi yoziladigan savolda variantlar o‘rnida javobning o‘zi turadi."""
+    if not c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('bank_sat_v1','1')").rowcount:
+        return
+    for subject, items in bank_sat.BY_SUBJECT.items():
+        for topic, prompt, x, diff in items:
+            opts, answer = ([], x) if isinstance(x, str) else bank_dtm._place(prompt, x)
+            c.execute("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool,qtype) VALUES(?,?,'',?,?,?,?,?,'sat',?)",
+                      (subject, topic, prompt, json.dumps(opts, ensure_ascii=False), answer, diff, bank_dtm.SAT_SOURCE, "mcq" if opts else "text"))
+
+
 def migrate_sert_bank(c) -> None:
     """Bir martalik: sertifikat imtihonlarining matn va topshiriqlari (sert/*.txt)."""
     if c.execute("SELECT 1 FROM meta WHERE key='bank_sert_v1'").fetchone():
@@ -695,7 +708,7 @@ def pay_settings(c) -> dict:
 
 def price_for(c, kind: str, part: str = "full") -> int:
     sp = section_prices(c)
-    if kind in ("ielts", "cefr", "dtm", "daraja"):
+    if kind in ("ielts", "cefr", "dtm", "daraja", "sat"):
         return int(sp[kind].get(part, sp[kind]["full"]))      # 0 — bepul bo‘lim
     return int(sp.get(kind, {}).get("full", 0))
 
@@ -751,6 +764,7 @@ def init_db() -> None:
         migrate_cert_bank(c)
         migrate_spets_bank(c)
         migrate_sert_bank(c)
+        migrate_sat_bank(c)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
         migrate_daraja_bank(c)
@@ -1340,6 +1354,8 @@ def mock_subjects(m: dict) -> list:
     """Mock qaysi fanlarga tegishli — o‘quvchiga o‘z fani bo‘yicha ko‘rsatish uchun."""
     if m["kind"] in ("cefr", "ielts", "daraja"):
         return [language_of(m)]
+    if m["kind"] == "sat":
+        return [subject for _, subject, _, _ in exams.SAT.values()]
     if m["kind"] == "subject" or (m["kind"] == "dtm" and m.get("part") == "fan"):
         return [m.get("subject") or ""]
     if m["kind"] == "dtm" and m.get("part") == "majburiy":
@@ -1785,7 +1801,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": spets.sources(b["subject"] for b in blocks),
+        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else spets.sources(b["subject"] for b in blocks),
     })
     if a["kind"] == "daraja":
         base["daraja"] = daraja.report(a["subject"], a["pair"], {b["section"]: b["ball"] for b in base["breakdown"]})
@@ -1826,7 +1842,7 @@ def duel_url(attempt_id: int) -> str:
 
 def estimate_info(a) -> Optional[dict]:
     """Natija e’lon qilinguncha o‘quvchiga ko‘rsatiladigan taxminiy Rasch ball (yakuniy emas)."""
-    if a["rasch_ball"] is None:
+    if a["rasch_ball"] is None or a["kind"] in ("cefr", "ielts", "daraja", "sat"):     # ularning o‘z shkalasi bor, 75 ball chalg‘itadi
         return None
     return {"ball": a["rasch_ball"], "grade": a["rasch_grade"], "diff_ball": a["diff_ball"],
             "note": "Taxminiy ball: savollar qiyinligi bo‘yicha hisoblangan. Yakuniy Rasch ball barcha "
@@ -1904,11 +1920,11 @@ def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
-    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan", "ikki", "test", "ochiq"] = "full"
+    part: Literal["full", "listening", "reading", "writing", "majburiy", "fan", "ikki", "test", "ochiq", "verbal", "math"] = "full"
     certs: dict[str, CertIn] = Field(default={}, max_length=5)      # amaliy to‘liq DTM: bu fanlardan savol berilmaydi
     duel: Optional[str] = Field(default=None, max_length=40)     # do‘st havolasi: qolgan maydonlar o‘shandan olinadi
 
@@ -1953,7 +1969,9 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Imtihon turini tanlang")
         if kind == "dtm" and part not in exams.DTM_PARTS:
             raise HTTPException(422, "DTM uchun test turini tanlang")
-        if kind not in ("ielts", "cefr", "dtm", "daraja") and (mock_id or part not in exams.subject_parts(subject)):
+        if kind == "sat" and part not in ("full", *exams.SAT):
+            raise HTTPException(422, "Bo‘limni tanlang")
+        if kind not in ("ielts", "cefr", "dtm", "daraja", "sat") and (mock_id or part not in exams.subject_parts(subject)):
             part = "full"
         if kind == "daraja" and not daraja.bor(subject, pair):
             raise HTTPException(422, "Til va darajani tanlang")
@@ -2316,7 +2334,7 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
         # (Writing bilan), DTM’da — ball bo‘yicha
         order = ("CASE WHEN a.writing_tasks IS NULL THEN IFNULL(a.rasch_ball,-1) ELSE a.percent*0.75 END DESC, a.score DESC"
                  if m["kind"] == "subject"
-                 else "a.percent DESC, a.score DESC" if m["kind"] in ("cefr", "ielts", "daraja")
+                 else "a.percent DESC, a.score DESC" if m["kind"] in ("cefr", "ielts", "daraja", "sat")
                  else "a.score DESC, IFNULL(a.rasch_ball,-1) DESC")
         rows = c.execute(
             f"""SELECT a.id, a.user_id, u.name, u.group_name, u.center_id, a.score, a.max_score, a.percent, a.level, a.breakdown,
@@ -2341,7 +2359,7 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
 
 class MockIn(BaseModel):
     title: str = Field(min_length=3, max_length=120)
-    kind: Literal["dtm", "cefr", "subject", "ielts", "daraja"]
+    kind: Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat"]
     pair: Optional[str] = None
     subject: Optional[str] = None
     starts_at: str
@@ -2390,6 +2408,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
             raise HTTPException(422, "Bitta fan testi uchun fanni tanlang (bazada kamida 10 ta DTM savoli bo‘lishi kerak)")
         if x.kind == "ielts" and part == "full" and not exams.ielts_available(c):
             raise HTTPException(422, "IELTS uchun bazada Listening va Reading matnlari bo‘lishi kerak")
+        if x.kind == "sat" and not exams.sat_available(c):
+            raise HTTPException(422, "SAT uchun bazada savollar yetarli emas")
         if x.kind == "daraja" and not daraja.bor(x.subject, x.pair):
             raise HTTPException(422, "Til va darajani tanlang")
         lang = x.subject if x.kind in ("cefr", "daraja") and x.subject in sertifikat.LANG_CODE else exams.CEFR_SUBJECT
@@ -2514,7 +2534,7 @@ def live_monitor(u: dict = Depends(teacher_only)):
         recent = [{
             "id": a["id"], "student_name": a["student_name"], "title": a["title"], "submitted_at": a["submitted_at"],
             "score": a["score"], "max_score": a["max_score"], "percent": a["percent"],
-            "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"], "leaves": a["leaves"] or 0,
+            "rasch": estimate_info(a), "leaves": a["leaves"] or 0,
         } for a in c.execute(
             """SELECT a.*, u.name AS student_name FROM attempts a JOIN users u ON u.id=a.user_id
                WHERE a.status='submitted' AND a.submitted_at >= ?""" + sc + " ORDER BY a.submitted_at DESC LIMIT 30",
@@ -3008,7 +3028,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat)$")
     source: str = Field(default="", max_length=120)
     ball: Optional[float] = Field(default=None, gt=0, le=100)
 
@@ -3042,7 +3062,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             sql, args = sql + " AND subject=?", args + [subject]
         if source:
             sql, args = sql + " AND source=?", args + [source]
-        if pool in ("dtm", "cert", "archive"):
+        if pool in ("dtm", "cert", "sat", "archive"):
             sql, args = sql + " AND IFNULL(pool,'')=?", args + [pool]
         elif pool == "general":
             sql += " AND IFNULL(pool,'')=''"
@@ -3089,7 +3109,7 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else "", ball, author))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat") else "", ball, author))
     return cur.lastrowid
 
 
@@ -3111,7 +3131,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
 
 
 class PoolIn(BaseModel):
-    pool: str = Field(pattern=r"^(|dtm|cert|archive)$")
+    pool: str = Field(pattern=r"^(|dtm|cert|sat|archive)$")
 
 
 @app.put("/api/teacher/questions/{qid}/pool")
@@ -3437,7 +3457,7 @@ class BulkIn(BaseModel):
     topic: str = Field(default="", max_length=80)
     level: str = Field(default="", max_length=4)
     source: str = Field(min_length=1, max_length=120)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat)$")
     questions: list[BulkQuestion] = Field(min_length=1, max_length=1000)
 
 

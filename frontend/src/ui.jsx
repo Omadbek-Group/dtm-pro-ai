@@ -22,6 +22,7 @@ export const KIND = {
   subject: { label: 'Fan sertifikati', color: 'orange' },
   ielts: { label: 'IELTS', color: 'indigo' },
   daraja: { label: 'Til sertifikati', color: 'teal' },
+  sat: { label: 'SAT', color: 'indigo' },
 };
 
 export const STATE = {

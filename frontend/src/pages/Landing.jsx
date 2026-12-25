@@ -9,7 +9,7 @@ import '../landing.css';
 
 const STEPS = [
   ['Ro‘yxatdan o‘ting', 'Google akkaunt bilan bir bosishda yoki login (email, telefon) va parol bilan 1 daqiqada.'],
-  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
+  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, SAT, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
   ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -37,6 +37,7 @@ const FAQ = [
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
   ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Multilevel ingliz tili uchun; nemis tilida Goethe, xitoy tilida HSK darajasini o‘zingiz tanlaysiz.'],
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
+  ['SAT qanday o‘tadi?', 'Raqamli SAT tuzilishida: Reading and Writing 54 savol, 64 daqiqa, Math 44 savol, 70 daqiqa. Har bo‘lim 200–800 ball, jami 1600. Bo‘limlarni alohida ham topshirsa bo‘ladi. Savollarni o‘zimiz tuzganmiz, ball taxminiy.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Google orqali kirsam bo‘ladimi?', 'Ha. «Google bilan kirish» tugmasini bosing — akkaunt avtomatik ochiladi, parol eslab qolish shart emas. Login sifatida email yoki telefon raqamingizni ham yozishingiz mumkin.'],
   ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy va Koreys tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
@@ -225,7 +226,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
         <h1>Haqiqiy imtihonni oldindan sinab ko‘ring</h1>
         <div>
           <p>
-            DTM, IELTS, Multilevel va Goethe bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
+            DTM, IELTS, SAT, Multilevel va Goethe bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
             ball va har bir xato tahlili. {data ? `Bazada ${data.stats.questions} ta savol va ${directions} ta yo‘nalish bor.` : ''}
           </p>
           <div className="xbtns">

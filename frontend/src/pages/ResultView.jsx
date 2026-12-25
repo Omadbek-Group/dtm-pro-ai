@@ -15,6 +15,7 @@ const LEVEL_NOTE = {
   dtm: 'Daraja: umumiy ballning maksimal ballga nisbati bo‘yicha.',
   cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Topshirilgan ko‘nikmalar teng ulushda.',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
+  sat: 'Har bo‘lim 200–800 ball. Ball to‘g‘ri javoblar ulushidan hisoblangan.',
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
 
@@ -65,7 +66,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
   const weak = onLearn ? weakTopics(result.blocks) : [];
 
   return (
-    <div className="resultpage" translate={['ielts', 'cefr', 'daraja'].includes(result.kind) ? 'no' : undefined}>
+    <div className="resultpage" translate={['ielts', 'cefr', 'daraja', 'sat'].includes(result.kind) ? 'no' : undefined}>
       <div className="resulthead">
         <button className="ghost" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
         <button className="ghost noprint" onClick={() => window.print()}><Printer size={16} /> Chop etish / PDF</button>
@@ -80,7 +81,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
         <div className="bigscore">
-          {['dtm', 'daraja'].includes(result.kind) ? (
+          {['dtm', 'daraja', 'sat'].includes(result.kind) ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
@@ -102,7 +103,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
         </section>
       )}
       {result.duel && <DuelPanel result={result} />}
-      {result.rasch && !['ielts', 'cefr', 'daraja'].includes(result.kind) && (
+      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>

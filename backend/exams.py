@@ -11,6 +11,8 @@ Multilevel (ingliz, nemis va xitoy tili, ichki nomi "cefr"): Listening + Reading
 Darajali til sertifikati (ichki nomi "daraja", daraja — pair maydonida): Goethe-Zertifikat va boshqalar, tuzilishi daraja.py da.
 Fan sertifikati (ichki nomi "subject"): tuzilishi sertifikat.FANLAR da. O‘qituvchi yuklagan to‘plam yoki boshqa fan: 35 ta savol, 90 daqiqa.
 
+SAT (ichki nomi "sat"): Reading and Writing 2 × 27 savol, Math 2 × 22 savol, har biri 200–800 ball. Savollari pool='sat' da (bank_sat.py).
+
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / Multilevel / Milliy sertifikat natijasi emas.
 """
 import contextlib
@@ -18,9 +20,12 @@ import contextvars
 import json
 import math
 import random
+import re
 import sqlite3
 from collections import Counter
+from fractions import Fraction
 
+import bank_dtm
 import daraja
 import sertifikat
 import spets
@@ -70,7 +75,7 @@ SUBJECT_MOCK_SUBJECTS = ["Kimyo", "Biologiya"]
 SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -80,6 +85,11 @@ LISTENING_BANDS = [(39, 9), (37, 8.5), (35, 8), (32, 7.5), (30, 7), (26, 6.5), (
                    (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
 READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23, 6), (19, 5.5), (15, 5),
                  (13, 4.5), (10, 4), (8, 3.5), (6, 3), (4, 2.5), (2, 2), (1, 1)]
+# SAT bo‘limi: (nomi, savollar fani, moduldagi savollar, modul daqiqasi), har birida 2 modul.
+# shortcut: haqiqiy SATda 2-modul qiyinligi 1-modul natijasiga bog‘liq, bizda ikkala modul bir xil qiyinlikda; savollar ko‘payganda moslashuvchan qilish mumkin
+SAT = {"verbal": ("Reading and Writing", "Ingliz tili", 27, 32), "math": ("Math", "Matematika", 22, 35)}
+# (to‘g‘ri javoblar ulushi, ball), orasi chiziqli. College Board jadvali har variantda boshqacha va e’lon qilinmaydi, bu taxmin
+SAT_SCALE = ((0, 200), (0.2, 330), (0.5, 500), (0.75, 630), (0.9, 720), (1, 800))
 PARTS = ("full", "listening", "reading", "writing")       # IELTS/CEFR: to‘liq test yoki bitta bo‘lim
 PART_LABEL = {"full": "To‘liq test", "listening": "Listening", "reading": "Reading", "writing": "Writing"}
 CEFR_SECTION_COUNT = 35     # Multilevel: Listening ~35, Reading ~35 savol (bazada bor matnlar bo‘yicha)
@@ -111,6 +121,23 @@ def ielts_overall(bands: list) -> float:
 
 def norm_text(x: str | None) -> str:
     return " ".join((x or "").lower().replace("’", "'").replace("‘", "'").strip(" .,!?;:").split())
+
+
+_NUMBER = re.compile(r"-?(\d{1,9}(\.\d{0,9})?|\.\d{1,9}|\d{1,9}/[1-9]\d{0,8})")
+
+
+def number(x: str | None) -> Fraction | None:
+    """«3/4», «0.75», «.75», «0,75», «−4» — son; boshqa narsa None."""
+    x = (x or "").strip().replace("−", "-").replace(",", ".")
+    if not _NUMBER.fullmatch(x):
+        return None
+    top, _, low = x.partition("/")
+    return Fraction(top.rstrip(".") if not low else top) / Fraction(low or 1)
+
+
+def number_ok(chosen: str | None, answer: str) -> bool:
+    n = number(chosen)
+    return n is not None and n in {number(a) for a in answer.split("|")}
 
 
 def text_ok(chosen: str | None, answer: str) -> bool:
@@ -160,6 +187,8 @@ def profile_of(kind: str, block: dict) -> str | None:
     """Blok savollari qaysi rasmiy dastur (spets.PROFILES) bo‘yicha tanlangan."""
     if kind == "subject":
         return "cert"
+    if kind == "sat":
+        return "sat"
     if kind == "dtm":
         return "majburiy" if block["weight"] == MANDATORY[0][2] else "dtm"
     return None
@@ -183,7 +212,9 @@ def pool_sql(pool: str | None) -> str:
         return "IFNULL(pool,'') IN ('dtm','')"
     if pool == "cert":
         return "IFNULL(pool,'') IN ('cert','')"
-    return "IFNULL(pool,'')<>'archive'"
+    if pool == "sat":
+        return "pool='sat'"
+    return "IFNULL(pool,'') NOT IN ('archive','sat')"
 
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
@@ -229,6 +260,16 @@ def subject_mock_subjects(c: sqlite3.Connection) -> list[str]:
     counts = subject_counts(c, "cert")
     extra = sorted(s for s, n in counts.items() if n >= 10 and s not in SUBJECT_MOCK_SUBJECTS and s != CEFR_SUBJECT)
     return SUBJECT_MOCK_SUBJECTS + extra
+
+
+def sat_available(c: sqlite3.Connection) -> bool:
+    counts = subject_counts(c, "sat")
+    return all(counts.get(subject, 0) >= 2 * n for _, subject, n, _ in SAT.values())
+
+
+def sat_score(correct: int, total: int) -> int:
+    """Bitta bo‘limning taxminiy 200–800 bali, 10 ga karrali."""
+    return round(sertifikat.scale(SAT_SCALE, correct / total) / 10) * 10 if total else 200
 
 
 def ielts_available(c: sqlite3.Connection) -> bool:
@@ -294,6 +335,10 @@ def formats(c: sqlite3.Connection) -> dict:
                 {"section": "listening", "question_ids": [0] * min(IELTS_FULL, pc.get("listening", 0))},
                 {"section": "reading", "question_ids": [0] * min(IELTS_FULL, pc.get("reading", 0))}]),
             "available": bool(pc.get("listening") and pc.get("reading")),
+        },
+        "sat": {
+            "available": sat_available(c), "duration": duration_for("sat"),
+            "parts": [{"value": p, "name": name, "questions": 2 * n, "minutes": 2 * m} for p, (name, _, n, m) in SAT.items()],
         },
         "subject": {
             "title": "Fan sertifikati (Milliy sertifikat uslubida)",
@@ -409,6 +454,26 @@ def from_display(letter: str | None, order: list[int] | None) -> str | None:
     return chr(65 + order[i]) if 0 <= i < len(order) else None
 
 
+def _sat_modules(c: sqlite3.Connection, part: str, used: set, source: str | None) -> list[dict]:
+    """Bo‘limning ikki moduli: mavzu va qiyinlik ikkalasida teng. Matn savollari bo‘limma-bo‘lim, Math osondan qiyinga."""
+    name, subject, n, _ = SAT[part]
+    if source in bank_dtm.PLATFORM_SOURCES:      # o‘z bazamiz to‘plam emas: bo‘limlar ulushi saqlansin
+        source = None
+    ids = _sample(c, subject, 2 * n, used, source, "sat", "sat")
+    if len(ids) < 2 * n:
+        raise ValueError(f"SAT {name} uchun bazada savollar yetarli emas")
+    order = [sec for sec, _, _ in spets.PROFILES["sat", subject]] + [None]      # None — o‘qituvchi o‘z mavzusi bilan qo‘shgan savol
+    info = {r[0]: (order.index(spets.section("sat", subject, r[1])), r[2] or 0) for r in c.execute(
+        f"SELECT id, topic, difficulty FROM questions WHERE id IN ({','.join('?' * len(ids))})", ids)}
+    ids.sort(key=info.get)
+    modules = ids[::2], ids[1::2]
+    if part == "math":
+        for m in modules:
+            m.sort(key=lambda i: info[i][1])
+    return [{"name": f"{name}, {i}-modul", "subject": subject, "section": part, "weight": 1.0, "question_ids": m}
+            for i, m in enumerate(modules, 1)]
+
+
 def subject_parts(subject: str | None) -> dict:
     return {p["part"]: p for p in sertifikat.bolimlar(subject or "")}
 
@@ -418,7 +483,7 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
     used: set = set()
     if kind == "dtm" and part not in DTM_PARTS:
         part = "full"
-    if kind not in ("ielts", "cefr", "dtm", "daraja") and not (kind == "subject" and not source and part in subject_parts(subject)):
+    if kind not in ("ielts", "cefr", "dtm", "daraja", "sat") and not (kind == "subject" and not source and part in subject_parts(subject)):
         part = "full"
     if kind == "daraja":
         if not daraja.bor(subject, pair):
@@ -426,6 +491,8 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         names = dict(zip(daraja.MODULES, sertifikat.SKILLS[subject]))
         return [{"name": names[m], "subject": subject, "section": m, "weight": 1.0, "question_ids": ids}
                 for m in daraja.modules(subject, pair) if part in ("full", m) and (ids := _sample_parts(c, subject, m, pair))]
+    if kind == "sat":
+        return [b for p in SAT if part in ("full", p) for b in _sat_modules(c, p, used, source)]
     if part == "writing":        # faqat Writing — test savollari yo‘q
         return []
     if kind == "dtm" and part == "majburiy":
@@ -508,6 +575,8 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
     Bitta bo‘lim (part) tanlansa — faqat o‘sha bo‘lim vaqti."""
     if kind == "daraja":
         return daraja.minutes(subject, level, part)
+    if kind == "sat":
+        return sum(2 * m for p, (_, _, _, m) in SAT.items() if part in ("full", p))
     if kind == "ielts":
         n = {b.get("section"): len(b["question_ids"]) for b in (blocks or [])}
         L = max(10, round(30 * n.get("listening", IELTS_FULL) / IELTS_FULL))
@@ -539,6 +608,8 @@ def title_for(kind: str, pair: str | None, subject: str | None, part: str = "ful
     if kind == "daraja":
         name = dict(zip(daraja.MODULES, sertifikat.SKILLS[subject])).get(part)
         return daraja.titles(subject, pair) + (f" · {name}" if name else "")
+    if kind == "sat" and part in SAT:
+        return f"SAT · {SAT[part][0]}"
     base = _title(kind, pair, subject)
     if kind == "subject" and part in subject_parts(subject):
         return f"{base} · {subject_parts(subject)[part]['name']}"
@@ -612,7 +683,7 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
             chosen = answers.get(str(qid))
             right, qtype = key.get(qid, (None, "mcq"))
             if qtype == "text":
-                is_ok = right is not None and text_ok(chosen, right)
+                is_ok = right is not None and (number_ok if kind == "sat" else text_ok)(chosen, right)
                 shown = right.replace("|", " / ") if right else None
             else:
                 is_ok = right is not None and chosen is not None and from_display(chosen, order) == right
@@ -642,6 +713,17 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
         return {"score": overall, "max_score": 9.0, "percent": round(overall / 9 * 100, 1), "level": str(overall),
                 "correct": correct_total, "total": len(all_ids), "breakdown": breakdown, "detail": detail,
                 "mcq_percent": percent}
+    if kind == "sat":
+        out = []
+        for p, (name, subject, _, _) in SAT.items():
+            mods = [e for e in breakdown if e["section"] == p]
+            if mods:
+                ok, total = (sum(e[k] for e in mods) for k in ("correct", "total"))
+                out.append({"name": name, "subject": subject, "section": p, "weight": 1.0, "correct": ok, "total": total,
+                            "score": sat_score(ok, total), "max": 800})
+        score, low = sum(e["score"] for e in out), 200 * len(out)
+        return {"score": score, "max_score": 4 * low, "percent": round((score - low) / (3 * low) * 100, 1), "level": None,
+                "correct": correct_total, "total": len(all_ids), "breakdown": out, "detail": detail}
     if kind == "cefr":
         balls = [e["ball"] for e in breakdown if "ball" in e]
         if balls:        # har bir ko‘nikma teng ulushda, 75 ballik shkalada

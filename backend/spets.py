@@ -27,6 +27,10 @@ SOURCES = {
     "platforma": {"title": "Huquqshunoslik: bo‘limlar ulushi platforma taqsimoti", "short": "DTM PRO taqsimoti",
                   "url": "https://www.uzbmb.uz/page/tafsilot",
                   "note": "Bu fanning rasmiy test tafsiloti topilmadi, bo‘limlar va ulushini o‘zimiz belgiladik. Rasmiy hujjatlar agentlik sahifasida chiqadi."},
+    "sat": {"title": "College Board: SAT tuzilishi", "short": "College Board",
+            "url": "https://satsuite.collegeboard.org/sat/whats-on-the-test/structure",
+            "note": "Raqamli SAT: Reading and Writing 54 savol, 64 daqiqa; Math 44 savol, 70 daqiqa. Math bo‘limlari ulushi College Board "
+                    "sahifasidagi oraliqqa mos, Reading and Writing bo‘limlari ulushi taxminiy."},
     "format": {"title": "2026/2027 qabul: savollar soni va ballar", "short": "Qabul mezoni",
                "url": "https://talimxabarlari.uz/69060/",
                "note": "Vazirlikning 2026-yil 13-martdagi 105-son buyrug‘i. 90 savol, 189 ball: majburiy fanlar 1,1 balldan, mutaxassislik 3,1 va 2,1 balldan."},
@@ -35,6 +39,17 @@ SOURCES = {
 # Ulush — foiz yoki rasmiy tafsilotdagi savollar soni.
 # (dastur, fan): [(bo‘lim, ulush, {bazadagi mavzular})]
 PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
+    ("sat", "Ingliz tili"): [      # raqamli SATdagi tartibda
+        ("Craft and Structure", 14, {"Words in Context", "Text Structure and Purpose", "Cross-Text Connections"}),
+        ("Information and Ideas", 14, {"Central Ideas and Details", "Command of Evidence", "Inferences"}),
+        ("Standard English Conventions", 14, {"Boundaries", "Form, Structure, and Sense"}),
+        ("Expression of Ideas", 12, {"Transitions", "Rhetorical Synthesis"})],
+    ("sat", "Matematika"): [
+        ("Algebra", 15, {"Linear Equations in One Variable", "Linear Functions", "Linear Equations in Two Variables",
+                         "Systems of Linear Equations", "Linear Inequalities"}),
+        ("Advanced Math", 15, {"Equivalent Expressions", "Nonlinear Equations and Systems", "Nonlinear Functions"}),
+        ("Problem-Solving and Data Analysis", 7, {"Ratios, Rates, and Units", "Percentages", "Data and Statistics", "Probability and Inference"}),
+        ("Geometry and Trigonometry", 7, {"Area and Volume", "Lines, Angles, and Triangles", "Right Triangles and Trigonometry", "Circles"})],
     ("majburiy", "Ona tili"): [
         ("Imlo va tinish belgilari", 40, {"Imlo", "Punktuatsiya"}),
         ("Leksikologiya va uslubiyat", 40, {"Leksikologiya", "Leksika", "Frazeologiya", "Uslubiyat"}),
@@ -240,6 +255,8 @@ _TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Ge
 
 
 def source_key(profile: str, subject: str) -> str:
+    if profile == "sat":
+        return "sat"
     if subject == "Huquqshunoslik":
         return "platforma"
     return "bmba" if profile == "cert" else "tafsilot" if (profile, subject) in _TAFSILOT else "dtm"
@@ -255,7 +272,7 @@ def origin(q, profile: str | None = None) -> str:
     """Savol manbasi, o‘quvchi va o‘qituvchi ko‘radigan bir qator matn. profile — savol tushgan imtihon dasturi."""
     if q["center_id"]:
         return f"O‘qituvchi savoli: {q['author']}" if q["author"] else "O‘qituvchi savoli"
-    order = ("dtm", "majburiy", "cert") if q["pool"] == "dtm" else ("cert", "dtm", "majburiy")
+    order = ("sat",) if q["pool"] == "sat" else ("dtm", "majburiy", "cert") if q["pool"] == "dtm" else ("cert", "dtm", "majburiy")
     for p in (profile, *order):
         name = section(p, q["subject"], q["topic"] or "")
         if name:
@@ -265,9 +282,9 @@ def origin(q, profile: str | None = None) -> str:
 
 def programs(subject: str) -> list[dict]:
     """Savollar bazasi sahifasi uchun: shu fan dasturlari, bo‘lim ulushlari (foizda) va manbasi."""
-    title = {"majburiy": "DTM: majburiy blok", "dtm": "DTM: mutaxassislik", "cert": "Milliy sertifikat"}
+    title = {"majburiy": "DTM: majburiy blok", "dtm": "DTM: mutaxassislik", "cert": "Milliy sertifikat", "sat": "SAT"}
     out = []
-    for p in ("majburiy", "dtm", "cert"):
+    for p in ("majburiy", "dtm", "cert", "sat"):
         secs = PROFILES.get((p, subject))
         if secs:
             total = sum(w for _, w, _ in secs)
