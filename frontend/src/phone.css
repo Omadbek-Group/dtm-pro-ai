@@ -87,7 +87,7 @@
   .miactions .primary { flex: 1; min-height: 44px; }
   .minirow { align-items: flex-start; } .minirow > div { min-width: 0; } .minirow:last-child { border-bottom: 0; padding-bottom: 0; }
   .twocol .minirow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; } .twocol .minirow > div { display: contents; } .twocol .minirow p { grid-column: 1 / -1; grid-row: 2; margin: 0; }
-  .mysetup { display: grid; gap: 10px; padding: 18px; } .mysetup > div { min-width: 0; }
+  .mysetup { display: grid; gap: 6px; padding: 14px 16px; } .mysetup > div { min-width: 0; }
   .trend { height: 130px; } .quick { display: grid; } .quick > button { width: 100%; }
   .plan.hot { margin-top: 10px; }
   .raschball + .raschball .muted { order: -1; flex: 0 0 100%; }
@@ -147,11 +147,11 @@
   .modal { width: 100%; max-width: none; max-height: 94dvh; padding: 28px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
   .modal:not(:has(.authart))::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; }
   .choicemodal { scroll-padding-bottom: 90px; } .choicemodal h2 { font-size: 25px; } .choicemodal .modalbtns { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 0 -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; } .choicemodal .modalbtns button { min-height: 52px; font-size: 16px; }
-  .tile { min-height: 206px; }
+  .tile { min-height: 168px; }
+  .ringcard { padding: 14px 16px; gap: 14px; } .ring { width: 96px; } .ring b { font-size: 23px; } .ringcard ul { gap: 7px; } .ringcard li { gap: 9px; } .ringcard li b { display: inline; margin-right: 6px; font-size: 16px; } .ringcard li small { display: inline; } .ringcard svg { padding: 5px; }
   .headeruser:has(.live) { display: none; }
 }
 @media (max-width: 360px) {
-  .ringcard { padding: 16px; gap: 14px; } .ring { width: 112px; } .ringcard li { gap: 9px; } .ringcard svg { padding: 7px; }
   .tile { padding: 14px; } .tiles { gap: 10px; } .tiles3 { gap: 6px; } .tiles3 .pick { padding: 10px; } .tiles3 .pick b { font-size: 13px; }
   .hleft { gap: 8px; } .balancechip svg { display: none; }
   .tabbar { gap: 0; padding: 6px; } .tabbar button { flex-basis: 34px; min-width: 34px; gap: 5px; font-size: 13px; } .tabbar .on { padding: 0 12px; }

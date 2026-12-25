@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, BookOpen, Calculator, Headphones, Keyboard, ListChecks, Mic, PenLine, Play, Sparkles } from 'lucide-react';
 import { post } from '../api';
-import { Badge, Bar, ml75, Table } from '../ui';
+import { Badge, Bar, ml75, sk, Table } from '../ui';
 import { num } from './English';
 import { SpeakingExam } from './Speaking';
 
@@ -14,7 +14,7 @@ const short = (name) => name.replace(/ \(.*/, '');
 /* SAT biror fanga bog‘liq emas, hamma o‘quvchiga ko‘rinadi */
 function sat(f) {
   const scale = (max) => `Natija ${max / 4}–${max} ballik shkalada, taxminiy: rasmiy jadval har variantda boshqacha.`;
-  const math = ['Mathda har to‘rtinchi savolning javobi yoziladi: 5, 3/4 yoki 0.75 ko‘rinishida. Savollar kalkulyatorsiz yechiladi, oddiy kalkulyatordan foydalansa ham bo‘ladi.'];
+  const math = ['Mathda ayrim savollarning javobi yoziladi: 5, 3/4 yoki 0.75 ko‘rinishida. Savollar kalkulyatorsiz yechiladi, oddiy kalkulyatordan foydalansa ham bo‘ladi.'];
   const common = ['Savollar ingliz tilida. Ularni o‘zimiz tuzganmiz, matnlardagi odamlar va tadqiqotlar o‘ylab topilgan.', 'Haqiqiy SATda 2-modul qiyinligi 1-modul natijasiga bog‘liq bo‘ladi, bu yerda ikkala modul bir xil qiyinlikda. Vaqt umumiy, modullar orasida qaytish mumkin.'];
   const about = (p) => `${p.name}: 2 modul, ${p.questions} savol, ${p.minutes} daqiqa.`;
   return { id: 'sat', name: 'SAT', range: '400–1600', skills: f.parts.map((p) => p.name), options: [{ value: '', title: 'SAT', minutes: f.duration, off: !f.available,
@@ -152,8 +152,8 @@ export function DarajaResult({ report, breakdown }) {
         <thead><tr><th>Bo‘lim</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
         <tbody>
           {report.modules.map((m) => { const b = by[m.module]; return (
-            <tr key={m.module}>
-              <td><b>{b?.name || { listening: 'Tinglash', reading: 'O‘qish', writing: 'Yozish', speaking: 'Gapirish' }[m.module]}</b> {b?.auto && <Badge color="amber">taxminiy</Badge>}</td>
+            <tr key={m.module} className={sk(m.module)}>
+              <td><b className="skname">{b?.name || { listening: 'Tinglash', reading: 'O‘qish', writing: 'Yozish', speaking: 'Gapirish' }[m.module]}</b> {b?.auto && <Badge color="amber">taxminiy</Badge>}</td>
               <td>{b?.total ? `${b.correct} / ${b.total}` : '—'}</td>
               <td>{m.ball == null ? 'topshirilmagan' : <><b>{num(m.ball)}</b> / {num(m.max)}{m.grade && <small className="muted"> · {m.grade}</small>}</>}</td>
               <td>{m.ball != null && <Bar value={m.ball} max={m.max} />}</td>

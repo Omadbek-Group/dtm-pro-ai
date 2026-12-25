@@ -240,17 +240,17 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 /* Bosh sahifa va tanlov kataklari. --r: burchak, kompyuterda to‘g‘ri, telefonda yumaloq (phone.css) */
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ringcard, .ticket, .tile { border-radius: var(--r, 0); }
-.ringcard { display: flex; align-items: center; gap: clamp(18px, 4vw, 60px); padding: clamp(20px, 3vw, 40px); margin-bottom: 14px; background: var(--ink); color: #fff; }
-.ring { --p: 0; flex: none; width: clamp(128px, 17vw, 200px); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
+.ringcard { display: flex; align-items: center; gap: clamp(18px, 4vw, 60px); padding: clamp(16px, 2vw, 26px); margin-bottom: 14px; background: var(--ink); color: #fff; }
+.ring { --p: 0; flex: none; width: clamp(112px, 11vw, 144px); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
   background: radial-gradient(closest-side, var(--ink) 80%, #0000 81%), conic-gradient(#8ea0ff calc(var(--p) * 1%), #ffffff24 0); }
-.ring b { font: 600 clamp(29px, 3.6vw, 46px)/1 var(--display); letter-spacing: -.03em; } .ring small { margin-top: 5px; font-size: 13px; color: #cfd6f6; }
+.ring b { font: 600 clamp(26px, 2.6vw, 36px)/1 var(--display); letter-spacing: -.03em; } .ring small { margin-top: 5px; font-size: 13px; color: #cfd6f6; }
 .ringcard ul { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
 .ringcard li { display: flex; align-items: center; gap: 12px; } .ringcard li span { min-width: 0; }
 .ringcard svg { flex: none; box-sizing: content-box; padding: 11px; border-radius: 50%; background: #ffffff1c; }
 .ringcard li b { display: block; font-size: 18px; line-height: 1.2; } .ringcard li small { display: block; font-size: 13.5px; line-height: 1.25; color: #cfd6f6; }
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
-.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 212px; padding: clamp(16px, 2.4vw, 32px); border: 0; text-align: left; cursor: pointer; }
+.tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 176px; padding: clamp(16px, 2vw, 26px); border: 0; text-align: left; cursor: pointer; }
 .tile small { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; } .tile small svg { flex: none; }
 .tile b { margin: 8px 0 6px; font: 600 clamp(19px, 3vw, 40px)/1.08 var(--display); letter-spacing: -.03em; }
 .tile span { font-size: 14px; line-height: 1.35; max-width: 30ch; }
@@ -288,7 +288,14 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 /* Sertifikat tayyorlovi: chapda to‘liq imtihon, o‘ngda bo‘limlar. Bo‘lim rangi vaqt chizig‘ida ham shu */
 .ticket.opens { position: relative; } .ticket.opens .primary::after { content: ''; position: absolute; inset: 0; } .ticket.opens .tear { position: static; } .ticket.opens .primary { padding: 14px 22px; font-size: 16px; }
 .ticket.opens p { margin: 0; } .ticket.opens .certnames { margin-bottom: 6px; font-size: 18px; font-weight: 600; }
-.sk-listening, .sk-ochiq { --t: #ffd873; --s: #fff0c7; } .sk-reading, .sk-verbal { --t: #9db4ff; --s: #dfe7ff; } .sk-writing { --t: #ff9fb0; --s: #ffe1e6; } .sk-speaking, .sk-test, .sk-math { --t: #7fdcb4; --s: #d3f3e4; }
+.sk-listening, .sk-ochiq { --t: #ffd873; --s: #fff0c7; } .sk-reading, .sk-verbal { --t: #9db4ff; --s: #dfe7ff; } .sk-writing { --t: #ff9fb0; --s: #ffe1e6; } .sk-speaking, .sk-test, .sk-yopiq, .sk-math { --t: #7fdcb4; --s: #d3f3e4; }
+/* Bo‘lim rangi hamma joyda bitta: Listening sariq, Reading ko‘k, Writing pushti, Speaking yashil */
+.blocktabs button[class*=sk-] { background: var(--s); border-color: var(--t); color: var(--ink); } .blocktabs button[class*=sk-].on { background: var(--t); border-color: var(--ink); } .blocktabs button[class*=sk-] small { color: var(--ink); }
+.runner .question[class*=sk-] { border-top: 8px solid var(--t); } .gridblock[class*=sk-] > small, .skname { display: inline-block; padding: 3px 11px; border-radius: 99px; background: var(--t); color: var(--ink); font-weight: 600; }
+.gridblock[class*=sk-] .qgrid button.done { background: var(--t); border-color: var(--ink); color: var(--ink); } .gridblock[class*=sk-] .qgrid button.flag { background: var(--ink); border-color: var(--ink); color: #fff; }
+.gridblock[class*=sk-] ~ .legend i.done { background: linear-gradient(90deg, #ffd873 50%, #9db4ff 50%); border-color: var(--ink); } .gridblock[class*=sk-] ~ .legend i.flag { background: var(--ink); border-color: var(--ink); }
+tr[class*=sk-] .bar { background: var(--s); } tr[class*=sk-] .bar i { background: var(--t); } .bandcard[class*=sk-] { background: var(--t); color: var(--ink); } .bandcard[class*=sk-] :is(small, b, span) { color: var(--ink); }
+.spk.sk-speaking { border-top: 8px solid var(--t); } .spk.sk-speaking .spkhead b { align-self: start; padding: 3px 11px; border-radius: 99px; background: var(--t); color: var(--ink); }
 .certhub { display: grid; gap: 14px; margin-top: 14px; }
 .certhero { min-width: 0; display: flex; flex-direction: column; padding: clamp(20px, 3vw, 40px); border-radius: var(--r, 0); background: var(--ink); color: #fff; }
 .certhero > small { font-size: 14px; font-weight: 600; color: #cfd6f6; } .certhero h2 { margin: 8px 0 18px; font: 600 clamp(25px, 3vw, 42px)/1.1 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; } .certhero p { margin: 0 0 16px; font-size: 15px; color: #cfd6f6; }
@@ -298,13 +305,13 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .certline { display: flex; gap: 4px; height: 12px; margin-bottom: 10px; } .certline i { flex: 1 1 0; min-width: 8px; border-radius: 99px; background: var(--t); }
 .certstart { margin-top: auto; min-height: 58px; padding: 10px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; border-radius: 99px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 700; transition: background .2s; } .certstart:hover:not(:disabled) { background: #dfe7ff; } .certstart .btnprice { font-size: 14px; } .certstart .btnprice.short { color: var(--red); }
 .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.skill { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 198px; padding: clamp(16px, 2vw, 26px); border-radius: var(--r, 0); background: var(--s); color: var(--ink); text-align: left; }
+.skill { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 160px; padding: clamp(14px, 1.7vw, 22px); border-radius: var(--r, 0); background: var(--t); color: var(--ink); text-align: left; }
 .skill:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
-.skillart { opacity: .6; position: absolute; z-index: -1; right: -18px; top: -14px; color: var(--t); rotate: 8deg; transition: rotate .35s, scale .35s; } .skill:hover:not(:disabled) .skillart { rotate: -4deg; scale: 1.1; }
-.skill small { font-size: 13.5px; font-weight: 600; color: var(--ink2); } .skill b { margin: 5px 0 6px; font: 600 clamp(18px, 2.1vw, 28px)/1.12 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; }
+.skillart { opacity: .13; position: absolute; z-index: -1; right: -18px; top: -14px; color: var(--ink); rotate: 8deg; transition: rotate .35s, scale .35s; } .skill:hover:not(:disabled) .skillart { rotate: -4deg; scale: 1.1; }
+.skill small { font-size: 13.5px; font-weight: 600; } .skill b { margin: 5px 0 6px; font: 600 clamp(18px, 2.1vw, 28px)/1.12 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; }
 .skill span { max-width: calc(100% - 44px); margin-top: auto; font-size: 14.5px; line-height: 1.4; } .skill em { display: block; font-style: normal; } .skill > i { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: #fff; }
 .certhero :focus-visible { outline-color: #fff; } .certrule { margin: 16px 2px 24px; font-size: 14.5px; line-height: 1.5; color: var(--ink2); }
-.sk-essay { --t: #c7b2ff; --s: #ece4ff; } .secthead { margin: 28px 0 0; font: 600 clamp(22px, 2.4vw, 32px)/1.15 var(--display); letter-spacing: -.035em; }
+.sk-essay, .sk-moslash { --t: #c7b2ff; --s: #ece4ff; } .secthead { margin: 28px 0 0; font: 600 clamp(22px, 2.4vw, 32px)/1.15 var(--display); letter-spacing: -.035em; }
 .certfield { display: grid; gap: 7px; font-size: 14px; font-weight: 600; } section.certhero select, section.certhero input[type=number] { width: 100%; min-width: 0; min-height: 50px; padding: 0 14px; border: 0; border-radius: 14px; background: #ffffff1c; color: #fff; font: 600 16px Onest, sans-serif; } .certhero :is(option, optgroup) { background: #fff; color: var(--ink); }
 .certhero .certs { margin: 14px 0 18px; } .certhero .certs p { margin: 6px 0 12px; font-size: 14px; } .certhero .certs label { flex: 1 1 130px; color: #fff; } .certhero .certs .certuse { flex-basis: 100%; } .certhero ::placeholder { color: #cfd6f6; }
 @media (min-width: 1000px) { .certhub { grid-template-columns: 5fr 7fr; } .certhub > :only-child { grid-column: 1 / -1; } }

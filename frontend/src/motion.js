@@ -6,8 +6,7 @@ import 'lenis/dist/lenis.css';
 export const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const unit = (v) => Math.max(0, Math.min(1, v));
 
-/* [data-scrub] elementlariga scroll holatini (0–1) `--p` qilib yozadi, harakatning o‘zi CSS’da.
-   pin — qotib turgan sahna; panel — keyingi varaq qanchalik yopgani (`--e` — o‘zi qanchalik chiqqani); view — ekrandan o‘tishi. */
+/* [data-scrub] elementi ekranga qanchalik chiqqanini (0–1) `--e` qilib yozadi, harakatning o‘zi CSS’da. */
 export function useScrollScenes(root, paused) {
   const lenis = useRef(null);
   useEffect(() => {
@@ -18,19 +17,8 @@ export function useScrollScenes(root, paused) {
       raf = 0;
       const vh = window.innerHeight;
       const top = root.current.querySelector('.xnav').offsetHeight;
-      const all = [...root.current.querySelectorAll('[data-scrub]')].map((el) => {
-        const r = el.getBoundingClientRect();
-        if (el.dataset.scrub === 'pin') return [el, (top - r.top) / (r.height - vh + top)];
-        if (el.dataset.scrub === 'panel') {
-          const next = el.nextElementSibling;
-          return [el, next ? 1 - (next.getBoundingClientRect().top - top) / el.offsetHeight : 0, 1 - (r.top - top) / (vh - top)];
-        }
-        return [el, (vh * 0.85 - r.top) / (r.height + vh * 0.3)];
-      });
-      for (const [el, p, e] of all) {
-        el.style.setProperty('--p', unit(p).toFixed(4));
-        if (e !== undefined) el.style.setProperty('--e', unit(e).toFixed(4));
-      }
+      const all = [...root.current.querySelectorAll('[data-scrub]')].map((el) => [el, 1 - (el.getBoundingClientRect().top - top) / (vh - top)]);
+      for (const [el, e] of all) el.style.setProperty('--e', unit(e).toFixed(4));
     };
     const ask = () => { raf ||= requestAnimationFrame(run); };
     const ro = new ResizeObserver(ask);

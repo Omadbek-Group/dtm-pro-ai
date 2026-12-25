@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Headphones, BookOpen, Play, Square, Trash2, Plus, Upload, Sparkles } from 'lucide-react';
 import { API, call, post, del } from '../api';
-import { Badge, Empty, RichText, Table } from '../ui';
+import { Badge, Empty, RichText, sk, Table } from '../ui';
 import { Fixes } from './Daraja';
 
 export const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
@@ -161,7 +161,7 @@ export function IeltsBands({ breakdown, overall }) {
       {['Listening', 'Reading', 'Writing'].map((n) => {
         const b = get(n);
         return (
-          <div key={n} className="bandcard">
+          <div key={n} className={'bandcard' + sk(n.toLowerCase())}>
             <small>{n}</small>
             <b>{b ? num(b.band) : '—'}</b>
             <span className="muted small">{b?.total ? `${b.correct} / ${b.total} to‘g‘ri` : b?.auto ? 'taxminiy (avtomatik)' : b ? 'o‘qituvchi bahosi' : 'topshirilmagan'}</span>

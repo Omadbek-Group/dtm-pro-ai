@@ -31,8 +31,8 @@
 .xhero .bfield { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .xscores { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 14px var(--gut) 0; }
 .xscores button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px 0 0; font-weight: 600; font-size: 15px; }
-.xscores button i, .xdirlist i { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid var(--red); transition: background .2s, border-color .2s; }
-.xscores button[aria-pressed=true] i, .xdirlist button[aria-pressed=true] i { background: var(--brand); border-color: var(--brand); }
+.xscores button i { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid var(--red); transition: background .2s, border-color .2s; }
+.xscores button[aria-pressed=true] i { background: var(--brand); border-color: var(--brand); }
 .xscores .xpause { width: 44px; justify-content: center; padding: 0; }
 .xscores p { margin-left: auto; font-size: 15px; color: var(--ink2); }
 .xscores p b { color: var(--ink); }
@@ -41,36 +41,34 @@
 .xintro p { color: var(--ink2); max-width: 52ch; }
 .xbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
-/* imtihonlar: ustma-ust yopiladigan varaqlar */
-.xpanel { display: grid; grid-template-columns: 1fr auto; gap: 32px 5vw; align-content: space-between; padding: clamp(32px, 5vw, 72px) var(--gut); color: #fff; }
-.xpanel > div p { max-width: 48ch; margin-top: 18px; }
-.xpanel strong { font-size: clamp(76px, 17vw, 270px); line-height: .82; white-space: nowrap; text-align: right; }
-.xpanel strong small { display: block; font: 600 17px/1.4 Onest, sans-serif; letter-spacing: 0; margin-top: 18px; }
+/* imtihonlar */
+.xstack { display: grid; grid-template-columns: 1fr 1fr; }
+.xpanel { min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 28px 24px; align-content: space-between; padding: clamp(28px, 3.4vw, 52px) var(--gut); color: #fff; }
+.xpanel h2 { font-size: clamp(26px, 2.7vw, 40px); }
+.xpanel > div p { max-width: 48ch; margin-top: 12px; font-size: 16px; }
+.xpanel strong { font-size: clamp(56px, 6.4vw, 104px); line-height: .9; white-space: nowrap; text-align: right; }
+.xpanel strong small { display: block; font: 600 17px/1.4 Onest, sans-serif; letter-spacing: 0; margin-top: 10px; }
 .xpanel.blue { background: var(--brand); }
 .xpanel.red { background: var(--red); }
 .xpanel.ink { background: var(--ink); }
 .xpanel.pink { background: var(--pink); color: var(--ink); }
 .xsplit { grid-column: 1 / -1; list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
-.xsplit li { flex: var(--n) 1 0; min-width: 0; padding-top: 12px; border-top: 22px solid currentColor; font-size: 15px; line-height: 1.35; }
+.xsplit li { flex: var(--n) 1 0; min-width: 0; padding-top: 12px; border-top: 14px solid currentColor; font-size: 15px; line-height: 1.35; }
 .xsplit li:nth-child(even) { border-top-color: color-mix(in srgb, currentColor 55%, transparent); }
-.xsplit b { display: block; font: 600 clamp(17px, 1.9vw, 28px)/1.2 var(--display); }
-@media (min-width: 901px) and (min-height: 640px) {
-  .xpanel { position: sticky; top: var(--nav); min-height: calc(100svh - var(--nav)); }
-}
-
-.xband { padding: clamp(64px, 9vw, 140px) var(--gut); }
+.xsplit b { display: block; font: 600 clamp(16px, 1.3vw, 20px)/1.2 var(--display); }
+.xsplit li[class] { border-top-color: var(--t); }
+.xband { padding: clamp(40px, 5vw, 76px) var(--gut); }
 .xlead { max-width: 62ch; margin-top: 18px !important; color: var(--ink2); }
 
-.xdirgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px 6vw; margin-top: 48px; }
-.xdirlist { display: grid; align-content: start; }
-.xdirlist button { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 8px 0; text-align: left; font-size: 19px; font-weight: 500; line-height: 1.3; border-bottom: 1px solid #f0c3cc; }
-.xdirlist button[aria-pressed=true] { color: var(--brand); }
-.xpair { position: sticky; top: calc(var(--nav) + 32px); align-self: start; display: grid; gap: 28px; justify-items: start; padding: clamp(24px, 3vw, 44px); background: var(--pink); }
+.xdirgrid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px 6vw; align-items: start; margin-top: 28px; }
+.xdirpick { display: grid; gap: 8px; font-weight: 600; }
+.xdirpick select { width: 100%; min-width: 0; min-height: 56px; padding: 0 14px; border: 1.5px solid var(--ink); border-radius: 14px; background: #fff; color: var(--ink); font: 500 17px/1.3 Onest, sans-serif; }
+.xpair { display: grid; gap: 18px; justify-items: start; padding: clamp(20px, 2.4vw, 34px); background: var(--pink); }
 .xvars { display: flex; flex-wrap: wrap; gap: 8px; }
 .xvars button { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--red); border-radius: 22px; background: #fff; font-size: 15px; font-weight: 500; text-align: left; }
 .xvars button[aria-pressed=true] { background: var(--brand); border-color: var(--brand); color: #fff; }
 .xpair span { display: block; color: var(--ink2); }
-.xpair b { font: 600 clamp(26px, 3.3vw, 50px)/1.1 var(--display); letter-spacing: -.03em; overflow-wrap: anywhere; }
+.xpair b { font: 600 clamp(22px, 2.2vw, 32px)/1.1 var(--display); letter-spacing: -.03em; overflow-wrap: anywhere; }
 
 /* AI ustoz: ilovadagi katak daftar doskasi */
 .xtutor { overflow-x: clip; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 6vw; align-items: center; background: var(--brand); color: #fff; }
@@ -86,40 +84,23 @@
 .xboard b::after { content: ' —'; }
 .xboard .xtip { color: #17694a; margin-top: 10px; }
 
-.xstage { padding: clamp(64px, 9vw, 140px) var(--gut) 40px; }
-.xsteps { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 48px 5vw; margin: 48px 0 0; padding: 0; }
-.xsteps li { --k: clamp(0, var(--p, 1) * 3.4 - var(--i) + 1, 1); }
-.xsteps i { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; flex: none; width: 112px; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--red); font: 600 46px/1 var(--display); color: color-mix(in srgb, #fff calc(var(--k) * 100%), var(--red)); }
-.xsteps i::before { content: ''; position: absolute; z-index: -1; inset: -3px; border-radius: 50%; background: var(--brand); transform: scale(var(--k)); }
-.xsteps h3 { margin: 22px 0 8px; }
-.xsteps p, .xfeatures dd, .xschedule p { color: var(--ink2); }
-.xafter { padding-top: 32px; }
-.xafter .xrules { margin-top: 0; }
+.xsteps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px 3vw; margin: 32px 0 0; padding: 0; }
+.xsteps i { display: grid; place-items: center; flex: none; width: 48px; aspect-ratio: 1; border-radius: 50%; background: var(--brand); color: #fff; font: 600 21px/1 var(--display); }
+.xsteps h3 { margin: 14px 0 6px; }
+.xsteps p { font-size: 16px; }
+.xsteps p, .xschedule p { color: var(--ink2); }
 
-.xcreed { padding: clamp(96px, 15vw, 240px) var(--gut); font: 600 clamp(29px, 5.3vw, 86px)/1.12 var(--display); letter-spacing: -.035em; color: var(--brand); }
-.xcreed span { opacity: clamp(.14, var(--p, 1) * (var(--n) + 2) - var(--i), 1); }
-.xdrift { overflow: clip; padding: 20px 0 clamp(64px, 9vw, 140px); font: 600 clamp(44px, 9vw, 150px)/1.15 var(--display); letter-spacing: -.045em; white-space: nowrap; color: var(--ink); }
-.xdrift p { width: max-content; transform: translateX(calc(var(--p, 0) * -24%)); }
-.xdrift p + p { color: var(--red); transform: translateX(calc(-30% + var(--p, 0) * 24%)); }
-.xdrift i { display: inline-block; width: .5em; height: .5em; margin: 0 .3em; border-radius: 50%; border: .045em solid currentColor; vertical-align: .08em; }
-.xdrift span:nth-child(even) i { background: var(--brand); border-color: var(--brand); }
 
-.xrules, .xfaq details { border-top: 1px solid #f0c3cc; }
-.xrules { margin-top: 56px; border-bottom: 1px solid #f0c3cc; }
-.xrules summary, .xfaq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 20px 0; font-size: 20px; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
+.xfaq details { border-top: 1px solid #f0c3cc; }
+.xfaq summary { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 15px 0; font-size: 18px; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none; }
 .landing summary::-webkit-details-marker { display: none; }
-.xrules summary::after, .xfaq summary::after { content: ''; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--red); transition: background .2s, border-color .2s; }
+.xfaq summary::after { content: ''; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1.5px solid var(--red); transition: background .2s, border-color .2s; }
 .landing details[open] > summary::after { background: var(--brand); border-color: var(--brand); }
-.xrules ul { columns: 2; column-gap: 5vw; margin: 0; padding: 0 0 28px 20px; }
-.xrules li { break-inside: avoid; margin-bottom: 12px; color: var(--ink2); }
+.xfaq ul { margin: 0; padding: 0 0 20px 20px; max-width: 72ch; }
+.xfaq li { margin-bottom: 8px; color: var(--ink2); font-size: 16px; }
 
-.xfeatures { display: grid; grid-template-columns: 1fr 1.7fr; gap: 72px 5vw; background: var(--pink); }
-.xfeatures h2 { font-size: clamp(26px, 3vw, 44px); }
-.xfeatures dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 34px 4vw; }
-.xfeatures dt { font-size: 20px; font-weight: 600; line-height: 1.3; margin-bottom: 6px; }
-.xfeatures dd { margin: 0; font-size: 16px; }
 
-.xschedule h2 { margin-bottom: 48px; }
+.xschedule h2 { margin-bottom: 24px; }
 .xschedule article { display: grid; grid-template-columns: 130px 1fr auto auto; gap: 12px 3vw; align-items: center; padding: 24px 0; border-top: 1px solid #f0c3cc; }
 .xschedule time { font-weight: 600; }
 .xschedule time b { display: block; font: 600 54px/1 var(--display); letter-spacing: -.04em; color: var(--brand); }
@@ -128,7 +109,7 @@
 .xstate { text-align: right; }
 .xstate b { display: block; font-size: 20px; color: var(--ink); white-space: nowrap; }
 
-.xplans { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 48px; border: 1.5px solid var(--red); }
+.xplans { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 28px; border: 1.5px solid var(--red); }
 .xplans > div { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 28px 24px; }
 .xplans > div + div { border-left: 1.5px solid var(--red); }
 .xplans h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
@@ -141,40 +122,25 @@
 .xplans .hot { background: var(--brand); color: #fff; }
 .xplans .hot .xbtn { background: #fff; color: var(--ink); }
 
-.xfaq { display: grid; grid-template-columns: 1fr 1.7fr; gap: 40px 5vw; }
+.xfaq { display: grid; grid-template-columns: 1fr 1.7fr; gap: 24px 5vw; }
 .xfaq h2 { font-size: clamp(26px, 3vw, 44px); }
-.xfaq details p { padding: 0 48px 24px 0; max-width: 68ch; color: var(--ink2); }
+.xfaq details p { padding: 0 48px 18px 0; max-width: 68ch; color: var(--ink2); }
 
 .xfoot { background: var(--ink); color: #fff; }
-.xfoot > div { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; padding: clamp(56px, 7vw, 110px) var(--gut) 40px; }
+.xfoot > div { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; padding: clamp(36px, 4vw, 60px) var(--gut) 24px; }
 .xfoot .xbtn { --h: #fff; } .xfoot .xbtn:hover { color: var(--ink); }
-.xfoot .bfield { height: clamp(220px, 34vw, 520px); }
+.xfoot .bfield { height: clamp(130px, 16vw, 240px); }
 .xfoot > p { padding: 24px var(--gut) 32px; font-size: 15px; color: #c5cdf0; }
 .xfoot > p b { color: #fff; margin-right: 12px; }
 
-/* Scroll sahnalari: --p va --e ni motion.js yozadi */
+/* Scroll sahnalari: --e ni motion.js yozadi */
 @media (prefers-reduced-motion: no-preference) {
-  .xtrack::after { content: ''; display: block; height: 95svh; }
-  .xhero { position: sticky; top: min(var(--nav), calc(100svh - var(--h, 0px))); }
   .xintro h1 { animation: xline 1s cubic-bezier(.2,.7,.2,1) backwards .1s; }
-  .xpanel strong { transform: translateY(calc((1 - clamp(0, var(--e, 1) * 1.3, 1)) * 70%)); }
-  .xsplit li { clip-path: inset(0 calc(100% - clamp(0, var(--e, 1) * 2, 1) * 100%) 0 0); }
-  @media (min-width: 901px) and (min-height: 640px) {
-    .xstack { background: var(--ink); }
-    .xpanel { transform: scale(calc(1 - var(--p, 0) * .1)); }
-    .xsplit li { clip-path: inset(0 calc((1 - clamp(0, var(--e, 1) * 4 - 3, 1)) * 100%) 0 0); } /* varaq pasti oxirgi chorakda ko‘rinadi */
-    .xpin { height: 420svh; }
-    .xstage { position: sticky; top: var(--nav); height: calc(100svh - var(--nav)); display: flex; flex-direction: column; padding: clamp(28px, 5svh, 64px) 0 0; overflow: clip; }
-    .xstage h2 { margin: 0 var(--gut); max-width: none; font-size: clamp(28px, 3.7vw, 54px); }
-    .xsteps { flex: 1; display: flex; align-items: center; gap: 7vw; width: max-content; margin: 0; padding: 0 var(--gut); transform: translateX(calc(var(--p, 0) * (100vw - 100%))); }
-    .xsteps li { display: flex; align-items: center; gap: 3.4vw; width: 74vw; }
-    .xsteps i { width: min(56svh, 36vw); font-size: min(26svh, 17vw); }
-    .xsteps h3 { margin-top: 0; font: 600 clamp(28px, 3.5vw, 54px)/1.06 var(--display); letter-spacing: -.035em; }
-    .xsteps p { max-width: 38ch; font-size: 18px; }
-  }
+  .xpanel strong { transform: translateY(calc((1 - clamp(0, var(--e, 1) * 3, 1)) * 70%)); }
+  .xsplit li { clip-path: inset(0 calc(100% - clamp(0, var(--e, 1) * 2.5, 1) * 100%) 0 0); }
   @supports (animation-timeline: view()) {
     .xnav::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--red); transform-origin: left; animation: xbar linear both; animation-timeline: scroll(); }
-    .xband > h2, .xfeatures dl > div, .xschedule article, .xplans, .xfaq details, .xdirlist button { animation: xup linear backwards; animation-timeline: view(); animation-range: cover 0px cover 220px; }
+    .xband > h2, .xsteps li, .xschedule article, .xplans { animation: xup linear backwards; animation-timeline: view(); animation-range: cover 0px cover 220px; }
     .xband > h2 { animation-name: xline; animation-range: cover 0px cover 38svh; }
     .xboard { animation: xtilt linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
     .xboard p { animation: xwrite linear both; animation-timeline: view(); animation-range: cover 12% cover 38%; }
@@ -189,15 +155,14 @@
 @media (max-width: 1100px) {
   .xlinks { display: none; }
   .xplans { grid-template-columns: 1fr 1fr; }
+  .xfaq { grid-template-columns: 1fr; }
   .xplans > div:nth-child(odd) { border-left: 0; }
   .xplans > div:nth-child(n+3) { border-top: 1.5px solid var(--red); }
-  .xfeatures, .xfaq { grid-template-columns: 1fr; gap: 36px; }
 }
 @media (max-width: 900px) {
   .xintro, .xdirgrid, .xtutor { grid-template-columns: 1fr; }
-  .xpair { position: static; }
-  .xpanel { grid-template-columns: 1fr; }
-  .xpanel strong { text-align: left; }
+  .xstack { grid-template-columns: 1fr; }
+  .xsteps { grid-template-columns: 1fr 1fr; }
   .xschedule article { grid-template-columns: 84px 1fr; }
   .xschedule time b { font-size: 42px; }
   .xschedule article > .xstate { grid-column: 2; text-align: left; }
@@ -207,11 +172,14 @@
   .landing { --nav: 64px; font-size: 16px; }
   .xcta .xbtn:not(.line) { display: none; }
   .xscores p { margin: 0; flex-basis: 100%; }
-  .xsplit { flex-direction: column; gap: 14px; }
+  .xsplit { flex-direction: column; gap: 7px; }
   .xsplit li { flex: none; border-top: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
-  .xsplit li::before { content: ''; grid-column: 1 / -1; height: 14px; width: var(--w); background: currentColor; }
+  .xsplit li::before { content: ''; grid-column: 1 / -1; height: 8px; width: var(--w); background: currentColor; }
   .xsplit b { order: 2; }
-  .xsteps, .xplans, .xfeatures dl { grid-template-columns: 1fr; }
-  .xplans > div + div { border-left: 0; border-top: 1.5px solid var(--red); }
-  .xrules ul { columns: 1; }
+  .xsplit li[class]::before { background: var(--t); }
+  .xpanel { gap: 18px; } .xpanel strong { font-size: 40px; } .xtutor { gap: 28px; } .xtutor > div:first-child p { margin: 14px 0 18px; } .xfaq summary { font-size: 16.5px; padding: 11px 0; }
+  .xpanel strong small { font-size: 14px; }
+  .xsteps { grid-template-columns: 1fr; gap: 18px; } .xsteps li { display: flex; align-items: flex-start; gap: 14px; } .xsteps h3 { margin-top: 0; }
+  .xplans { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; } .xplans > div { flex: 0 0 82%; scroll-snap-align: start; border-top: 0 !important; }
+  .xplans > div + div { border-left: 1.5px solid var(--red); }
 }

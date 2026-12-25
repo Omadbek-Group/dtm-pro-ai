@@ -90,6 +90,7 @@ export function GoalCard({ user, nav, onChoose }) {
         <i style={{ width: at(d.total) }} />
         {need.map(([n, b]) => <em key={n} className={(b / d.max > 0.5 ? 'end ' : '') + (n === 'Grant' ? 'up' : '')} style={{ left: at(b) }}><small>{n} {num(b)}</small></em>)}
       </div>
+      <details className="goalmore"><summary>Fanlar bo‘yicha ball</summary>
       <ul className="goalparts">
         {d.parts.map((p) => {
           const got = p.cert !== null ? p.cert : p.test;
@@ -97,9 +98,10 @@ export function GoalCard({ user, nav, onChoose }) {
         })}
       </ul>
       <p className="muted small">Har fandan oxirgi DTM natijangiz olinadi. O‘tish ballari {d.year} qabulidan, yangi yilda o‘zgarishi mumkin.</p>
+      </details>
       <div className="goalbtns">
-        <button className="primary" onClick={() => nav('exams')}><ClipboardList size={17} /> Shu yo‘nalish testlari</button>
-        <button className="ghost" onClick={() => nav('mashq')}><PenLine size={17} /> Matematikadan yozma mashq</button>
+        <button className="primary" onClick={() => nav('exams')}><ClipboardList size={17} /> Testlar</button>
+        <button className="ghost" onClick={() => nav('mashq')}><PenLine size={17} /> Yozma mashq</button>
       </div>
     </section>
   );

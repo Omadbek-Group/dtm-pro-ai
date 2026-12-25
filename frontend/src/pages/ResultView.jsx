@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
-import { Badge, Bar, fmtDate, levelTone, RichText, ml75, Table } from '../ui';
+import { Badge, Bar, fmtDate, levelTone, RichText, ml75, sk, Table } from '../ui';
 import { call } from '../api';
 import { AutoEstimate, IeltsBands } from './English';
 import { SpeakingExam } from './Speaking';
@@ -142,15 +142,15 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>
           <tbody>
             {result.breakdown.map((b) => (b.section === 'writing' || b.section === 'speaking' ? (
-              <tr key={b.name}>
-                <td><b>{b.name}</b> {b.auto ? <Badge color="amber">taxminiy</Badge> : <Badge color="green">o‘qituvchi</Badge>}</td>
+              <tr key={b.name} className={sk(b.section)}>
+                <td><b className="skname">{b.name}</b> {b.auto ? <Badge color="amber">taxminiy</Badge> : <Badge color="green">o‘qituvchi</Badge>}</td>
                 <td>—</td>
                 <td>{b.band != null ? `Band ${num(b.band)}` : b.ball != null ? `${num(b.ball)} / 75` : `${num(b.score)} / 100`}</td>
                 <td><Bar value={b.band ?? b.ball ?? b.score} max={b.band != null ? 9 : b.ball != null ? 75 : 100} /></td>
               </tr>
             ) : (
-              <tr key={b.name}>
-                <td><b>{b.name}</b>{b.weight !== 1 && <small className="muted"> · {num(b.weight)} ball</small>}</td>
+              <tr key={b.name} className={sk(b.section)}>
+                <td><b className={b.section ? 'skname' : undefined}>{b.name}</b>{b.weight !== 1 && <small className="muted"> · {num(b.weight)} ball</small>}</td>
                 <td>{b.correct} / {b.total}</td>
                 <td>{b.band != null ? `Band ${num(b.band)}` : b.ball != null ? `${num(b.ball)} / 75` : `${num(b.score)} / ${num(b.max)}`}</td>
                 <td><Bar value={b.correct} max={b.total} /></td>

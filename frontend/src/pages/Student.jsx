@@ -234,8 +234,6 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         </ul>
       </section>
 
-      <GoalCard user={user} nav={nav} onChoose={onChoose} />
-
       <div className="tiles">
         <button className="tile tiletest" onClick={() => nav('exams')}>
           <small><ClipboardList size={17} /> {subj}</small>
@@ -250,6 +248,8 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
           <Owl size={92} />
         </button>
       </div>
+
+      <GoalCard user={user} nav={nav} onChoose={onChoose} />
 
       {tutor?.enabled && tutor.weak.length > 0 && (
         <div className="panel">

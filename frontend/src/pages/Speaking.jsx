@@ -189,7 +189,7 @@ function Runner({ exam, media, onDone, onExit }) {
   }[phase];
 
   return (
-    <dialog className="spk" ref={box} aria-label="Speaking imtihoni" onCancel={(e) => { e.preventDefault(); exit(); }}>
+    <dialog className="spk sk-speaking" ref={box} aria-label="Speaking imtihoni" onCancel={(e) => { e.preventDefault(); exit(); }}>
       <div className="spkhead">
         <div><b>{partName(exam, task)}</b><small className="muted">{exam.exam ? exam.title : PART_NAME[task.part]} · {i + 1} / {exam.tasks.length}</small></div>
         {(phase === 'prep' || phase === 'record') && <div className={'timer' + (left <= 5 ? ' danger' : '')} role="timer">{clock(left)}</div>}

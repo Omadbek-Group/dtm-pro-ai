@@ -62,6 +62,9 @@ export function Stat({ label, value, hint, icon: Icon, tone = 'indigo' }) {
   );
 }
 
+/* Bo‘lim rangi (app.css, .sk-*): Listening, Reading, Writing, Speaking va boshqalar */
+export const sk = (section) => (section ? ' sk-' + section : '');
+
 export function Bar({ value, max = 100, tone }) {
   const p = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;
   const t = tone || (p >= 70 ? 'good' : p >= 45 ? 'mid' : 'low');

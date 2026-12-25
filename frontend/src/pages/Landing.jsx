@@ -43,6 +43,16 @@ const FAQ = [
   ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy va Koreys tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
+  ['Imtihon qoidalari qanday?', [
+    ['Javob', 'Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.'],
+    ['Oyna', 'Imtihon to‘liq ekranda o‘tadi. Boshqa oyna yoki dasturga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi; Writing’ga tashqaridan matn qo‘yib bo‘lmaydi.'],
+    ['Listening', 'IELTS Listening audiosini faqat bir marta tinglash mumkin.'],
+    ['Savollar', 'Savollar orasida erkin o‘tish, javobni o‘zgartirish, savolni “belgilab” keyin qaytish mumkin.'],
+    ['Vaqt', 'Vaqt server bo‘yicha hisoblanadi. Sahifa yopilsa ham javoblar saqlanib qoladi, qaytib kirib davom ettirasiz. Vaqt tugaganda ish avtomatik topshiriladi va saqlangan javoblar baholanadi.'],
+    ['Mock', 'Rejalashtirilgan mock faqat bir marta topshiriladi, natija belgilangan kunda ochiladi.'],
+  ]],
+  ['O‘quvchi uchun yana nimalar bor?', FOR_STUDENTS],
+  ['O‘qituvchi va o‘quv markaziga nimalar bor?', FOR_TEACHERS],
 ];
 
 /* Google bilan kirish: server GOOGLE_CLIENT_ID sozlangan bo‘lsa ko‘rinadi. */
@@ -193,8 +203,8 @@ function Split({ parts, scale }) {
   const max = Math.max(...parts.map((p) => p[1]));
   return (
     <ul className="xsplit">
-      {parts.map(([name, size, note]) => (
-        <li key={name} style={{ '--n': size, '--w': `${(scale ? note / scale : size / max) * 100}%` }}><b>{note}</b><span>{name}</span></li>
+      {parts.map(([name, size, note, skill]) => (
+        <li key={name} className={skill && 'sk-' + skill} style={{ '--n': size, '--w': `${(scale ? note / scale : size / max) * 100}%` }}><b>{note}</b><span>{name}</span></li>
       ))}
     </ul>
   );
@@ -240,26 +250,6 @@ function Hero({ data, directions, onStart, onSchedule }) {
   );
 }
 
-const CREED = 'Imtihon kuni hech narsa birinchi marta bo‘lmasin. Taymerni shu yerda sezing, xatoni shu yerda qiling, sababini shu yerda bilib oling.'.split(' ');
-
-/* So‘zlar scroll bilan birma-bir bo‘yaladi */
-function Creed() {
-  return (
-    <p className="xcreed" data-scrub="view" style={{ '--n': CREED.length }}>
-      {CREED.map((w, i) => <React.Fragment key={i}><span style={{ '--i': i }}>{w}</span> </React.Fragment>)}
-    </p>
-  );
-}
-
-/* Scroll bilan ikki tomonga yuradigan qatorlar */
-function Drift({ rows }) {
-  return (
-    <div className="xdrift" data-scrub="view" aria-hidden="true">
-      {rows.map((r) => <p key={r[0]}>{[...r, ...r, ...r].map((w, i) => <span key={i}>{w}<i /></span>)}</p>)}
-    </div>
-  );
-}
-
 function Directions({ pairs, onStart }) {
   const list = [...new Set(pairs.flatMap((p) => p.directions))].map((name) => ({ name, pairs: pairs.filter((p) => p.directions.includes(name)) }));
   const [at, setAt] = useState(0);
@@ -267,18 +257,16 @@ function Directions({ pairs, onStart }) {
   if (!list.length) return null;
   const options = list[at].pairs;
   const cur = options[pair];
-  const pick = (i) => { if (i !== at) { setAt(i); setPair(0); } };
   const [first, second] = cur.label.split(' + ');
   return (
     <section className="xband xdirs">
       <h2>Qaysi yo‘nalishga topshirasiz?</h2>
       <div className="xdirgrid">
-        <div className="xdirlist">
-          {list.map((d, i) => (
-            <button key={d.name} aria-pressed={i === at} className={d.pairs.some((p) => p.available) ? '' : 'off'}
-              onClick={() => pick(i)} onPointerEnter={(e) => e.pointerType === 'mouse' && pick(i)}><i />{d.name}</button>
-          ))}
-        </div>
+        <label className="xdirpick">Yo‘nalish
+          <select value={at} onChange={(e) => { setAt(+e.target.value); setPair(0); }}>
+            {list.map((d, i) => <option key={d.name} value={i}>{d.name}</option>)}
+          </select>
+        </label>
         <div className="xpair" aria-live="polite">
           {options.length > 1 && (
             <div className="xvars" role="group" aria-label="Fanlar juftligi">
@@ -336,33 +324,29 @@ export default function Landing({ onAuth }) {
       {err && <p className="error center">{err}</p>}
 
       <div id="formats" className="xstack">
-        <section className="xpanel blue" data-scrub="panel">
+        <section className="xpanel blue" data-scrub>
           <div><h2>DTM mock</h2><p>90 savol, 3 soat. Majburiy fanlar va yo‘nalishingizning ikki mutaxassislik fani. Ballning deyarli yarmini birinchi mutaxassislik fani beradi.</p></div>
           <strong>189 <small>ball</small></strong>
           <Split parts={dtmParts(formats?.dtm.blocks || DTM_BLOCKS)} />
         </section>
-        <section className="xpanel red" data-scrub="panel">
+        <section className="xpanel red" data-scrub>
           <div><h2>IELTS</h2><p>Academic yoki General Training. Band rasmiy jadval bo‘yicha hisoblanadi. Savol kamroq bo‘lsa, vaqt ham mutanosib qisqaradi.</p></div>
           <strong>9.0 <small>band</small></strong>
-          <Split parts={[['Listening', 30, '30 daqiqa'], ['Reading', 60, '60 daqiqa'], ['Writing Task 1 va 2', 60, '60 daqiqa']]} />
+          <Split parts={[['Listening', 30, '30 daqiqa', 'listening'], ['Reading', 60, '60 daqiqa', 'reading'], ['Writing Task 1 va 2', 60, '60 daqiqa', 'writing']]} />
         </section>
-        <section className="xpanel ink" data-scrub="panel">
+        <section className="xpanel ink" data-scrub>
           <div><h2>Til sertifikati</h2><p>Ingliz tilida Multilevel, nemis tilida Goethe, xitoy tilida HSK. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
           <strong>C1 <small>75 ballik shkala</small></strong>
           <Split scale={75} parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
         </section>
-        <section className="xpanel pink" data-scrub="panel">
+        <section className="xpanel pink" data-scrub>
           <div><h2>Fan sertifikati</h2><p>Test, moslashtirish, ochiq savollar va yozma qism: har fan o‘z rasmiy tuzilishida. {subjects}.</p></div>
           <strong>A+ <small>75 ballik shkala</small></strong>
           <Split scale={75} parts={[['C', 4, '46'], ['C+', 5, '50'], ['B', 5, '55'], ['B+', 5, '60'], ['A', 5, '65'], ['A+', 5, '70']]} />
         </section>
       </div>
 
-      <Creed />
-
       <Directions pairs={pairs} onStart={start} />
-
-      <Drift rows={[['DTM', 'IELTS', 'Multilevel', 'Goethe', 'Milliy sertifikat'], ['Biologiya', 'Kimyo', 'Matematika', 'Fizika', 'Ona tili']]} />
 
       <section id="ustoz" className="xband xtutor">
         <div>
@@ -380,39 +364,11 @@ export default function Landing({ onAuth }) {
         </div>
       </section>
 
-      <section id="how" className="xpin" data-scrub="pin">
-        <div className="xstage">
-          <h2>Ro‘yxatdan reytinggacha to‘rt qadam</h2>
-          <ol className="xsteps">
-            {STEPS.map(([t, d], i) => (
-              <li key={t} style={{ '--i': i }}>
-                <i aria-hidden="true">{'ABCD'[i]}</i>
-                <div><h3>{t}</h3><p>{d}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-      <section className="xband xafter">
-        <details className="xrules">
-          <summary>Imtihon qoidalari</summary>
-          <ul>
-            <li>Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.</li>
-            <li>Imtihon to‘liq ekranda o‘tadi. Boshqa oyna yoki dasturga o‘tish qayd etiladi va o‘qituvchiga ko‘rinadi; Writing’ga tashqaridan matn qo‘yib bo‘lmaydi.</li>
-            <li>IELTS Listening audiosini faqat bir marta tinglash mumkin.</li>
-            <li>Savollar orasida erkin o‘tish mumkin, javobni o‘zgartirish mumkin, savolni “belgilab” keyin qaytish mumkin.</li>
-            <li>Vaqt server bo‘yicha hisoblanadi. Sahifa yopilsa ham javoblar saqlanib qoladi, qaytib kirib davom ettirasiz.</li>
-            <li>Vaqt tugaganda ish avtomatik topshiriladi — shu paytgacha saqlangan javoblar baholanadi.</li>
-            <li>Rejalashtirilgan mock faqat bir marta topshiriladi, natija belgilangan kunda ochiladi.</li>
-          </ul>
-        </details>
-      </section>
-
-      <section id="features" className="xband xfeatures">
-        <h2>Haqiqiy imtihon sharoitida</h2>
-        <dl>{FOR_STUDENTS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
-        <h2>O‘qituvchi va o‘quv markaziga</h2>
-        <dl>{FOR_TEACHERS.map(([t, d]) => <div key={t}><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+      <section id="how" className="xband xhow">
+        <h2>Ro‘yxatdan reytinggacha to‘rt qadam</h2>
+        <ol className="xsteps">
+          {STEPS.map(([t, d], i) => <li key={t}><i aria-hidden="true">{i + 1}</i><div><h3>{t}</h3><p>{d}</p></div></li>)}
+        </ol>
       </section>
 
       <section id="schedule" className="xband xschedule">
@@ -453,7 +409,7 @@ export default function Landing({ onAuth }) {
           {FAQ.map(([q, a]) => (
             <details key={q} name="faq">
               <summary>{q}</summary>
-              <p>{a}</p>
+              {Array.isArray(a) ? <ul>{a.map(([t, d]) => <li key={t}><b>{t}.</b> {d}</li>)}</ul> : <p>{a}</p>}
             </details>
           ))}
         </div>

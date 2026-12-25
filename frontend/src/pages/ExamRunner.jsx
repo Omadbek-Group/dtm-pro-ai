@@ -1,4 +1,4 @@
-import { RichText } from '../ui';
+import { RichText, sk } from '../ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check, Lock } from 'lucide-react';
 import { post, put } from '../api';
@@ -321,13 +321,13 @@ export default function ExamRunner({ attempt, onFinish }) {
           const firstIdx = flat.findIndex((x) => x.block === bi);
           const cnt = b.questions.filter((x) => answers[x.id]).length;
           return (
-            <button key={bi} className={!onWriting && q?.block === bi ? 'on' : ''} onClick={() => go(firstIdx)} disabled={firstIdx < 0}>
+            <button key={bi} className={(!onWriting && q?.block === bi ? 'on' : '') + sk(b.section)} onClick={() => go(firstIdx)} disabled={firstIdx < 0}>
               {b.name} <small>{cnt}/{b.questions.length}</small>
             </button>
           );
         })}
         {tasks.map((t) => (
-          <button key={t.key} className={onWriting === t.key ? 'on' : ''} onClick={() => setOnWriting(t.key)}>
+          <button key={t.key} className={(onWriting === t.key ? 'on' : '') + sk('writing')} onClick={() => setOnWriting(t.key)}>
             <PenLine size={13} /> {t.title} <small>{wc(writings[t.key])} {unit}</small>
           </button>
         ))}
@@ -336,7 +336,7 @@ export default function ExamRunner({ attempt, onFinish }) {
       <div className="runbody">
         <div className="qpanel">
           {task ? (
-            <div className="question big">
+            <div className="question big sk-writing">
               <div className="qmeta">
                 <span>{task.title}</span>
                 <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}{task.min_words > 0 && `kamida ${task.min_words} ${unit} · `}avtomatik taxmin + o‘qituvchi bahosi</span>
@@ -352,7 +352,7 @@ export default function ExamRunner({ attempt, onFinish }) {
               </div>
             </div>
           ) : q ? (
-            <div className={'question big' + (passage && passage.section !== 'listening' && passage.body ? ' withpassage' : '')}>
+            <div className={'question big' + (passage && passage.section !== 'listening' && passage.body ? ' withpassage' : '') + sk(attempt.blocks[q.block].section)}>
               {passage && passage.section !== 'listening' && <ReadingText key={passage.id} passage={passage} />}
               {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={passage.plays || (attempt.kind === 'ielts' ? 1 : 2)} />}
               <div className="qside">
@@ -406,7 +406,7 @@ export default function ExamRunner({ attempt, onFinish }) {
             <div className="bar"><i className="good" style={{ width: (answered / Math.max(1, flat.length)) * 100 + '%' }} /></div>
           </div> : <div className="progress"><b>Writing</b> — {tasks.map((t) => `${t.title}: ${wc(writings[t.key])} ${unit}`).join(' · ')}</div>}
           {attempt.blocks.map((b, bi) => (
-            <div key={bi} className="gridblock">
+            <div key={bi} className={'gridblock' + sk(b.section)}>
               <small>{b.name}</small>
               <div className="qgrid">
                 {flat.map((x, i) => x.block === bi && (
