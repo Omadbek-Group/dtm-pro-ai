@@ -69,7 +69,7 @@ def test_origin_is_shown_only_after_submit(client, main, S, T):
     with main.db() as c:
         c.execute("UPDATE questions SET center_id=1 WHERE id=?", (q,))
     d = client.get("/api/teacher/questions?subject=Kimyo", headers=T).json()
-    assert next(x for x in d["questions"] if x["id"] == q)["origin"] == "O‘quv markazi savoli"
+    assert next(x for x in d["questions"] if x["id"] == q)["origin"].startswith("O‘qituvchi savoli: ")
     assert [p["title"] for p in d["programs"]] == ["DTM: mutaxassislik", "Milliy sertifikat"]
     assert [s["percent"] for s in d["programs"][0]["sections"]] == [40, 30, 17, 13]      # rasmiy tafsilot: 12, 9, 5, 4 savol
 

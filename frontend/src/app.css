@@ -359,6 +359,9 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 /* Kalitli test */
 .keytest { border-top: 1.5px solid var(--line); padding: 16px 0; } .keytest .form { margin-top: 16px; } .dropzone.small + .formfoot { margin-top: 14px; }
 .keyhead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 16px; align-items: center; } .keyhead p { margin: 2px 0 0; }
+.filters > input { width: auto; flex: 0 1 280px; } .filters > input, .groupjoin input { min-height: 44px; padding: 8px 14px; border: 1.5px solid #9aa2bd; border-radius: 10px; font: inherit; }
+.groupjoin { display: grid; gap: 8px; margin: 14px 0; padding: 14px; background: var(--paper, #f1f3f9); border-radius: 14px; }
+.groupjoin label { display: flex; flex-wrap: wrap; gap: 4px 12px; font-weight: 700; } .groupjoin > div { display: flex; gap: 8px; flex-wrap: wrap; } .groupjoin input { flex: 1 1 170px; min-width: 0; text-transform: uppercase; } .groupjoin input::placeholder { text-transform: none; }
 .keycode { font: 600 24px/1 var(--display); letter-spacing: .02em; color: var(--mark); }
 .keyimg { display: block; max-width: 100%; margin: 14px 0; border: 1.5px solid var(--line); }
 @media (max-width: 640px) { .keyhead { grid-template-columns: auto minmax(0, 1fr); } .keyhead .qactions { grid-column: 1 / -1; } }

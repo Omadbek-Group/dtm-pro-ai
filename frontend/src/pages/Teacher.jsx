@@ -417,7 +417,8 @@ export function QuestionBank({ notify, user }) {
   const [texts, setTexts] = useState(false);
   const canTexts = user.is_admin || user.subject === 'Ingliz tili';
   const [pool, setPool] = useState('all');
-  const [d, reload] = useLoad(() => call('/teacher/questions?subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool]);
+  const [owner, setOwner] = useState(user.is_dev ? 'base' : 'teacher');      // o‘qituvchilar kiritgani va platforma bazasi alohida
+  const [d, reload] = useLoad(() => call('/teacher/questions?owner=' + owner + '&subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool, owner]);
   const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: pool === 'cert' ? 'cert' : pool === 'dtm' ? 'dtm' : '' };
   const pc = d?.pools?.[subject] || {};
   const setQPool = async (q, value) => {
@@ -443,7 +444,7 @@ export function QuestionBank({ notify, user }) {
     try {
       const body = { ...f, difficulty: Number(f.difficulty), ball: f.source.trim() && f.ball ? Number(f.ball) : null };
       if (f.id) { notify((await put('/teacher/questions/' + f.id, body)).message); setF(null); reload(); return; }
-      await post('/teacher/questions', body); notify('Savol qo‘shildi.'); setF({ ...empty, subject: f.subject, topic: f.topic, source: f.source, ball: f.ball, pool: f.pool }); reload(); } catch (er) { notify(er.message, true); }
+      await post('/teacher/questions', body); notify('Savol qo‘shildi.'); if (!user.is_dev) setOwner('teacher'); setF({ ...empty, subject: f.subject, topic: f.topic, source: f.source, ball: f.ball, pool: f.pool }); reload(); } catch (er) { notify(er.message, true); }
   };
   const edit = (q) => {
     setF({ id: q.id, subject: q.subject, topic: q.topic || '', level: q.level || '', prompt: q.prompt, options: q.options, answer: q.answer, difficulty: q.difficulty, source: q.source || '', ball: q.ball ?? '', pool: q.pool || '' });
@@ -467,6 +468,11 @@ export function QuestionBank({ notify, user }) {
         </div>
       </div>
       <div className="filters">
+        <div className="seg" role="group" aria-label="Savollar kimniki">
+          {[['teacher', 'O‘qituvchi kiritgan savollar'], ['base', 'DTM PRO bazasi']].map(([k, l]) => (
+            <button key={k} className={owner === k ? 'on' : ''} aria-pressed={owner === k} onClick={() => setOwner(k)}>{l} <small>{d?.owners?.[k] || 0}</small></button>
+          ))}
+        </div>
         <div className="seg wrap">
           {POOLS.map(([k, l]) => (
             <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
@@ -474,7 +480,7 @@ export function QuestionBank({ notify, user }) {
         </div>
       </div>
       {texts && <PassagesAdmin notify={notify} />}
-      {imp && <ImportPanel user={user} subjects={subjects} notify={notify} onDone={(subj) => { setImp(false); setSubject(subj); reload(); }} />}
+      {imp && <ImportPanel user={user} subjects={subjects} notify={notify} onDone={(subj) => { setImp(false); setSubject(subj); if (!user.is_dev) setOwner('teacher'); reload(); }} />}
       {d?.sources?.length > 0 && (
         <div className="blockchips">
           {d.sources.filter((x) => x.subject === subject).map((x) => (
@@ -548,7 +554,7 @@ export function QuestionBank({ notify, user }) {
               <RichText as="p" text={q.prompt} />
               <div className="rqopts">{q.options.map((o, j) => { const L = String.fromCharCode(65 + j); return <span key={L} className={L === q.answer ? 'right' : ''}><b>{L}</b> <RichText text={o} /></span>; })}</div>
               <small className="muted"><Badge color={POOL_TONE[q.pool || ''] || 'gray'}>{POOL_NAME[q.pool || '']}</Badge> {q.topic}{q.level && ' · ' + q.level}{q.center_id && q.source ? ' · to‘plam: ' + q.source : ''} · <span className="nowrap">qiyinlik {q.difficulty}</span>{q.base_difficulty != null && ` (Rasch kalibrlangan; asli ${q.base_difficulty})`}</small>
-              <small className="origin">{q.origin}</small>
+              <small className="origin">{q.center_id ? <Badge color="green">{q.origin}</Badge> : q.origin}</small>
             </div>
             <div className="qactions">
               {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
@@ -561,7 +567,7 @@ export function QuestionBank({ notify, user }) {
               </> : <Badge color="gray">Platforma</Badge>}
             </div>
           </div>
-        )) : <Empty>Bu bo‘limda savol yo‘q.</Empty>}
+        )) : <Empty>{owner === 'teacher' && !d?.owners?.teacher ? 'Bu fandan o‘qituvchilar hali savol kiritmagan. Yuqoridan fayl yuklang yoki savolni qo‘lda yozing.' : 'Bu bo‘limda savol yo‘q.'}</Empty>}
       </div>
     </>
   );
@@ -654,7 +660,10 @@ function GroupCell({ student, notify, onDone }) {
 
 export function StudentsList({ user, notify }) {
   const [rows, reload] = useLoad(() => call('/teacher/students'));
+  const [group, setGroup] = useState('');
+  const [byName, setByName] = useState(false);
   const [ch] = useLoad(() => (user?.is_dev ? call('/choices') : Promise.resolve(null)));
+  const exp = (fmt) => download(`/teacher/students/export?fmt=${fmt}` + (group ? '&group=' + encodeURIComponent(group) : ''), `reyting.${fmt}`).catch((e) => notify?.(e.message, true));
   const move = async (r, id) => {
     try { const x = await put(`/admin/students/${r.id}/center`, { center_id: id === 'solo' ? null : Number(id) }); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
   };
@@ -663,16 +672,35 @@ export function StudentsList({ user, notify }) {
     try { const x = await del(`/teacher/students/${r.id}`); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
   };
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  const place = (r) => (group ? r.group_place : r.place);
+  const list = rows.filter((r) => !group || r.group === group);
+  if (!byName) list.sort((a, b) => (place(a) ?? Infinity) - (place(b) ?? Infinity) || 0);
+  const groups = [...new Set(rows.map((r) => r.group))].sort();
   return (
+    <>
+    <div className="filters">
+      <select value={group} onChange={(e) => setGroup(e.target.value)} aria-label="Guruh">
+        <option value="">Barcha guruhlar</option>{groups.map((g) => <option key={g}>{g}</option>)}
+      </select>
+      <div className="seg">
+        <button className={byName ? '' : 'on'} aria-pressed={!byName} onClick={() => setByName(false)}>Reyting</button>
+        <button className={byName ? 'on' : ''} aria-pressed={byName} onClick={() => setByName(true)}>Ism bo‘yicha</button>
+      </div>
+      <div className="exportbtns">
+        <span className="muted small"><Download size={14} /> Reytingni yuklab olish:</span>
+        {[['pdf', 'PDF'], ['xlsx', 'Excel'], ['docx', 'Word']].map(([k, l]) => <button key={k} className="ghost sm" onClick={() => exp(k)}>{l}</button>)}
+      </div>
+    </div>
     <div className="panel">
       <datalist id="guruhlar">{[...new Set(rows.map((r) => r.group_name).filter(Boolean))].map((g) => <option key={g} value={g} />)}</datalist>
       {rows.length ? (
         <div className="tablewrap">
           <Table>
-            <thead><tr><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th>{user?.is_admin && <><th>Hamyon</th><th></th></>}</tr></thead>
+            <thead><tr><th>O‘rin</th><th>O‘quvchi</th><th>Fan · o‘qituvchi</th><th>Markaz</th><th>Telefon</th><th>Guruh</th><th>Imtihonlar</th><th>O‘rtacha</th><th>Oxirgi faollik</th>{user?.is_admin && <><th>Hamyon</th><th></th></>}</tr></thead>
             <tbody>
-              {rows.map((r) => (
+              {list.map((r) => (
                 <tr key={r.id}>
+                  <td>{place(r) ? <span className={'rankno' + (place(r) <= 3 ? ' r' + place(r) : '')}>{place(r)}</span> : '—'}</td>
                   <td><b>{r.name}</b>{r.mine && <> <Badge color="green">sizni tanlagan</Badge></>}<br /><small className="muted" translate="no">{r.username}</small></td>
                   <td>{r.study_subject ? [r.study_subject, r.study_subject2].filter(Boolean).join(', ') : <span className="muted">tanlanmagan</span>}{r.lang_goal && [r.study_subject, r.study_subject2].some((s) => s === 'Rus tili' || isLang(s || '')) && <><br /><small>Maqsadi: {PURPOSES.find(([v]) => v === r.lang_goal)?.[1]}{r.lang_level && `, ${r.lang_level}`}</small></>}{(r.teacher_name || r.teacher2_name) && <><br /><small className="muted">{[r.teacher_name, r.teacher2_name].filter(Boolean).join(', ')}</small></>}</td>
                   <td>{ch ? <select className="smallselect" aria-label="Markaz" value={ch.centers.find((c) => c.name === r.center_name)?.id || (r.solo ? 'solo' : '')} onChange={(e) => move(r, e.target.value)}><option value="" disabled>tanlamagan</option><option value="solo">Mustaqil</option>{ch.centers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : r.center_name || '—'}</td>
@@ -687,5 +715,6 @@ export function StudentsList({ user, notify }) {
         </div>
       ) : <Empty>O‘quvchi yo‘q.</Empty>}
     </div>
+    </>
   );
 }

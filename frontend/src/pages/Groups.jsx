@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
-import { call, download } from '../api';
+import { call, del, download, post } from '../api';
 import { Badge, Bar, Empty, RichText, fmtDate, Table } from '../ui';
 import { useLoad } from './Student';
 
@@ -73,12 +73,54 @@ function GroupDetails({ g, low, exp }) {
   );
 }
 
+/* Ustoz guruh ochadi, parolini o‘quvchilarga beradi; o‘quvchi parolni yozib guruhga o‘zi kiradi */
+function MyGroups({ notify, onChange }) {
+  const [d, reload] = useLoad(() => call('/teacher/study-groups'));
+  const [name, setName] = useState('');
+  const act = async (go) => { try { notify((await go()).message); reload(); onChange(); } catch (e) { notify(e.message, true); } };
+  const create = (e) => { e.preventDefault(); act(async () => { const r = await post('/teacher/study-groups', { name }); setName(''); return r; }); };
+  const copy = (g) => navigator.clipboard.writeText(`«${g.name}» guruhi paroli: ${g.code}\n${window.location.origin} saytida ro‘yxatdan o‘ting va parolni «Guruh paroli» joyiga yozing.`).then(() => notify('Taklif matni nusxalandi. O‘quvchilarga yuboring.'), () => notify('Nusxalab bo‘lmadi, parolni qo‘lda yozib oling.', true));
+  if (!d || (!d.can_create && !d.groups.length)) return null;
+  return (
+    <div className="panel">
+      <h3>Guruh parollari</h3>
+      <p className="muted small">Parolni o‘quvchilarga bering. Ular saytda «Guruh paroli» joyiga yozib, guruhingizga o‘zi kiradi.</p>
+      {d.can_create && (
+        <form className="filters" onSubmit={create}>
+          <input required maxLength={40} value={name} onChange={(e) => setName(e.target.value)} placeholder="Guruh nomi, masalan 11-A" aria-label="Yangi guruh nomi" />
+          <button className="primary">Guruh ochish</button>
+        </form>
+      )}
+      {d.groups.length > 0 && (
+        <div className="tablewrap">
+          <Table>
+            <thead><tr><th>Guruh</th><th>Parol</th><th>O‘quvchi</th><th>O‘qituvchi</th><th></th></tr></thead>
+            <tbody>
+              {d.groups.map((g) => (
+                <tr key={g.id}>
+                  <td><b>{g.name}</b>{!d.can_create && <><br /><small className="muted">{g.center_name}</small></>}</td>
+                  <td><b className="keycode" translate="no">{g.code}</b></td><td>{g.students}</td><td>{g.teacher_name || '—'}</td>
+                  <td className="nowrap">
+                    <button className="link" onClick={() => copy(g)}>Nusxalash</button>{' · '}
+                    <button className="link" onClick={() => window.confirm(`«${g.name}» paroli yangilansinmi? Eski parol ishlamay qoladi.`) && act(() => post(`/teacher/study-groups/${g.id}/code`))}>Yangi parol</button>{' · '}
+                    <button className="link" onClick={() => window.confirm(`«${g.name}» guruhi yopilsinmi? ${g.students} o‘quvchi markazda qoladi, lekin guruhsiz bo‘ladi.`) && act(() => del(`/teacher/study-groups/${g.id}`))}>Yopish</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function GroupsPage({ nav, notify }) {
   const [f, setF] = useState({ kind: '', mock_id: '', days: '90' });
   const [group, setGroup] = useState('');
   const [mocks] = useLoad(() => call('/mocks'));
   const qs = (extra) => new URLSearchParams(Object.entries({ ...f, ...extra }).filter(([, v]) => v)).toString();
-  const [d, , err] = useLoad(() => call('/teacher/groups?' + qs({ group })), [f.kind, f.mock_id, f.days, group]);
+  const [d, reload, err] = useLoad(() => call('/teacher/groups?' + qs({ group })), [f.kind, f.mock_id, f.days, group]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   // fayl tanlangan tur va mock bo‘yicha, guruhning barcha davrdagi natijalari bilan chiqadi
   const exp = (fmt, name) => download(`/teacher/results/export?fmt=${fmt}&` + new URLSearchParams(Object.entries({ kind: f.kind, mock_id: f.mock_id, group: name }).filter(([, v]) => v)), `${name}.${fmt}`).catch((e) => notify(e.message, true));
@@ -87,6 +129,7 @@ export function GroupsPage({ nav, notify }) {
   if (err) return <p className="error">{err}</p>;
   return (
     <>
+      <MyGroups notify={notify} onChange={reload} />
       <div className="filters">
         <select value={f.days} onChange={set('days')} aria-label="Davr">
           <option value="30">Oxirgi 30 kun</option><option value="90">Oxirgi 3 oy</option><option value="365">Oxirgi 1 yil</option><option value="0">Barcha vaqt</option>
@@ -101,7 +144,7 @@ export function GroupsPage({ nav, notify }) {
       </div>
       {!d ? <p className="muted">Yuklanmoqda…</p> : <>
         {!named && d.groups.length > 0 && (
-          <div className="pendingbox">Hali guruh yo‘q. «O‘quvchilar» sahifasida har bir o‘quvchining guruhini yozing (masalan 11-A), tahlil shu yerda paydo bo‘ladi. <button className="link" onClick={() => nav('t_students')}>O‘quvchilarga o‘tish</button></div>
+          <div className="pendingbox">Hali guruhda o‘quvchi yo‘q. Guruh parolini o‘quvchilarga bering yoki «O‘quvchilar» sahifasida guruhini o‘zingiz yozing, tahlil shu yerda paydo bo‘ladi. <button className="link" onClick={() => nav('t_students')}>O‘quvchilarga o‘tish</button></div>
         )}
         <div className="panel">
           <h3>Guruhlar</h3>

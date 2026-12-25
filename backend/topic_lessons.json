@@ -1,0 +1,340 @@
+[
+ {
+  "subject": "Rus tili",
+  "topic": "Orfografiya",
+  "lesson": {
+   "title": "Orfografiya",
+   "level": "",
+   "goal": "Siz rus tili orfografiyasining test savollarida ko‘p uchraydigan 8 qoidasini bilib olasiz.",
+   "steps": [
+    {
+     "say": "Rus tilida ayrim o‘zaklarda и va е almashadi. Oson yo‘li bor: o‘zakdan keyin а qo‘shimchasi kelsa, и yozamiz. А bo‘lmasa, е yozamiz.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "И yoki Е: -бир- / -бер-",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "соб**и**р**а**ть",
+       "uz": "yig‘moq, а bor"
+      },
+      {
+       "kind": "example",
+       "text": "соб**е**ру",
+       "uz": "yig‘aman, а yo‘q"
+      },
+      {
+       "kind": "tip",
+       "text": "Xuddi shunday: выт**и**рать — вытереть, зам**и**рать — замереть",
+       "uz": ""
+      }
+     ]
+    },
+    {
+     "say": "Endi кас va кос. Qoida o‘xshash: o‘zakdan keyin а kelsa, а yozamiz. Boshqa holatda о yozamiz.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "А yoki О: -кас- / -кос-",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "к**а**с**а**ться",
+       "uz": "tegib turmoq, а bor"
+      },
+      {
+       "kind": "example",
+       "text": "к**о**снуться",
+       "uz": "tegmoq, а yo‘q"
+      },
+      {
+       "kind": "example",
+       "text": "прик**о**сновение",
+       "uz": "tegish"
+      }
+     ]
+    },
+    {
+     "say": "Sifatlarda н yoki нн. Otga -ан-, -ян- yoki -ин- qo‘shilsa, bitta н yozamiz. Uchta istisnoni yodlang: деревянный, оловянный, стеклянный.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "Bitta Н: -ан-, -ян-, -ин-",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "кож**ан**ый, серебр**ян**ый",
+       "uz": "charm, kumush"
+      },
+      {
+       "kind": "tip",
+       "text": "Istisno: дерев**янн**ый, олов**янн**ый, стекл**янн**ый",
+       "uz": "yog‘och, qalay, shisha"
+      }
+     ]
+    },
+    {
+     "say": "Qachon нн yozamiz? O‘zak н bilan tugab, yana н qo‘shilsa yoki -онн-, -енн- qo‘shimchasi bo‘lsa. Bitta istisno bor: ветреный so‘zida bitta н.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "Ikkita НН",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "камен + н + ый → каме**нн**ый",
+       "uz": "toshdan qilingan"
+      },
+      {
+       "kind": "example",
+       "text": "лекци**онн**ый",
+       "uz": "ma’ruzaga oid"
+      },
+      {
+       "kind": "tip",
+       "text": "Istisno: ветре**н**ый день, lekin безветре**нн**ый",
+       "uz": "shamolli kun; shamolsiz"
+      }
+     ]
+    },
+    {
+     "say": "Fe’lda ться yoki тся. Savol beramiz: что делать, nima qilmoq bo‘lsa, ь yoziladi. Что делает, nima qiladi bo‘lsa, ь yozilmaydi.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "-ТЬСЯ yoki -ТСЯ",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "Он хочет учи**ться**.",
+       "uz": "Что делать? U o‘qishni xohlaydi."
+      },
+      {
+       "kind": "example",
+       "text": "Он учи**тся**.",
+       "uz": "Что делает? U o‘qiydi."
+      },
+      {
+       "kind": "tip",
+       "text": "Noaniq shakl -чь bilan tugasa ham ь yoziladi: бере**чь**, помо**чь**",
+       "uz": "asramoq, yordam bermoq"
+      }
+     ]
+    },
+    {
+     "say": "Qattiq belgi ъ undosh bilan tugagan old qo‘shimchadan keyin, е, ё, ю, я oldida yoziladi. Boshqa joyda ajratuvchi belgi yumshoq ь bo‘ladi.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "Ъ yoki Ь",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "об + явить → об**ъ**явление",
+       "uz": "e’lon"
+      },
+      {
+       "kind": "example",
+       "text": "под + езд → под**ъ**езд",
+       "uz": "kirish yo‘lagi"
+      },
+      {
+       "kind": "example",
+       "text": "сем**ь**я, в**ь**юга",
+       "uz": "oila, bo‘ron: old qo‘shimcha yo‘q"
+      }
+     ]
+    },
+    {
+     "say": "Ravishlarda defis. По bilan boshlanib, -ски, -ому yoki -ему bilan tugasa, defis qo‘yamiz. Кое-, -то, -либо, -нибудь ham defis bilan yoziladi.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "Defis",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "**по-**рус**ски**, **по-**нов**ому**",
+       "uz": "ruscha, yangicha"
+      },
+      {
+       "kind": "example",
+       "text": "кто**-то**, что**-нибудь**, **кое-**где",
+       "uz": "kimdir, biror narsa, ba’zi joyda"
+      }
+     ]
+    },
+    {
+     "say": "Oxirgi mavzu: не. So‘z не siz ishlatilmasa, qo‘shib yozamiz. Fe’l bilan esa не alohida yoziladi.",
+     "board": [
+      {
+       "kind": "title",
+       "text": "НЕ: birga yoki alohida",
+       "uz": ""
+      },
+      {
+       "kind": "example",
+       "text": "**не**брежно, **не**навидеть",
+       "uz": "beparvo, yomon ko‘rmoq: «брежно» degan so‘z yo‘q"
+      },
+      {
+       "kind": "example",
+       "text": "**не** знаю, **не** был",
+       "uz": "bilmayman, bo‘lmagan: fe’l bilan alohida"
+      }
+     ]
+    }
+   ],
+   "words": [
+    {
+     "word": "собирать",
+     "read": "sabirát",
+     "uz": "yig‘moq"
+    },
+    {
+     "word": "коснуться",
+     "read": "kasnútsa",
+     "uz": "tegmoq"
+    },
+    {
+     "word": "кожаный",
+     "read": "kójaniy",
+     "uz": "charm, charmdan qilingan"
+    },
+    {
+     "word": "деревянный",
+     "read": "dirivyánniy",
+     "uz": "yog‘och, yog‘ochdan qilingan"
+    },
+    {
+     "word": "каменный",
+     "read": "kámenniy",
+     "uz": "tosh, toshdan qilingan"
+    },
+    {
+     "word": "ветреный",
+     "read": "vyétriniy",
+     "uz": "shamolli"
+    },
+    {
+     "word": "беречь",
+     "read": "biryéch",
+     "uz": "asramoq"
+    },
+    {
+     "word": "объявление",
+     "read": "abyivlyéniye",
+     "uz": "e’lon"
+    },
+    {
+     "word": "по-русски",
+     "read": "pa-rúski",
+     "uz": "ruscha"
+    },
+    {
+     "word": "небрежно",
+     "read": "nibryéjna",
+     "uz": "beparvo"
+    }
+   ],
+   "quiz": [
+    {
+     "q": "Qaysi so‘zda «и» yoziladi?",
+     "options": [
+      "соб..ру",
+      "выт..реть",
+      "соб..рать",
+      "зам..реть"
+     ],
+     "answer": 2,
+     "why": "O‘zakdan keyin а bor: собирать."
+    },
+    {
+     "q": "Qaysi so‘zda «о» yoziladi?",
+     "options": [
+      "к..саться",
+      "прик..саться",
+      "к..сательная",
+      "к..снуться"
+     ],
+     "answer": 3,
+     "why": "O‘zakdan keyin а yo‘q: коснуться."
+    },
+    {
+     "q": "Qaysi so‘zda bitta «н» yoziladi?",
+     "options": [
+      "деревя..ый",
+      "стекля..ый",
+      "кожа..ый",
+      "каме..ый"
+     ],
+     "answer": 2,
+     "why": "-ан- qo‘shimchasida bitta н: кожаный."
+    },
+    {
+     "q": "Qaysi so‘z to‘g‘ri yozilgan?",
+     "options": [
+      "ветреный",
+      "кожанный",
+      "деревяный",
+      "каменый"
+     ],
+     "answer": 0,
+     "why": "Ветреный — istisno, bitta н."
+    },
+    {
+     "q": "Qaysi gapda «ь» yoziladi?",
+     "options": [
+      "Он хочет учит..ся.",
+      "Он хорошо учит..ся.",
+      "Она смеёт..ся.",
+      "Мне нравит..ся музыка."
+     ],
+     "answer": 0,
+     "why": "Что делать? — учиться."
+    },
+    {
+     "q": "Qaysi so‘zda «ъ» yoziladi?",
+     "options": [
+      "сем..я",
+      "в..юга",
+      "пис..мо",
+      "об..явление"
+     ],
+     "answer": 3,
+     "why": "Old qo‘shimcha об- dan keyin я: ъ."
+    },
+    {
+     "q": "Qaysi yozuv to‘g‘ri?",
+     "options": [
+      "порусски",
+      "по-русски",
+      "по русски",
+      "по-руски"
+     ],
+     "answer": 1,
+     "why": "По- … -ски: defis bilan."
+    },
+    {
+     "q": "Qaysi so‘z «не» bilan qo‘shib yoziladi?",
+     "options": [
+      "(не)знаю",
+      "(не)брежно",
+      "(не)был",
+      "(не)хочу"
+     ],
+     "answer": 1,
+     "why": "«Брежно» degan so‘z yo‘q, shuning uchun birga."
+    }
+   ]
+  }
+ }
+]

@@ -85,6 +85,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
       <form className="modal choicemodal" onSubmit={save}>
         <h2>{user.needs_setup ? 'Qanday tayyorlanasiz?' : 'Universitet, daraja va fanlar'}</h2>
         <p className="muted">Testlar va AI ustoz tanlagan faningizga moslashadi. Keyin istalgan payt almashtirasiz.</p>
+        <GroupCode user={user} onJoined={(u, msg) => { setF({ ...f, mode: 'center', center_id: u.center_id, subjects: mySubjects(u), teachers: { [u.study_subject]: u.teacher_id, [u.study_subject2]: u.teacher2_id } }); onSaved(u, msg); }} />
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
         {d && (
           <>
@@ -138,6 +139,28 @@ export function ChoiceModal({ user, onSaved, onClose }) {
           <button className="primary" disabled={busy || !d}>{busy ? 'Saqlanmoqda…' : user.needs_setup ? 'Boshlash' : 'Saqlash'}</button>
         </div>
       </form>
+    </div>
+  );
+}
+
+/* Ustoz bergan parol: markaz, o‘qituvchi va fan o‘zi tanlanadi */
+function GroupCode({ user, onJoined }) {
+  const [code, setCode] = useState('');
+  const [err, setErr] = useState('');
+  const join = async () => {
+    if (!code.trim()) { setErr('Guruh parolini yozing'); return; }
+    setErr('');
+    try { const r = await post('/me/group', { code }); setCode(''); onJoined(r.user, r.message); } catch (e) { setErr(e.message); }
+  };
+  return (
+    <div className="groupjoin">
+      <label htmlFor="guruh-paroli">Guruh paroli {user.group_name && <small className="muted">Hozirgi guruhingiz: <b>{user.group_name}</b></small>}</label>
+      <div>
+        <input id="guruh-paroli" value={code} maxLength={20} autoComplete="off" autoCapitalize="characters" translate="no" placeholder="Ustozingiz bergan parol" onChange={(e) => setCode(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); join(); } }} />
+        <button type="button" className="ghost" onClick={join}>Guruhga kirish</button>
+      </div>
+      {err && <p className="error" role="alert">{err}</p>}
     </div>
   );
 }

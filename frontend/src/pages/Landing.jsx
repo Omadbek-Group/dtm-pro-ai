@@ -86,7 +86,7 @@ function GoogleButton({ onAuth, onError }) {
 
 export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = false }) {
   const [mode, setMode] = useState(initial);
-  const [f, setF] = useState({ username: '', password: '', name: '', phone: '', group_name: '' });
+  const [f, setF] = useState({ username: '', password: '', name: '', phone: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -140,10 +140,7 @@ export function AuthModal({ mode: initial = 'login', onClose, onAuth, demo = fal
             <input required minLength={3} value={f.username} onChange={set('username')} autoComplete="username" placeholder={mode === 'register' ? 'masalan: ali_valiyev' : 'login, email yoki telefon'} /></label>
           <label>Parol {mode === 'register' && <span className="hint2">— kamida 8 belgi, harf va raqam</span>}<input required type="password" minLength={mode === 'register' ? 8 : 1} value={f.password} onChange={set('password')} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} /></label>
           {mode === 'register' && (
-            <div className="row2">
-              <label>Telefon<input value={f.phone} onChange={set('phone')} placeholder="+998 90 123 45 67" /></label>
-              <label>Sinf / guruh<input value={f.group_name} onChange={set('group_name')} placeholder="11-A" /></label>
-            </div>
+            <label>Telefon<input value={f.phone} onChange={set('phone')} placeholder="+998 90 123 45 67" /></label>
           )}
           {err && <p className="error">{err}</p>}
           <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : mode === 'login' ? 'Kirish' : 'Akkaunt ochish'}</button>

@@ -378,6 +378,7 @@ MIGRATIONS = [
     ("users", "study_level", "INTEGER DEFAULT 0"),    # mashq.LEVELS: 1–3; 0 — hali tanlamagan
     ("mocks", "center_id", "INTEGER"),                # NULL — umumiy (dasturchi), aks holda markaz mocki
     ("questions", "center_id", "INTEGER"),            # savolni qo‘shgan markaz (NULL — umumiy baza)
+    ("questions", "author", "TEXT DEFAULT ''"),     # savolni kiritgan o‘qituvchi ismi
     ("questions", "pool", "TEXT DEFAULT ''"),       # dtm | cert | '' (umumiy) | archive
     ("passages", "center_id", "INTEGER"),
     ("passages", "part", "TEXT DEFAULT ''"),            # sertifikat qismi: L1–L6, R1–R5 yoki topshiriq raqami (33–45)
@@ -420,7 +421,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in kalit.SCHEMA.split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -574,6 +575,16 @@ def migrate_rus_lessons(c) -> None:
     """Bir martalik: Gapir rus tilini fan deb bilgan paytdagi sinov darslari (so‘zlari lotinda). So‘ralganda qaytadan tayyorlanadi."""
     if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('rus_lessons_v1','1')").rowcount:
         c.execute("DELETE FROM topic_lessons WHERE subject='Rus tili' AND (key='orfografiya' OR key LIKE '%chet tili sifatida')")
+
+
+def migrate_topic_lessons(c) -> None:
+    """Bir martalik: AI xato yozgan mavzu darslarining qo‘lda tuzatilgani (topic_lessons.json)."""
+    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('topic_lessons_v1','1')").rowcount:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "topic_lessons.json"), encoding="utf-8") as f:
+            for x in json.load(f):
+                c.execute("INSERT INTO topic_lessons(subject,key,lesson,created_at) VALUES(?,?,?,?) "
+                          "ON CONFLICT(subject,key) DO UPDATE SET lesson=excluded.lesson",
+                          (x["subject"], lessons.topic_key(x["topic"]), json.dumps(x["lesson"], ensure_ascii=False), ts(now())))
 
 
 def migrate_daraja_bank(c) -> None:
@@ -741,6 +752,7 @@ def init_db() -> None:
         migrate_spets_bank(c)
         migrate_sert_bank(c)
         migrate_rus_lessons(c)
+        migrate_topic_lessons(c)
         migrate_daraja_bank(c)
         migrate_bank_fixes(c)
         migrate_bank_wording(c)
@@ -1016,6 +1028,7 @@ LOGIN_FAIL_NAME = security.RateLimiter(limit=40, window=15 * 60)    # bitta logi
 # butun sinf bitta Wi-Fi (bitta IP) dan kiradi — IP chegaralari shunga yetarli qilib olingan
 LOGIN_FAIL_IP = security.RateLimiter(limit=120, window=15 * 60)
 REGISTER_IP = security.RateLimiter(limit=120, window=60 * 60)
+GROUP_CODE = security.RateLimiter(limit=10, window=10 * 60)      # bitta o‘quvchining noto‘g‘ri guruh parollari
 
 
 def client_ip(request: Optional[Request]) -> str:
@@ -2618,6 +2631,9 @@ def _ranks(keys: list) -> list[int]:
 
 # ─── Natijalar jadvali: reyting tartibida PDF / Excel / Word ───
 EXPORT_HEAD = ["№", "O‘quvchi", "Login", "Guruh", "Imtihon", "Ball", "Foiz", "Daraja", "To‘g‘ri", "Bloklar", "Sana"]
+STUDENT_HEAD = ["O‘rin", "O‘quvchi", "Login", "Telefon", "Guruh", "Fan", "Imtihon soni", "O‘rtacha", "Oxirgi imtihon"]
+WIDTHS = {"№": 5, "O‘quvchi": 26, "Login": 16, "Guruh": 14, "Imtihon": 30, "Ball": 13, "Foiz": 9, "Daraja": 14, "To‘g‘ri": 10, "Bloklar": 46,
+          "Sana": 17, "O‘rin": 7, "Telefon": 18, "Fan": 28, "Imtihon soni": 12, "O‘rtacha": 11, "Oxirgi imtihon": 17}
 
 
 def _export_rows(c, u, kind, mock_id, q, sort, group=None) -> list[list]:
@@ -2653,7 +2669,7 @@ def _export_title(c, u, kind, mock_id) -> str:
     return " — ".join(parts)
 
 
-def _xlsx(title: str, rows: list[list]) -> bytes:
+def _xlsx(title: str, rows: list[list], head: list[str]) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
     wb = Workbook()
@@ -2663,7 +2679,7 @@ def _xlsx(title: str, rows: list[list]) -> bytes:
     ws["A1"].font = Font(bold=True, size=13)
     ws.append([f"Yuklangan: {now().strftime('%Y-%m-%d %H:%M')}"])
     ws.append([])
-    ws.append(EXPORT_HEAD)
+    ws.append(head)
     thin = Side(style="thin", color="C9CFDB")
     for cell in ws[4]:
         cell.font = Font(bold=True, color="FFFFFF")
@@ -2677,16 +2693,16 @@ def _xlsx(title: str, rows: list[list]) -> bytes:
                 cell.data_type = "s"          # «=» bilan boshlangan ism formula bo‘lib ishlamasin
             cell.border = Border(top=thin, bottom=thin, left=thin, right=thin)
             if cell.row > 4:
-                cell.alignment = Alignment(vertical="top", wrap_text=cell.column == 10)
-    for i, w in enumerate([5, 26, 16, 14, 30, 13, 9, 14, 10, 46, 17], 1):
-        ws.column_dimensions[chr(64 + i)].width = w
+                cell.alignment = Alignment(vertical="top", wrap_text=head[cell.column - 1] in ("Bloklar", "Fan"))
+    for i, h in enumerate(head, 1):
+        ws.column_dimensions[chr(64 + i)].width = WIDTHS[h]
     ws.freeze_panes = "A5"
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
 
 
-def _docx(title: str, rows: list[list]) -> bytes:
+def _docx(title: str, rows: list[list], head: list[str]) -> bytes:
     from docx import Document
     from docx.enum.section import WD_ORIENT
     from docx.shared import Cm, Pt
@@ -2697,10 +2713,10 @@ def _docx(title: str, rows: list[list]) -> bytes:
     for side in ("left_margin", "right_margin", "top_margin", "bottom_margin"):
         setattr(sec, side, Cm(1.5))
     doc.add_heading(title, level=1)
-    doc.add_paragraph(f"Yuklangan: {now().strftime('%Y-%m-%d %H:%M')} · Jami: {len(rows)} ta natija")
-    t = doc.add_table(rows=1, cols=len(EXPORT_HEAD))
+    doc.add_paragraph(f"Yuklangan: {now().strftime('%Y-%m-%d %H:%M')} · Jami: {len(rows)} ta")
+    t = doc.add_table(rows=1, cols=len(head))
     t.style = "Table Grid"
-    for cell, h in zip(t.rows[0].cells, EXPORT_HEAD):
+    for cell, h in zip(t.rows[0].cells, head):
         cell.text = h
         cell.paragraphs[0].runs[0].bold = True
     for r in rows:
@@ -2717,14 +2733,14 @@ def _docx(title: str, rows: list[list]) -> bytes:
     return buf.getvalue()
 
 
-def _pdf(title: str, rows: list[list]) -> bytes:
+def _pdf(title: str, rows: list[list], head: list[str]) -> bytes:
     import html as _h
     import pymupdf
     esc = lambda v: _h.escape(str(v))
-    head = "".join(f"<th>{esc(h)}</th>" for h in EXPORT_HEAD)
+    ths = "".join(f"<th>{esc(h)}</th>" for h in head)
     body = "".join("<tr>" + "".join(f"<td>{esc(v)}</td>" for v in r) + "</tr>" for r in rows)
     page_html = (f"<h2>{esc(title)}</h2><p class='m'>Yuklangan: {now().strftime('%Y-%m-%d %H:%M')} · "
-                 f"Jami: {len(rows)} ta natija</p><table><tr>{head}</tr>{body}</table>")
+                 f"Jami: {len(rows)} ta</p><table><tr>{ths}</tr>{body}</table>")
     css = ("* {font-family: sans-serif;} h2 {font-size: 14pt; margin: 0 0 4pt 0;} p.m {font-size: 8pt; color: #555;} "
            "table {border-collapse: collapse; width: 100%;} th {color: #1d2960; font-size: 7.5pt; font-weight: bold; "
            "text-align: left; padding: 3pt; border-bottom: 1.2pt solid #2f4be0;} "
@@ -2763,7 +2779,7 @@ def teacher_results_export(fmt: str = "xlsx", kind: Optional[str] = None, mock_i
         rows = _export_rows(c, u, kind, mock_id, q, sort, group)
         title = _export_title(c, u, kind, mock_id) + (f" — {group}" if group else "")
     make, mime = EXPORT_TYPES[fmt]
-    return Response(make(title, rows), media_type=mime,
+    return Response(make(title, rows, EXPORT_HEAD), media_type=mime,
                     headers={"Content-Disposition": f'attachment; filename="natijalar.{fmt}"'})
 
 
@@ -2814,6 +2830,37 @@ def teacher_stats(u: dict = Depends(teacher_only)):
         }
 
 
+def _placed(rows, u: dict) -> list[dict]:
+    """Har o‘quvchining umumiy va o‘z guruhidagi o‘rni (o‘rtacha foiz bo‘yicha); imtihon topshirmaganida o‘rin yo‘q."""
+    out = [{**dict(r), "group": guruh.key(r, u), "place": None, "group_place": None} for r in rows]
+    done = sorted((s for s in out if s["avg"] is not None), key=lambda s: -s["avg"])
+    for s, n in zip(done, _ranks([s["avg"] for s in done])):
+        s["place"] = n
+    for g in {s["group"] for s in done}:
+        team = [s for s in done if s["group"] == g]
+        for s, n in zip(team, _ranks([s["avg"] for s in team])):
+            s["group_place"] = n
+    return out
+
+
+@app.get("/api/teacher/students/export")
+def teacher_students_export(fmt: str = "xlsx", group: Optional[str] = None, u: dict = Depends(teacher_only)):
+    """O‘quvchilar reytingi fayl bo‘lib: o‘rin, o‘rtacha foiz. group — shu guruh ichidagi o‘rinlar."""
+    if fmt not in EXPORT_TYPES:
+        raise HTTPException(422, "Fayl turi: pdf, xlsx yoki docx")
+    place = "group_place" if group else "place"
+    people = [s for s in teacher_students(u) if not group or s["group"] == group]
+    people.sort(key=lambda s: (s[place] is None, s[place] or 0, s["name"]))
+    rows = [[s[place] or "—", s["name"], s["username"], s["phone"] or "", s["group_name"] or "",
+             ", ".join(x for x in (s["study_subject"], s["study_subject2"]) if x), s["attempts"],
+             "—" if s["avg"] is None else f"{s['avg']:g}%", (s["last"] or "")[:16].replace("T", " ")] for s in people]
+    title = " — ".join(["O‘quvchilar reytingi", *([u["center_name"]] if u.get("center_name") else []),
+                        *([] if u["is_admin"] else [u["subject"]]), *([group] if group else [])])
+    make, mime = EXPORT_TYPES[fmt]
+    return Response(make(title, rows, STUDENT_HEAD), media_type=mime,
+                    headers={"Content-Disposition": f'attachment; filename="reyting.{fmt}"'})
+
+
 @app.get("/api/teacher/students")
 def teacher_students(u: dict = Depends(teacher_only)):
     """Bosh admin — barcha o‘quvchilar. Fan o‘qituvchisi — faqat o‘z fanidan imtihon topshirgan yoki
@@ -2830,7 +2877,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
             rows = c.execute(
                 f"""SELECT {cols} FROM users u LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
                    WHERE u.role='student'""" + cs + " GROUP BY u.id ORDER BY u.name", ca).fetchall()
-            return [dict(r) for r in rows]
+            return _placed(rows, u)
         like = subject_like(u["subject"])
         rows = c.execute(
             f"""SELECT {cols}, IFNULL(? IN (u.teacher_id, u.teacher2_id), 0) AS mine
@@ -2841,7 +2888,7 @@ def teacher_students(u: dict = Depends(teacher_only)):
                    OR EXISTS(SELECT 1 FROM writings w WHERE w.user_id=u.id AND w.subject LIKE ?))""" + cs + """
                GROUP BY u.id ORDER BY mine DESC, u.name""",
             [u["id"], like, u["id"], like, u["subject"] + "%"] + ca).fetchall()
-        return [{**dict(r), "mine": bool(r["mine"])} for r in rows]
+        return [{**r, "mine": bool(r["mine"])} for r in _placed(rows, u)]
 
 
 class GroupIn(BaseModel):
@@ -2859,6 +2906,78 @@ def set_student_group(sid: int, x: GroupIn, u: dict = Depends(teacher_only)):
         name = guruh.clean(x.group_name)
         c.execute("UPDATE users SET group_name=? WHERE id=?", (name, sid))
     return {"ok": True, "group_name": name}
+
+
+def _study_group(c, gid: int, u: dict):
+    """Guruhni ochgan o‘qituvchi yoki shu markaz admini boshqaradi."""
+    g = c.execute("SELECT * FROM study_groups WHERE id=?", (gid,)).fetchone()
+    if not g or not owns(u, g["center_id"]) or not (u["is_admin"] or g["teacher_id"] == u["id"]):
+        raise HTTPException(404, "Guruh topilmadi")
+    return g
+
+
+def _group_members(c, g) -> list[int]:
+    return [r["id"] for r in c.execute("SELECT id, group_name FROM users WHERE role='student' AND center_id=?", (g["center_id"],))
+            if guruh.clean(r["group_name"]) == g["name"]]
+
+
+@app.get("/api/teacher/study-groups")
+def study_groups(u: dict = Depends(teacher_only)):
+    """Paroli bor guruhlar: o‘qituvchi — o‘zi ochganlari, admin — markazidagi hammasi."""
+    sql, args = "", []
+    if center_of(u) is not None:
+        sql, args = " AND g.center_id=?", [center_of(u)]
+    if not u["is_admin"]:
+        sql, args = sql + " AND g.teacher_id=?", args + [u["id"]]
+    with db() as c:
+        rows = c.execute("""SELECT g.*, t.name AS teacher_name, t.subject, cc.name AS center_name FROM study_groups g
+                            JOIN centers cc ON cc.id=g.center_id LEFT JOIN users t ON t.id=g.teacher_id WHERE 1""" + sql + " ORDER BY g.name", args).fetchall()
+        return {"can_create": u.get("center_id") is not None,
+                "groups": [{**dict(g), "students": len(_group_members(c, g))} for g in rows]}
+
+
+class StudyGroupIn(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+
+
+@app.post("/api/teacher/study-groups")
+def create_study_group(x: StudyGroupIn, u: dict = Depends(teacher_only)):
+    name = guruh.clean(x.name)
+    if not name:
+        raise HTTPException(422, "Guruh nomini yozing")
+    if u.get("center_id") is None:
+        raise HTTPException(422, "Guruhni o‘quv markazi o‘qituvchisi yoki admini ochadi")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if c.execute("SELECT 1 FROM study_groups WHERE center_id=? AND name=?", (u["center_id"], name)).fetchone():
+            raise HTTPException(409, f"«{name}» guruhi markazingizda allaqachon bor. Boshqa nom yozing, masalan «{name} {u['subject'] or '2'}»")
+        code = guruh.new_code(c)
+        gid = c.execute("INSERT INTO study_groups(name,code,center_id,teacher_id,created_at) VALUES(?,?,?,?,?)",
+                        (name, code, u["center_id"], None if u["is_admin"] else u["id"], ts(now()))).lastrowid
+        audit(c, u, "group.create", gid, name)
+    return {"id": gid, "name": name, "code": code, "message": f"«{name}» guruhi ochildi. Paroli: {code}"}
+
+
+@app.post("/api/teacher/study-groups/{gid}/code")
+def renew_study_group(gid: int, u: dict = Depends(teacher_only)):
+    """Parol tarqalib ketsa: yangisi beriladi, eskisi ishlamaydi. Guruhdagilar qoladi."""
+    with db() as c:
+        g, code = _study_group(c, gid, u), guruh.new_code(c)
+        c.execute("UPDATE study_groups SET code=? WHERE id=?", (code, gid))
+        audit(c, u, "group.code", gid, g["name"])
+    return {"code": code, "message": f"«{g['name']}» guruhining yangi paroli: {code}"}
+
+
+@app.delete("/api/teacher/study-groups/{gid}")
+def delete_study_group(gid: int, u: dict = Depends(teacher_only)):
+    """Guruh yopiladi: o‘quvchilar va natijalari markazda qoladi, faqat guruhsiz bo‘ladi."""
+    with db() as c:
+        g = _study_group(c, gid, u)
+        ids = _group_members(c, g)
+        c.executemany("UPDATE users SET group_name='' WHERE id=?", [(i,) for i in ids])
+        c.execute("DELETE FROM study_groups WHERE id=?", (gid,))
+        audit(c, u, "group.delete", gid, f"{g['name']}; o‘quvchi: {len(ids)}")
+    return {"message": f"«{g['name']}» guruhi yopildi. {len(ids)} o‘quvchi markazda guruhsiz qoldi"}
 
 
 @app.get("/api/teacher/groups")
@@ -2908,11 +3027,15 @@ def own_subject(u: dict, subject: str) -> str:
 
 @app.get("/api/teacher/questions")
 def list_questions(subject: Optional[str] = None, source: Optional[str] = None, pool: Optional[str] = None,
+                   owner: Optional[Literal["teacher", "base"]] = None,
                    u: dict = Depends(teacher_only)):
     if not u["is_admin"]:
         subject = u["subject"]
     cid = center_of(u)
     cen = "" if cid is None else f" AND (center_id IS NULL OR center_id={int(cid)})"
+    everyone = cen
+    if owner:      # o‘qituvchilar kiritgani va platforma bazasi alohida ko‘rinadi
+        cen += f" AND center_id IS {'NOT ' if owner == 'teacher' else ''}NULL"
     with db() as c, exams.center_scope(cid if cid is not None else "all"):
         sql, args = "SELECT * FROM questions WHERE passage_id IS NULL" + cen, []
         if subject:
@@ -2934,6 +3057,8 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
         sources = [{"source": r["source"], "subject": r["subject"], "count": r["n"], "balls": r["balls"]}
                    for r in c.execute(src_sql + " GROUP BY source, subject ORDER BY source", src_args)]
         counts = exams.subject_counts(c)
+        n = c.execute("SELECT COUNT(center_id), COUNT(*) FROM questions WHERE passage_id IS NULL AND subject=? AND IFNULL(pool,'')<>'archive'" + everyone,
+                      (subject or "",)).fetchone()
         pools: dict = {}
         for r in c.execute("SELECT subject, IFNULL(pool,'') p, COUNT(*) n FROM questions WHERE passage_id IS NULL" + cen +
                            " GROUP BY subject, p"):
@@ -2941,7 +3066,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
         if not u["is_admin"]:
             counts = {k: v for k, v in counts.items() if k == u["subject"]}
             pools = {k: v for k, v in pools.items() if k == u["subject"]}
-        return {"subjects": counts, "sources": sources, "pools": pools,
+        return {"subjects": counts, "sources": sources, "pools": pools, "owners": {"teacher": n[0], "base": n[1] - n[0]},
                 "subject_list": all_subjects(c) if u["is_admin"] else [u["subject"]],
                 "programs": spets.programs(subject or ""), "format_source": spets.SOURCES["format"],
                 "questions": [{**dict(r), "options": json.loads(r["options"]), "origin": spets.origin(r)} for r in rows]}
@@ -2958,13 +3083,13 @@ def clean_options(options: list[str], answer: str) -> list[str]:
 
 def _insert_question(c, subject: str, topic: str, level: str, prompt: str, options: list[str], answer: str,
                      difficulty: float = 0.0, source: str = "", center_id: Optional[int] = None, pool: str = "",
-                     ball: Optional[float] = None) -> int:
+                     ball: Optional[float] = None, author: str = "") -> int:
     opts = clean_options(options, answer)
     cur = c.execute(
-        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else "", ball))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert") else "", ball, author))
     return cur.lastrowid
 
 
@@ -2982,7 +3107,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
     subject, source = own_subject(u, x.subject), question_source(x)
     with db() as c:
         return {"id": _insert_question(c, subject, x.topic, x.level, x.prompt, x.options, x.answer, x.difficulty, source,
-                                       center_of(u), x.pool, x.ball)}
+                                       center_of(u), x.pool, x.ball, u["name"])}
 
 
 class PoolIn(BaseModel):
@@ -3321,7 +3446,7 @@ def import_save(x: BulkIn, u: dict = Depends(teacher_only)):
     subject = own_subject(u, x.subject)
     with db() as c:
         ids = [_insert_question(c, subject, x.topic, x.level, q.prompt, q.options, q.answer, 0.0, x.source, center_of(u),
-                                x.pool) for q in x.questions]
+                                x.pool, author=u["name"]) for q in x.questions]
     return {"saved": len(ids), "subject": subject, "source": x.source.strip(),
             "message": f"{len(ids)} ta savol «{subject}» bazasiga qo‘shildi"}
 
@@ -4520,6 +4645,47 @@ class ChoiceIn(BaseModel):
     lang_goal: Literal["", *level_topics.PURPOSES] = ""      # bo‘sh — o‘zgarmaydi
 
 
+def leaves_center(c, u: dict, center_id: Optional[int]) -> bool:
+    """O‘quvchi markazidan ketyaptimi. Imtihon topshirgan yoki mockka yozilgan bo‘lsa, boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi."""
+    if not u.get("center_id") or center_id == u["center_id"]:
+        return False
+    if c.execute("SELECT 1 FROM attempts WHERE user_id=? UNION ALL SELECT 1 FROM registrations WHERE user_id=? LIMIT 1",
+                 (u["id"], u["id"])).fetchone():
+        raise HTTPException(409, "Imtihon topshirganingizdan keyin markazni o‘zingiz almashtira olmaysiz. Sayt administratoriga yozing")
+    return True
+
+
+class GroupCode(BaseModel):
+    code: str = Field(min_length=1, max_length=20)
+
+
+@app.post("/api/me/group")
+def join_group(x: GroupCode, u: dict = Depends(student_only)):
+    """Ustoz bergan parol bilan guruhga kirish: markaz, o‘qituvchi va uning fani o‘zi tanlanadi."""
+    if (wait := GROUP_CODE.blocked(str(u["id"]))):
+        too_many(wait)
+    with db() as c:
+        g = c.execute("SELECT g.*, t.name AS teacher_name, t.subject FROM study_groups g LEFT JOIN users t ON t.id=g.teacher_id "
+                      "WHERE g.code=?", (re.sub(r"[\W_]", "", x.code).upper(),)).fetchone()
+        if not g:
+            GROUP_CODE.hit(str(u["id"]))
+            raise HTTPException(404, "Bunday parolli guruh yo‘q. Parolni ustozingizdan qayta so‘rang")
+        leaves_center(c, u, g["center_id"])
+        fan, t = [u["study_subject"], u["study_subject2"]], [u["teacher_id"], u["teacher2_id"]]
+        if u.get("center_id") != g["center_id"]:
+            t = [None, None]                # eski markazning o‘qituvchilari
+        if g["subject"]:
+            i = next((i for i in (0, 1) if fan[i] == g["subject"]), next((i for i in (0, 1) if not fan[i]), None))
+            if i is None:
+                raise HTTPException(409, f"Bu guruh {exams.label(g['subject'])} fanidan. Avval pastdagi ikkita fanimdan birini "
+                                         f"{exams.label(g['subject'])} faniga almashtirib saqlang, keyin parolni qayta kiriting")
+            fan[i], t[i] = g["subject"], g["teacher_id"]
+        c.execute("UPDATE users SET group_name=?, center_id=?, solo=0, study_subject=?, study_subject2=?, teacher_id=?, teacher2_id=? WHERE id=?",
+                  (g["name"], g["center_id"], *fan, *t, u["id"]))
+        user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (u["id"],)).fetchone()
+    return {"user": user_out(user), "message": f"Siz «{g['name']}» guruhiga qo‘shildingiz" + (f". Ustozingiz: {g['teacher_name']}" if g["teacher_name"] else "")}
+
+
 @app.put("/api/me/choice")
 def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
     with db() as c:
@@ -4531,11 +4697,7 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bunday yo‘nalish topilmadi. Ro‘yxatdan qayta tanlang")
         if x.center_id is not None and not c.execute("SELECT 1 FROM centers WHERE id=?", (x.center_id,)).fetchone():
             raise HTTPException(404, "O‘quv markazi topilmadi")
-        # imtihon topshirgan yoki mockka yozilgan o‘quvchi boshqa markazning bepul mocklariga o‘zi o‘tib ololmaydi
-        if u.get("center_id") and x.center_id != u["center_id"] and c.execute(
-                "SELECT 1 FROM attempts WHERE user_id=? UNION ALL SELECT 1 FROM registrations WHERE user_id=? LIMIT 1",
-                (u["id"], u["id"])).fetchone():
-            raise HTTPException(409, "Imtihon topshirganingizdan keyin markazni o‘zingiz almashtira olmaysiz. Sayt administratoriga yozing")
+        leaves = leaves_center(c, u, x.center_id)
         for tid, subject in ((x.teacher_id, x.subject), (x.teacher2_id, x.subject2)):
             if not tid:
                 continue
@@ -4546,6 +4708,10 @@ def save_choice(x: ChoiceIn, u: dict = Depends(student_only)):
                 raise HTTPException(422, "Bu o‘qituvchi boshqa o‘quv markazida ishlaydi")
         c.execute("UPDATE users SET study_subject=?, study_subject2=?, center_id=?, solo=?, teacher_id=?, teacher2_id=? WHERE id=?",
                   (x.subject, x.subject2, x.center_id, int(x.center_id is None), x.teacher_id or None, x.teacher2_id or None, u["id"]))
+        # eski markazning guruhi yangisida qolmasin, paroli bor guruhga nomini yozib kirib bo‘lmasin
+        if leaves or (x.center_id != u.get("center_id") and c.execute(
+                "SELECT 1 FROM study_groups WHERE center_id=? AND name=?", (x.center_id, guruh.clean(u["group_name"]))).fetchone()):
+            c.execute("UPDATE users SET group_name='' WHERE id=?", (u["id"],))
         if "goal" in x.model_fields_set:
             c.execute("UPDATE users SET goal=? WHERE id=?", (json.dumps(x.goal.model_dump(), ensure_ascii=False) if x.goal else "", u["id"]))
         if x.level:

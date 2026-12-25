@@ -1,10 +1,18 @@
 """Guruh bo‘yicha tahlil: qaysi guruh qanday o‘zlashtiryapti, qaysi mavzu va savolda qiynalyapti, kimga yordam kerak."""
 import json
 import re
+import secrets
 
 import exams
 import spets
 
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS study_groups(
+    id INTEGER PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL UNIQUE,
+    center_id INTEGER NOT NULL REFERENCES centers(id) ON DELETE CASCADE,
+    teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL, created_at TEXT, UNIQUE(center_id, name));
+"""
+ALPHABET = "ABCDEFGJKMNPQRSTUVWXYZ23456789"      # O va 0, I, L va 1 adashtiriladi; H yo‘q: sayt «SH» va «CH» ni Ş, Ç qilib ko‘rsatadi
 NO_GROUP = "Guruhsiz"
 MIN_ANSWERS = 3          # bundan kam javob bo‘lsa mavzu/savol foizi tasodifiy bo‘ladi, ko‘rsatilmaydi
 LOW = 50                 # o‘rtachasi shundan past o‘quvchi — «yordam kerak»
@@ -13,6 +21,14 @@ LOW = 50                 # o‘rtachasi shundan past o‘quvchi — «yordam ker
 def clean(name: str | None) -> str:
     """«11-a », «11 - A» va «11-A» — bitta guruh."""
     return re.sub(r"\s*-\s*", "-", " ".join((name or "").split())).upper()
+
+
+def new_code(c) -> str:
+    """Guruh paroli: 30**6 ta variant, topib bo‘lmaydi, telefonda yozish oson."""
+    while True:
+        code = "".join(secrets.choice(ALPHABET) for _ in range(6))
+        if not c.execute("SELECT 1 FROM study_groups WHERE code=?", (code,)).fetchone():
+            return code
 
 
 def key(student, u: dict) -> str:
