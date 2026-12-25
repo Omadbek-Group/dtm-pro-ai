@@ -84,6 +84,11 @@ def add_to_channel(username: str) -> str:
     return f"{link(username)}?startchannel&admin=invite_users"
 
 
+def add_to_group(username: str) -> str:
+    """Bosilganda Telegram guruhni tanlatadi, botni qo‘shadi va u yerda «/start quiz» yuboradi."""
+    return f"{link(username)}?startgroup=quiz"
+
+
 def is_member(channel: str, tg_id: int) -> bool:
     m = api("getChatMember", chat_id=channel, user_id=tg_id)
     st = m.get("status")
@@ -130,6 +135,8 @@ def set_webhook(public_url: str) -> Optional[str]:
         allowed_updates=["message", "callback_query", "my_chat_member", "poll", "poll_answer"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
+    api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
+                                                                      {"command": "stop", "description": "Quizni to‘xtatish"}])
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
                                 {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"}])
     api("setMyDescription", description=ABOUT)

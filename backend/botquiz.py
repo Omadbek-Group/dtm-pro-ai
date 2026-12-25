@@ -1,6 +1,7 @@
 """Botdagi quiz: saytning savollar bazasidan 10 ta savol Telegram’ning o‘z viktorinasi bo‘lib birma-bir keladi.
 
 Natija oddiy urinish (attempts, kind='quiz') bo‘lib saqlanadi: saytdagi «Natijalarim», xatolar tahlili va bellashuv o‘zi ishlaydi.
+Guruhda savolga hamma birga javob beradi, keyingi savol vaqt tugagach keladi, oxirida reyting chiqadi.
 """
 import json
 
@@ -11,11 +12,20 @@ CREATE TABLE IF NOT EXISTS bot_quiz(
     attempt_id INTEGER PRIMARY KEY REFERENCES attempts(id) ON DELETE CASCADE,
     chat INTEGER NOT NULL, poll_id TEXT DEFAULT '', n INTEGER DEFAULT 0, misses INTEGER DEFAULT 0);
 CREATE INDEX IF NOT EXISTS idx_bot_quiz_poll ON bot_quiz(poll_id);
+CREATE TABLE IF NOT EXISTS group_quiz(
+    id INTEGER PRIMARY KEY, chat INTEGER NOT NULL, starter INTEGER, subject TEXT NOT NULL, blocks TEXT NOT NULL, variant TEXT NOT NULL,
+    poll_id TEXT DEFAULT '', n INTEGER DEFAULT 0, misses INTEGER DEFAULT 0, asked_at REAL, created_at TEXT, done INTEGER DEFAULT 0);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_group_quiz_open ON group_quiz(chat) WHERE done=0;
+CREATE TABLE IF NOT EXISTS group_votes(
+    quiz_id INTEGER NOT NULL REFERENCES group_quiz(id) ON DELETE CASCADE, qid INTEGER NOT NULL, tg_id INTEGER NOT NULL,
+    name TEXT, option TEXT, ok INTEGER, secs REAL, PRIMARY KEY(quiz_id, qid, tg_id));
 """
 COUNT = 10
 SECONDS = 60          # bitta savolga: hisob-kitobli fanlarda ham o‘qib, yechib ulgursin
 MINUTES = 120         # tashlab ketilgan quiz shuncha vaqtdan keyin yakunlanadi
-PAUSE_AFTER = 2       # ketma-ket shuncha savol javobsiz qolsa, bot kutib turadi
+PAUSE_AFTER = 2       # ketma-ket shuncha savol javobsiz qolsa, bot kutib turadi (guruhda tugatadi)
+HARD = ("Matematika", "Fizika", "Kimyo")
+GROUP_SECONDS = 30    # guruhda hamma vaqt tugashini kutadi, shuning uchun hisob-kitobsiz fanlarda qisqaroq
 
 
 def fits(prompt: str, options: list[str]) -> bool:
@@ -43,7 +53,24 @@ def resume(subject: str) -> dict:
     return {"inline_keyboard": [[{"text": "▶️ Davom etish", "callback_data": "/quiz " + subject}]]}
 
 
-def poll(q: dict, no: int, total: int) -> dict:
+def group_seconds(subject: str) -> int:
+    return SECONDS if subject in HARD else GROUP_SECONDS
+
+
+def board(c, quiz_id: int) -> list:
+    """Guruh reytingi: ko‘p topgan, teng bo‘lsa tezroq javob bergan yuqorida."""
+    return c.execute("SELECT tg_id, MAX(name) AS name, SUM(ok) AS ok, SUM(secs) AS secs FROM group_votes WHERE quiz_id=? "
+                     "GROUP BY tg_id ORDER BY ok DESC, secs, tg_id", (quiz_id,)).fetchall()
+
+
+def board_text(rows, subject: str, total: int) -> str:
+    if not rows:
+        return f"🏁 {subject}: hech kim javob bermadi, quiz to‘xtatildi."
+    lines = [f"{'🥇🥈🥉'[i] if i < 3 else f'{i + 1}.'} {r['name']}: {r['ok']}/{total} ({round(r['secs'])} soniya)" for i, r in enumerate(rows[:30])]
+    return f"🏁 {subject} quizi tugadi! Qatnashdi: {len(rows)} kishi\n\n" + "\n".join(lines) + ("\n…" if len(rows) > 30 else "")
+
+
+def poll(q: dict, no: int, total: int, seconds: int = SECONDS) -> dict:
     """sendPoll maydonlari. q — main.load_questions bergan savol: variantlar aralashgan, javob shunga mos harf."""
     return {"question": f"{no}/{total}. {q['prompt']}", "options": [{"text": o} for o in q["options"]], "type": "quiz",
-            "correct_option_ids": [ord(q["answer"]) - 65], "is_anonymous": False, "open_period": SECONDS}
+            "correct_option_ids": [ord(q["answer"]) - 65], "is_anonymous": False, "open_period": seconds}

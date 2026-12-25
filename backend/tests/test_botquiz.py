@@ -31,6 +31,7 @@ def bot(client, main, S, monkeypatch):
     monkeypatch.setattr(telegram, "TOKEN", "123:abc")
     monkeypatch.setattr(telegram, "api", fake_api)
     monkeypatch.setenv("PUBLIC_URL", "https://dtm.example")
+    monkeypatch.setattr(main, "later", lambda *a: None)      # haqiqiy taymer testdan keyin otilmasin
     telegram._me.clear()
     hook = {"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()}
 
@@ -73,7 +74,8 @@ def buttons(p):
 def test_quiz_from_menu_to_site_result(client, main, S, bot):
     assert {"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"} in buttons(bot.sent[-1][1])
     bot.press("/quiz")
-    assert "/quiz Kimyo" in [b["callback_data"] for b in buttons(bot.sent[-1][1])]
+    menu = buttons(bot.sent[-1][1])
+    assert "/quiz Kimyo" in [b.get("callback_data") for b in menu] and menu[-1]["url"] == "https://t.me/dtm_test_bot?startgroup=quiz"
     bot.press("/quiz Kimyo")
     p = bot.polls()[-1]
     assert p["question"].startswith("1/10. ") and p["type"] == "quiz" and p["is_anonymous"] is False and p["open_period"] == botquiz.SECONDS
@@ -146,3 +148,116 @@ def test_only_questions_telegram_accepts(main, bot):
                              "AND (center_id IS NOT NULL OR pool IN ('sat','archive'))").fetchone()
     bot.say("/quiz", who=31337)                      # akkaunti yo‘q odam
     assert "o‘quvchi akkaunti" in bot.sent[-1][1]["text"] and json.dumps(bot.sent[-1][1])
+
+
+@pytest.fixture
+def group(bot, main, monkeypatch):
+    """Guruh: savol vaqti taymeri kutilmaydi, testda qo‘lda chaqiriladi."""
+    timers = []
+    monkeypatch.setattr(main, "later", lambda sec, fn, *a: timers.append((sec, fn, a)))
+
+    class Group:
+        chat = -500
+
+        def say(self, text, who=1, **extra):
+            bot.update(message={"chat": {"type": "supergroup", "id": self.chat}, "from": {"id": who}, "text": text, **extra})
+
+        def press(self, data, who=1):
+            bot.update(callback_query={"id": "q", "from": {"id": who}, "data": data,
+                                       "message": {"chat": {"type": "supergroup", "id": self.chat}, "text": "menyu"}})
+
+        def vote(self, who, right=True, name="Ali"):
+            i = max(n for n, (m, _) in enumerate(bot.sent) if m == "sendPoll")
+            ok = bot.sent[i][1]["correct_option_ids"][0]
+            bot.update(poll_answer={"poll_id": f"p{i + 1}", "user": {"id": who, "first_name": name}, "option_ids": [ok if right else (ok + 1) % 4]})
+
+        def tick(self):
+            _, fn, a = timers[-1]
+            fn(*a)
+            fn(*a)                                   # Telegram ham «yopildi» desa, savol ikki marta sakramaydi
+
+    g = Group()
+    g.timers = timers
+    yield g
+    with main.db() as c:
+        assert c.execute("SELECT COUNT(*) FROM group_votes").fetchone()[0] == 0
+        assert c.execute("SELECT COUNT(*) FROM group_quiz WHERE done=0").fetchone()[0] == 0
+        c.execute("DELETE FROM group_quiz")
+
+
+def test_group_plays_together_and_gets_a_board(client, main, S, bot, group):
+    n = len(bot.sent)
+    for text in ("salom", "/start", "/quiz@boshqa_bot", "12345 1a2b"):
+        group.say(text)
+    assert len(bot.sent) == n                        # guruh yozishmasiga aralashmaydi
+    group.say("/start@dtm_test_bot quiz")
+    assert bot.sent[-1][1]["chat_id"] == -500 and "/quiz Tarix" in [b["callback_data"] for b in buttons(bot.sent[-1][1])]
+    group.press("/quiz Tarix")
+    assert bot.polls()[-1]["chat_id"] == -500 and bot.polls()[-1]["open_period"] == 30 and group.timers[-1][0] == 32
+    group.say("/quiz Kimyo")
+    assert "Quiz ketyapti" in bot.sent[-1][1]["text"]
+    for i in range(10):
+        assert len(bot.polls()) == i + 1
+        group.vote(1, right=i < 9, name="Ali")
+        group.vote(1, right=True, name="Ali")        # ikkinchi ovoz hisoblanmaydi
+        group.vote(ME, right=i < 4, name="Sevara")
+        group.tick()
+    text = bot.sent[-1][1]["text"]
+    assert "Qatnashdi: 2 kishi" in text and "🥇 Ali: 9/10" in text and "🥈 Sevara: 4/10" in text
+    assert not any("web_app" in b for b in buttons(bot.sent[-1][1]))      # guruhda Telegram bunday tugmani rad etadi
+    row = client.get("/api/me/attempts", headers=S).json()[0]             # akkaunti ulangan o‘quvchiga saytda ham saqlanadi
+    assert row["title"] == "Guruh quizi · Tarix" and (row["correct"], row["total"]) == (4, 10)
+
+    first = {p["question"].split(". ", 1)[1] for p in bot.polls()}
+    group.press("/quiz Tarix")                       # «Yana» boshqa savollar beradi
+    assert bot.polls()[-1]["question"].split(". ", 1)[1] not in first
+    group.tick()
+    group.tick()                                     # ikki savol javobsiz: quiz o‘zi tugaydi
+    assert len(bot.polls()) == 12 and "hech kim javob bermadi" in bot.sent[-1][1]["text"]
+
+
+def test_group_stop_permissions_and_channel(main, bot, group, monkeypatch):
+    bot.left.add(main.BOT_CHANNEL)
+    group.press("/quiz Kimyo")
+    assert bot.sent[-1][1]["chat_id"] == -500 and buttons(bot.sent[-1][1])[-1]["callback_data"] == "/quiz Kimyo" and not bot.polls()
+    bot.left.clear()
+    group.press("/quiz Kimyo")
+    assert bot.polls()[-1]["open_period"] == 60
+    group.vote(3, name="Vali")
+    group.say("/stop", who=2)
+    assert "to‘xtata oladi" in bot.sent[-1][1]["text"]
+    group.say("/stop@dtm_test_bot", who=1)
+    assert "🥇 Vali: 1/1" in bot.sent[-1][1]["text"]
+    group.say("/stop", who=1)
+    assert "quiz yo‘q" in bot.sent[-1][1]["text"]
+    # guruh nomidan yozgan admin ham boshlab, to‘xtata oladi
+    group.say("/quiz Kimyo", who=1087968824, sender_chat={"id": -500})
+    group.say("/stop", who=1087968824, sender_chat={"id": -500})
+    assert "🏁" in bot.sent[-1][1]["text"]
+
+
+def test_group_quiz_survives_restart_and_refused_poll(main, bot, group, monkeypatch):
+    group.say("/quiz Kimyo")
+    group.timers.clear()
+    main.quiz_rearm()                                # server qayta yurdi
+    assert len(group.timers) == 1
+    group.tick()
+    assert len(bot.polls()) == 2
+    group.say("/stop")
+    real = telegram.api
+
+    def refuse(method, **p):
+        if method == "sendPoll":
+            raise telegram.TgError("not enough rights to send polls to the chat")
+        return real(method, **p)
+    monkeypatch.setattr(telegram, "api", refuse)
+    group.say("/quiz Kimyo")
+    assert any("ruxsat bering" in p.get("text", "") for _, p in bot.sent[-2:])
+
+
+def test_center_questions_stay_out_of_foreign_groups(main, bot, group, monkeypatch):
+    seen = []
+    real = main.exams.center_scope
+    monkeypatch.setattr(main.exams, "center_scope", lambda cid, *a: seen.append(cid) or real(cid, *a))
+    group.say("/quiz", who=ME)                       # o‘quvchi: faqat umumiy baza
+    assert seen == [None]
