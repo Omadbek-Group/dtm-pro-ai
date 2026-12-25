@@ -220,6 +220,10 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user)).slice(0, 3);
   const last = sum?.trend?.at(-1);
   const next = tutor?.lessons.find((l) => l.open && (l.percent ?? 0) < tutor.pass_percent);
+  // havola akkauntni botga ulaydi, shuning uchun quiz natijasi aynan shu o‘quvchiga yoziladi
+  const tgQuiz = async () => {
+    try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); } catch (e) { window.dispatchEvent(new CustomEvent('load-error', { detail: e.message })); }
+  };
 
   return (
     <>
@@ -248,6 +252,9 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
           <Owl size={92} />
         </button>
       </div>
+      {!window.TelegramWebviewProxy && (
+        <button className="quizrow" onClick={tgQuiz}><Send size={20} /><span><b>Telegram’da quiz</b>Botda 10 ta savol, natijasi shu yerda ham chiqadi</span><ArrowUpRight size={18} /></button>
+      )}
 
       <GoalCard user={user} nav={nav} onChoose={onChoose} />
 

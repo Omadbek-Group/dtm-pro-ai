@@ -191,4 +191,4 @@ export function Fixes({ mistakes, tips }) {
   );
 }
 
-export const bigResult = (r) => (r.daraja ? num(r.score) : ['dtm', 'ielts', 'sat'].includes(r.kind) ? num(r.score) : ml75(r.percent));
+export const bigResult = (r) => (r.daraja ? num(r.score) : ['dtm', 'ielts', 'sat', 'quiz'].includes(r.kind) ? num(r.score) : ml75(r.percent));

@@ -127,10 +127,11 @@ def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
-        allowed_updates=["message", "callback_query", "my_chat_member"])
+        allowed_updates=["message", "callback_query", "my_chat_member", "poll", "poll_answer"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
-    api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"}])
+    api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
+                                {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"}])
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
     return public_url
@@ -177,16 +178,19 @@ def app_buttons(public_url: str, buttons) -> Optional[dict]:
 
 def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     src = f"&src={source}" if source else ""
-    return app_buttons(public_url, (
+    kb = app_buttons(public_url, (
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
+    if kb:
+        kb["inline_keyboard"].append([{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}])
+    return kb
 
 
-def ask_subscribe(chat_id: int, channel: str, start: str) -> None:
-    """start — asl «/start …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi."""
-    data = start if start.startswith("/start") and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
-    send(chat_id, "Assalomu alaykum! Botdan foydalanish uchun avval kanalimizga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing 👇",
-         {"inline_keyboard": [[{"text": "📢 Kanalga obuna bo‘lish", "url": link(channel)}],
+def ask_subscribe(chat_id: int, channels: list[str], start: str) -> None:
+    """start — asl «/start …» yoki «/quiz …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi."""
+    data = start if start.startswith(("/start", "/quiz")) and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
+    send(chat_id, "Assalomu alaykum! Botdan foydalanish uchun avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing 👇",
+         {"inline_keyboard": [*([{"text": f"📢 {ch}", "url": link(ch)}] for ch in channels),
                               [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]})
 
 

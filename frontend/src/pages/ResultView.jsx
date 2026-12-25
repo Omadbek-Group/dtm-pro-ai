@@ -81,7 +81,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
         <div className="bigscore">
-          {['dtm', 'daraja', 'sat'].includes(result.kind) ? (
+          {['dtm', 'daraja', 'sat', 'quiz'].includes(result.kind) ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
@@ -103,7 +103,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
         </section>
       )}
       {result.duel && <DuelPanel result={result} />}
-      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat'].includes(result.kind) && (
+      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat', 'quiz'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>

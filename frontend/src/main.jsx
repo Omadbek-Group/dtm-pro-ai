@@ -153,7 +153,7 @@ function App() {
 
   useEffect(() => {
     if (!notice || notice.error) return;
-    const t = setTimeout(() => setNotice(null), 4500);
+    const t = setTimeout(() => setNotice(null), Math.max(5000, notice.text.length * 90)); // uzun xabarni o‘qib ulgursin
     return () => clearTimeout(t);
   }, [notice]);
 

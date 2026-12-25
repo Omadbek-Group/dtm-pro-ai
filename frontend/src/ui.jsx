@@ -23,6 +23,7 @@ export const KIND = {
   ielts: { label: 'IELTS', color: 'indigo' },
   daraja: { label: 'Til sertifikati', color: 'teal' },
   sat: { label: 'SAT', color: 'indigo' },
+  quiz: { label: 'Telegram quiz', color: 'teal' },
 };
 
 export const STATE = {

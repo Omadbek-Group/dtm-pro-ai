@@ -32,6 +32,7 @@ import duel
 import english
 import exams
 import importer
+import botquiz
 import kalit
 import rasch
 import lessons
@@ -423,7 +424,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -1982,7 +1983,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
-        keep_subject = kind in ("subject", "ielts", "cefr", "daraja") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -2003,7 +2004,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         except ValueError as e:
             raise HTTPException(400, str(e))
         certs, duration = {}, exams.duration_for(kind, blocks, part, subject, pair)
-        if rival:      # chorlagan odam sertifikat bilan qisqargan test ishlagan bo‘lsa, do‘stiga ham o‘shancha vaqt
+        if rival and kind != "quiz":      # chorlagan odam sertifikat bilan qisqargan test ishlagan bo‘lsa, do‘stiga ham o‘shancha vaqt
             duration = round((parse_ts(rival["deadline"]) - parse_ts(rival["started_at"])).total_seconds() / 60)
         elif kind == "dtm" and keep_pair and part == "full" and not mock_id and x.certs:      # mock hamma uchun bir xil: u yerda sertifikat faqat natijada qo‘shiladi
             certs, total = certs_for(x.certs, pair), sum(len(b["question_ids"]) for b in blocks)
@@ -4906,10 +4907,17 @@ async def telegram_webhook(request: Request):
     return {"ok": True}
 
 
-def bot_missing_channel(tg_id: int) -> str:
-    """Botdagi odam hali obuna bo‘lmagan kanal. Tekshirib bo‘lmasa '' — hech kim to‘silib qolmasin."""
+def bot_missing_channels(tg_id: int) -> list[str]:
+    """Botdagi odam hali obuna bo‘lmagan kanallar: platformaniki, o‘quvchida markazi va o‘qituvchisiniki ham."""
     with db() as c:
-        ch = platform_channel(c) or BOT_CHANNEL
+        ch, u = platform_channel(c) or BOT_CHANNEL, bot_account(c, tg_id, "student")
+        own = [x["channel"] for x in sub_state(c, u)["channels"] if not x["ok"]] if u else []
+    first = bot_missing_channel(ch, tg_id)
+    return ([first] if first else []) + [x for x in own if x != ch]
+
+
+def bot_missing_channel(ch: str, tg_id: int) -> str:
+    """Obuna bo‘lmagan bo‘lsa kanalning o‘zi. Tekshirib bo‘lmasa '' — hech kim to‘silib qolmasin."""
     try:
         if not ch or telegram.is_member(ch, tg_id):
             return ""
@@ -4953,6 +4961,11 @@ def bot_added_to_channel(m: dict) -> None:
 
 
 def telegram_update(upd: dict) -> None:
+    if upd.get("poll_answer"):
+        ans = upd["poll_answer"]
+        return bot_quiz_next(ans["poll_id"], (ans.get("option_ids") or [None])[0], (ans.get("user") or {}).get("id"))
+    if upd.get("poll"):                    # savol vaqti tugadi
+        return bot_quiz_next(upd["poll"]["id"]) if upd["poll"].get("is_closed") else None
     if upd.get("my_chat_member"):
         return bot_added_to_channel(upd["my_chat_member"])
     cb = upd.get("callback_query")         # «Obuna bo‘ldim» tugmasi asl /start matnini qaytaradi
@@ -4963,17 +4976,20 @@ def telegram_update(upd: dict) -> None:
     code = text[7:].strip() if text.startswith("/start ") else ""
     if not text.startswith("/") and key_test_message(msg):
         return
-    missing = bot_missing_channel(frm["id"])
+    missing = bot_missing_channels(frm["id"])
     if cb:
         try:
             telegram.api("answerCallbackQuery", callback_query_id=cb["id"], show_alert=bool(missing),
-                         text="Siz hali kanalga obuna bo‘lmagansiz" if missing else "Rahmat! Obuna tasdiqlandi")
+                         text="Avval kanalga obuna bo‘ling" if missing else "" if text.startswith("/quiz") else "Rahmat! Obuna tasdiqlandi")
         except telegram.TgError as e:
             print("Bot tugmasiga javob berilmadi:", e)
     if missing:
-        if not cb:
+        # obuna so‘rovining o‘zidagi tugma qayta bosilsa, xabar takrorlanmaydi
+        if not cb or (text.startswith("/quiz") and "obuna" not in ((cb.get("message") or {}).get("text") or "")):
             telegram.ask_subscribe(frm["id"], missing, text)
         return
+    if text.startswith("/quiz") or code == "quiz":
+        return bot_quiz(frm["id"], "" if code else text[5:].strip())
     with db() as c:
         row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
         if row:
@@ -4991,7 +5007,7 @@ def telegram_update(upd: dict) -> None:
                       {"inline_keyboard": [[{"text": "📢 Kanalga qo‘shish", "url": telegram.add_to_channel(telegram.bot().get("username", ""))}]]})
     elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
-                                 "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
+                                 "Endi saytga qayting yoki shu yerda quiz ishlang: natijasi saytda ham chiqadi.",
                       telegram.app_menu(public_url()))
     else:
         telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + "\n\n"
@@ -4999,6 +5015,92 @@ def telegram_update(upd: dict) -> None:
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
                                  "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345",
                       telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else ""))
+
+
+# ───────────────────────────── Botdagi quiz ─────────────────────────────
+def bot_quiz(chat: int, subject: str = "") -> None:
+    """Fan tanlanmagan bo‘lsa fanlar ro‘yxati, tanlangan bo‘lsa quiz boshlanadi (tugamagani bo‘lsa davom etadi)."""
+    with db() as c:
+        u = bot_account(c, chat, "student")
+        if u:
+            finalize_expired(c)
+            c.commit()
+            c.execute("BEGIN IMMEDIATE")          # tugma ikki marta bosilsa ham bitta quiz ochiladi
+            with exams.center_scope(u["center_id"], ts(now())):
+                pool = botquiz.pool(c)
+            a = c.execute("SELECT a.id FROM attempts a JOIN bot_quiz b ON b.attempt_id=a.id WHERE a.user_id=? AND a.subject=? "
+                          "AND a.status='in_progress'", (u["id"], subject)).fetchone()
+            aid = a["id"] if a else None
+            if not aid and subject in pool:
+                spets.SEEN.set(seen_before(c, u["id"]))
+                blocks = [{"name": exams.label(subject), "subject": subject, "weight": 1.0,
+                           "question_ids": spets.fresh(pool[subject], botquiz.COUNT)}]
+                start = now()
+                aid = c.execute(
+                    "INSERT INTO attempts(user_id,kind,subject,title,blocks,started_at,deadline,variant,part) VALUES(?,'quiz',?,?,?,?,?,?,'full')",
+                    (u["id"], subject, f"Telegram quiz · {exams.label(subject)}", json.dumps(blocks), ts(start),
+                     ts(start + timedelta(minutes=botquiz.MINUTES)), json.dumps(exams.make_variant(c, blocks)))).lastrowid
+                c.execute("INSERT INTO bot_quiz(attempt_id,chat) VALUES(?,?)", (aid, chat))
+            c.execute("UPDATE bot_quiz SET misses=0 WHERE attempt_id=?", (aid,))
+    if not u:
+        telegram.send(chat, "Quizni o‘quvchi akkaunti ishlaydi. Ilovani bir marta oching, so‘ng /quiz deb yozing. "
+                            "Saytda akkauntingiz bo‘lsa, bosh sahifadagi «Telegram’da quiz» tugmasini bosing.", telegram.app_menu(public_url()))
+    elif aid:
+        bot_quiz_ask(aid)
+    else:
+        mine = [s for s in (u["study_subject"], u["study_subject2"]) if s in pool]
+        telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya. "
+                            "To‘g‘ri javob darhol ko‘rinadi, natija saytda ham saqlanadi. To‘xtab qolsa, fanni qayta tanlang: o‘sha joydan davom etadi.",
+                      botquiz.menu(mine + [s for s in pool if s not in mine]))
+
+
+def bot_quiz_ask(aid: int) -> None:
+    """Navbatdagi savolni yuboradi; savol qolmagan bo‘lsa quizni baholab, natijani yozadi."""
+    with db() as c:
+        a = c.execute("SELECT a.*, b.chat, b.n FROM attempts a JOIN bot_quiz b ON b.attempt_id=a.id WHERE a.id=? AND a.status='in_progress'",
+                      (aid,)).fetchone()
+        if not a:
+            return          # saytda yakunlangan yoki vaqti tugagan
+        qs = load_questions(c, json.loads(a["blocks"]), with_answers=True, perm=json.loads(a["variant"])["perm"])[0]["questions"]
+        if done := a["n"] >= len(qs):
+            _finish(c, a, json.loads(a["answers"] or "{}"))
+            c.execute("DELETE FROM bot_quiz WHERE attempt_id=?", (aid,))
+            a = c.execute("SELECT a.*, ? AS chat FROM attempts a WHERE id=?", (a["chat"], aid)).fetchone()
+    if done:
+        kb = (telegram.app_buttons(public_url(), [("📊 Xatolar tahlili", "page=results")]) or {"inline_keyboard": []})["inline_keyboard"]
+        share = "https://t.me/share/url?" + urllib.parse.urlencode({"url": duel_url(aid), "text": duel.share_text(a)})
+        telegram.send(a["chat"], f"🏁 {a['title']}: {a['correct']}/{a['total']} to‘g‘ri ({round(a['percent'])}%)", {"inline_keyboard": kb + [
+            [{"text": "⚔️ Do‘stni chorlash", "url": share}],
+            [{"text": "🔁 Yana 10 ta", "callback_data": "/quiz " + a["subject"]}, {"text": "📚 Boshqa fan", "callback_data": "/quiz"}]]})
+        return
+    try:
+        sent = telegram.api("sendPoll", chat_id=a["chat"], **botquiz.poll(qs[a["n"]], a["n"] + 1, len(qs)))
+    except telegram.TgError as e:
+        print("Quiz savoli yuborilmadi:", aid, e)
+        telegram.send(a["chat"], "⚠️ Savol yuborilmadi. Birozdan so‘ng davom eting.", botquiz.resume(a["subject"]))
+        return
+    with db() as c:
+        c.execute("UPDATE bot_quiz SET poll_id=? WHERE attempt_id=?", (sent["poll"]["id"], aid))
+
+
+def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int] = None) -> None:
+    """Javob keldi yoki (option=None) savol vaqti tugadi: yozib qo‘yadi va keyingi savolga o‘tadi."""
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")              # javob va «vaqt tugadi» birdan kelsa, savol bir marta hisoblanadi
+        r = c.execute("SELECT b.*, a.blocks, a.answers, a.subject FROM bot_quiz b JOIN attempts a ON a.id=b.attempt_id "
+                      "WHERE b.poll_id=? AND a.status='in_progress'", (poll_id,)).fetchone()
+        if not r or (who and who != r["chat"]):   # savol boshqaga uzatilgan bo‘lsa, uning javobi hisobga olinmaydi
+            return
+        ids = json.loads(r["blocks"])[0]["question_ids"]
+        misses = 0 if option is not None else r["misses"] + 1
+        c.execute("UPDATE bot_quiz SET poll_id='', n=n+1, misses=? WHERE attempt_id=?", (misses, r["attempt_id"]))
+        if option is not None:
+            c.execute("UPDATE attempts SET answers=? WHERE id=?",
+                      (json.dumps({**json.loads(r["answers"] or "{}"), str(ids[r["n"]]): chr(65 + option)}), r["attempt_id"]))
+    if misses >= botquiz.PAUSE_AFTER and r["n"] + 1 < len(ids):
+        telegram.send(r["chat"], "⏸ Quiz to‘xtab turibdi. Tayyor bo‘lsangiz, davom eting.", botquiz.resume(r["subject"]))
+    else:
+        bot_quiz_ask(r["attempt_id"])
 
 
 # ───────────────────────────── Kalitli test (bot va sayt) ─────────────────────────────

@@ -215,7 +215,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
   const [auto, setAuto] = useState(() => !calm());
   useEffect(() => {
     if (!auto) return undefined;
-    const t = setInterval(() => setAt((i) => (i + 1) % SCORES.length), 4500);
+    const t = setInterval(() => setAt((i) => (i + 1) % SCORES.length), 8000);
     return () => clearInterval(t);
   }, [auto]);
   const cover = useRef(null);

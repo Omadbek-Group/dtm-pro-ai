@@ -75,7 +75,7 @@ SUBJECT_MOCK_SUBJECTS = ["Kimyo", "Biologiya"]
 SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT", "quiz": "Telegram quiz"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -595,7 +595,7 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         return sum(d[s] for s in ("listening", "reading") if not blocks or n.get(s)) + 60
     if kind == "dtm" and part in DTM_PART_DURATION:
         return DTM_PART_DURATION[part]
-    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION}[kind]
+    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10}[kind]      # quiz: botdagi savolga 1 daqiqa
 
 
 def title_for(kind: str, pair: str | None, subject: str | None, part: str = "full") -> str:

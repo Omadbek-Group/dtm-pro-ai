@@ -235,7 +235,7 @@ def test_webhook_receives_button_presses(monkeypatch):
     monkeypatch.setattr(telegram, "TOKEN", "123:abc")
     monkeypatch.setattr(telegram, "api", lambda m, **p: calls.update({m: p}) or {})
     telegram.set_webhook("https://dtm.example")
-    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query", "my_chat_member"]
+    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query", "my_chat_member", "poll", "poll_answer"]
 
 
 def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T, monkeypatch):

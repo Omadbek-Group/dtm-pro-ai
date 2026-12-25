@@ -239,7 +239,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 
 /* Bosh sahifa va tanlov kataklari. --r: burchak, kompyuterda to‘g‘ri, telefonda yumaloq (phone.css) */
 .sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ringcard, .ticket, .tile { border-radius: var(--r, 0); }
+.ringcard, .ticket, .quizrow, .tile { border-radius: var(--r, 0); }
 .ringcard { display: flex; align-items: center; gap: clamp(18px, 4vw, 60px); padding: clamp(16px, 2vw, 26px); margin-bottom: 14px; background: var(--ink); color: #fff; }
 .ring { --p: 0; flex: none; width: clamp(112px, 11vw, 144px); aspect-ratio: 1; border-radius: 50%; display: grid; place-content: center; text-align: center;
   background: radial-gradient(closest-side, var(--ink) 80%, #0000 81%), conic-gradient(#8ea0ff calc(var(--p) * 1%), #ffffff24 0); }
@@ -249,6 +249,8 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .ringcard svg { flex: none; box-sizing: content-box; padding: 11px; border-radius: 50%; background: #ffffff1c; }
 .ringcard li b { display: block; font-size: 18px; line-height: 1.2; } .ringcard li small { display: block; font-size: 13.5px; line-height: 1.25; color: #cfd6f6; }
 
+.quizrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-bottom: 20px; padding: 10px 18px; background: #fff; color: var(--ink); text-align: left; }
+.quizrow > svg { flex: none; color: var(--brand); } .quizrow span { flex: 1; font-size: 14px; line-height: 1.35; } .quizrow b { display: block; font-size: 16px; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 20px; }
 .tile { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; min-height: 176px; padding: clamp(16px, 2vw, 26px); border: 0; text-align: left; cursor: pointer; }
 .tile small { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; } .tile small svg { flex: none; }

@@ -1,0 +1,148 @@
+"""Botdagi quiz: savollar Telegram viktorinasi bo‘lib keladi, natija saytdagi urinish bo‘lib saqlanadi."""
+import json
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from test_api import S, T, client, login, main  # noqa: F401,E402
+import botquiz  # noqa: E402
+import telegram  # noqa: E402
+
+ME = 4242
+
+
+@pytest.fixture
+def bot(client, main, S, monkeypatch):
+    """Botga ulangan o‘quvchi. sent — Telegram’ga ketgan chaqiruvlar, left — odam a’zo bo‘lmagan kanallar."""
+    sent, left = [], set()
+
+    def fake_api(method, **p):
+        if method == "getMe":
+            return {"id": 999, "username": "dtm_test_bot"}
+        if method == "getChatMember":
+            return {"status": "administrator" if p["user_id"] == 999 else "left" if p["chat_id"] in left else "member"}
+        if method == "getChat":
+            return {"title": "Kanal"}
+        sent.append((method, p))
+        return {"poll": {"id": f"p{len(sent)}"}} if method == "sendPoll" else {}
+
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", fake_api)
+    monkeypatch.setenv("PUBLIC_URL", "https://dtm.example")
+    telegram._me.clear()
+    hook = {"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()}
+
+    class Bot:
+        def update(self, **upd):
+            assert client.post("/api/telegram/webhook", headers=hook, json=upd).status_code == 200
+
+        def say(self, text, who=ME):
+            self.update(message={"chat": {"type": "private", "id": who}, "from": {"id": who}, "text": text})
+
+        def press(self, data, text="menyu"):
+            self.update(callback_query={"id": "q", "from": {"id": ME}, "data": data,
+                                        "message": {"chat": {"type": "private", "id": ME}, "text": text}})
+
+        def answer(self, right=True, who=ME, poll=None):
+            i = max(n for n, (m, _) in enumerate(sent) if m == "sendPoll")
+            ok = sent[i][1]["correct_option_ids"][0]
+            self.update(poll_answer={"poll_id": poll or f"p{i + 1}", "user": {"id": who}, "option_ids": [ok if right else (ok + 1) % 4]})
+
+        def timeout(self):
+            i = max(n for n, (m, _) in enumerate(sent) if m == "sendPoll")
+            self.update(poll={"id": f"p{i + 1}", "is_closed": True})
+
+    b = Bot()
+    b.sent, b.left = sent, left
+    b.polls = lambda: [p for m, p in sent if m == "sendPoll"]
+    b.say("/start " + client.post("/api/me/telegram/link", headers=S).json()["url"].split("start=")[1])
+    yield b
+    with main.db() as c:
+        c.execute("DELETE FROM attempts WHERE kind='quiz'")
+        c.execute("UPDATE users SET tg_id=NULL, tg_ok='' WHERE tg_id=?", (ME,))
+        assert c.execute("SELECT COUNT(*) FROM bot_quiz").fetchone()[0] == 0
+    telegram._me.clear()
+
+
+def buttons(p):
+    return [b for row in p["reply_markup"]["inline_keyboard"] for b in row]
+
+
+def test_quiz_from_menu_to_site_result(client, main, S, bot):
+    assert {"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"} in buttons(bot.sent[-1][1])
+    bot.press("/quiz")
+    assert "/quiz Kimyo" in [b["callback_data"] for b in buttons(bot.sent[-1][1])]
+    bot.press("/quiz Kimyo")
+    p = bot.polls()[-1]
+    assert p["question"].startswith("1/10. ") and p["type"] == "quiz" and p["is_anonymous"] is False and p["open_period"] == botquiz.SECONDS
+    for i in range(10):
+        assert len(bot.polls()) == i + 1
+        first = f"p{len(bot.sent)}"
+        bot.answer(right=i < 7)
+        bot.answer(poll=first)                       # Telegram bir xabarni ikki marta yuborsa ham savol sakramaydi
+    end = bot.sent[-1][1]
+    assert "7/10 to‘g‘ri (70%)" in end["text"] and len({p["question"] for p in bot.polls()}) == 10
+    share = [b["url"] for b in buttons(end) if "url" in b][0]
+    assert share.startswith("https://t.me/share/url?") and "duel_" in share
+
+    row = client.get("/api/me/attempts", headers=S).json()[0]
+    assert row["kind"] == "quiz" and row["correct"] == 7 and row["subjects"] == ["Kimyo"] and row["percent"] == 70
+    full = client.get(f"/api/attempts/{row['id']}", headers=S).json()
+    assert [q["is_correct"] for q in full["blocks"][0]["questions"]] == [True] * 7 + [False] * 3
+
+    # do‘sti aynan shu savollarni saytda ishlaydi, ikki soat emas, 10 daqiqa ichida
+    client.post("/api/auth/register", json={"name": "Quiz Dost", "username": "quiz_dost", "password": "quiz-parol-1"})
+    D = login(client, "quiz_dost", "quiz-parol-1")
+    a = client.post("/api/attempts/start", json={"duel": full["duel"]["url"].split("duel_")[1]}, headers=D).json()
+    assert a["kind"] == "quiz" and len(a["blocks"][0]["questions"]) == 10
+    assert (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() == 600
+
+
+def test_silence_pauses_and_resumes(client, S, bot):
+    bot.say("/quiz Kimyo")
+    bot.answer(who=777)                              # savol boshqaga uzatilgan: begona javob o‘tmaydi
+    assert len(bot.polls()) == 1
+    bot.timeout()
+    assert len(bot.polls()) == 2
+    bot.timeout()
+    assert len(bot.polls()) == 2 and "to‘xtab" in bot.sent[-1][1]["text"]
+    bot.press(buttons(bot.sent[-1][1])[0]["callback_data"])
+    assert bot.polls()[-1]["question"].startswith("3/10. ")
+    bot.press("/quiz Kimyo")                         # tugma qayta bosilsa yangi quiz ochilmaydi, savol o‘sha
+    assert bot.polls()[-1]["question"] == bot.polls()[-2]["question"]
+    for _ in range(8):
+        bot.answer()
+    assert "8/10" in bot.sent[-1][1]["text"]
+    assert len([a for a in client.get("/api/me/attempts", headers=S).json() if a["kind"] == "quiz"]) == 1
+
+
+def test_quiz_needs_every_required_channel(client, main, S, T, bot):
+    cid = client.get("/api/auth/me", headers=S).json()["center_id"]
+    client.put(f"/api/staff/telegram/center/{cid}", json={"channel": "@markaz_kanali"}, headers=T)
+    bot.left.update({"@markaz_kanali", main.BOT_CHANNEL})
+    bot.press("/quiz Kimyo")
+    ask = bot.sent[-1][1]
+    assert [b.get("url") for b in buttons(ask)] == [telegram.link(main.BOT_CHANNEL), "https://t.me/markaz_kanali", None]
+    assert not bot.polls()
+    bot.left.discard(main.BOT_CHANNEL)
+    n = len(bot.sent)
+    bot.press(buttons(ask)[-1]["callback_data"], ask["text"])          # bittasi qoldi: ogohlantirish, xabar takrorlanmaydi
+    assert len(bot.sent) == n + 1 and bot.sent[-1][1]["show_alert"] is True and not bot.polls()
+    bot.left.clear()
+    bot.press(buttons(ask)[-1]["callback_data"], ask["text"])
+    assert len(bot.polls()) == 1
+    client.put(f"/api/staff/telegram/center/{cid}", json={"channel": ""}, headers=T)
+
+
+def test_only_questions_telegram_accepts(main, bot):
+    assert not botquiz.fits("a" * 291, ["1", "2"]) and not botquiz.fits("a", ["1", "b" * 101]) and not botquiz.fits("a", ["1"])
+    assert not botquiz.fits("Rasm [[img:x.png]]", ["1", "2"]) and not botquiz.fits("x^{2}", ["1", "2"])
+    with main.db() as c, main.exams.center_scope(None):
+        pool = botquiz.pool(c)
+        assert len(pool) >= 8 and all(len(ids) >= 10 for ids in pool.values())
+        assert not c.execute(f"SELECT 1 FROM questions WHERE id IN ({','.join(str(i) for ids in pool.values() for i in ids)}) "
+                             "AND (center_id IS NOT NULL OR pool IN ('sat','archive'))").fetchone()
+    bot.say("/quiz", who=31337)                      # akkaunti yo‘q odam
+    assert "o‘quvchi akkaunti" in bot.sent[-1][1]["text"] and json.dumps(bot.sent[-1][1])
