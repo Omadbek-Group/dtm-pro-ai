@@ -1832,12 +1832,13 @@ def attempt_payload(c, a, viewer: dict) -> dict:
 
 
 def cert_sheet(c, a, viewer: dict) -> dict:
-    """Sertifikatdagidek natija. Test va yozma qism alohida topshirilgan bo‘lsa, ikkinchisining oxirgi natijasi ham qo‘shiladi."""
+    """Sertifikatdagidek natija. Test va yozma qism alohida topshirilgan bo‘lsa, ikkinchisining oxirgi natijasi ham qo‘shiladi.
+    0 ball (bo‘sh topshirilgan) hisobga olinmaydi: u yaxshi natijani ikki barobar tushirib yuborardi."""
     yozma = next((b["ball"] for b in json.loads(a["breakdown"] or "[]") if b.get("section") == "writing"), None)
     test = a["rasch_ball"] if a["total"] else None
     other = {"test": "writing", "writing": "test"}.get(a["part"]) if not a["mock_id"] else None
     pair = other and next((x for x in c.execute(
-        "SELECT * FROM attempts WHERE user_id=? AND kind='subject' AND subject=? AND part=? AND mock_id IS NULL AND status='submitted' "
+        "SELECT * FROM attempts WHERE user_id=? AND kind='subject' AND subject=? AND part=? AND mock_id IS NULL AND status='submitted' AND percent>0 "
         "ORDER BY submitted_at DESC, id DESC LIMIT 1", (a["user_id"], a["subject"], other)) if results_visible(c, x, viewer)[0]), None)
     if pair:
         ball = round((pair["percent"] or 0) * 0.75, 1)

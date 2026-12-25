@@ -210,3 +210,14 @@ def test_sheet_joins_separately_taken_parts(client, main, S):
     v = submit(client, S, t, answer_key(main, t))["varaqa"]
     assert v["qoshilgan"] == "writing" and v["yozma"] == written and v["test"] == 75
     assert v["ball"] == round((75 + written) / 2, 2)
+
+
+def test_sheet_ignores_empty_other_part(client, main, S):
+    """Bo‘sh topshirilgan (0 ball) yozma ish test natijasini pastga tortmaydi."""
+    w = start(client, S, kind="subject", subject="Biologiya", part="writing")
+    submit(client, S, w)
+    with main.db() as c:
+        c.execute("UPDATE attempts SET percent=0 WHERE id=?", (w["id"],))
+    t = start(client, S, kind="subject", subject="Biologiya", part="test")
+    v = submit(client, S, t, answer_key(main, t))["varaqa"]
+    assert v["qoshilgan"] is None and v["yozma"] is None and v["ball"] == 75
