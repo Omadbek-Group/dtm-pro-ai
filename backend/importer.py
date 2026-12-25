@@ -28,6 +28,7 @@ KEY_HEAD = re.compile(
 INLINE_ANSWER = re.compile(
     rf"^\s*(?:to{_APOS}g{_APOS}ri\s+)?(?:javob|answer|kalit)\s*[:\-–—]\s*\(?([A-Fa-f])\)?\s*\.?\s*$", re.I)
 Q_START = re.compile(r"^\s*(\d{1,3})\s*[.)]\s*(.*)$")
+CYR = str.maketrans("АВСДЕ", "ABCDE")      # kirill klaviaturasida yozilgan bir xil ko‘rinishli harflar
 KEY_PAIR = re.compile(r"(\d{1,3})\s*[-–—.)=:]?\s*\(?([A-Fa-f])\b")
 
 
@@ -231,16 +232,16 @@ def _pdf_text(data: bytes, save=None) -> str:
     return "\n".join(lines)
 
 
-def extract_text(filename: str, data: bytes, save=None) -> str:
-    """save(blob, ext) -> fayl nomi: rasmlarni saqlash uchun (berilmasa rasmlar tashlab yuboriladi)."""
+def extract_text(filename: str, data: bytes, save=None, least: int = 20) -> str:
+    """save(blob, ext) -> fayl nomi: rasmlarni saqlash uchun (berilmasa rasmlar tashlab yuboriladi). least — PDF dagi eng kam belgi."""
     if len(data) > MAX_BYTES:
         raise ValueError("Fayl juda katta (maksimum 8 MB)")
     name = (filename or "").lower()
     if name.endswith(".pdf"):
         text = _pdf_text(data, save)
-        if len(IMG_RE.sub("", text).strip()) < 20:
-            raise ValueError("PDF ichidan matn topilmadi. Bu skanerlangan (rasm) PDF bo‘lishi mumkin — "
-                             "Word (.docx) yoki matnli PDF yuklang")
+        if len(IMG_RE.sub("", text).strip()) < least:
+            raise ValueError("PDF ichidan matn topilmadi, u skanerlangan (rasm) bo‘lishi mumkin. Savollarni surat qilib yuklang "
+                             "yoki shu PDF bilan «Kalitli test» yarating")
         return text
     if name.endswith(".docx"):
         return _docx_text(data, save)
@@ -262,6 +263,36 @@ def _norm(text: str) -> list[str]:
     return [re.sub(r"[ ]{2,}", " ", ln).rstrip() for ln in text.split("\n")]
 
 
+def key_pairs(text: str) -> dict[int, str]:
+    """Faqat kalitdan iborat matn: «1-A 2-B», «1a2b», raqamsiz «ABCD» yoki jadval (bir qatorda raqamlar, ostida harflar).
+    So‘zli qatorlar (sarlavha, ism) tashlab yuboriladi. Raqam va harflar mos kelmasa ValueError."""
+    lines = [KEY_HEAD.sub("", ln).upper().translate(CYR) for ln in _norm(text)]
+    toks = [t for ln in lines if not any(re.search("[^A-F]", w) for w in re.findall(r"[^\W\d_]{2,}", ln))
+            for t in re.findall(r"(?<!\d)\d{1,3}(?!\d)|[A-F]", ln)]
+    if not any(t.isdigit() for t in toks):
+        return dict(enumerate(toks, 1))
+    wait, out = [], {}
+    for t in toks:
+        if t.isdigit():
+            wait.append(int(t))
+        elif not wait or wait[0] in out:
+            raise ValueError("Kalitdagi savol raqamlari va harflar mos kelmadi")
+        else:
+            out[wait.pop(0)] = t
+    if wait:
+        raise ValueError(f"Kalitda {wait[0]}-savolning javobi topilmadi")
+    return out
+
+
+def read_key(text: str) -> dict[int, str]:
+    """Kalit fayli: toza kalit yoki javoblari belgilangan savollar."""
+    qs = [q for q in parse_questions(text)["questions"] if len(q["options"]) > 1]
+    key = {q["num"]: q["answer"] for q in qs if q["answer"]} if qs else key_pairs(text)
+    if not key:
+        raise ValueError("Javoblar topilmadi. Kalit «1-A 2-B 3-C» ko‘rinishida bo‘lsin")
+    return key
+
+
 def _split_key(lines: list[str]) -> tuple[list[str], dict[int, str]]:
     """Fayl oxiridagi javoblar kalitini ajratadi."""
     for i in range(len(lines) - 1, -1, -1):
@@ -270,6 +301,12 @@ def _split_key(lines: list[str]) -> tuple[list[str], dict[int, str]]:
             continue
         rest = lines[i][m.end():] + "\n" + "\n".join(lines[i + 1:])
         pairs = KEY_PAIR.findall(rest)
+        try:                                   # jadval kalit: avval raqamlar qatori, keyin harflar qatori
+            table = key_pairs(rest)
+        except ValueError:
+            table = {}
+        if len(table) > 1 and len(table) >= len(pairs):
+            return lines[:i], table
         if len(pairs) >= 2 or (pairs and not lines[i + 1:]):
             return lines[:i], {int(n): a.upper() for n, a in pairs}
     return lines, {}

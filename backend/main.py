@@ -3448,6 +3448,18 @@ def import_preview(x: ImportIn, u: dict = Depends(teacher_only)):
             "ready": sum(1 for q in res["questions"] if not q["warnings"])}
 
 
+@app.post("/api/teacher/key/read")
+def read_key_file(x: ImportIn, u: dict = Depends(teacher_only)):
+    """Javoblar kalitini fayl yoki matndan o‘qiydi (hech narsa saqlanmaydi)."""
+    try:
+        key = importer.read_key(importer.extract_text(x.filename, base64.b64decode(x.data.split(",", 1)[-1]), least=1))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    except Exception:  # noqa: BLE001 — buzuq fayl
+        raise HTTPException(422, "Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
+    return {"answers": key, "text": " ".join(f"{n}{a}" for n, a in sorted(key.items()))}
+
+
 class BulkQuestion(BaseModel):
     prompt: str = Field(min_length=1, max_length=4000)
     options: list[str] = Field(min_length=2, max_length=6)
@@ -5287,7 +5299,14 @@ KEY_HELP = ("Test yaratish: savollar rasmi, PDF yoki Word faylini yuboring va iz
 
 def save_test_file(filename: str, raw: bytes) -> str:
     ext = os.path.splitext(filename.lower())[1].lstrip(".")
-    if ext in DOC_EXT:
+    if ext == "txt":                       # saytda yozilgan savollar: o‘quvchiga (botda ham) Word fayl bo‘lib boradi
+        import docx
+        d, out = docx.Document(), io.BytesIO()
+        for line in re.sub(r"[^\n\t -\ufffd\U00010000-\U0010ffff]", "", raw.decode("utf-8", "replace")).split("\n"):
+            d.add_paragraph(line)
+        d.save(out)
+        conv = out.getvalue(), "docx"
+    elif ext in DOC_EXT:
         conv = (raw, ext) if raw.startswith(DOC_EXT[ext]) else None
     else:
         conv = importer.to_web_image(raw, ext)

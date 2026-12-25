@@ -12,6 +12,7 @@ from test_groups import center  # noqa: E402
 from test_ikki_fan import choose, staff  # noqa: E402
 from test_mustaqil import fresh  # noqa: E402
 from test_qolda_ball import SET, mock, write  # noqa: E402
+import importer  # noqa: E402
 import kalit  # noqa: E402
 import telegram  # noqa: E402
 
@@ -42,6 +43,10 @@ def test_site_flow_and_rights(client, main, T):
     new = lambda **kw: client.post("/api/teacher/keytests", headers=K, json={"title": "5-mavzu", "key": "1a2b3c4e", **kw})      # noqa: E731
     assert new(key="1a3c").status_code == 422
     assert new(files=[up("x.pdf", b"<html>")]).status_code == 422 and new(files=[up("x.exe", b"MZ")]).status_code == 422
+    r = new(files=[up("savollar.txt", "1. Savol?\x01\nA) bir B) ikki".encode())])      # yozma savol Word fayl bo‘ladi
+    f = client.get("/api/teacher/keytests", headers=K).json()["tests"][0]["files"][0]
+    assert f.endswith(".docx") and importer.extract_text(f, client.get(f"/api/media/{f}").content) == "1. Savol?\nA) bir B) ikki"
+    client.delete("/api/teacher/keytests/" + r.json()["code"], headers=K)
     r = new(files=[up("a.png", PNG), up("b.pdf", PDF)])
     assert r.status_code == 200, r.text
     code = r.json()["code"]

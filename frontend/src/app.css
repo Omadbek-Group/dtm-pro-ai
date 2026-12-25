@@ -376,3 +376,4 @@ tr[class*=sk-] .bar { background: var(--s); } tr[class*=sk-] .bar i { background
 .keycode { font: 600 24px/1 var(--display); letter-spacing: .02em; color: var(--mark); }
 .keyimg { display: block; max-width: 100%; margin: 14px 0; border: 1.5px solid var(--line); }
 @media (max-width: 640px) { .keyhead { grid-template-columns: auto minmax(0, 1fr); } .keyhead .qactions { grid-column: 1 / -1; } }
+.keyfile { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin: -6px 0 16px; } .keyfile label { margin: 0; } .importer .seg { margin-bottom: 12px; } .importer .formfoot { margin: 0 0 18px; } .importer .formfoot div { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -10,6 +10,7 @@ import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
+import { uploadPhoto } from './English';
 import { AutoEstimate, PassagesAdmin, WritingFiles } from './English';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
@@ -463,7 +464,7 @@ export function QuestionBank({ notify, user }) {
           {subjects.map((s) => <button key={s} className={s === subject ? 'on' : ''} onClick={() => setSubject(s)}>{s === 'Tarix' ? 'O‘zb. tarixi' : s} <small>{d?.subjects?.[s] || 0}</small></button>)}
         </div>
         <div className="quick">
-          <button className="primary" onClick={() => { setImp(!imp); setF(null); }}>{imp ? 'Yopish' : 'PDF / Word yuklash'}</button>
+          <button className="primary" onClick={() => { setImp(!imp); setF(null); }}>{imp ? 'Yopish' : 'Test yuklash (Word, PDF, matn, surat)'}</button>
           <button className="ghost" onClick={() => { setF(f ? null : { ...empty }); setImp(false); }}><Plus size={15} /> {f ? 'Yopish' : 'Savolni qo‘lda yozish'}</button>
           {canTexts && <button className={texts ? 'primary' : 'ghost'} onClick={() => setTexts(!texts)}>Reading / Listening</button>}
         </div>
@@ -527,8 +528,7 @@ export function QuestionBank({ notify, user }) {
           <div className="formfoot">
             <label className="ghost sm">Rasm qo‘shish<input type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden onChange={async (e) => {
               const file = e.target.files[0]; if (!file) return;
-              const data = await new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(file); });
-              try { const r = await post('/teacher/media', { filename: file.name, data }); setF((x) => ({ ...x, prompt: x.prompt + '\n' + r.marker })); } catch (er) { notify(er.message, true); }
+              try { const mark = await uploadPhoto(file); setF((x) => ({ ...x, prompt: x.prompt + '\n' + mark })); } catch (er) { notify(er.message, true); }
               e.target.value = '';
             }} /></label>
             {f.prompt && <div className="preview"><small className="muted">Ko‘rinishi:</small> <RichText text={f.prompt} /></div>}

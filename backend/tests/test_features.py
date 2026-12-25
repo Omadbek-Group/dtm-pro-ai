@@ -5,6 +5,8 @@ import os
 import sys
 from datetime import timedelta
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, all_qids, answer_key, client, login, main  # noqa: F401,E402
 
@@ -380,3 +382,44 @@ def test_hard_questions_weigh_more(client, main):
     a2 = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=heads[1]).json()
     r2 = client.post(f"/api/attempts/{a2['id']}/submit", json={"answers": {}}, headers=heads[1]).json()
     assert r2["rasch"]["diff_ball"] == 0.0
+
+
+def test_key_from_any_file(client, T):
+    """Kalit Word jadvali, PDF, matn yoki javobi belgilangan savollardan o‘qiladi, noaniq bo‘lsa xato beradi."""
+    import docx
+    assert importer.key_pairs("Kimyo 5-mavzu\nJavoblar: 1-A 2) b\n3.С") == {1: "A", 2: "B", 3: "C"}      # oxirgisi kirillcha
+    assert importer.key_pairs("abcd a") == {1: "A", 2: "B", 3: "C", 4: "D", 5: "A"}
+    for bad in ("1 2 3\nA B", "1a 1b", "1-5 ABCDA"):
+        with pytest.raises(ValueError):
+            importer.key_pairs(bad)
+    d = docx.Document()
+    d.add_paragraph("Javoblar kaliti")
+    t = d.add_table(rows=4, cols=3)
+    for r, row in enumerate(("123", "ABD", "456", "CCA")):
+        for k, v in enumerate(row):
+            t.cell(r, k).text = v
+    buf = io.BytesIO()
+    d.save(buf)
+
+    def read(name, data):
+        return client.post("/api/teacher/key/read", json={"filename": name, "data": b64(data)}, headers=T)
+    assert read("kalit.docx", buf.getvalue()).json()["text"] == "1A 2B 3D 4C 5C 6A"
+    assert read("kalit.pdf", make_pdf(["1a 2b 3c"])).json()["text"] == "1A 2B 3C"
+    assert read("test.txt", SAMPLE.encode()).json()["text"] == "1A 2" + importer.parse_questions(SAMPLE)["questions"][1]["answer"] + " 3B 4B"
+    assert read("x.txt", "Salom dunyo".encode()).status_code == 422 and read("x.docx", b"buzuq fayl").status_code == 422
+    # savollar faylining oxiridagi jadval kalit ham to‘g‘ri o‘qiladi
+    q = importer.parse_questions("1. Bir?\nA) x B) y\n2. Ikki?\nA) x B) y\nJavoblar:\n1\n2\nB\nA")["questions"]
+    assert [x["answer"] for x in q] == ["B", "A"]
+
+
+def test_photo_question_letters_stay_in_place(client, main, T):
+    """Suratdagi savolda variantlar surat ichida: harflar aralashsa, to‘g‘ri belgilagan o‘quvchi xato chiqadi."""
+    name = client.post("/api/teacher/media", json={"filename": "s.png", "data": b64(_png())}, headers=T).json()["marker"]
+    body = {"subject": "Kimyo", "source": "surat-1", "questions": [{"prompt": name, "options": list("ABCD"), "answer": "C"},
+                                                                     {"prompt": "Oddiy", "options": ["bir", "ikki", "uch", "tort"], "answer": "A"}]}
+    assert client.post("/api/teacher/questions/bulk", json=body, headers=T).json()["saved"] == 2
+    with main.db() as c:
+        ids = [r[0] for r in c.execute("SELECT id FROM questions WHERE source='surat-1' ORDER BY id")]
+        perm = main.exams.make_variant(c, [{"question_ids": ids}])["perm"]
+    assert str(ids[0]) not in perm and str(ids[1]) in perm
+    client.post("/api/teacher/questions/delete_source", json={"source": "surat-1"}, headers=T)

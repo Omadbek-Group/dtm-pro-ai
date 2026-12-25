@@ -12,6 +12,26 @@ export const readFile = (file) => new Promise((res, rej) => {
   r.readAsDataURL(file);
 });
 
+export const textFile = (text, name) => new File([text], name, { type: 'text/plain' });
+
+/* Savol surati: telefon rasmi katta bo‘ladi, yuklashdan oldin kichraytiriladi. Qaytaradi: savol matniga qo‘yiladigan belgi */
+export async function uploadPhoto(file) {
+  let data = await readFile(file);
+  let name = file.name;
+  if (file.size > 1024 * 1024) {
+    const img = await createImageBitmap(file, { imageOrientation: 'from-image' }).catch(() => { throw new Error(`«${file.name}» rasmini ochib bo‘lmadi. JPG yoki PNG yuklang`); });
+    const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+    const c = Object.assign(document.createElement('canvas'), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    data = c.toDataURL('image/jpeg', 0.85);
+    name = 'surat.jpg';
+  }
+  return (await post('/teacher/media', { filename: name, data })).marker;
+}
+
 /* ───────── Listening: audio fayl, AI ovozi yoki (ular bo‘lmasa) brauzer ovozi ───────── */
 const VOICE_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN' };
 const VOICE_WAIT = 60000;      // AI ovozi shuncha kutiladi, keyin brauzer ovozi

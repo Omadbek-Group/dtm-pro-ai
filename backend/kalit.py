@@ -7,6 +7,8 @@ import json
 import re
 import secrets
 
+from importer import CYR
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS key_tests(
     id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, title TEXT NOT NULL, key TEXT NOT NULL, files TEXT DEFAULT '[]',
@@ -18,13 +20,12 @@ CREATE TABLE IF NOT EXISTS key_answers(
 """
 MAX_QUESTIONS = 200
 MAX_FILES = 10
-_CYR = str.maketrans("АВСДЕ", "ABCDE")      # kirill klaviaturasida yozilgan bir xil ko‘rinishli harflar
 
 
 def parse(text: str, n: int | None = None) -> str:
     """«1a2b3c», «1-A, 2-B» yoki «abc» → «ABC». n — testdagi savollar soni (javobsiz savol «-» bo‘ladi);
     n berilmasa bu kalit: hamma savolning javobi bo‘lishi shart. Tushunarsiz matn — ValueError."""
-    t = re.sub(r"[\s,;]+", "", (text or "").upper().translate(_CYR))
+    t = re.sub(r"[\s,;]+", "", (text or "").upper().translate(CYR))
     if re.fullmatch(r"(\d{1,3}[.):=-]*[A-F])+", t):
         pairs = [(int(i), a) for i, a in re.findall(r"(\d+)[.):=-]*([A-F])", t)]
         got, last = dict(pairs), n or max(i for i, _ in pairs)

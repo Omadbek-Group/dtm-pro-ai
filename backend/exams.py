@@ -94,7 +94,8 @@ PARTS = ("full", "listening", "reading", "writing")       # IELTS/CEFR: to‘liq
 PART_LABEL = {"full": "To‘liq test", "listening": "Listening", "reading": "Reading", "writing": "Writing"}
 CEFR_SECTION_COUNT = 35     # Multilevel: Listening ~35, Reading ~35 savol (bazada bor matnlar bo‘yicha)
 ML_LEVELS = ["B1 dan past", "B1", "B2", "C1"]
-FIXED_ORDER = ({"TRUE", "FALSE", "NOT GIVEN"}, {"YES", "NO", "NOT GIVEN"})
+FIXED_ORDER = ({"TRUE", "FALSE", "NOT GIVEN"}, {"YES", "NO", "NOT GIVEN"},
+               *(set("ABCDEF"[:n]) for n in range(2, 7)))      # surat savol: variantlar suratning ichida, harflari joyida qolsin
 
 
 def ielts_round(x: float) -> float:

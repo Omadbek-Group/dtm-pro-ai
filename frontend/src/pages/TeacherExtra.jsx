@@ -3,6 +3,8 @@ import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Buildin
 import { call, post, put, del } from '../api';
 import { Badge, Bar, Empty, fmtDate, RichText, Table } from '../ui';
 import { useLoad } from './Student';
+import { readFile, textFile, uploadPhoto } from './English';
+import { KeyField } from './KeyTests';
 
 const L = (i) => String.fromCharCode(65 + i);
 const mmss = (s) => {
@@ -330,32 +332,47 @@ export function TeachersAdmin({ notify }) {
   );
 }
 
-/* ───────────── PDF / Word’dan test yuklash ───────────── */
+/* ───────────── Test yuklash: fayl, yozma matn yoki surat ───────────── */
+const NO_KEY = 'to‘g‘ri javob belgilanmagan';
+const WAYS = [['file', 'Word yoki PDF'], ['text', 'Yozma matn'], ['photo', 'Surat']];
 export function ImportPanel({ user, subjects, onDone, notify }) {
+  const [way, setWay] = useState('file');
   const [file, setFile] = useState(null);
+  const [text, setText] = useState('');
+  const [photos, setPhotos] = useState([]);
+  const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
   const [prev, setPrev] = useState(null);
   const [meta, setMeta] = useState({ subject: user.subject || 'Kimyo', topic: '', source: '', pool: '' });
 
-  const read = (f) => new Promise((res, rej) => {
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = () => rej(new Error('Faylni o‘qib bo‘lmadi'));
-    r.readAsDataURL(f);
-  });
+  // Alohida kalit savol raqami bo‘yicha qo‘yiladi va fayldagi belgidan ustun turadi
+  const withKey = async (qs) => {
+    if (!key.trim()) return qs;
+    const { answers } = await post('/teacher/key/read', { filename: 'kalit.txt', data: await readFile(textFile(key, 'kalit.txt')) });
+    return qs.map((q) => (q.options[(answers[q.num] || ' ').charCodeAt(0) - 65] === undefined ? q : { ...q, answer: answers[q.num] }));
+  };
+  const today = new Date().toLocaleDateString('ru-RU');
   const preview = async () => {
-    if (!file) return;
-    if (file.size > 8 * 1024 * 1024) { notify('Fayl juda katta (maksimum 8 MB)', true); return; }
+    const src = way === 'text' ? textFile(text, `Yozma savollar ${today}.txt`) : file;
+    if (way !== 'photo' && src.size > 8 * 1024 * 1024) { notify('Fayl juda katta (maksimum 8 MB)', true); return; }
     setBusy(true);
     try {
-      const data = await read(file);
-      const r = await post('/teacher/questions/import/preview', { filename: file.name, data });
-      setPrev(r.questions.map((q) => ({ ...q, keep: true })));
-      setMeta((m) => ({ ...m, source: r.source }));
-      notify(`${r.total} ta savol topildi, ${r.ready} tasi tayyor.${r.total - r.ready ? ' Belgilangan savollarni tekshiring.' : ''}`);
+      let found;
+      if (way === 'photo') {
+        found = { source: `Surat savollar ${today}`, questions: [] };
+        for (const p of photos) found.questions.push({ num: found.questions.length + 1, prompt: await uploadPhoto(p), options: ['A', 'B', 'C', 'D'], answer: null, warnings: [NO_KEY] });
+      } else found = await post('/teacher/questions/import/preview', { filename: src.name, data: await readFile(src) });
+      const qs = await withKey(found.questions);
+      const ready = qs.filter(valid).length;
+      setPrev(qs.map((q) => ({ ...q, keep: true })));
+      setMeta((m) => ({ ...m, source: found.source }));
+      notify(`${qs.length} ta savol topildi, ${ready} tasi tayyor.${qs.length - ready ? ' Belgilangan savollarni tekshiring.' : ''}`);
     } catch (e) { notify(e.message, true); }
     setBusy(false);
   };
+  const applyKey = async () => { try { setPrev(await withKey(prev)); notify('Kalit qo‘yildi. Javoblarni tekshirib oling.'); } catch (e) { notify(e.message, true); } };
+  const pick = (w) => { setWay(w); setPrev(null); };
+  const has = { file: !!file, text: !!text.trim(), photo: photos.length > 0 }[way];
   const upd = (i, patch) => setPrev(prev.map((q, j) => (j === i ? { ...q, ...patch } : q)));
   const valid = (q) => q.prompt.trim() && q.options.length >= 2 && q.options.every((o) => o.trim()) && q.answer;
   const chosen = (prev || []).filter((q) => q.keep);
@@ -365,32 +382,44 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
     setBusy(true);
     try {
       const r = await post('/teacher/questions/bulk', {
-        subject: meta.subject, topic: meta.topic, source: meta.source || file.name, pool: meta.pool,
+        subject: meta.subject, topic: meta.topic, source: meta.source || `Test ${today}`, pool: meta.pool,
         questions: chosen.map((q) => ({ prompt: q.prompt, options: q.options, answer: q.answer })),
       });
       notify(r.message);
-      setPrev(null); setFile(null);
+      setPrev(null); setFile(null); setText(''); setPhotos([]); setKey('');
       onDone(r.subject);
     } catch (e) { notify(e.message, true); }
     setBusy(false);
   };
 
   return (
-    <div className="panel importer">
-      <h3><Upload size={17} /> Testni fayldan yuklash (PDF yoki Word)</h3>
-      <p className="muted small">
+    <div className="panel form importer">
+      <h3><Upload size={17} /> Test yuklash</h3>
+      <div className="seg wrap" role="group" aria-label="Yuklash usuli">{WAYS.map(([k, l]) => <button type="button" key={k} className={way === k ? 'on' : ''} aria-pressed={way === k} onClick={() => pick(k)}>{l}</button>)}</div>
+      {way === 'photo' ? <p className="muted small">
+        Har bir savolni alohida suratga oling: savol va A, B, C, D variantlari suratda ko‘rinib tursin. Keyin har suratning to‘g‘ri javobini belgilaysiz
+        yoki kalitni kiritasiz (1-surat = 1-savol). Bir varaqda ko‘p savol bo‘lsa, «Kalitli test» qulayroq.
+      </p> : <p className="muted small">
         Savollar <b>«1. Savol matni»</b>, variantlar <b>«A) …  B) …»</b> ko‘rinishida bo‘lsin. To‘g‘ri javob: savol ostida <b>«Javob: B»</b>,
-        variant oldida <b>«*B)»</b>, Word’da variantni rang bilan bo‘yash yoki fayl oxirida <b>«Javoblar: 1-A 2-C …»</b>.
+        variant oldida <b>«*B)»</b>, Word’da variantni rang bilan bo‘yash yoki oxirida <b>«Javoblar: 1-A 2-C …»</b>. Kalit alohida bo‘lsa, pastda kiriting.
         Yuklangan savollar bazaga «to‘plam» bo‘lib tushadi va har o‘quvchiga aralashtirilgan alohida variant bo‘lib beriladi.
         Rasmlar va Word formulalari ham olinadi (ko‘rinishi pastda chiqadi). MathType (WMF) formulalari ko‘rinmaydi — ularni rasm qilib qo‘ying.
-      </p>
+      </p>}
       <div className="row3">
-        <label>Fayl (.pdf, .docx, .txt)<input type="file" accept=".pdf,.docx,.txt" onChange={(e) => { setFile(e.target.files[0] || null); setPrev(null); }} /></label>
+        {way === 'file' && <label key="file">Fayl (.pdf, .docx, .txt)<input type="file" accept=".pdf,.docx,.txt" onChange={(e) => { setFile(e.target.files[0] || null); setPrev(null); }} /></label>}
+        {way === 'photo' && <label key="photo">Suratlar (50 tagacha)<input type="file" multiple accept="image/png,image/jpeg,image/webp" onChange={(e) => {
+          if (e.target.files.length > 50) notify('Bir martada 50 tagacha surat yuklanadi, qolgani olinmadi', true);
+          setPhotos([...e.target.files].slice(0, 50)); setPrev(null);
+        }} /></label>}
         <label>Fan{user.is_admin
           ? <select value={meta.subject} onChange={(e) => setMeta({ ...meta, subject: e.target.value })}>{subjects.map((s) => <option key={s}>{s}</option>)}</select>
           : <input disabled value={user.subject} />}</label>
-        <div className="formend"><button className="primary" disabled={!file || busy} onClick={preview}><FileText size={15} /> {busy && !prev ? 'O‘qilmoqda…' : 'Faylni o‘qish'}</button></div>
       </div>
+      {way === 'text' && <label>Savollar matni<textarea rows={8} maxLength={500000} value={text} onChange={(e) => { setText(e.target.value); setPrev(null); }} placeholder={'1. Savol matni\nA) … B) … C) … D) …\nJavob: B'} /></label>}
+      <KeyField value={key} onChange={setKey} notify={notify} />
+      <div className="formfoot"><small>Kalit ixtiyoriy: javoblarni keyin ham belgilash mumkin.</small>
+        <div>{prev && key.trim() && <button className="ghost" disabled={busy} onClick={applyKey}>Kalitni qo‘yish</button>}
+          <button className="primary" disabled={!has || busy} onClick={preview}><FileText size={15} /> {busy && !prev ? 'O‘qilmoqda…' : 'Savollarni o‘qish'}</button></div></div>
       {prev && (
         <>
           <div className="row3">
@@ -421,7 +450,7 @@ export function ImportPanel({ user, subjects, onDone, notify }) {
                     </label>
                   ))}
                 </div>
-                {q.warnings.length > 0 && <small className="error">{q.num}-savol: {q.warnings.join(', ')}</small>}
+                {q.warnings.some((w) => !q.answer || w !== NO_KEY) && <small className="error">{q.num}-savol: {q.warnings.filter((w) => !q.answer || w !== NO_KEY).join(', ')}</small>}
               </div>
             </div>
           ))}

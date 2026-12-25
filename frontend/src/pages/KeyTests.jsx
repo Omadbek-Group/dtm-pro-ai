@@ -2,16 +2,38 @@ import React, { useState } from 'react';
 import { FileText, Paperclip, Pencil, Send, Trash2, X } from 'lucide-react';
 import { API, call, del, post, put } from '../api';
 import { Badge, Empty, Table, fmtDate } from '../ui';
-import { readFile } from './English';
+import { readFile, textFile } from './English';
 import { useLoad } from './Student';
 
 const pretty = (key) => [...key].map((a, i) => `${i + 1}${a}`).join(' ');
 const isImage = (f) => /\.(png|jpg|gif|webp)$/.test(f);
 
+/* Javoblar kaliti: qo‘lda yoziladi yoki Word, PDF, TXT fayldan o‘qiladi */
+export function KeyField({ value, onChange, notify, required = false }) {
+  const load = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { notify('Fayl juda katta (maksimum 8 MB)', true); return; }
+    try {
+      const r = await post('/teacher/key/read', { filename: file.name, data: await readFile(file) });
+      onChange(r.text);
+      notify(`${Object.keys(r.answers).length} ta javob o‘qildi. Tekshirib oling.`);
+    } catch (er) { notify(er.message, true); }
+  };
+  return (
+    <>
+      <label>Javoblar kaliti<textarea required={required} rows={3} value={value} onChange={(e) => onChange(e.target.value)} placeholder="1a2b3c4d yoki abcd" /></label>
+      <p className="keyfile"><label className="ghost sm">Kalitni fayldan o‘qish<input type="file" hidden accept=".docx,.pdf,.txt" onChange={load} /></label>
+        <small className="muted">Word, PDF yoki TXT. Kalit surat bo‘lsa, harflarini qo‘lda yozing.</small></p>
+    </>
+  );
+}
+
 /* Ustoz: savollar fayli va javoblar kaliti; o‘quvchilar kod bilan botda topshiradi */
 export function KeyTestsAdmin({ notify }) {
   const [d, reload] = useLoad(() => call('/teacher/keytests'));
-  const empty = { title: '', key: '' };
+  const empty = { title: '', key: '', text: '' };
   const [f, setF] = useState(empty);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -21,12 +43,12 @@ export function KeyTestsAdmin({ notify }) {
   const addFiles = (list) => {
     const ok = [...list].filter((x) => x.size <= 8 * 1024 * 1024);
     if (ok.length < list.length) notify('8 MB dan katta fayl qo‘shilmadi', true);
-    setFiles((cur) => [...cur, ...ok].slice(0, 5));
+    setFiles((cur) => [...cur, ...ok].slice(0, 4));      // beshinchisi — yozma savollar
   };
   const create = async (e) => {
     e.preventDefault();
     setBusy(true);
-    const ok = await run(async () => post('/teacher/keytests', { ...f, files: await Promise.all(files.map(async (x) => ({ filename: x.name, data: await readFile(x) }))) }));
+    const ok = await run(async () => post('/teacher/keytests', { ...f, files: await Promise.all((f.text.trim() ? [textFile(f.text, 'savollar.txt'), ...files] : files).map(async (x) => ({ filename: x.name, data: await readFile(x) }))) }));
     if (ok) { setF(empty); setFiles([]); }
     setBusy(false);
   };
@@ -39,14 +61,15 @@ export function KeyTestsAdmin({ notify }) {
     <>
       <form className="form panel" onSubmit={create}>
         <h3>Yangi kalitli test</h3>
-        <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang va javoblar kalitini yozing. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
+        <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
         <label>Test nomi<input required minLength={2} maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Kimyo, 5-mavzu" /></label>
-        <label>Javoblar kaliti<textarea required rows={3} value={f.key} onChange={(e) => setF({ ...f, key: e.target.value })} placeholder="1a2b3c4d yoki abcd" /></label>
+        <label>Savollar matni (ixtiyoriy)<textarea rows={4} maxLength={50000} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder={'1. Savol matni\nA) … B) … C) … D) …'} /></label>
+        <KeyField required value={f.key} onChange={(key) => setF((x) => ({ ...x, key }))} notify={notify} />
         <div className="dropzone small" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); addFiles(e.dataTransfer.files); }}>
           <Paperclip size={16} />
           <span>Savollar faylini shu yerga tashlang yoki</span>
           <label className="ghost sm">tanlang<input type="file" multiple hidden accept=".pdf,.doc,.docx,image/png,image/jpeg,image/webp" onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} /></label>
-          <small className="muted">Rasm, PDF yoki Word, 5 tagacha, har biri 8 MB gacha</small>
+          <small className="muted">Rasm, PDF yoki Word, 4 tagacha, har biri 8 MB gacha</small>
         </div>
         {files.length > 0 && <div className="filechips">{files.map((x, i) => <span key={i}>{x.name}<button type="button" aria-label={`${x.name} faylini olib tashlash`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X size={12} /></button></span>)}</div>}
         <div className="formfoot"><small>Javob variantlari: A dan F gacha.</small><button className="primary" disabled={busy}>{busy ? 'Yuklanmoqda…' : 'Test yaratish'}</button></div>
