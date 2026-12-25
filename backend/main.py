@@ -4922,7 +4922,39 @@ def bot_missing_channel(tg_id: int) -> str:
     return ch if st["ok"] else ""
 
 
+def bot_added_to_channel(m: dict) -> None:
+    """O‘qituvchi botni kanaliga admin qildi: kanal o‘sha zahoti uning o‘quvchilariga (markaz adminida — markazga) majburiy bo‘ladi."""
+    chat, frm = m.get("chat") or {}, m.get("from") or {}
+    was, new = ((m.get(k) or {}).get("status") for k in ("old_chat_member", "new_chat_member"))
+    if chat.get("type") != "channel" or new != "administrator" or was == new or not frm.get("id"):
+        return
+    ch, title = "@" + (chat.get("username") or ""), chat.get("title") or "Kanal"
+    with db() as c:
+        u = bot_account(c, frm["id"], "teacher")
+        table, key = ("users", u["id"]) if u and u["subject"] else ("centers", u["center_id"] if u else None)
+        old = c.execute(f"SELECT tg_channel FROM {table} WHERE id=?", (key,)).fetchone() if key else None
+        old = (old["tg_channel"] or "") if old else ""
+        free = old.lower() in ("", ch.lower())       # boshqa kanal ulangan bo‘lsa, so‘ramasdan almashtirmaymiz
+        if key and ch != "@" and free:
+            c.execute(f"UPDATE {table} SET tg_channel=? WHERE id=?", (ch, key))
+            audit(c, u, "telegram.channel", key, f"{ch} bot orqali ulandi")
+    if not u:
+        text = "Avval saytda «Telegram kanal» sahifasidan Telegram’ni ulang, so‘ng botni kanaldan olib, qayta admin qiling."
+    elif not key:
+        text = "Kanalni saytdagi «Telegram kanal» sahifasida yozib ulang."
+    elif ch == "@":
+        text = f"«{title}» yopiq kanal. Uni ochiq qiling (@nom bering), so‘ng botni olib, qayta admin qiling."
+    elif not free:
+        text = f"Hozir {old} ulangan. {ch} ga almashtirish uchun saytdagi «Telegram kanal» sahifasida yangi nomni yozib saqlang."
+    else:
+        whose = "Sizni tanlagan o‘quvchilar" if table == "users" else "Markazingiz o‘quvchilari"
+        text = f"✅ «{title}» ({ch}) majburiy obunaga ulandi.\n{whose} shu kanalga obuna bo‘lgach saytdan foydalanadi, obunani bot tekshiradi."
+    telegram.send(frm["id"], text)
+
+
 def telegram_update(upd: dict) -> None:
+    if upd.get("my_chat_member"):
+        return bot_added_to_channel(upd["my_chat_member"])
     cb = upd.get("callback_query")         # «Obuna bo‘ldim» tugmasi asl /start matnini qaytaradi
     msg = {**(cb.get("message") or {}), "from": cb.get("from"), "text": cb.get("data")} if cb else upd.get("message") or {}
     frm, text = msg.get("from") or {}, (msg.get("text") or "").strip()
@@ -4954,7 +4986,9 @@ def telegram_update(upd: dict) -> None:
         telegram.send(frm["id"], duel.invite_text(rival),
                       telegram.app_buttons(public_url(), [("⚔️ Bellashuvni qabul qilish", "duel=" + code[5:])]))
     elif row and row["role"] == "teacher":
-        telegram.send(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.\n\n{KEY_HELP}")
+        telegram.send(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.\n\n{KEY_HELP}\n\n"
+                                 "📢 Kanalingizni majburiy obunaga ulash: pastdagi tugma bilan botni kanalingizga admin qiling.",
+                      {"inline_keyboard": [[{"text": "📢 Kanalga qo‘shish", "url": telegram.add_to_channel(telegram.bot().get("username", ""))}]]})
     elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
                                  "Endi saytga qayting va «Obunani tekshirish» tugmasini bosing.",
@@ -5223,7 +5257,10 @@ def staff_telegram(u: dict = Depends(teacher_only)):
         except telegram.TgError as e:
             bot["error"] = str(e)
     with db() as c:
-        me = c.execute("SELECT tg_channel FROM users WHERE id=?", (u["id"],)).fetchone()["tg_channel"] or ""
+        row = c.execute("SELECT tg_channel, tg_id, tg_username FROM users WHERE id=?", (u["id"],)).fetchone()
+        me = row["tg_channel"] or ""
+        if bot["username"] and not u["is_dev"]:       # dasturchining o‘z markazi yo‘q: kanallarni qo‘lda yozadi
+            bot.update(add_url=telegram.add_to_channel(bot["username"]), linked=bool(row["tg_id"]), tg_username=row["tg_username"] or "")
         centers = []
         if u["is_admin"]:
             rows = c.execute("SELECT id, name, tg_channel FROM centers" +

@@ -476,7 +476,12 @@ function ChannelForm({ label, initial, status, onSave }) {
 
 export function TelegramSettings({ notify }) {
   const [d, reload] = useLoad(() => call('/staff/telegram'));
+  // Telegram’dan qaytganda ulangan kanal o‘zi ko‘rinadi
+  useEffect(() => { window.addEventListener('focus', reload); return () => window.removeEventListener('focus', reload); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d) return <div className="panel"><p className="muted">Yuklanmoqda…</p></div>;
+  const link = async () => {
+    try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); notify('Telegram’da «Start» bosing, so‘ng shu sahifaga qayting.'); } catch (e) { notify(e.message, true); }
+  };
   const run = (fn) => async (val) => {
     try { const r = await fn(val); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
@@ -492,6 +497,15 @@ export function TelegramSettings({ notify }) {
         ) : (
           <div className="info slim block">Telegram bot hali ulanmagan — o‘quvchi kanalni ochib, «Obuna bo‘ldim» tugmasi bilan tasdiqlaydi (tekshirilmaydi).
             Haqiqiy tekshiruv uchun dasturchi serverga <code>TELEGRAM_BOT_TOKEN</code> qo‘shadi.</div>
+        )}
+        {d.bot.add_url && (
+          <ol className="tgsteps">
+            <li><b>Telegram’ingizni ulang</b>{d.bot.linked
+              ? <Badge color="green">ulangan{d.bot.tg_username && ` @${d.bot.tg_username}`}</Badge>
+              : <button className="primary sm" onClick={link}><Send size={14} /> Telegram’ni ulash</button>}</li>
+            <li><b>Botni kanalingizga admin qiling, kanal o‘zi ulanadi</b>{d.bot.linked
+              && <a className="primary sm btnlink" href={d.bot.add_url} target="_blank" rel="noopener noreferrer"><Send size={14} /> Kanalga qo‘shish</a>}</li>
+          </ol>
         )}
       </div>
       {d.platform.editable ? (

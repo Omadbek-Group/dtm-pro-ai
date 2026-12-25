@@ -235,4 +235,42 @@ def test_webhook_receives_button_presses(monkeypatch):
     monkeypatch.setattr(telegram, "TOKEN", "123:abc")
     monkeypatch.setattr(telegram, "api", lambda m, **p: calls.update({m: p}) or {})
     telegram.set_webhook("https://dtm.example")
-    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query"]
+    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query", "my_chat_member"]
+
+
+def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T, monkeypatch):
+    sent, _, _ = _bot(client, main, monkeypatch, lambda: "member")
+    saminov, L = _setup(client, S, T)
+    client.put("/api/staff/telegram/me", json={"channel": ""}, headers=L)
+    client.put(f"/api/staff/telegram/center/{saminov}", json={"channel": ""}, headers=T)
+    hook = {"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()}
+
+    def add(username="lola_yangi", who=77, old="left", new="administrator", kind="channel"):
+        m = {"chat": {"id": -1001, "type": kind, "title": "Lola", "username": username}, "from": {"id": who},
+             "old_chat_member": {"status": old}, "new_chat_member": {"status": new}}
+        assert client.post("/api/telegram/webhook", headers=hook, json={"my_chat_member": m}).status_code == 200
+        return client.get("/api/staff/telegram", headers=L).json()["channel"]
+
+    assert add() == "" and "Telegram’ni ulang" in sent[-1][1]["text"]                 # begona odam hech narsani o‘zgartirmaydi
+    info = client.get("/api/staff/telegram", headers=L).json()["bot"]
+    assert info["linked"] is False and info["add_url"] == "https://t.me/dtm_test_bot?startchannel&admin=invite_users"
+    code = client.post("/api/me/telegram/link", headers=L).json()["url"].split("start=")[1]
+    client.post("/api/telegram/webhook", headers=hook, json={"message": {"chat": {"type": "private", "id": 77}, "text": "/start " + code, "from": {"id": 77}}})
+    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"] == info["add_url"]
+    n = len(sent)
+    assert add(new="left") == add(kind="supergroup") == add(old="administrator") == "" and len(sent) == n     # olib tashlash, guruh, huquq tahriri
+    assert add(username="") == "" and "yopiq kanal" in sent[-1][1]["text"]
+    assert add() == "@lola_yangi" and "majburiy obunaga ulandi" in sent[-1][1]["text"]
+    assert "@lola_yangi" in [c["channel"] for c in client.get("/api/me/subscriptions", headers=S).json()["channels"]]
+    assert add("boshqa_kanal") == "@lola_yangi" and "Hozir @lola_yangi ulangan" in sent[-1][1]["text"]        # so‘ramasdan almashmaydi
+
+    # markaz admini qo‘shsa — kanal markazniki; dasturchida markaz yo‘q, unga tugma chiqmaydi
+    assert "add_url" not in client.get("/api/staff/telegram", headers=T).json()["bot"]
+    with main.db() as c:
+        c.execute("INSERT INTO users(username,password_hash,name,role,subject,center_id,tg_id,created_at) VALUES('m_admin','x','Admin','teacher','',?,88,'2026-01-01')", (saminov,))
+    add("markaz_kanal", who=88)
+    assert "Markazingiz" in sent[-1][1]["text"]
+    assert client.get("/api/staff/telegram", headers=T).json()["centers"][0]["channel"] == "@markaz_kanal"
+    client.put(f"/api/staff/telegram/center/{saminov}", json={"channel": ""}, headers=T)
+    client.put("/api/staff/telegram/me", json={"channel": ""}, headers=L)
+    telegram._me.clear()

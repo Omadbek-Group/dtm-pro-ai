@@ -769,7 +769,8 @@ export function SubscribeGate({ user, notify }) {
   useEffect(() => {
     const f = () => { if (document.visibilityState === 'visible' && st && !st.all_ok) load(false); };
     document.addEventListener('visibilitychange', f);
-    return () => document.removeEventListener('visibilitychange', f);
+    window.addEventListener('focus', f);      // kompyuterdagi Telegram ilovasidan qaytganda sahifa «yashirin» bo‘lmagan bo‘ladi
+    return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); };
   }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!st || st.all_ok || !st.channels.length) return null;
 

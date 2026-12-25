@@ -79,6 +79,11 @@ def link(channel: str) -> str:
     return "https://t.me/" + channel.lstrip("@")
 
 
+def add_to_channel(username: str) -> str:
+    """Bosilganda Telegram o‘qituvchining kanallarini ko‘rsatadi va botni admin qilib qo‘shadi (admin= kanal uchun majburiy)."""
+    return f"{link(username)}?startchannel&admin=invite_users"
+
+
 def is_member(channel: str, tg_id: int) -> bool:
     m = api("getChatMember", chat_id=channel, user_id=tg_id)
     st = m.get("status")
@@ -122,7 +127,7 @@ def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
-        allowed_updates=["message", "callback_query"])
+        allowed_updates=["message", "callback_query", "my_chat_member"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"}])

@@ -296,6 +296,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 .gridblock[class*=sk-] ~ .legend i.done { background: linear-gradient(90deg, #ffd873 50%, #9db4ff 50%); border-color: var(--ink); } .gridblock[class*=sk-] ~ .legend i.flag { background: var(--ink); border-color: var(--ink); }
 tr[class*=sk-] .bar { background: var(--s); } tr[class*=sk-] .bar i { background: var(--t); } .bandcard[class*=sk-] { background: var(--t); color: var(--ink); } .bandcard[class*=sk-] :is(small, b, span) { color: var(--ink); }
 .spk.sk-speaking { border-top: 8px solid var(--t); } .spk.sk-speaking .spkhead b { align-self: start; padding: 3px 11px; border-radius: 99px; background: var(--t); color: var(--ink); }
+.tgsteps { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 12px; } .tgsteps li > b { margin-right: 12px; font-weight: 600; }
 .certhub { display: grid; gap: 14px; margin-top: 14px; }
 .certhero { min-width: 0; display: flex; flex-direction: column; padding: clamp(20px, 3vw, 40px); border-radius: var(--r, 0); background: var(--ink); color: #fff; }
 .certhero > small { font-size: 14px; font-weight: 600; color: #cfd6f6; } .certhero h2 { margin: 8px 0 18px; font: 600 clamp(25px, 3vw, 42px)/1.1 var(--display); letter-spacing: -.035em; overflow-wrap: anywhere; } .certhero p { margin: 0 0 16px; font-size: 15px; color: #cfd6f6; }
