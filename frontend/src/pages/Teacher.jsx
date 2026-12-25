@@ -127,8 +127,8 @@ export function TeacherResults({ openAttempt, notify }) {
                       <td className="c-wide">{r.title}{r.mock_id ? <Badge color="indigo">mock</Badge> : null}
                         {r.variant_code && <><br /><small className="muted">Variant {r.variant_code}</small></>}
                         {r.my_block && <><br /><small>{r.my_block.name}: <b>{r.my_block.correct}/{r.my_block.total}</b> · {num(r.my_block.score)} ball</small></>}</td>
-                      <td>{r.kind === 'cefr' ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
-                      <td><div className="cellbar">{r.percent}%<Bar value={r.percent} /></div></td>
+                      <td>{['cefr', 'subject'].includes(r.kind) ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{num(r.score)}</b> / {num(r.max_score)}</>}</td>
+                      <td><div className="cellbar">{num(r.foiz)}%<Bar value={r.foiz} /></div></td>
                       <td><Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge></td>
                       <td>{r.rasch_ball != null && !['cefr', 'ielts', 'daraja', 'sat'].includes(r.kind) ? <><b>{num(r.rasch_ball)}</b> <Badge color="teal">{r.rasch_grade}</Badge><br />
                         <small className="muted">{(r.rasch_method || '').startsWith('mock') ? 'kalibrlangan' : 'taxminiy'}</small></> : '—'}</td>

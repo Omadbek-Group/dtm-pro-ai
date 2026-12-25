@@ -9,7 +9,7 @@ const SUBJECT_ICON = {
   SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
   'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
 };
-import { AutoEstimate, WritingFiles, readFile } from './English';
+import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
@@ -443,7 +443,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
                     <td>{r.name}{r.me && ' (siz)'}</td>
                     <td>{r.group_name || '—'}</td>
                     <td>{['cefr', 'subject'].includes(d.mock.kind) ? <><b>{ml75(r.percent)}</b> / 75</> : <><b>{String(r.score).replace('.', ',')}</b> / {String(r.max_score).replace('.', ',')}</>}</td>
-                    <td>{r.percent}%</td>
+                    <td>{num(r.foiz)}%</td>
                     <td><Badge color={levelTone(d.mock.kind, r.level)}>{r.level}</Badge></td>
                     <td>{r.rasch_ball != null && d.mock.kind === 'subject' ? <><b>{String(r.rasch_ball).replace('.', ',')}</b> <Badge color="teal">{r.rasch_grade}</Badge></> : '—'}</td>
                     {openAttempt && <td><button className="link" onClick={() => { onClose(); openAttempt(r.id); }}>Ko‘rish</button></td>}
@@ -531,10 +531,10 @@ export function MyResults({ openAttempt, resume, user }) {
   const mine = every?.filter((r) => mySubjects(user).some((s) => r.subjects.includes(s)));
   const rows = all ? every : mine;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
-  const best = rows.filter((r) => r.percent != null && !r.hidden && r.status !== 'in_progress').sort((a, b) => b.percent - a.percent)[0];
+  const best = rows.filter((r) => r.percent != null && !r.hidden && r.status !== 'in_progress').sort((a, b) => b.foiz - a.foiz)[0];
   return (
     <>
-    {best && <Sheet text={Math.round(best.percent) + '%'} label={`Eng yaxshi natijangiz: ${best.title}`} value={fmtDate(best.submitted_at, false)} />}
+    {best && <Sheet text={Math.round(best.foiz) + '%'} label={`Eng yaxshi natijangiz: ${best.title}`} value={fmtDate(best.submitted_at, false)} />}
     <div className="panel">
       <div className="panelhead">
         <h3>{all ? 'Hamma fanlar' : mySubjects(user).join(', ')}</h3>
@@ -552,7 +552,7 @@ export function MyResults({ openAttempt, resume, user }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{['dtm', 'sat'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : r.kind === 'cefr' ? `${ml75(r.percent)} / 75` : r.percent + '%'}</b><Bar value={r.percent} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>

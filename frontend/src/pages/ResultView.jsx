@@ -8,6 +8,7 @@ import { TopicChips } from './Student';
 import BubbleField from '../BubbleField';
 import { AdmissionPanel } from './Admission';
 import { DuelPanel } from './Duel';
+import Varaqa from './Varaqa';
 import { AiWriting, bigResult, DarajaResult } from './Daraja';
 
 const LEVEL_NOTE = {
@@ -93,6 +94,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
         </div>
       </div>
       <p className="muted small">{LEVEL_NOTE[result.kind]} Natija taxminiy, rasmiy sertifikat emas.{result.variant_code && ` Variant: ${result.variant_code}.`}</p>
+      {['dtm', 'subject'].includes(result.kind) && <Varaqa result={result} />}
       {(result.speaking?.enabled || result.speaking?.done) && (
         <section>
           <p className="muted">{result.speaking.done ? 'Gapirish natijasi yakuniy ballga qo‘shilgan.'
@@ -136,7 +138,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
         </div>
       )}
 
-      {result.daraja ? <DarajaResult report={result.daraja} breakdown={result.breakdown} /> : <div className="panel">
+      {result.daraja ? <DarajaResult report={result.daraja} breakdown={result.breakdown} /> : result.kind !== 'dtm' && <div className="panel">
         <h3>Bo‘limlar bo‘yicha natija</h3>
         <Table className="compact">
           <thead><tr><th>Blok</th><th>To‘g‘ri</th><th>Ball</th><th style={{ width: '35%' }}></th></tr></thead>

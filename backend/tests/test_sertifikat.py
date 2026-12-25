@@ -180,3 +180,33 @@ def test_subject_parts_can_be_taken_separately(client, main, S, subject):
         assert subject in client.get("/api/me/attempts", headers=S).json()[0]["subjects"]
         assert res["status"] == "submitted" and (res["percent"] > 60 or not asked)
     assert start(client, S, kind="subject", subject=subject)["part"] == "full"
+
+
+def test_sheet_matches_real_certificate():
+    """Haqiqiy sertifikat (Biologiya, 27.10.2026): test 48,7, yozma 66,74 → 57,72 ball, 88,8 %, B."""
+    assert exams.varaqa(48.7, 66.74) == {"ball": 57.72, "foiz": 88.8, "daraja": "B", "test": 48.7, "yozma": 66.74}
+    assert exams.varaqa(53.2, None)["foiz"] == 81.8 and exams.varaqa(53.2, None)["daraja"] == "C+"
+    assert exams.varaqa(75, 70)["foiz"] == 100
+    assert exams.foiz("dtm", 70.9) == 70.9 and exams.foiz("subject", None) is None
+
+
+@pytest.mark.parametrize("subject", FANLAR)
+def test_sheet_for_every_subject(client, main, S, subject):
+    a = start(client, S, kind="subject", subject=subject)
+    r = submit(client, S, a, answer_key(main, a))
+    v, written = r["varaqa"], bool(a["writing_tasks"])
+    assert v["yozma_bor"] == written and v["qoshilgan"] is None
+    assert v["test"] == 75 and v["yozma"] == (0 if written else None)
+    assert v["ball"] == (37.5 if written else 75) and v["daraja"] == r["level"]
+    row = next(x for x in client.get("/api/me/attempts", headers=S).json() if x["id"] == a["id"])
+    assert row["foiz"] == v["foiz"] == (57.7 if written else 100)
+
+
+def test_sheet_joins_separately_taken_parts(client, main, S):
+    """Test va yozma qism alohida topshirilsa, varaqada ikkalasi birga chiqadi."""
+    w = start(client, S, kind="subject", subject="Biologiya", part="writing")
+    written = submit(client, S, w, writings={"y41": "Javob: 12"})["varaqa"]["yozma"]
+    t = start(client, S, kind="subject", subject="Biologiya", part="test")
+    v = submit(client, S, t, answer_key(main, t))["varaqa"]
+    assert v["qoshilgan"] == "writing" and v["yozma"] == written and v["test"] == 75
+    assert v["ball"] == round((75 + written) / 2, 2)

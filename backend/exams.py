@@ -652,6 +652,24 @@ def cert_grade(percent: float) -> str:
     return "Sertifikatsiz"
 
 
+CERT_FULL = 65      # Milliy sertifikatda foiz shu ballga nisbatan: 57,72 ball — 88,8 %
+
+
+def foiz(kind: str, percent: float | None) -> float | None:
+    """Ekrandagi foiz. Fan sertifikatida rasmiy usulda (ball / 65, ko‘pi bilan 100), boshqa imtihonlarda bazadagi foizning o‘zi."""
+    if kind != "subject" or percent is None:
+        return percent
+    return min(100.0, round(percent * 0.75 / CERT_FULL * 100, 1))
+
+
+def varaqa(test: float | None, yozma: float | None) -> dict:
+    """Milliy sertifikatdagi qatorlar: umumiy ball — test va yozma ish ballarining o‘rtachasi (bittasi bo‘lsa — o‘sha)."""
+    balls = [x for x in (test, yozma) if x is not None]
+    ball = sum(balls) / len(balls)
+    percent = sertifikat.percent(ball)
+    return {"ball": round(ball, 2), "foiz": foiz("subject", percent), "daraja": cert_grade(percent), "test": test, "yozma": yozma}
+
+
 def dtm_band(score: float, max_score: float) -> str:
     if not max_score:
         return ""

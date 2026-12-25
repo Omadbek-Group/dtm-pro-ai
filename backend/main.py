@@ -1805,6 +1805,8 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
         "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else spets.sources(b["subject"] for b in blocks),
     })
+    if a["kind"] == "subject":
+        base["varaqa"] = cert_sheet(c, a, viewer)
     if a["kind"] == "daraja":
         base["daraja"] = daraja.report(a["subject"], a["pair"], {b["section"]: b["ball"] for b in base["breakdown"]})
     base["ai_writing"] = bool(viewer["id"] == a["user_id"] and speaking.enabled() and writings and written_exam(a)
@@ -1812,6 +1814,21 @@ def attempt_payload(c, a, viewer: dict) -> dict:
     if viewer["id"] == a["user_id"] and duel.shareable(a):
         base["duel"] = {"url": duel_url(a["id"]), "text": duel.share_text(a), "rivals": duel.rivals(c, a)}
     return base
+
+
+def cert_sheet(c, a, viewer: dict) -> dict:
+    """Sertifikatdagidek natija. Test va yozma qism alohida topshirilgan bo‘lsa, ikkinchisining oxirgi natijasi ham qo‘shiladi."""
+    yozma = next((b["ball"] for b in json.loads(a["breakdown"] or "[]") if b.get("section") == "writing"), None)
+    test = a["rasch_ball"] if a["total"] else None
+    other = {"test": "writing", "writing": "test"}.get(a["part"]) if not a["mock_id"] else None
+    pair = other and next((x for x in c.execute(
+        "SELECT * FROM attempts WHERE user_id=? AND kind='subject' AND subject=? AND part=? AND mock_id IS NULL AND status='submitted' "
+        "ORDER BY submitted_at DESC, id DESC LIMIT 1", (a["user_id"], a["subject"], other)) if results_visible(c, x, viewer)[0]), None)
+    if pair:
+        ball = round((pair["percent"] or 0) * 0.75, 1)
+        test, yozma = (test, ball) if other == "writing" else (ball, yozma)
+    return {**exams.varaqa(test or 0.0 if yozma is None else test, yozma), "qoshilgan": other if pair else None,
+            "yozma_bor": any(p["part"] == "writing" for p in sertifikat.bolimlar(a["subject"] or ""))}
 
 
 def speaking_info(c, a, viewer: dict) -> Optional[dict]:
@@ -2234,6 +2251,7 @@ def attempt_row(c, a, viewer) -> dict:
     if visible and a["status"] == "submitted":
         d.update({k: a[k] for k in ("score", "max_score", "percent", "level", "correct", "total",
                                      "rasch_ball", "rasch_grade")})
+        d["foiz"] = exams.foiz(a["kind"], a["percent"])
     return d
 
 
@@ -2255,13 +2273,13 @@ def my_summary(u: dict = Depends(student_only)):
         visible = [a for a in rows if results_visible(c, a, u)[0]]
         best = {}
         for a in visible:
-            best[a["kind"]] = max(best.get(a["kind"], 0), a["percent"] or 0)
+            best[a["kind"]] = max(best.get(a["kind"], 0), exams.foiz(a["kind"], a["percent"]) or 0)
         pending = c.execute("SELECT COUNT(*) FROM writings WHERE user_id=? AND status='pending'", (u["id"],)).fetchone()[0]
         return {
             "attempts": len(rows),
-            "average": round(sum(a["percent"] or 0 for a in visible) / len(visible), 1) if visible else None,
+            "average": round(sum(exams.foiz(a["kind"], a["percent"]) or 0 for a in visible) / len(visible), 1) if visible else None,
             "best": best,
-            "trend": [{"id": a["id"], "title": a["title"], "percent": a["percent"], "date": a["submitted_at"]} for a in visible[-10:]],
+            "trend": [{"id": a["id"], "title": a["title"], "percent": exams.foiz(a["kind"], a["percent"]), "date": a["submitted_at"]} for a in visible[-10:]],
             "pending_writings": pending,
             "awaiting_results": len(rows) - len(visible),
         }
@@ -2348,7 +2366,7 @@ def ranking(mock_id: int, u: dict = Depends(current_user)):
         hide = u["role"] == "student" or mine is not None
         for i, r in enumerate(rows, 1):
             d = dict(r)
-            d["rank"] = i
+            d["rank"], d["foiz"] = i, exams.foiz(m["kind"], d["percent"])
             # umumiy mockda begona o‘quvchining ismi ko‘rsatilmaydi; mustaqillar bir-biriga ham begona
             if hide and d["user_id"] != u["id"] and (mine is None or d["center_id"] != mine):
                 d.update(name="Boshqa ishtirokchi", group_name="", user_id=None)
@@ -2632,7 +2650,7 @@ def teacher_results(kind: Optional[str] = None, mock_id: Optional[int] = None, q
             out.append({
                 "id": a["id"], "student_name": a["student_name"], "username": a["username"],
                 "group_name": a["group_name"], "kind": a["kind"], "title": a["title"], "mock_id": a["mock_id"],
-                "score": a["score"], "max_score": a["max_score"], "percent": a["percent"], "level": a["level"],
+                "score": a["score"], "max_score": a["max_score"], "percent": a["percent"], "foiz": exams.foiz(a["kind"], a["percent"]), "level": a["level"],
                 "correct": a["correct"], "total": a["total"], "submitted_at": a["submitted_at"],
                 "minutes": _minutes(a), "breakdown": json.loads(a["breakdown"] or "[]"),
                 "writing_id": a["writing_id"], "rasch_ball": a["rasch_ball"], "rasch_grade": a["rasch_grade"],
@@ -2666,9 +2684,9 @@ def _export_rows(c, u, kind, mock_id, q, sort, group=None) -> list[list]:
     ranks = _ranks([(a["percent"], a["score"]) for a in rows]) if sort == "rank" else list(range(1, len(rows) + 1))
     for i, a in zip(ranks, rows):
         blocks = "; ".join(f"{b['name']}: {b['correct']}/{b['total']}" for b in json.loads(a["breakdown"] or "[]"))
-        score = f"{a['score']:g} / {a['max_score']:g}" if a["max_score"] else f"{a['score'] or 0:g}"
+        score = f"{round((a['percent'] or 0) * 0.75, 1):g} / 75" if a["kind"] == "subject" else f"{a['score']:g} / {a['max_score']:g}" if a["max_score"] else f"{a['score'] or 0:g}"
         out.append([i, a["student_name"], a["username"], a["group_name"] or "", a["title"], score,
-                    f"{a['percent'] or 0:g}%", a["level"] or "", f"{a['correct']}/{a['total']}", blocks,
+                    f"{exams.foiz(a['kind'], a['percent']) or 0:g}%", a["level"] or "", f"{a['correct']}/{a['total']}", blocks,
                     (a["submitted_at"] or "")[:16].replace("T", " ")])
     return out
 
