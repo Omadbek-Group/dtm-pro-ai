@@ -84,3 +84,21 @@ def test_purpose_and_level(client, main, S, T, gapir):
     assert client.post("/api/speaking/start", json={"lang": "ru"}, headers=S).status_code == 422
     assert client.get(f"/api/lessons/t/{i}", headers=S).json()["title"] == "Aeroportda"
     assert _study(client, S, "Kimyo")["purposes"] == []
+
+
+def test_latin_russian_lessons_are_removed_once(client, main):
+    rows = [("Rus tili", "orfografiya"), ("Rus tili", main.lessons.topic_key("Bozorda (Rus tili, A2 daraja, chet tili sifatida)")),
+            ("Rus tili", "morfologiya"), ("Ona tili", "orfografiya")]
+    with main.db() as c:
+        c.execute("DELETE FROM meta WHERE key='rus_lessons_v1'")
+        c.execute("DELETE FROM topic_lessons")
+        add = lambda r: c.execute("INSERT INTO topic_lessons(subject,key,lesson) VALUES(?,?,'{}')", r)
+        for r in rows:
+            add(r)
+        main.migrate_rus_lessons(c)
+        left = lambda: [tuple(r) for r in c.execute("SELECT subject, key FROM topic_lessons ORDER BY id")]
+        assert left() == rows[2:]
+        add(rows[0])                                # keyin tayyorlangan yaxshi dars qoladi
+        main.migrate_rus_lessons(c)
+        assert rows[0] in left()
+        c.execute("DELETE FROM topic_lessons")

@@ -570,6 +570,12 @@ def migrate_sert_bank(c) -> None:
     c.execute("INSERT INTO meta(key,value) VALUES('bank_sert_v1','1')")
 
 
+def migrate_rus_lessons(c) -> None:
+    """Bir martalik: Gapir rus tilini fan deb bilgan paytdagi sinov darslari (so‘zlari lotinda). So‘ralganda qaytadan tayyorlanadi."""
+    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('rus_lessons_v1','1')").rowcount:
+        c.execute("DELETE FROM topic_lessons WHERE subject='Rus tili' AND (key='orfografiya' OR key LIKE '%chet tili sifatida')")
+
+
 def migrate_daraja_bank(c) -> None:
     """Darajali til sertifikatlari savollari (sert/de_*.txt …). Fayl o‘zgarsa, yangisi yuklanadi, eskisi arxivda qoladi."""
     for subject, im in daraja.IMTIHON.items():
@@ -734,6 +740,7 @@ def init_db() -> None:
         migrate_cert_bank(c)
         migrate_spets_bank(c)
         migrate_sert_bank(c)
+        migrate_rus_lessons(c)
         migrate_daraja_bank(c)
         migrate_bank_fixes(c)
         migrate_bank_wording(c)
