@@ -8,6 +8,7 @@ import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, levelTone, KIND, STATE, Ric
 import { BalanceButton } from './Wallet';
 import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
+import { NewsBlock } from './Yangilik';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { uploadPhoto } from './English';
@@ -34,6 +35,7 @@ export function TeacherHome({ nav, user, notify }) {
           : <Stat icon={Database} tone="amber" label={`${user.subject} savollari`} value={s.questions} />}
       </div>
       {user.is_dev && <AiUsage notify={notify} />}
+      <NewsBlock nav={nav} />
       <div className="twocol">
         <div className="panel">
           <h3>Imtihon turlari bo‘yicha o‘rtacha</h3>

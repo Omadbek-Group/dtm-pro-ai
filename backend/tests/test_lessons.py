@@ -265,3 +265,4 @@ def test_live_teacher_for_every_subject_and_lesson(client, S, gapir):
     assert client.get("/api/speaking/live?code=bio&n=2", headers=S).status_code == 403   # yopiq dars
     lang, x = course("/api/speaking/live?code=en&n=1")
     assert lang == "en" and x["subject"] is None and x["topic"] == lessons.get("en", 1)["title"]
+    assert x["notes"].startswith(speaking.SPEAK_RULE) and lessons.get("en", 1)["steps"][0]["board"][0]["text"] in x["notes"] and len(x["notes"]) <= 1500

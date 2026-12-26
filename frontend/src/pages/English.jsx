@@ -3,6 +3,7 @@ import { Headphones, BookOpen, Play, Square, Trash2, Plus, Upload, Sparkles } fr
 import { API, call, post, del } from '../api';
 import { Badge, Empty, RichText, sk, Table } from '../ui';
 import { Fixes } from './Daraja';
+import { SPEECH_LANG, voicesFor } from '../ovoz';
 
 export const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 export const readFile = (file) => new Promise((res, rej) => {
@@ -33,7 +34,6 @@ export async function uploadPhoto(file) {
 }
 
 /* ───────── Listening: audio fayl, AI ovozi yoki (ular bo‘lmasa) brauzer ovozi ───────── */
-const VOICE_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN' };
 const VOICE_WAIT = 60000;      // AI ovozi shuncha kutiladi, keyin brauzer ovozi
 function speakers(text) {
   return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
@@ -81,7 +81,7 @@ export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
     const none = 'Bu qurilmada shu til uchun ovoz yo‘q. Saytni Chrome yoki Safari’da oching.';
     const synth = window.speechSynthesis;
     const every = synth?.getVoices() || [];
-    const voices = every.filter((v) => v.lang.toLowerCase().startsWith(lang));
+    const voices = voicesFor(lang);
     if (!synth || (every.length && !voices.length)) { fail(none); return; }
     const who = {};
     const lines = speakers(passage.body);
@@ -89,9 +89,9 @@ export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
     lines.forEach((ln, i) => {
       if (!(ln.who in who)) who[ln.who] = Object.keys(who).length;
       const u = new SpeechSynthesisUtterance(ln.say);
-      const v = voices[(who[ln.who] * 3) % voices.length];
+      const v = voices[who[ln.who] % voices.length];
       if (v) u.voice = v;
-      u.lang = v?.lang || VOICE_LANG[lang];
+      u.lang = v?.lang || SPEECH_LANG[lang];
       u.rate = 0.92;
       u.pitch = who[ln.who] % 2 ? 1.15 : 0.95;
       if (i === 0) u.onstart = () => { started = true; count(); };

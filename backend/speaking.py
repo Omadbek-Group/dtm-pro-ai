@@ -22,6 +22,10 @@ MAX_EXAM_AUDIO = 13 * 1024 * 1024    # base64 da ~17,5 MB — Gapir chegarasi 19
 AUDIO_MIMES = ("audio/webm", "audio/mp4", "audio/ogg")
 LANGS = {"en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}   # gapirish imtihoni borlar
 TALK = (*LANGS, "ru", "ko")            # Gapir til sifatida (A1–C2) o‘rgatadiganlar
+# Jonli suhbatda til ustoziga qo‘shimcha ko‘rsatma. Ovozning o‘zi va modeli Gapir serverida
+SPEAK_RULE = ("Teacher: speak the target language with clear, standard native pronunciation and natural rhythm, never with an Uzbek accent. "
+              "When the student mispronounces a word, say it slowly, then at normal speed, explain the tongue and lip position in one short "
+              "Uzbek sentence, and let the student repeat it before you go on.")
 MAX_RAW = {"1.1": 5, "1.2": 5, "2": 5, "3": 6}
 
 
@@ -43,6 +47,8 @@ def live_url(user_id: int, name: str, topic: str = "", notes: str = "") -> str:
     """Jonli suhbat havolasi. name — til kodi yoki fan nomi. Fan va mavzu AI ko‘rsatmasiga kiradi, shuning uchun
     imzolanadi: o‘quvchi havolani o‘zgartirib AI ni boshqa ishga ishlata olmasin (Gapir: ticket.js readCourse)."""
     t, who = ticket(user_id), course(name)
+    if "lang" in who:
+        notes = f"{SPEAK_RULE}\n{notes}"[:1500].strip()
     c = base64.urlsafe_b64encode(json.dumps({"subject": who.get("subject"), "topic": topic, "notes": notes},
                                             ensure_ascii=False).encode()).decode().rstrip("=")
     sig = hmac.new(SECRET.encode(), f"{t}|{c}".encode(), hashlib.sha256).hexdigest()

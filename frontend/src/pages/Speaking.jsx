@@ -5,8 +5,8 @@ import { Badge, Empty, fmtDate, levelTone, ml75, RichText } from '../ui';
 import { num, readFile } from './English';
 import { Fixes } from './Daraja';
 import { useLoad } from './Student';
+import { speak } from '../ovoz';
 
-const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN' };
 const PART_NAME = { 1.1: 'Shaxsiy savollar', 1.2: 'Rasmlarni taqqoslash', 2: 'Mavzu bo‘yicha nutq', 3: 'Ikki tomonlama fikr' };
 const partName = (exam, t) => (exam.exam ? t.title : `Part ${t.part}`);
 const total = (item) => (item.exam ? `${num(item.result.parts.reduce((s, p) => s + p.score, 0))} / ${item.result.parts.reduce((s, p) => s + p.max, 0)}` : `${ml75(item.percent)} / 75`);
@@ -19,15 +19,7 @@ const readTime = (text) => 2500 + text.length * 90;
 
 /* AI ovozi chiqmasa: brauzer ovozi; u ham bo‘lmasa (ba’zi Telegram oynalarida) — o‘qish uchun vaqt */
 function browserSay(text, lang) {
-  const synth = window.speechSynthesis;
-  if (!synth) return wait(readTime(text));
-  return Promise.race([wait(readTime(text) * 2), new Promise((done) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = SPEECH_LANG[lang];
-    u.onend = done;
-    u.onerror = () => wait(readTime(text)).then(done);
-    synth.speak(u);
-  })]);
+  return Promise.race([wait(readTime(text) * 2), speak(text, lang).then((ok) => (ok ? undefined : wait(readTime(text))))]);
 }
 
 function chime(ctx) {

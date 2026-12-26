@@ -237,6 +237,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - **Imtihon** — rasmiy Multilevel formati: 1.1 (3 savol, 30 s), 1.2 (2 rasm, 45/30/30 s), 2 va 3 (1 daqiqa tayyorgarlik, 2 daqiqa javob), faqat ingliz tili. Goethe va HSK gapirish qismlari o‘z darajasi formatida.
   Savollarni AI ovozi o‘qiydi (bir marta yaratiladi, keyin `media` papkasidan beriladi). Javoblarni AI tinglab baholaydi: xom ball (21) → 75 ballik **taxminiy** ball, xatolar, maslahatlar.
   Audio saqlanmaydi. Bitta o‘quvchiga kuniga 3 ta imtihon (`speaking.py`, `DAILY_LIMIT`). Hozircha hamyondan pul yechilmaydi.
+- **Talaffuz mashqi** — besh tilda (`frontend/src/talaffuz.js`), brauzerning o‘z ovozi va nutqni tanishi bilan, AI limitidan yemaydi. So‘z tushunarli chiqqanini ko‘rsatadi, urg‘u va ohangni baholamaydi. AI ovozining sifati va modeli Gapir serverida; bu yerdan unga faqat ko‘rsatma beriladi (`speaking.SPEAK_RULE`).
 - **Ovozli ustozlar** (Qattiqqo‘l, Talabchan, Hazilkash, Tezkor, Erinchoq, Shijoatli) — har bir fanda va har bir darsda. Gapir sahifasi DTM ichida ochiladi; DTM imzolagan 2 soatlik chipta bilan. O‘quvchilarga 18+ va romantik personajlar ko‘rsatilmaydi.
 - Savollar: `backend/speaking_bank.py`. Rasm o‘rnida belgi va o‘zbekcha izoh turadi.
 - O‘zgaruvchilar:
@@ -251,6 +252,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.
 - Xatolar ustida ishlash (`backend/xato.py`): imtihonda xato qilingan savollar «Xatolarim» sahifasida bittalab qayta chiqadi (DTM, SAT, IELTS va boshqa imtihonlar alohida), to‘g‘ri topilgani ro‘yxatdan tushadi. Reyting va o‘rtacha ballga ta’sir qilmaydi. Bosh sahifada ketma-ket mashq kunlari ko‘rinadi.
 - Tungi rejim (`frontend/tungi.js`, `src/tema.js`): yuqoridagi oy belgisi yoki pastdagi «Tungi rejim» tugmasi. Tanlov shu qurilmada saqlanadi. Ranglar CSS yig‘ilganda o‘zi o‘giriladi, istisnolar `src/tungi.css` da. Chop etishda doim kunduzgi ranglar chiqadi.
+- Yangiliklar (`backend/yangilik.py`): har soatda gov.uz dagi agentlik va vazirlik sahifalaridan sarlavha, qisqa matn va havola olinadi. O‘quvchi va o‘qituvchida bosh sahifada hamda «Yangiliklar» bo‘limida chiqadi. Faqat productionda o‘zi yangilanadi.
 - Bot o‘zi yozadi (`backend/xabar.py`): mockdan bir soat oldin eslatma, natija e’lon qilinganda, yozma ish tekshirilganda va to‘lov ko‘rib chiqilganda xabar.
 - Ota-ona hisoboti: o‘quvchi botda `/ota` yoki saytda «Natijalarim» orqali havola beradi, ota-ona har yakshanba 19:00 da 7 kunlik hisobot oladi, istagan payt `/farzandim`. O‘quvchi ham, ota-ona ham to‘xtata oladi.
 - Ustoz guruhga xabar yuboradi: botda «Guruhlarim» yoki saytda «Guruhlar» sahifasi.

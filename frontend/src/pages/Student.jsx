@@ -12,6 +12,7 @@ const SUBJECT_ICON = {
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
+import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { call, del, post, put } from '../api';
@@ -269,6 +270,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
       )}
 
       <GoalCard user={user} nav={nav} onChoose={onChoose} />
+      <NewsBlock nav={nav} />
 
       {tutor?.enabled && tutor.weak.length > 0 && (
         <div className="panel">

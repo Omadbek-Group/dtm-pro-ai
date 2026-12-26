@@ -38,6 +38,8 @@
 .manswer input { width: 100%; min-width: 0; min-height: 54px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); font-size: 20px; font-weight: 600; }
 .manswer .primary { min-height: 54px; display: inline-flex; align-items: center; gap: 8px; }
 .manswer.right input { background: var(--brand); border-color: var(--brand); color: #fff; } .manswer.wrong input { border-color: var(--mark); color: var(--mark); }
+button + .mashq { margin-top: 16px; } .mashq > .filters { margin: 0; }
+.talaffuz h3 { margin: 6px 0 4px; font-size: clamp(24px, 4vw, 36px); line-height: 1.35; } .talaffuz h3 .ok { color: var(--green); } .talaffuz h3 .bad { color: var(--mark); text-decoration: underline wavy; text-underline-offset: 6px; }
 .msay { margin: 16px 0 0; font-size: 17px; } .msay.ok b { color: var(--green); } .msay.bad b { color: var(--mark); }
 .msolution { margin-top: 14px; padding: 16px 18px; background: #eef0f7; border-radius: 12px; } .msolution p { margin: 6px 0 0; font-size: 16.5px; line-height: 1.7; }
 .option:disabled { cursor: default; opacity: 1; } .option.isright b { background: var(--green); border-color: var(--green); color: #fff; } .option.isright { color: var(--green); font-weight: 600; }

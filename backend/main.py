@@ -47,6 +47,7 @@ import spets
 import telegram
 import xabar
 import xato
+import yangilik
 import threading
 import time
 from collections import Counter
@@ -428,7 +429,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -911,6 +912,25 @@ def _send_due_loop() -> None:
         time.sleep(60)
 
 
+def refresh_news() -> bool:
+    """Bitta manba ochilmasa ham ikkinchisi yangilanadi; eski yangiliklar joyida qoladi."""
+    ok = True
+    for source in yangilik.SOURCES:
+        try:
+            rows = yangilik.fetch(source)      # tarmoq kutilayotganda baza ochiq turmaydi
+            with db() as c:
+                yangilik.save(c, rows)
+        except Exception as e:
+            ok = False
+            print("Yangiliklar olinmadi:", source, repr(e))
+    return ok
+
+
+def _news_loop() -> None:
+    while True:
+        time.sleep(3600 if refresh_news() else 600)
+
+
 def public_url() -> str:
     """Saytning ochiq manzili (Railway domeni avtomatik olinadi)."""
     return (os.environ.get("PUBLIC_URL") or (
@@ -925,6 +945,7 @@ async def lifespan(_: FastAPI):
     media_secret()      # kalit birinchi marta boshqa yozuv ochiq turganda yaratilmasin (baza qulfi)
     if is_production():
         threading.Thread(target=_daily_backup_loop, daemon=True).start()
+        threading.Thread(target=_news_loop, daemon=True).start()
         if demo_enabled():
             print("OGOHLANTIRISH: productionda demo akkauntlar yoqiq. ADMIN_PASSWORD va DEMO_ACCOUNTS=0 ni o‘rnating.")
     if is_production() and speaking.enabled():
@@ -1460,6 +1481,12 @@ def optional_user(authorization: Optional[str] = Header(default=None)) -> Option
         return current_user(authorization)
     except HTTPException:
         return None
+
+
+@app.get("/api/news")
+def news(_: dict = Depends(current_user)):
+    with db() as c:
+        return yangilik.latest(c)
 
 
 @app.get("/api/formats")

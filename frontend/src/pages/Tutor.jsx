@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, PenLine, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, PenLine, Play, Volume2 } from 'lucide-react';
 import { call, post, put } from '../api';
 import { Empty } from '../ui';
 import { useLoad, TopicChips } from './Student';
 import { BoardLesson, Owl } from './Board';
 import { LiveTalk, SpeakingExam } from './Speaking';
 import { WriteWork } from './Mashq';
+import { Talaffuz } from './Talaffuz';
+import { speak } from '../ovoz';
 
 const TOPIC = 't'; // AI tayyorlagan mavzu darsi (backend: /api/lessons/t/<id>)
 const LANGS = ['en', 'de', 'zh', 'ru', 'ko'];
@@ -156,7 +158,7 @@ export function TutorPage({ subject, ...props }) {
 
 function Tutor({ user, setUser, notify, nav, start, onStarted }) {
   const [data, reload, loadErr] = useLoad(() => call('/lessons'));
-  const [view, setView] = useState('home'); // home | board | homework | talk | exam
+  const [view, setView] = useState('home'); // home | board | homework | talk | exam | talaffuz
   const [cur, setCur] = useState(null); // { code, n, lesson }
   const [about, setAbout] = useState(null); // qaysi dars haqida gaplashiladi: { code, n } yoki null (butun fan)
   // til darajasi: A1…C2, bo‘sh — DTM. Avval telefonda saqlanardi, endi akkauntda
@@ -224,6 +226,7 @@ function Tutor({ user, setUser, notify, nav, start, onStarted }) {
       forDtm={cur.code === TOPIC ? !level : !lessons[cur.n - 1].purpose} onExit={leave} onNext={() => { reload(); open(cur.code, cur.n + 1); }} onReplay={() => show('board')} onTest={() => nav('exams')} onTalk={() => talk(cur)} />;
   }
   if (view === 'talk') return <>{back}<LiveTalk lesson={about} teacher={who} level={about && about.code !== TOPIC && data.talk ? lessons[about.n - 1].level : level?.id} /></>;
+  if (view === 'talaffuz') return <>{back}<Talaffuz code={code} onTalk={() => talk(null)} /></>;
   if (view === 'exam') return <>{back}<SpeakingExam notify={notify} lang={code} /></>;
 
   const weak = level ? [] : data.weak.map((t) => ({ ...t, subject }));
@@ -278,6 +281,7 @@ function Tutor({ user, setUser, notify, nav, start, onStarted }) {
             </button>
           ))}
         </div>
+        {LANGS.includes(code) && <button className="spkexam" onClick={() => show('talaffuz')}><Volume2 size={20} /><b>Talaffuz mashqi</b><small>Tinglang, takrorlang, qaysi so‘z tushunarsiz chiqqanini ko‘ring</small></button>}
         {data.exam && <button className="spkexam" onClick={() => (code === 'en' ? show('exam') : nav('exams'))}><Mic size={20} /><b>{code === 'en' ? 'Speaking imtihoni' : 'Sertifikat imtihoni: gapirish'}</b><small>{code === 'en' ? '12 daqiqa, AI baholaydi' : 'AI baholaydi'}</small><ArrowRight size={20} /></button>}
       </section>
 

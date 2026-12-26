@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, Moon, Sun, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3, ListChecks,
+  Users, Database, LayoutDashboard, Menu, Moon, Newspaper, Sun, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3, ListChecks,
 } from 'lucide-react';
 import { switchNight, useNight } from './tema';
 import './style.css';
@@ -24,6 +24,7 @@ import { KeyTestsAdmin } from './pages/KeyTests';
 import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBank, PlansEditor, StudentsList } from './pages/Teacher';
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
+import { NewsPage } from './pages/Yangilik';
 import { MashqPage } from './pages/Mashq';
 import { SystemPage } from './pages/System';
 import { DuelInvite } from './pages/Duel';
@@ -36,6 +37,7 @@ const STUDENT_NAV = [
   ['speaking', 'AI ustoz', GraduationCap],
   ['results', 'Natijalarim', Trophy],
   ['wallet', 'Hamyon', Wallet],
+  ['news', 'Yangiliklar', Newspaper],
 ];
 const TEACHER_NAV = [
   ['t_home', 'Boshqaruv paneli', LayoutDashboard],
@@ -49,13 +51,14 @@ const TEACHER_NAV = [
   ['t_questions', 'Savollar bazasi', Database],
   ['t_keys', 'Kalitli testlar', ListChecks],
   ['t_teachers', 'O‘qituvchilar', UserCog],
+  ['news', 'Yangiliklar', Newspaper],
   ['t_telegram', 'Telegram kanal', Send],
   ['t_plans', 'Narxlar', Wallet],
   ['t_system', 'Tizim va audit', ShieldCheck],
 ];
 // telefonda pastdagi menyu: qisqa nomlar, qolgan bo‘limlar yon menyuda
 const TEACHER_TABS = { t_home: 'Bosh', t_live: 'Jonli', t_results: 'Natijalar', t_mocks: 'Mocklar', t_students: 'O‘quvchilar' };
-const PARENT_TAB = { mashq: 'speaking', mistakes: 'results', writing: 'exams', pricing: 'wallet' };
+const PARENT_TAB = { mashq: 'speaking', mistakes: 'results', writing: 'exams', pricing: 'wallet', news: 'home' };
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments', 't_system']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
@@ -253,7 +256,7 @@ function App() {
 
   const subjKey = user.study_subject + '|' + user.study_subject2;
   const NAV = user.role === 'teacher' ? teacherNav(user) : STUDENT_NAV;
-  const tabs = user.role === 'teacher' ? NAV.filter(([id]) => TEACHER_TABS[id]).map(([id, , I]) => [id, TEACHER_TABS[id], I]) : STUDENT_NAV;
+  const tabs = user.role === 'teacher' ? NAV.filter(([id]) => TEACHER_TABS[id]).map(([id, , I]) => [id, TEACHER_TABS[id], I]) : STUDENT_NAV.filter(([id]) => id !== 'news');
   const tab = result ? (user.role === 'teacher' ? 't_results' : 'results') : PARENT_TAB[page] || page;
 
   return (
@@ -331,6 +334,7 @@ function App() {
             {page === 'pricing' && <PricingPage />}
             {page === 'wallet' && <><WalletPage notify={notify} /><button className="ghost" onClick={() => nav('pricing')}>Hamma narx va tariflar</button></>}
 
+            {page === 'news' && <NewsPage />}
             {page === 't_home' && <TeacherHome nav={nav} user={user} notify={notify} />}
             {page === 't_live' && <TeacherLive openAttempt={openAttempt} />}
             {page === 't_results' && <TeacherResults openAttempt={openAttempt} notify={notify} />}
