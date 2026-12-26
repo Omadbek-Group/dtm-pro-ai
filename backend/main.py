@@ -46,6 +46,7 @@ import sertifikat
 import spets
 import telegram
 import xabar
+import xato
 import threading
 import time
 from collections import Counter
@@ -427,7 +428,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -2352,7 +2353,47 @@ def my_summary(u: dict = Depends(student_only)):
             "trend": [{"id": a["id"], "title": a["title"], "percent": exams.foiz(a["kind"], a["percent"]), "date": a["submitted_at"]} for a in visible[-10:]],
             "pending_writings": pending,
             "awaiting_results": len(rows) - len(visible),
+            "streak": xato.streak(c, u["id"], now().date()),
         }
+
+
+# ───────────────────────────── Xatolar ustida ishlash ─────────────────────────────
+class MistakeAnswer(BaseModel):
+    answer: str = Field(min_length=1, max_length=200)
+
+
+def my_mistakes(c, u: dict) -> list[dict]:
+    with exams.center_scope(u.get("center_id"), ts(now())):
+        return xato.queue(c, u["id"], ts(now()))
+
+
+@app.get("/api/me/mistakes")
+def mistakes(subject: str = "", skip: int = 0, u: dict = Depends(student_only)):
+    """Tuzatilmagan xatolar soni va navbatdagi savol (javobisiz)."""
+    with db() as c:
+        ensure_subscribed(c, u)
+        rows = my_mistakes(c, u)
+        mine = [r for r in rows if not subject or r["subject"] == subject]
+        i = next((n + 1 for n, r in enumerate(mine) if r["id"] == skip), 0)
+        nxt = mine[i % len(mine)] if mine else None
+        q = load_questions(c, [{"name": "", "subject": nxt["subject"], "weight": 1, "question_ids": [nxt["id"]]}])[0]["questions"][0] if nxt else None
+    return {"subjects": [{"subject": s, "name": exams.label(s), "count": n} for s, n in Counter(r["subject"] for r in rows).most_common()],
+            "left": len(mine), "question": {**q, "subject": nxt["subject"]} if q else None}
+
+
+@app.post("/api/me/mistakes/{qid}")
+def answer_mistake(qid: int, x: MistakeAnswer, u: dict = Depends(student_only)):
+    """Javob faqat o‘quvchining o‘z xatosi uchun ochiladi: begona savol javobini bu yerdan bilib bo‘lmaydi."""
+    with db() as c:
+        ensure_subscribed(c, u)
+        if qid not in {r["id"] for r in my_mistakes(c, u)}:
+            raise HTTPException(404, "Bu savol xatolaringiz ro‘yxatida yo‘q")
+        q = c.execute("SELECT * FROM questions WHERE id=?", (qid,)).fetchone()
+        ok = xato.check(q, x.answer.strip())
+        c.execute("INSERT INTO xato(user_id,qid,ok,at) VALUES(?,?,?,?) ON CONFLICT(user_id,qid) DO UPDATE SET ok=excluded.ok, at=excluded.at",
+                  (u["id"], qid, int(ok), ts(now())))
+        xato.mark_day(c, u["id"], ts(now()))
+    return {"ok": ok, "answer": q["answer"].replace("|", " / ")}
 
 
 # ───────────────────────────── Mocks ─────────────────────────────
@@ -4314,6 +4355,7 @@ def lesson_finish(code: str, n: int, x: LessonFinish, u: dict = Depends(student_
         c.execute("INSERT INTO lesson_done(user_id,lang,n,percent,done_at) VALUES(?,?,?,?,?) ON CONFLICT(user_id,lang,n) "
                   "DO UPDATE SET percent=MAX(percent,excluded.percent), done_at=excluded.done_at",
                   (u["id"], code, n, r["percent"], ts(now())))
+        xato.mark_day(c, u["id"], ts(now()))
         return r
 
 
@@ -4398,6 +4440,7 @@ def mashq_answer(qid: str, x: MashqAnswer, u: dict = Depends(student_only)):
         ensure_subscribed(c, u)
         row = c.execute("INSERT INTO mashq(user_id,qid,ok,tries,at) VALUES(?,?,?,1,?) ON CONFLICT(user_id,qid) DO UPDATE SET "
                         "ok=MAX(ok,excluded.ok), tries=tries+1, at=excluded.at RETURNING tries", (u["id"], qid, int(bool(ok)), ts(now()))).fetchone()
+        xato.mark_day(c, u["id"], ts(now()))
     show = ok or ok is None or row["tries"] > 1
     return {"ok": bool(ok), **({"answer": mashq.answer_text(q), "solution": q["solution"]} if show else {})}
 
@@ -5444,6 +5487,7 @@ def bot_my_rating(chat: int) -> None:
                LEFT JOIN attempts a ON a.user_id=u.id AND a.status='submitted'
                  AND NOT EXISTS(SELECT 1 FROM mocks m WHERE m.id=a.mock_id AND m.results_at>?)
                WHERE u.role='student' GROUP BY u.id""", (ts(now()),))] if u else []
+        days = xato.streak(c, u["id"], now().date())["days"] if u else 0
     if not u:
         return telegram.send(chat, "Reytingda o‘quvchilar turadi. Ilovani bir marta oching va test ishlang, o‘rningiz shu yerda chiqadi.",
                              telegram.app_menu(public_url()))
@@ -5456,6 +5500,8 @@ def bot_my_rating(chat: int) -> None:
         text = f"🏆 «{group}» guruhi reytingi\n\n{rating_lines(team, u['id'])}\n\n{text}"
     else:
         text = f"🏆 {text}\n\nGuruh reytingi uchun ustozingizdan guruh havolasini so‘rang."
+    if days:
+        text += f"\n\n🔥 Ketma-ket {days} kun mashq qildingiz."
     telegram.send(chat, text, {"inline_keyboard": [[{"text": "🧩 Quiz ishlash", "callback_data": "/quiz"}]]})
 
 
@@ -5565,7 +5611,7 @@ def bot_quiz_ask(aid: int) -> None:
             c.execute("DELETE FROM bot_quiz WHERE attempt_id=?", (aid,))
             a = c.execute("SELECT a.*, ? AS chat FROM attempts a WHERE id=?", (a["chat"], aid)).fetchone()
     if done:
-        kb = (telegram.app_buttons(public_url(), [("📊 Xatolar tahlili", "page=results")]) or {"inline_keyboard": []})["inline_keyboard"]
+        kb = (telegram.app_buttons(public_url(), [("📊 Xatolar tahlili", "page=results"), ("🔁 Xatolarni qayta ishlash", "page=mistakes")]) or {"inline_keyboard": []})["inline_keyboard"]
         share = "https://t.me/share/url?" + urllib.parse.urlencode({"url": duel_url(aid), "text": duel.share_text(a)})
         telegram.send(a["chat"], f"🏁 {a['title']}: {a['correct']}/{a['total']} to‘g‘ri ({round(a['percent'])}%)", {"inline_keyboard": kb + [
             [{"text": "⚔️ Do‘stni chorlash", "url": share}, {"text": "🥇 Reyting", "callback_data": "/reyting men"}],

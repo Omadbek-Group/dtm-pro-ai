@@ -25,6 +25,7 @@ import { TutorPage } from './pages/Tutor';
 import { MashqPage } from './pages/Mashq';
 import { SystemPage } from './pages/System';
 import { DuelInvite } from './pages/Duel';
+import { MistakesPage } from './pages/Xato';
 import { WalletPage, PaymentsAdmin, BalanceChip } from './pages/Wallet';
 
 const STUDENT_NAV = [
@@ -52,7 +53,7 @@ const TEACHER_NAV = [
 ];
 // telefonda pastdagi menyu: qisqa nomlar, qolgan bo‘limlar yon menyuda
 const TEACHER_TABS = { t_home: 'Bosh', t_live: 'Jonli', t_results: 'Natijalar', t_mocks: 'Mocklar', t_students: 'O‘quvchilar' };
-const PARENT_TAB = { mashq: 'speaking', writing: 'exams', pricing: 'wallet' };
+const PARENT_TAB = { mashq: 'speaking', mistakes: 'results', writing: 'exams', pricing: 'wallet' };
 const ADMIN_ONLY = new Set(['t_teachers', 't_plans', 't_payments', 't_system']);
 const teacherNav = (u) => TEACHER_NAV
   .filter(([id]) => (u.is_admin || !ADMIN_ONLY.has(id)) && (id !== 't_plans' || u.is_dev))
@@ -60,7 +61,7 @@ const teacherNav = (u) => TEACHER_NAV
     : id === 't_system' && !u.is_dev ? [id, 'Harakatlar tarixi', I]
     : id === 't_teachers' && u.is_dev ? [id, 'Markazlar va xodimlar', I] : [id, t, I]));
 // menyuda yo‘q, boshqa sahifadan ochiladigan bo‘limlar
-const TITLES = { mashq: 'Yozma mashq', writing: 'Yozma ishlar', pricing: 'Narxlar' };
+const TITLES = { mashq: 'Yozma mashq', mistakes: 'Xatolarim', writing: 'Yozma ishlar', pricing: 'Narxlar' };
 
 // Bot ichida ochilganda Telegram imzolangan ma’lumotni manzilga (#tgWebAppData) qo‘yadi
 const tgInitData = new URLSearchParams(window.location.hash.slice(1)).get('tgWebAppData');
@@ -70,7 +71,7 @@ const askedPage = query.get('page');
 // Telegram ilovasi to‘liq balandlikda ochiladi; sahifani pastga sudrash uni yopib qo‘ymaydi
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
-const startPage = (u) => (u.role === 'teacher' ? 't_home' : askedPage === 'writing' || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const startPage = (u) => (u.role === 'teacher' ? 't_home' : ['writing', 'mistakes'].includes(askedPage) || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
 // botdagi «O‘qituvchi bo‘lib kirish» tugmasi: o‘quvchi akkaunti o‘zi ochilib ketmasin, login oynasi chiqsin
 const asTeacher = query.get('kirish') === 'ustoz';
 const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
@@ -310,7 +311,7 @@ function App() {
             <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
         )}
         {result ? (
-          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
+          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => nav('mistakes')} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
             {(page === 'home' || page === 't_home') && <Winter snow teacher={user.role === 'teacher'} />}
@@ -319,6 +320,7 @@ function App() {
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} notify={notify} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
+            {page === 'mistakes' && <MistakesPage key={subjKey} notify={notify} onLearn={learnTopic} />}
             {page === 'mashq' && <MashqPage user={user} notify={notify} />}
             {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} user={user} setUser={setUser} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}

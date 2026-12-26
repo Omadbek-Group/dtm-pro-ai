@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, PenLine, Play, Check, Paperclip, X,
+  Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
   Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh,
 } from 'lucide-react';
 
@@ -224,6 +224,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   const [sum] = useLoad(() => call('/me/summary'));
   const [mocks] = useLoad(() => call('/mocks'));
   const [tutor] = useLoad(() => call('/lessons'));
+  const [wrong] = useLoad(() => call('/me/mistakes').catch(() => null));      // kanal obunasi yo‘q bo‘lsa qator chiqmaydi
   const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user)).slice(0, 3);
   const last = sum?.trend?.at(-1);
   const next = tutor?.lessons.find((l) => l.open && (l.percent ?? 0) < tutor.pass_percent);
@@ -241,7 +242,8 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         <ul>
           <li><ClipboardList size={18} /><span><b>{sum?.attempts ?? '…'}</b><small>yechilgan test</small></span></li>
           <li><Trophy size={18} /><span><b>{last ? Math.round(last.percent) + '%' : '—'}</b><small>oxirgi natija</small></span></li>
-          <li><Hourglass size={18} /><span><b>{sum?.awaiting_results ?? '…'}</b><small>natija kutilmoqda</small></span></li>
+          <li><Flame size={18} /><span><b>{sum ? `${sum.streak.days} kun` : '…'}</b><small>{!sum || sum.streak.today ? 'ketma-ket mashq' : sum.streak.days ? 'bugun ham mashq qiling' : 'bugundan boshlang'}</small></span></li>
+          {sum?.awaiting_results > 0 && <li><Hourglass size={18} /><span><b>{sum.awaiting_results}</b><small>natija kutilmoqda</small></span></li>}
         </ul>
       </section>
 
@@ -259,6 +261,9 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
           <Owl size={92} />
         </button>
       </div>
+      {wrong?.left > 0 && (
+        <button className="quizrow" onClick={() => nav('mistakes')}><RefreshCw size={20} /><span><b>Xatolarim: {wrong.left} ta savol</b>Xato qilgan savollaringizni qayta ishlang</span><ArrowUpRight size={18} /></button>
+      )}
       {!window.TelegramWebviewProxy && (
         <button className="quizrow" onClick={tgQuiz}><Send size={20} /><span><b>Telegram’da quiz</b>Botda 10 ta savol, natijasi shu yerda ham chiqadi</span><ArrowUpRight size={18} /></button>
       )}

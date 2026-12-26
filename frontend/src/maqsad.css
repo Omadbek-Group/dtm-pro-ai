@@ -40,6 +40,8 @@
 .manswer.right input { background: var(--brand); border-color: var(--brand); color: #fff; } .manswer.wrong input { border-color: var(--mark); color: var(--mark); }
 .msay { margin: 16px 0 0; font-size: 17px; } .msay.ok b { color: var(--green); } .msay.bad b { color: var(--mark); }
 .msolution { margin-top: 14px; padding: 16px 18px; background: #eef0f7; border-radius: 12px; } .msolution p { margin: 6px 0 0; font-size: 16.5px; line-height: 1.7; }
+.option:disabled { cursor: default; opacity: 1; } .option.isright b { background: var(--green); border-color: var(--green); color: #fff; } .option.isright { color: var(--green); font-weight: 600; }
+.option.iswrong b { background: var(--mark); border-color: var(--mark); color: #fff; } .option.iswrong { color: var(--mark); } .mlinks .primary { min-height: 48px; }
 .mlinks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 16px; } .mlinks .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
 /* yangi yil: simga osilgan javob doirachalari */

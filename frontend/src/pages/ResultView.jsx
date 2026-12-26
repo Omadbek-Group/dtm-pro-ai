@@ -28,7 +28,7 @@ function weakTopics(blocks) {
     .sort((a, b) => b.wrong - a.wrong).slice(0, 6);
 }
 
-export default function ResultView({ result: opened, onBack, onLearn, notify }) {
+export default function ResultView({ result: opened, onBack, onLearn, onRetry, notify }) {
   const [result, setResult] = useState(opened);
   const [filter, setFilter] = useState('all');
 
@@ -136,6 +136,7 @@ export default function ResultView({ result: opened, onBack, onLearn, notify }) 
           <h3>Xatolarni AI ustoz bilan tuzating</h3>
           <p className="muted">Mavzuni bosing, ustoz uni doskada tushuntiradi.</p>
           <TopicChips topics={weak} onPick={onLearn} />
+          {all.some((q) => q.chosen && !q.is_correct && !q.passage_id) && <button className="ghost" onClick={onRetry}>Xato savollarni qayta ishlash</button>}
         </div>
       )}
 
