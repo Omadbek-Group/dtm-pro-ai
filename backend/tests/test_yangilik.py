@@ -1,5 +1,4 @@
-"""Rasmiy yangiliklar: gov.uz sahifasidan ro‘yxat ajratish, saqlash va ikkala rolga ko‘rsatish."""
-import json
+"""Rasmiy yangiliklar: kanal sahifasidan xabarlarni ajratish, saqlash va ikkala rolga ko‘rsatish."""
 import os
 import sys
 
@@ -10,38 +9,38 @@ from test_api import S, T, client, login, main  # noqa: F401,E402
 import yangilik  # noqa: E402
 
 
-def page(rows):
-    """Ro‘yxat haqiqiy sahifadagidek bir nechta bo‘lakka bo‘linib keladi."""
-    s = '6:["$",{"authority":"uzbmb","data":' + json.dumps({"data": rows}, ensure_ascii=False, separators=(",", ":")) + "}]"
-    return "<html>" + "".join(f"<script>self.__next_f.push([1,{json.dumps(p, ensure_ascii=False)}])</script>" for p in (s[:60], s[60:]))
-
-
-def row(i, title, anons="", date="2026-12-24 12:50:00"):
-    return {"id": i, "category_id": 1, "date": date, "title": title, "anons": anons}
+def post(n, text, at="2026-12-25T20:09:40+00:00", source="BaholashUz"):
+    body = f'<div class="tgme_widget_message_text js-message_text" dir="auto">{text}</div>' if text else ""
+    return (f'<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="{source}/{n}">'
+            f'{body}<time datetime="{at}" class="time">20:09</time></div></div>')
 
 
 def test_parse():
-    rows = yangilik.parse(page([row(1, 'Çet tili "B2" imtihoni', "Şu <b>hafta</b>\r\n böladi"), row(2, "Uzun", "$2a"), row(3, "Sanasiz", date="")]), "uzbmb")
-    assert rows == [(1, "uzbmb", 'Chet tili "B2" imtihoni', "Shu hafta bo‘ladi", "2026-12-24T12:50:00"), (2, "uzbmb", "Uzun", "", "2026-12-24T12:50:00")]
-    edu = yangilik.parse(page([row(4, "OTMga qabul boşlandi"), row(5, "Quvnoqlar va zukkolar OLIY ligasi")]), "edu")
-    assert [r[0] for r in edu] == [4]                       # vazirlikdan faqat imtihon va qabulga oidi
+    page = "<html>" + "".join([
+        post(7, '<a href="?q=x"><b>#Milliy_sertifikat</b></a><br/><br/><tg-emoji><i class="emoji"><b>✍️</b></i></tg-emoji> <b>Çet tili &quot;B2&quot; imtihoni</b><br/><br/>Şu hafta<br/>böladi<br/><br/>Rasmiy sahifalarga obuna boʻling:<br/><a href="#">Telegram</a> |<a href="#">Facebook</a> | YouTube'),
+        post(8, ""), post(9, "Prezident qarori qabul qilindi"), post(10, "OTMga qabul boşlandi")])
+    rows, oldest = yangilik.parse(page, "BaholashUz")
+    assert rows == [(70, "BaholashUz", 'Chet tili "B2" imtihoni', "Shu hafta bo‘ladi", "2026-12-26T01:09:40"),      # Toshkent vaqti
+                    (100, "BaholashUz", "OTMga qabul boshlandi", "", "2026-12-26T01:09:40")]
+    assert oldest == 7
+    assert yangilik.parse(post(7, "Imtihon", source="eduuz"), "eduuz")[0][0][0] == 71       # ikki kanalning bir xil raqami to‘qnashmaydi
     with pytest.raises(ValueError):
-        yangilik.parse("<html>texnik ishlar</html>", "uzbmb")
+        yangilik.parse("<html>texnik ishlar</html>", "BaholashUz")
 
 
 def test_both_roles_see_news(client, main, S, T, monkeypatch):
     def fetch(source):
-        if source == "edu":
-            raise OSError("sayt ochilmadi")
-        return yangilik.parse(page([row(1, "Eski sarlavha", date="2026-12-01 10:00:00"), row(2, "Yangi")]), source)
+        if source == "eduuz":
+            raise OSError("kanal ochilmadi")
+        return yangilik.parse(post(1, "Eski imtihon", "2026-12-01T10:00:00+00:00") + post(2, "Yangi imtihon"), source)[0]
     monkeypatch.setattr(yangilik, "fetch", fetch)
     assert client.get("/api/news").status_code == 401
     assert main.refresh_news() is False                     # bitta manba ishlamasa ham ikkinchisi saqlanadi
-    monkeypatch.setattr(yangilik, "fetch", lambda source: [(1, source, "Tuzatilgan sarlavha", "", "2026-12-01T10:00:00")] if source == "uzbmb" else [])
+    monkeypatch.setattr(yangilik, "fetch", lambda source: [(10, source, "Tuzatilgan sarlavha", "", "2026-12-01T10:00:00")] if source == "BaholashUz" else [])
     assert main.refresh_news() is True
     for h in (S, T):
         got = client.get("/api/news", headers=h).json()
-        assert [n["title"] for n in got] == ["Yangi", "Tuzatilgan sarlavha"]
-        assert got[0]["url"] == "https://gov.uz/oz/uzbmb/news/view/2"
+        assert [n["title"] for n in got] == ["Yangi imtihon", "Tuzatilgan sarlavha"]
+        assert got[0]["url"] == "https://t.me/BaholashUz/2"
     with main.db() as c:
         c.execute("DELETE FROM yangilik")

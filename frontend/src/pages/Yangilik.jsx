@@ -4,7 +4,7 @@ import { call } from '../api';
 import { Empty, fmtDate } from '../ui';
 import { useLoad } from './Student';
 
-/* Rasmiy yangiliklar (gov.uz): sarlavha bosilsa, manbaning o‘zi ochiladi */
+/* Rasmiy yangiliklar (agentlik va vazirlik kanallari): sarlavha bosilsa, manbaning o‘zi ochiladi */
 function NewsList({ rows }) {
   return (
     <div className="news">
@@ -25,7 +25,7 @@ export function NewsPage() {
   if (!rows.length) return <Empty>Yangiliklar hali yuklanmadi. Birozdan keyin qayta kiring.</Empty>;
   return (
     <>
-      <p className="muted">DTM, milliy sertifikat, qabul va ta’limga oid rasmiy xabarlar. Bosilsa, to‘liq matni gov.uz saytida ochiladi.</p>
+      <p className="muted">DTM, milliy sertifikat, qabul va ta’limga oid rasmiy xabarlar. Bosilsa, to‘liq matni rasmiy Telegram kanalda ochiladi.</p>
       <div className="panel"><NewsList rows={rows} /></div>
     </>
   );

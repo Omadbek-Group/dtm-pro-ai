@@ -1,47 +1,66 @@
-"""Yangiliklar: gov.uz dagi rasmiy sahifalardan sarlavha, qisqa matn va havola olinadi. To‘liq matn manbaning o‘zida o‘qiladi."""
+"""Yangiliklar: rasmiy Telegram kanallarning ochiq sahifasidan sarlavha, qisqa matn va havola olinadi. To‘liq matn kanalning o‘zida o‘qiladi.
+
+gov.uz chet eldagi serverlarga 403 qaytaradi (Railway — chet elda), kanallar esa gov.uz/oz/uzbmb va gov.uz/oz/edu sahifalarida ko‘rsatilganlari.
+"""
 import html
-import json
 import re
 import urllib.request
+from datetime import datetime, timedelta
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS yangilik(id INTEGER PRIMARY KEY, source TEXT NOT NULL, title TEXT NOT NULL, anons TEXT NOT NULL, at TEXT NOT NULL);
 """
-# manba → (ko‘rinadigan nomi, faqat shu so‘zlar bor yangiliklar). Vazirlik hamma narsani yozadi, bizga imtihon va qabulga oidi kerak
-SOURCES = {
-    "uzbmb": ("Bilim va malakalarni baholash agentligi", None),
-    "edu": ("Ta’lim va ilm-fan vazirligi", re.compile(
-        r"imtihon|sertifikat|test sinov|qabul|abituriyent|bakalavr|magistr|oliy ta.lim|kvota|grant|stipendi|olimpiada|\bDTM\b", re.I)),
-}
-OLD = str.maketrans({"ö": "o‘", "ğ": "g‘", "ş": "sh", "ç": "ch", "Ö": "O‘", "Ğ": "G‘", "Ş": "Sh", "Ç": "Ch"})   # bazada eski alifbo, sayt o‘zi o‘giradi
+SOURCES = {"BaholashUz": "Bilim va malakalarni baholash agentligi", "eduuz": "Ta’lim va ilm-fan vazirligi"}   # kanal → ko‘rinadigan nomi
+PAGES = 3                             # bitta sahifada 20 tagacha xabar
+# Kanallar hamma narsani yozadi, bizga imtihon, sertifikat va qabulga oidi kerak
+ONLY = re.compile(r"imtihon|sertifikat|test sinov|test topshiri|qabul(?! qil)|abituri?y?ent|bakalavr|magistr|kvota|davlat grant|grant o.rin|stipendi|oliy ta.lim|\bOT[MT]\b|o.quv markaz|texnikum|litsey|olimpiada|nostrifika|\bDTM\b", re.I)
+EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2190-\u21FF\u2300-\u27BF\u2B00-\u2BFF\uFE0F\u200D\u20E3]")
+OLD = str.maketrans({"ö": "o‘", "ğ": "g‘", "ş": "sh", "ç": "ch", "Ö": "O‘", "Ğ": "G‘", "Ş": "Sh", "Ç": "Ch", "ʻ": "‘", "ʼ": "’"})   # bazada eski alifbo, sayt o‘zi o‘giradi
 
 
-def _clean(s, limit: int) -> str:
-    s = " ".join(html.unescape(re.sub(r"<[^>]+>", " ", s if isinstance(s, str) else "")).split())
-    if re.fullmatch(r"\$\w+", s):      # Next.js uzun matn o‘rniga qo‘ygan ishora
-        return ""
-    return (s if len(s) <= limit else s[:limit].rsplit(" ", 1)[0] + "…").translate(OLD)
+def _lines(text: str) -> list[str]:
+    """Xabar qatorlari: belgi, teg, #heshteg va kanalga obuna taklifisiz."""
+    text = re.sub(r"<br\s*/?>|</?blockquote[^>]*>", "\n", text)
+    text = EMOJI.sub("", html.unescape(re.sub(r"<[^>]+>", "", text)))
+    lines = (" ".join(re.sub(r"#\w+", "", x).split()) for x in text.split("\n"))
+    return [x.translate(OLD) for x in lines if re.search(r"\w", x) and not re.search(r"obuna bo|(telegram|facebook|instagram|youtube) ?\|", x, re.I)]
 
 
-def parse(page: str, source: str) -> list[tuple]:
-    """Sahifa ichidagi tayyor ro‘yxat (Next.js ma’lumoti). Tuzilishi o‘zgarsa ValueError: jim bo‘sh ro‘yxat qaytmaydi."""
-    data = "".join(json.loads(m) for m in re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', page))
-    mark = '"data":{"data":'
-    if (i := data.find(mark)) < 0:
-        raise ValueError(f"{source}: yangiliklar ro‘yxati topilmadi")
-    only = SOURCES[source][1]
-    out = []
-    for r in json.JSONDecoder().raw_decode(data, i + len(mark))[0]:
-        title, anons, at = _clean(r.get("title"), 200), _clean(r.get("anons"), 300), str(r.get("date") or "").replace(" ", "T")
-        if title and re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d", at) and (not only or only.search(f"{title} {anons}")):
-            out.append((int(r["id"]), source, title, "" if anons == title else anons, at))
-    return out
+def _cut(s: str, limit: int) -> str:
+    return s if len(s) <= limit else s[:limit].rsplit(" ", 1)[0] + "…"
+
+
+def parse(page: str, source: str) -> tuple[list[tuple], int]:
+    """Yangiliklar va sahifadagi eng eski xabar raqami. Tuzilishi o‘zgarsa ValueError: jim bo‘sh ro‘yxat qaytmaydi."""
+    out, posts = [], []
+    for m in page.split("tgme_widget_message_wrap")[1:]:
+        post = re.search(rf'data-post="{source}/(\d+)"', m)
+        at = re.search(r'<time datetime="([^"]+)" class="time"', m)
+        if not (post and at):
+            continue
+        posts.append(int(post[1]))
+        text = re.search(r'js-message_text"[^>]*>(.*?)</div>', m, re.S)
+        lines = _lines(text[1]) if text else []
+        title, anons = (_cut(lines[0], 200), _cut(" ".join(lines[1:]), 300)) if lines else ("", "")
+        if ONLY.search(f"{title} {anons}"):
+            local = datetime.fromisoformat(at[1]).replace(tzinfo=None) + timedelta(hours=5)      # manba UTC da beradi
+            # ikki kanal raqami to‘qnashmasin: oxirgi raqam — kanal
+            out.append((posts[-1] * 10 + list(SOURCES).index(source), source, title, anons,
+                        local.isoformat(timespec="seconds")))
+    if not posts:
+        raise ValueError(f"{source}: xabarlar topilmadi")
+    return out, min(posts)
 
 
 def fetch(source: str) -> list[tuple]:
-    req = urllib.request.Request(f"https://gov.uz/oz/{source}/news/news", headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return parse(r.read(3_000_000).decode("utf-8", "replace"), source)
+    out, before = [], ""
+    for _ in range(PAGES):
+        req = urllib.request.Request(f"https://t.me/s/{source}{before}", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            rows, oldest = parse(r.read(3_000_000).decode("utf-8", "replace"), source)
+        out += rows
+        before = f"?before={oldest}"
+    return out
 
 
 def save(c, rows: list[tuple]) -> None:
@@ -50,6 +69,6 @@ def save(c, rows: list[tuple]) -> None:
 
 
 def latest(c, limit: int = 40) -> list[dict]:
-    return [{"id": r["id"], "title": r["title"], "anons": r["anons"], "at": r["at"], "source": SOURCES[r["source"]][0],
-             "url": f"https://gov.uz/oz/{r['source']}/news/view/{r['id']}"}
+    return [{"id": r["id"], "title": r["title"], "anons": r["anons"], "at": r["at"], "source": SOURCES[r["source"]],
+             "url": f"https://t.me/{r['source']}/{r['id'] // 10}"}
             for r in c.execute("SELECT * FROM yangilik ORDER BY at DESC, id DESC LIMIT ?", (limit,))]
