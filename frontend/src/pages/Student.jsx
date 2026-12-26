@@ -14,7 +14,7 @@ import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
-import { call, post, put } from '../api';
+import { call, del, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
@@ -532,7 +532,29 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
   );
 }
 
-export function MyResults({ openAttempt, resume, user }) {
+/* Ota-ona hisoboti: o‘quvchi havolani o‘zi yuboradi va istagan payt to‘xtatadi */
+function ParentReport({ notify }) {
+  const [d, reload] = useLoad(() => call('/me/parents'));
+  if (!d?.url) return null;
+  const text = 'DTM PRO AI dagi natijalarimni kuzatib borish uchun havolani bosing va «Start»ni bosing:';
+  const stop = async () => {
+    if (!window.confirm('Hisobot to‘xtatilsinmi? Eski havola ham ishlamay qoladi.')) return;
+    try { notify((await del('/me/parents')).message); reload(); } catch (e) { notify(e.message, true); }
+  };
+  return (
+    <div className="panel">
+      <h3>Ota-onamga hisobot</h3>
+      <p className="muted">{d.parents.length ? <>Hisobot oladi: <b>{d.parents.join(', ')}</b>. Har yakshanba kechqurun Telegram’ga keladi.</>
+        : 'Havolani ota-onangizga yuboring. Ular har yakshanba natijalaringiz hisobotini Telegram’da oladi.'}</p>
+      <div className="filters">
+        <a className="primary sm btnlink" href={`https://t.me/share/url?url=${encodeURIComponent(d.url)}&text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer"><Send size={15} /> Telegram’da yuborish</a>
+        {d.parents.length > 0 && <button className="ghost sm" onClick={stop}>To‘xtatish</button>}
+      </div>
+    </div>
+  );
+}
+
+export function MyResults({ openAttempt, resume, user, notify }) {
   const [every] = useLoad(() => call('/me/attempts'));
   const [all, setAll] = useState(false);
   const mine = every?.filter((r) => mySubjects(user).some((s) => r.subjects.includes(s)));
@@ -573,6 +595,7 @@ export function MyResults({ openAttempt, resume, user }) {
         </Table>
       </div>}
     </div>
+    <ParentReport notify={notify} />
     </>
   );
 }

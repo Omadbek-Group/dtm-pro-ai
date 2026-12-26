@@ -70,7 +70,7 @@ const askedPage = query.get('page');
 // Telegram ilovasi to‘liq balandlikda ochiladi; sahifani pastga sudrash uni yopib qo‘ymaydi
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
-const startPage = (u) => (u.role === 'teacher' ? 't_home' : STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const startPage = (u) => (u.role === 'teacher' ? 't_home' : askedPage === 'writing' || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
 // botdagi «O‘qituvchi bo‘lib kirish» tugmasi: o‘quvchi akkaunti o‘zi ochilib ketmasin, login oynasi chiqsin
 const asTeacher = query.get('kirish') === 'ustoz';
 const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
@@ -317,7 +317,7 @@ function App() {
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
             {page === 'home' && <StudentHome key={subjKey} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
-            {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} />}
+            {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} notify={notify} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
             {page === 'mashq' && <MashqPage user={user} notify={notify} />}
             {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} user={user} setUser={setUser} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}

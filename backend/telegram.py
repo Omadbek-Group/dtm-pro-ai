@@ -29,9 +29,9 @@ def enabled() -> bool:
     return bool(TOKEN)
 
 
-def api(method: str, _file: Optional[bytes] = None, **params) -> dict:
+def api(method: str, _file: Optional[bytes] = None, _asis: bool = False, **params) -> dict:
     """Telegram Bot API chaqiruvi (testlarda almashtiriladi). _file — «attach://file» deb ko‘rsatilgan JPG rasm."""
-    if method != "sendPoll":                    # quiz savoli chet tilida bo‘lishi mumkin, uni botquiz.poll o‘zi o‘giradi
+    if method != "sendPoll" and not _asis:                    # quiz savoli chet tilida bo‘lishi mumkin, uni botquiz.poll o‘zi o‘giradi
         params = alifbo.shown(params)
     data, kind = json.dumps(params).encode(), "application/json"
     if _file is not None:
@@ -144,6 +144,8 @@ def set_webhook(public_url: str) -> Optional[str]:
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
                                 {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"},
                                 {"command": "reyting", "description": "Guruhdagi o‘rningiz"},
+                                {"command": "ota", "description": "Ota-onani hisobotga ulash"},
+                                {"command": "farzandim", "description": "Ota-ona uchun: farzandim natijalari"},
                                 {"command": "ustoz", "description": "O‘qituvchi bo‘lib kirish, guruh ochish"}])
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
@@ -196,7 +198,8 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
     if kb:
         kb["inline_keyboard"] += [[{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
-                                  [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}]]
+                                  [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}],
+                                  [{"text": "👪 Ota-onamga hisobot", "callback_data": "/ota"}]]
     return kb
 
 
@@ -217,8 +220,9 @@ def send_file(chat_id: int, url: str) -> None:
         send(chat_id, url)
 
 
-def send(chat_id: int, text: str, markup: Optional[dict] = None) -> None:
+def send(chat_id: int, text: str, markup: Optional[dict] = None, asis: bool = False) -> None:
+    """asis — odam yozgan matn: yangi alifboga o‘girilmaydi (ichida inglizcha so‘z bo‘lishi mumkin)."""
     try:
-        api("sendMessage", chat_id=chat_id, text=text, **({"reply_markup": markup} if markup else {}))
+        api("sendMessage", chat_id=chat_id, text=text, **({"reply_markup": markup} if markup else {}), **({"_asis": True} if asis else {}))
     except TgError:
         pass

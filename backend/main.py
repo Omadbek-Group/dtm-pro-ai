@@ -45,6 +45,7 @@ import speaking
 import sertifikat
 import spets
 import telegram
+import xabar
 import threading
 import time
 from collections import Counter
@@ -399,6 +400,7 @@ MIGRATIONS = [
     ("users", "tg_login", "INTEGER"),                  # shu Telegram akkaunt bot ilovasidan parolsiz kira oladi
     ("users", "teachers", "TEXT DEFAULT '{}'"),         # {fan: o‘qituvchi id} — fan almashganda o‘sha fan o‘qituvchisi qaytadi
     ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
+    ("users", "parent_code", "TEXT DEFAULT ''"),       # ota-ona botga shu kod bilan ulanadi
     ("users", "tg_ok", "TEXT DEFAULT ''"),             # {kanal: tasdiq vaqti | 'self'}
     ("attempts", "part", "TEXT DEFAULT 'full'"),        # IELTS/CEFR: full | listening | reading | writing
     ("mocks", "part", "TEXT DEFAULT 'full'"),
@@ -425,7 +427,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -871,6 +873,43 @@ def _ai_usage_loop():
         time.sleep(300)
 
 
+def send_due() -> None:
+    """Vaqti kelgan eslatma va hisobotlar. Avval bazada band qilinadi, keyin baza bo‘shatilib yuboriladi."""
+    with db() as c:
+        finalize_expired(c)      # vaqti tugab yuborilmay qolgan mock ham natija e’loniga kirsin
+        todo = xabar.claim(c, now())
+    broadcast([(chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]) if page else xabar_stop()) for chat, text, page in todo])
+
+
+def xabar_stop() -> dict:
+    return {"inline_keyboard": [[{"text": "🔕 Hisobotni to‘xtatish", "callback_data": "/farzandim uzish"}]]}
+
+
+def broadcast(messages: list[tuple], asis: bool = False) -> None:
+    for chat, text, kb in messages:
+        telegram.send(chat, text, kb, asis)
+        time.sleep(0.05)         # Telegram soniyasiga 30 tagacha xabar qabul qiladi
+
+
+def tell(uid: int, text: str, page: str) -> None:
+    """O‘quvchiga botda xabar. Baza yozuvi yopilgandan keyin chaqiriladi; Telegram javobi kutilmaydi."""
+    if not telegram.enabled():
+        return
+    with db() as c:
+        chat = c.execute("SELECT tg_id FROM users WHERE id=?", (uid,)).fetchone()["tg_id"]
+    if chat:
+        later(0, telegram.send, chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]))
+
+
+def _send_due_loop() -> None:
+    while True:
+        try:
+            send_due()
+        except Exception as e:
+            print("Bot eslatmalari yuborilmadi:", repr(e))
+        time.sleep(60)
+
+
 def public_url() -> str:
     """Saytning ochiq manzili (Railway domeni avtomatik olinadi)."""
     return (os.environ.get("PUBLIC_URL") or (
@@ -906,6 +945,8 @@ async def lifespan(_: FastAPI):
                 print("Telegram bot to‘liq sozlanmadi:", e)
         threading.Thread(target=_hook, daemon=True).start()
         quiz_rearm()
+        if is_production():
+            threading.Thread(target=_send_due_loop, daemon=True).start()
     yield
 
 
@@ -1045,6 +1086,7 @@ LOGIN_FAIL_NAME = security.RateLimiter(limit=40, window=15 * 60)    # bitta logi
 # butun sinf bitta Wi-Fi (bitta IP) dan kiradi — IP chegaralari shunga yetarli qilib olingan
 LOGIN_FAIL_IP = security.RateLimiter(limit=120, window=15 * 60)
 REGISTER_IP = security.RateLimiter(limit=120, window=60 * 60)
+GROUP_MESSAGE = security.RateLimiter(limit=20, window=60 * 60)   # bitta ustozning guruhlarga xabarlari
 GROUP_CODE = security.RateLimiter(limit=10, window=10 * 60)      # bitta o‘quvchining noto‘g‘ri guruh parollari
 
 
@@ -3036,6 +3078,33 @@ def renew_study_group(gid: int, u: dict = Depends(teacher_only)):
     return {"code": code, "message": f"«{g['name']}» guruhining yangi paroli: {code}"}
 
 
+class GroupMessageIn(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/api/teacher/study-groups/{gid}/message")
+def message_study_group(gid: int, x: GroupMessageIn, u: dict = Depends(teacher_only)):
+    """Ustozning guruhga xabari (uy vazifasi, dars vaqti): bot har bir o‘quvchiga shaxsan yuboradi."""
+    text = x.text.strip()
+    if not text:
+        raise HTTPException(422, "Xabar matnini yozing")
+    if not telegram.enabled():
+        raise HTTPException(400, "Telegram bot ulanmagan")
+    if GROUP_MESSAGE.blocked(str(u["id"])):
+        raise HTTPException(429, "Bir soatda 20 tagacha xabar yuborish mumkin. Birozdan keyin qayta urinib ko‘ring")
+    with db() as c:
+        g = _study_group(c, gid, u)
+        ids = _group_members(c, g)
+        chats = {r["tg_id"] for i in ids if (r := c.execute("SELECT tg_id FROM users WHERE id=?", (i,)).fetchone())["tg_id"]}
+        if not chats:
+            raise HTTPException(422, f"«{g['name']}» guruhida botga ulangan o‘quvchi yo‘q. Ularga guruh havolasini yuboring")
+        audit(c, u, "group.message", gid, f"{g['name']}; o‘quvchi: {len(chats)}")
+    GROUP_MESSAGE.hit(str(u["id"]))
+    later(0, broadcast, [(chat, f"📣 {u['name']}, «{g['name']}» guruhiga:\n\n{text}", None) for chat in chats], True)
+    left = len(ids) - len(chats)
+    return {"message": f"Xabar {len(chats)} o‘quvchiga yuborilmoqda" + (f". {left} tasi botga ulanmagan, ularga bormaydi" if left else "")}
+
+
 @app.delete("/api/teacher/study-groups/{gid}")
 def delete_study_group(gid: int, u: dict = Depends(teacher_only)):
     """Guruh yopiladi: o‘quvchilar va natijalari markazda qoladi, faqat guruhsiz bo‘ladi."""
@@ -3730,6 +3799,7 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
         wr = c.execute("SELECT * FROM writings w WHERE id=?" + wsql, [writing_id] + wargs).fetchone()
         if not wr:
             raise HTTPException(404, "Yozma ish topilmadi")
+        first = wr["status"] != "checked"
         if x.from_auto:   # o‘qituvchi avtomatik taxminni tasdiqlaydi
             auto = json.loads(wr["auto"]) if wr["auto"] else None
             if not auto:
@@ -3751,8 +3821,10 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
         w = c.execute("SELECT * FROM writings WHERE id=?", (writing_id,)).fetchone()
         if w["attempt_id"]:
             recompute_with_writing(c, w["attempt_id"])
-        return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"],
-                "graded_from": w["graded_from"], "checked_by_name": u["name"]}
+    if first:      # bahosi yozilmaydi: mock natijasi hali e’lon qilinmagan bo‘lishi mumkin
+        tell(w["user_id"], f"✍️ Yozma ishingizni {u['name']} tekshirdi: «{w['title'] or 'Yozma ish'}». Izohini saytda o‘qing 👇", "writing")
+    return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"],
+            "graded_from": w["graded_from"], "checked_by_name": u["name"]}
 
 
 # ───────────────────────────── Speaking (Gapir) ─────────────────────────────
@@ -4991,6 +5063,32 @@ def telegram_link(u: dict = Depends(current_user)):
     return {"url": f"https://t.me/{name}?start={code}", "bot_username": name}
 
 
+def parent_link(c, uid: int) -> str:
+    return f"{telegram.link(telegram.bot().get('username', ''))}?start=p_{xabar.parent_code(c, uid)}"
+
+
+@app.get("/api/me/parents")
+def my_parents(u: dict = Depends(student_only)):
+    """Ota-ona havolasi va ulanganlar. Kimga ulashishni o‘quvchining o‘zi hal qiladi."""
+    if not telegram.enabled():
+        return {"url": None, "parents": []}
+    try:
+        telegram.bot()
+    except telegram.TgError as e:
+        raise HTTPException(502, f"Telegram bot javob bermadi: {e}")
+    with db() as c:
+        return {"url": parent_link(c, u["id"]),
+                "parents": [r["name"] for r in c.execute("SELECT name FROM parents WHERE student_id=? ORDER BY created_at", (u["id"],))]}
+
+
+@app.delete("/api/me/parents")
+def unlink_parents(u: dict = Depends(student_only)):
+    with db() as c:
+        c.execute("DELETE FROM parents WHERE student_id=?", (u["id"],))
+        c.execute("UPDATE users SET parent_code='' WHERE id=?", (u["id"],))
+    return {"message": "Hisobot to‘xtatildi, eski havola endi ishlamaydi"}
+
+
 @app.post("/api/telegram/webhook", include_in_schema=False)
 async def telegram_webhook(request: Request):
     if not telegram.enabled() or not hmac.compare_digest(
@@ -5088,6 +5186,8 @@ def telegram_update(upd: dict) -> None:
     code = text[7:].strip() if text.startswith("/start ") else ""
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
+    elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
+        text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
     if not text.startswith("/") and key_test_message(msg):
         return
     missing = bot_missing_channels(frm["id"])
@@ -5099,7 +5199,13 @@ def telegram_update(upd: dict) -> None:
         return bot_quiz(frm["id"], "" if code else text[5:].strip())
     if m := re.fullmatch(r"g_([A-Z0-9]{6})( ok)?", code):
         return bot_join_group(frm, m[1], bool(m[2]))
-    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test)(?:\s+(.+))?", text):
+    if m := re.fullmatch(r"p_([0-9a-f]{18})", code):
+        return bot_join_parent(frm, m[1])
+    if text == "/ota":
+        return bot_parent_link(frm["id"])
+    if text in ("/farzandim", "/farzandim uzish"):
+        return bot_children(frm["id"], stop=text.endswith("uzish"))
+    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar)(?:\s+(.+))?", text, re.S):
         return bot_command(frm["id"], m[1], (m[2] or "").strip())
     with db() as c:
         row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
@@ -5166,6 +5272,8 @@ def bot_command(chat: int, cmd: str, arg: str) -> None:
             bot_new_group(chat, t, arg)
         elif cmd == "guruh":
             telegram.send(chat, GROUP_ASK, {"force_reply": True, "input_field_placeholder": "11-A"})
+        elif cmd == "xabar":
+            bot_group_message(chat, t, arg)
         elif cmd == "guruhlar":
             bot_groups(chat, t)
         elif cmd == "reyting":
@@ -5243,7 +5351,67 @@ def bot_groups(chat: int, t: dict) -> None:
     telegram.send(chat, "👥 Guruhlaringiz\n\n" + "\n\n".join(
         f"{g['name']}: {g['students']} o‘quvchi, paroli {g['code']}\n{group_link(g['code'])}" for g in groups[:25])
         + ("\n\nQolganlari saytda" if len(groups) > 25 else ""),
-        {"inline_keyboard": [*([{"text": f"🏆 {g['name']} reytingi", "callback_data": f"/reyting g{g['id']}"}] for g in groups[:25]), new]})
+        {"inline_keyboard": [*([{"text": f"🏆 {g['name']} reytingi", "callback_data": f"/reyting g{g['id']}"},
+                               {"text": f"✉️ {g['name']} ga xabar", "callback_data": f"/xabar {g['id']}"}] for g in groups[:25]), new]})
+
+
+def bot_group_message(chat: int, t: dict, arg: str) -> None:
+    """«/xabar 12» matnni so‘raydi, unga javob esa guruhga yuboriladi."""
+    m = re.fullmatch(r"(\d{1,12})(?:\s+(.+))?", arg, re.S)
+    if not m:
+        return bot_groups(chat, t)
+    if m[2]:
+        return telegram.send(chat, "✅ " + message_study_group(int(m[1]), GroupMessageIn(text=m[2][:2000]), t)["message"])
+    with db() as c:
+        g = _study_group(c, int(m[1]), t)
+    telegram.send(chat, f"✉️ «{g['name']}» guruhi, №{g['id']}. Xabarni shu yerga javob qilib yozing: uy vazifasi, dars vaqti yoki test kodi.",
+                  {"force_reply": True, "input_field_placeholder": "Uy vazifasi"})
+
+
+def bot_parent_link(chat: int) -> None:
+    with db() as c:
+        u = bot_account(c, chat, "student")
+        url = parent_link(c, u["id"]) if u else ""
+    if not u:
+        return telegram.send(chat, "Avval ilovani bir marta oching, keyin ota-onangizni ulay olasiz.", telegram.app_menu(public_url()))
+    telegram.send(chat, "👪 Keyingi xabarni ota-onangizga yuboring. Ular har yakshanba natijalaringiz hisobotini oladi. "
+                        "Havolani faqat ota-onangizga bering. To‘xtatish: saytda «Natijalarim» sahifasi.")
+    telegram.send(chat, f"👪 {u['name']}ning DTM PRO AI dagi natijalarini kuzatib borish uchun havolani bosing va «Start»ni bosing:\n{url}")
+
+
+def bot_join_parent(frm: dict, code: str) -> None:
+    chat, key = frm["id"], f"p{frm['id']}"
+    if GROUP_CODE.blocked(key):
+        return telegram.send(chat, "Juda ko‘p urinish. Birozdan keyin qayta urinib ko‘ring")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        st = c.execute("SELECT id, name, tg_id FROM users WHERE parent_code=? AND role='student'", (code,)).fetchone()
+        have = [r["tg_id"] for r in c.execute("SELECT tg_id FROM parents WHERE student_id=?", (st["id"],))] if st else []
+        ok = st and st["tg_id"] != chat and (chat in have or len(have) < xabar.MAX_PARENTS)
+        if ok:
+            c.execute("INSERT OR IGNORE INTO parents(student_id,tg_id,name,created_at) VALUES(?,?,?,?)",
+                      (st["id"], chat, (frm.get("first_name") or "Ota-ona")[:60], ts(now())))
+            text = xabar.report(c, st["id"], now())
+    if not st:
+        GROUP_CODE.hit(key)
+        return telegram.send(chat, "Bu havola eskirgan. Farzandingizdan yangisini so‘rang")
+    if not ok:
+        return telegram.send(chat, "Bu havola ota-onangiz uchun. Uni ularga yuboring" if st["tg_id"] == chat
+                             else f"Bitta o‘quvchini ko‘pi bilan {xabar.MAX_PARENTS} kishi kuzata oladi")
+    telegram.send(chat, f"✅ Ulandi. Har yakshanba kechqurun shunday hisobot olasiz, istagan payt /farzandim deb yozing.\n\n{text}", xabar_stop())
+    if chat not in have and st["tg_id"]:
+        telegram.send(st["tg_id"], f"👪 {frm.get('first_name') or 'Ota-ona'} natijalaringiz hisobotiga ulandi. Tanimasangiz, saytda «Natijalarim» sahifasida to‘xtating.")
+
+
+def bot_children(chat: int, stop: bool) -> None:
+    with db() as c:
+        kids = xabar.children(c, chat)
+        if stop:
+            c.execute("DELETE FROM parents WHERE tg_id=?", (chat,))
+        texts = [] if stop else [xabar.report(c, k["id"], now()) for k in kids]
+    if not kids:
+        return telegram.send(chat, "Hali farzandingiz ulanmagan. U botda /ota deb yozsin va chiqqan havolani sizga yuborsin.")
+    telegram.send(chat, "🔕 Hisobot to‘xtatildi. Qayta ulash uchun farzandingiz havolasini yana bosing." if stop else "\n\n".join(texts), None if stop else xabar_stop())
 
 
 def rating_lines(rows: list[dict], me: Optional[int] = None) -> str:
@@ -6049,6 +6217,8 @@ def decide_topup(tid: int, x: DecideIn, u: dict = Depends(admin_only)):
             msg = f"{st['name']} hamyoniga {fmt_som(amount)} tushdi. Qoldiq: {fmt_som(bal)}"
         else:
             msg = f"To‘lov rad etildi — {st['name']}ga sababi ko‘rinadi"
+    tell(t["user_id"], f"✅ To‘lovingiz tasdiqlandi: hamyoningizga {fmt_som(amount)} tushdi. Qoldiq: {fmt_som(bal)}" if x.approve
+         else f"❌ To‘lovingiz tasdiqlanmadi. Sababi: {x.reason.strip()}", "wallet")
     return {"ok": True, "message": msg}
 
 

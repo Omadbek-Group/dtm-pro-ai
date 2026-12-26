@@ -78,7 +78,9 @@ function GroupDetails({ g, low, exp }) {
 function MyGroups({ notify, onChange }) {
   const [d, reload] = useLoad(() => call('/teacher/study-groups'));
   const [name, setName] = useState('');
+  const [msg, setMsg] = useState(null);      // {g, text}: guruhga yozilayotgan xabar
   const act = async (go) => { try { notify((await go()).message); reload(); onChange(); } catch (e) { notify(e.message, true); } };
+  const send = (e) => { e.preventDefault(); act(async () => { const r = await post(`/teacher/study-groups/${msg.g.id}/message`, { text: msg.text }); setMsg(null); return r; }); };
   const create = (e) => { e.preventDefault(); act(async () => { const r = await post('/teacher/study-groups', { name }); setName(''); return r; }); };
   const copy = (g) => navigator.clipboard.writeText(`«${g.name}» guruhi paroli: ${g.code}\n${window.location.origin} saytida ro‘yxatdan o‘ting va parolni «Guruh paroli» joyiga yozing.`).then(() => notify('Taklif matni nusxalandi. O‘quvchilarga yuboring.'), () => notify('Nusxalab bo‘lmadi, parolni qo‘lda yozib oling.', true));
   if (!d || (!d.can_create && !d.groups.length)) return null;
@@ -103,6 +105,7 @@ function MyGroups({ notify, onChange }) {
                   <td><b className="keycode" translate="no">{g.code}</b></td><td>{g.students}</td><td>{g.teacher_name || '—'}</td>
                   <td className="nowrap">
                     <button className="link" onClick={() => copy(g)}>Nusxalash</button>{' · '}
+                    <button className="link" onClick={() => setMsg({ g, text: '' })}>Xabar yuborish</button>{' · '}
                     <button className="link" onClick={() => window.confirm(`«${g.name}» paroli yangilansinmi? Eski parol ishlamay qoladi.`) && act(() => post(`/teacher/study-groups/${g.id}/code`))}>Yangi parol</button>{' · '}
                     <button className="link" onClick={() => window.confirm(`«${g.name}» guruhi yopilsinmi? ${g.students} o‘quvchi markazda qoladi, lekin guruhsiz bo‘ladi.`) && act(() => del(`/teacher/study-groups/${g.id}`))}>Yopish</button>
                   </td>
@@ -111,6 +114,13 @@ function MyGroups({ notify, onChange }) {
             </tbody>
           </Table>
         </div>
+      )}
+      {msg && (
+        <form className="form" onSubmit={send}>
+          <label>«{msg.g.name}» guruhiga xabar<textarea autoFocus required rows={4} maxLength={2000} value={msg.text} onChange={(e) => setMsg({ ...msg, text: e.target.value })} placeholder="Uy vazifasi, dars vaqti yoki test kodi" /></label>
+          <p className="muted small">Bot xabarni har bir o‘quvchiga Telegram’da shaxsan yuboradi. Botga ulanmagan o‘quvchiga bormaydi.</p>
+          <div className="filters"><button className="primary">Yuborish</button><button type="button" className="ghost" onClick={() => setMsg(null)}>Bekor qilish</button></div>
+        </form>
       )}
     </div>
   );

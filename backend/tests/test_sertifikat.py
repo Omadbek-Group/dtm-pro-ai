@@ -205,7 +205,10 @@ def test_sheet_for_every_subject(client, main, S, subject):
 def test_sheet_joins_separately_taken_parts(client, main, S):
     """Test va yozma qism alohida topshirilsa, varaqada ikkalasi birga chiqadi."""
     w = start(client, S, kind="subject", subject="Biologiya", part="writing")
-    written = submit(client, S, w, writings={"y41": "Javob: 12"})["varaqa"]["yozma"]
+    submit(client, S, w, writings={"y41": "Javob: 12"})
+    written = 30.0
+    with main.db() as c:                 # savol tasodifiy, taxminiy baho 0 chiqishi ham mumkin: ball aniq qo‘yiladi
+        c.execute("UPDATE attempts SET percent=40 WHERE id=?", (w["id"],))
     t = start(client, S, kind="subject", subject="Biologiya", part="test")
     v = submit(client, S, t, answer_key(main, t))["varaqa"]
     assert v["qoshilgan"] == "writing" and v["yozma"] == written and v["test"] == 75
