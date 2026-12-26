@@ -6432,6 +6432,7 @@ if os.path.isdir(DIST):
         if path.startswith("api/"):
             raise HTTPException(404, "Topilmadi")
         f = os.path.realpath(os.path.join(DIST, path))
-        if path and f.startswith(DIST + os.sep) and os.path.isfile(f):
-            return FileResponse(f)
-        return FileResponse(os.path.join(DIST, "index.html"))
+        if not (path and f.startswith(DIST + os.sep) and os.path.isfile(f)):
+            f = os.path.join(DIST, "index.html")
+        # eski sahifa keshda qolsa, o‘chib ketgan eski JS faylni so‘raydi va yangilanish ko‘rinmaydi
+        return FileResponse(f, headers={"Cache-Control": "no-cache"})

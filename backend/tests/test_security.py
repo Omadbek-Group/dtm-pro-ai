@@ -10,6 +10,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
 from test_center_split import two_centers  # noqa: E402
 
+import pytest  # noqa: E402
+
 import security  # noqa: E402
 
 
@@ -259,3 +261,10 @@ def test_center_admin_sees_only_own_audit(client, main, T):
     d = client.get("/api/admin/audit", headers=A).json()
     assert [x["action"] for x in d["rows"]] == ["staff.create"] and d["logins"] == []
     assert r["password"] not in json.dumps(client.get("/api/admin/audit", headers=T).json())
+
+
+def test_page_is_revalidated_after_a_release(client, main):
+    if not os.path.isdir(main.DIST):
+        pytest.skip("frontend yig‘ilmagan")
+    for path in ("/", "/?page=results", "/index.html"):
+        assert client.get(path).headers["cache-control"] == "no-cache"
