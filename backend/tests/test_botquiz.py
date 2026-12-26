@@ -97,6 +97,8 @@ def test_quiz_from_menu_to_site_result(client, main, S, bot):
     # do‘sti aynan shu savollarni saytda ishlaydi, ikki soat emas, 10 daqiqa ichida
     client.post("/api/auth/register", json={"name": "Quiz Dost", "username": "quiz_dost", "password": "quiz-parol-1"})
     D = login(client, "quiz_dost", "quiz-parol-1")
+    with main.db() as c:
+        c.execute("UPDATE users SET tg_id=4243 WHERE username='quiz_dost'")      # saytda ham botga ulanish shart
     a = client.post("/api/attempts/start", json={"duel": full["duel"]["url"].split("duel_")[1]}, headers=D).json()
     assert a["kind"] == "quiz" and len(a["blocks"][0]["questions"]) == 10
     assert (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() == 600

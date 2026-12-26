@@ -81,7 +81,7 @@ def test_bot_checks_real_membership(client, S, T, monkeypatch):
 
     members["@saminov_school"].add(555)
     st = client.post("/api/me/subscriptions/confirm", headers=S).json()
-    assert st["linked"] and [c["ok"] for c in st["channels"]] == [True, False] and "@lola_bio" in st["message"]
+    assert st["linked"] and [c["ok"] for c in st["channels"][1:]] == [True, False] and "@lola_bio" in st["message"]
     members["@lola_bio"].add(555)
     assert client.post("/api/me/subscriptions/confirm", headers=S).json()["all_ok"] is True
     assert client.post("/api/attempts/start", json={"kind": "subject", "subject": "Biologiya"}, headers=S).status_code == 200
@@ -217,11 +217,10 @@ def test_start_opens_menu_when_check_is_impossible(client, main, monkeypatch):
     telegram._me.clear()
 
 
-def test_bot_channel_does_not_lock_the_site(client, main, T, monkeypatch):
+def test_default_channel_until_admin_picks_another(client, main, T, monkeypatch):
     sent, say, _ = _bot(client, main, monkeypatch, lambda: "left")
-    assert client.get("/api/staff/telegram", headers=T).json()["platform"]["channel"] == ""
+    assert client.get("/api/staff/telegram", headers=T).json()["platform"]["channel"] == main.BOT_CHANNEL
     with main.db() as c:
-        assert main.platform_channel(c) == ""                          # sayt to‘silmaydi
         c.execute("INSERT INTO meta(key,value) VALUES('tg_platform','@boshqa_kanal') ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     say("/start")                                                      # paneldagi kanal ustun
     assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["url"] == "https://t.me/boshqa_kanal"
@@ -274,3 +273,41 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
     client.put(f"/api/staff/telegram/center/{saminov}", json={"channel": ""}, headers=T)
     client.put("/api/staff/telegram/me", json={"channel": ""}, headers=L)
     telegram._me.clear()
+
+
+def test_site_needs_bot_and_channel_for_everyone(client, main, S, T, monkeypatch):
+    """Markazi va o‘qituvchisi yo‘q o‘quvchi ham saytda botga ulanib, asosiy kanalga obuna bo‘lgach ishlaydi."""
+    member, admin, sent = set(), [True], []
+
+    def fake_api(method, **p):
+        if method == "getMe":
+            return {"id": 999, "username": "dtm_test_bot"}
+        if method == "getChatMember":
+            if p["user_id"] == 999:
+                return {"status": "administrator" if admin[0] else "left"}
+            return {"status": "member" if p["user_id"] in member else "left"}
+        if method == "getChat":
+            return {"title": "Kanal"}
+        sent.append(p)
+        return {}
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", fake_api)
+    telegram._me.clear()
+    start = lambda: client.post("/api/attempts/start", json={"kind": "subject", "subject": "Biologiya"}, headers=S)  # noqa: E731
+    st = client.get("/api/me/subscriptions", headers=S).json()
+    assert not st["linked"] and not st["all_ok"] and [c["channel"] for c in st["channels"]] == [main.BOT_CHANNEL]
+    assert start().status_code == 403
+    code = client.post("/api/me/telegram/link", headers=S).json()["url"].split("start=")[1]
+    say = lambda t: client.post("/api/telegram/webhook", headers={"X-Telegram-Bot-Api-Secret-Token": telegram.webhook_secret()},  # noqa: E731
+                                json={"message": {"chat": {"type": "private", "id": 77}, "from": {"id": 77}, "text": t}})
+    say("/start " + code)                                    # kanalga a’zo emas: bot avval kanalni so‘raydi
+    assert not client.get("/api/me/subscriptions", headers=S).json()["linked"]
+    member.add(77)
+    say("/start " + code)
+    st = client.post("/api/me/subscriptions/confirm", headers=S).json()
+    assert st["linked"] and st["all_ok"] and start().status_code == 200
+    member.clear()                                           # kanaldan chiqib ketsa, yana so‘raladi
+    assert not client.get("/api/me/subscriptions?refresh=true", headers=S).json()["all_ok"]
+    admin[0] = False                                         # bot kanalda admin emas: tekshirib bo‘lmaydi, hech kim to‘silmaydi
+    assert client.get("/api/me/subscriptions?refresh=true", headers=S).json()["all_ok"]
+    assert client.get("/api/me/subscriptions", headers=T).status_code == 403      # ustozlardan so‘ralmaydi

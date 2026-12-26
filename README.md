@@ -204,9 +204,8 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - `TELEGRAM_BOT_TOKEN` bor — o‘quvchi «Telegram’ni ulash» orqali botga kiradi, bot obunani `getChatMember` bilan haqiqatan
   tekshiradi (har 6 soatda qayta). Bot har bir kanalda **admin** bo‘lishi kerak. Webhook Railway domeniga
   (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.
-- Botda `/start` bosgan odamdan avval kanalga obuna so‘raladi: `BOT_CHANNEL` (odatda `@dtm_pro_ai`, bo‘sh qiymat o‘chiradi). Bu saytdagi
-  o‘quvchilarni to‘smaydi. Admin panelda platforma kanali kiritilgan bo‘lsa, bot ham o‘shani so‘raydi. Bot kanalda admin bo‘lmasa yoki
-  Telegram xato bersa, menyu darhol chiqadi.
+- Botda ham, saytda ham hamma o‘quvchi botga ulanib, asosiy kanalga obuna bo‘ladi: «Platforma kanali», u yozilmagan bo‘lsa `BOT_CHANNEL`
+  (odatda `@dtm_pro_ai`, bo‘sh qiymat kanalni o‘chiradi). Bot kanalda admin bo‘lmasa yoki Telegram javob bermasa, o‘quvchi to‘silmaydi.
 
 ## IELTS / Multilevel bo‘limlari alohida va hamyonbop narxlar
 - O‘quvchi IELTS yoki Multilevel’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; Multilevel’da natija 100 % Writing bahosidan.

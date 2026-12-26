@@ -117,6 +117,9 @@ def test_bot_invites_friend_and_tells_the_challenger(client, main, S, T, monkeyp
     assert "eskirgan" in sent[-1]["text"]
 
     F = friend(client, source="duel")
+    assert client.post("/api/attempts/start", json={"duel": start[5:]}, headers=F).status_code == 403      # avval botga ulanadi
+    with sqlite3.connect(main.DB) as c:
+        c.execute("UPDATE users SET tg_id=7 WHERE username='ali_v'")
     play(client, main, F, 5, {"duel": start[5:]})
     assert sent[-1]["chat_id"] == 555 and "Ali Valiyev" in sent[-1]["text"] and "5/" in sent[-1]["text"]
     n = len(sent)

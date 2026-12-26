@@ -287,7 +287,7 @@ function App() {
         <ChoiceModal user={user} onClose={() => setChoiceOpen(false)}
           onSaved={(u, msg) => { setUser(u); setChoiceOpen(false); notify(msg); }} />
       )}
-      {user.role === 'student' && (!user.needs_setup || duel) && !choiceOpen && <SubscribeGate user={user} notify={notify} />}
+      {user.role === 'student' && (!user.needs_setup || duel) && !choiceOpen && <SubscribeGate user={user} notify={notify} onLogout={logout} />}
 
       <main className="main">
         <header>

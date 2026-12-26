@@ -5047,12 +5047,12 @@ def switch_subject(x: SubjectSwitch, u: dict = Depends(student_only)):
 
 # ───────────────────────────── Telegram: majburiy obuna ─────────────────────────────
 SUB_FRESH = timedelta(hours=6)     # tasdiqlangan obuna shuncha vaqt qayta tekshirilmaydi
-BOT_CHANNEL = telegram.normalize_channel(os.environ.get("BOT_CHANNEL", "@dtm_pro_ai"))    # faqat botdagi /start so‘raydi, saytni to‘smaydi
+BOT_CHANNEL = telegram.normalize_channel(os.environ.get("BOT_CHANNEL", "@dtm_pro_ai"))    # admin boshqa kanal yozmagan bo‘lsa, shu majburiy
 
 
 def platform_channel(c) -> str:
     r = c.execute("SELECT value FROM meta WHERE key='tg_platform'").fetchone()
-    return (r["value"] if r else "") or ""
+    return (r["value"] if r else "") or (BOT_CHANNEL if telegram.enabled() else "")
 
 
 def required_channels(c, u: dict) -> list:
@@ -5098,6 +5098,8 @@ def sub_state(c, u: dict, refresh: bool = False) -> dict:
         else:
             try:
                 ch["ok"] = telegram.is_member(ch["channel"], row["tg_id"])
+                if not ch["ok"] and not telegram.channel_status(ch["channel"])["ok"]:      # bot admin emas: «a’zo emas» javobiga ishonib bo‘lmaydi
+                    ch["ok"], ch["unchecked"] = True, True
             except telegram.TgError:
                 # bot kanalda admin emas yoki Telegram javob bermadi — o‘quvchini to‘sib qo‘ymaymiz
                 ch["ok"], ch["unchecked"] = True, True
@@ -5116,12 +5118,13 @@ def sub_state(c, u: dict, refresh: bool = False) -> dict:
             bot = {}
     return {"mode": mode, "linked": bool(row["tg_id"]), "tg_username": row["tg_username"] or "",
             "bot_username": bot.get("username", ""), "channels": chans,
-            "all_ok": all(ch["ok"] for ch in chans)}
+            # bot javob bermasa ulanib ham bo‘lmaydi: o‘shanda botga ulanish talab qilinmaydi
+            "all_ok": all(ch["ok"] for ch in chans) and (bool(row["tg_id"]) or not bot)}
 
 
 def ensure_subscribed(c, u: dict) -> None:
     if u["role"] == "student" and not sub_state(c, u)["all_ok"]:
-        raise HTTPException(403, "Avval o‘quv markazingiz va o‘qituvchingiz Telegram kanaliga obuna bo‘ling")
+        raise HTTPException(403, "Avval Telegram botga ulaning va majburiy kanallarga obuna bo‘ling")
 
 
 @app.get("/api/me/subscriptions")
@@ -5142,7 +5145,7 @@ def confirm_subscriptions(u: dict = Depends(student_only)):
         st = sub_state(c, u, refresh=True)
     if not st["all_ok"]:
         miss = ", ".join(ch["channel"] for ch in st["channels"] if not ch["ok"])
-        st["message"] = ("Avval Telegram akkauntingizni ulang" if not st["linked"]
+        st["message"] = ("Avval botga kirib, «Start»ni bosing" if not st["linked"]
                          else f"Hali obuna bo‘linmagan: {miss}")
     else:
         st["message"] = "Rahmat! Obuna tasdiqlandi"
@@ -5201,7 +5204,7 @@ async def telegram_webhook(request: Request):
 def bot_missing_channels(tg_id: int) -> list[str]:
     """Botdagi odam hali obuna bo‘lmagan kanallar: platformaniki, o‘quvchida markazi va o‘qituvchisiniki ham."""
     with db() as c:
-        ch, u = platform_channel(c) or BOT_CHANNEL, bot_account(c, tg_id, "student")
+        ch, u = platform_channel(c), bot_account(c, tg_id, "student")
         own = [x["channel"] for x in sub_state(c, u)["channels"] if not x["ok"]] if u else []
     first = bot_missing_channel(ch, tg_id)
     return ([first] if first else []) + [x for x in own if x != ch]
@@ -6196,6 +6199,7 @@ def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
     with db() as c:
         c.execute("INSERT INTO meta(key,value) VALUES('tg_platform',?) "
                   "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (ch,))
+        ch = platform_channel(c)       # bo‘sh yozilsa asosiy kanal qaytadi
     return {"channel": ch, "status": telegram.channel_status(ch),
             "message": f"Platforma kanali saqlandi: {ch} — barcha o‘quvchilar uchun majburiy" if ch
             else "Platforma kanali olib tashlandi"}

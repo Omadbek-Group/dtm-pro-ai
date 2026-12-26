@@ -802,12 +802,13 @@ export function PricingPage() {
 
 
 /* ───────────── Majburiy obuna: markaz va o‘qituvchi Telegram kanallari ───────────── */
-export function SubscribeGate({ user, notify }) {
+export function SubscribeGate({ user, notify, onLogout }) {
   const [st, setSt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [opened, setOpened] = useState({});
-  const load = (refresh) => call('/me/subscriptions' + (refresh ? '?refresh=true' : '')).then(setSt).catch(() => {});
+  const [botUrl, setBotUrl] = useState('');
+  const load = (refresh) => call('/me/subscriptions' + (refresh ? '?refresh=true' : '')).then((r) => { setSt(r); setMsg(''); }).catch(() => {});
   useEffect(() => { load(false); }, [user.center_id, user.teacher_id, user.teacher2_id]); // eslint-disable-line react-hooks/exhaustive-deps
   // botni ulagandan so‘ng saytga qaytganda avtomatik yangilanadi
   useEffect(() => {
@@ -816,13 +817,12 @@ export function SubscribeGate({ user, notify }) {
     window.addEventListener('focus', f);      // kompyuterdagi Telegram ilovasidan qaytganda sahifa «yashirin» bo‘lmagan bo‘ladi
     return () => { document.removeEventListener('visibilitychange', f); window.removeEventListener('focus', f); };
   }, [st]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!st || st.all_ok || !st.channels.length) return null;
+  const bot = st?.mode === 'bot';
+  // havola oldindan olinadi: so‘rovdan keyin ochilgan oynani iPhone to‘sib qo‘yadi
+  const needLink = bot && !st.linked && !st.all_ok;
+  useEffect(() => { if (needLink) post('/me/telegram/link', {}).then((r) => setBotUrl(r.url)).catch((e) => setMsg(e.message)); }, [needLink]);
+  if (!st || st.all_ok) return null;
 
-  const bot = st.mode === 'bot';
-  const linkTg = async () => {
-    setMsg('');
-    try { const r = await post('/me/telegram/link', {}); window.open(r.url, '_blank', 'noopener'); setMsg('Telegram’da botga «Start» bosing, so‘ng shu yerga qayting.'); } catch (e) { setMsg(e.message); }
-  };
   const check = async () => {
     setBusy(true); setMsg('');
     try {
@@ -836,9 +836,16 @@ export function SubscribeGate({ user, notify }) {
   return (
     <div className="modalbg">
       <div className="modal choicemodal subgate">
-        <h3><Send size={18} /> Majburiy obuna</h3>
-        <p className="muted">Saytdan foydalanish uchun quyidagi {st.channels.length > 1 ? `${st.channels.length} ta Telegram kanalning hammasiga` : 'Telegram kanalga'} obuna bo‘ling. Yangiliklar, mock sanalari va natijalar shu yerda e’lon qilinadi.</p>
+        <h3><Send size={18} /> {bot ? 'Telegram orqali tasdiqlash' : 'Majburiy obuna'}</h3>
+        <p className="muted">Saytdan foydalanish uchun {bot && 'botga kiring va '}{st.channels.length > 1 ? `${st.channels.length} ta Telegram kanalning hammasiga` : 'Telegram kanalga'} obuna bo‘ling. Yangiliklar, mock sanalari va natijalar shu yerda e’lon qilinadi.</p>
         <div className="sublist">
+          {bot && (
+            <div className={'subrow' + (st.linked ? ' ok' : '')}>
+              <div><small>{st.linked ? 'Botga ulandingiz' : 'Botni ochib, «Start»ni bosing'}</small><b>@{st.bot_username || 'dtm_pro_ai_bot'}</b></div>
+              {st.linked ? <Badge color="green"><Check size={13} /> ulandi</Badge>
+                : <a className="primary sm btnlink" href={botUrl || undefined} target="_blank" rel="noopener noreferrer">Botga kirish <ExternalLink size={13} /></a>}
+            </div>
+          )}
           {st.channels.map((c) => (
             <div className={'subrow' + (c.ok ? ' ok' : '')} key={c.channel}>
               <div>
@@ -852,17 +859,11 @@ export function SubscribeGate({ user, notify }) {
             </div>
           ))}
         </div>
-        {bot && !st.linked && (
-          <div className="info slim block">
-            <b>1-qadam:</b> obunani tekshirishimiz uchun Telegram akkauntingizni ulang (bot @{st.bot_username || '…'}).
-            <div><button className="ghost sm" onClick={linkTg}><Send size={14} /> Telegram’ni ulash</button></div>
-          </div>
-        )}
-        {bot && st.linked && <p className="muted small">Telegram ulangan{st.tg_username && ': @' + st.tg_username}. Obunani bot tekshiradi.</p>}
-        {msg && <p className="error">{msg}</p>}
+        {msg && <p className="error" role="alert">{msg}</p>}
         <div className="modalbtns">
+          <button className="ghost" onClick={onLogout}>Chiqish</button>
           {bot ? (
-            <button className="primary" disabled={busy} onClick={check}><RefreshCw size={15} /> Obunani tekshirish</button>
+            <button className="primary" disabled={busy} onClick={check}><RefreshCw size={15} /> Tekshirish</button>
           ) : (
             <button className="primary" disabled={busy || !allOpened} title={allOpened ? '' : 'Avval kanallarni oching'} onClick={check}><Check size={15} /> Obuna bo‘ldim</button>
           )}
