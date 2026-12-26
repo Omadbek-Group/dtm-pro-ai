@@ -39,6 +39,7 @@
 .xintro { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px 5vw; align-items: end; padding: 14px var(--gut) 36px; }
 .xintro h1 { font-size: clamp(32px, 4.3vw, 72px); line-height: 1.02; margin: 0; }
 .xintro p { color: var(--ink2); max-width: 52ch; }
+.xintro .xpeople { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 14px 0 0; } .xpeople b { font-size: 24px; color: var(--ink); }
 .xbtns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 
 /* imtihonlar */

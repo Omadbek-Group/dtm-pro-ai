@@ -39,6 +39,7 @@ import rasch
 import lessons
 import level_topics
 import mashq
+import odam
 import otish
 import security
 import speaking
@@ -345,6 +346,10 @@ def apply_account_policy(c: sqlite3.Connection) -> None:
             if row and check_pw(pw, row["password_hash"]):
                 c.execute("UPDATE users SET password_hash=? WHERE id=?", (hash_pw(secrets.token_hex(24)), row["id"]))
                 c.execute("DELETE FROM tokens WHERE user_id=?", (row["id"],))
+        # demo o‘quvchi natijalari bilan o‘chadi (init_db bundan oldin zaxira nusxa oladi). «teacher» qoladi: u bosh admin logini bo‘lishi mumkin
+        row = c.execute("SELECT id FROM users WHERE username='student' AND role='student' AND name='Demo O‘quvchi'").fetchone()
+        if row:
+            purge_student(c, row["id"])
 
 
 MIGRATIONS = [
@@ -419,6 +424,7 @@ MIGRATIONS = [
     ("attempts", "duel_of", "INTEGER"),                 # bellashuv: do‘stining shu urinishidagi savollar
     ("users", "solo", "INTEGER DEFAULT 0"),             # o‘quvchi «mustaqil» deb tanlagan (o‘quv markazisiz)
     ("users", "source", "TEXT DEFAULT ''"),             # qayerdan kelgan: yt, tg, duel ...
+    ("users", "seen", "TEXT DEFAULT ''"),               # oxirgi kirgan kuni (statistika uchun)
 ]
 TOKEN_DAYS = int(os.environ.get("TOKEN_DAYS", "30"))
 
@@ -429,7 +435,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -998,7 +1004,7 @@ def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
     th = security.token_hash(authorization[7:].strip())
     with db() as c:
         u = c.execute(
-            f"SELECT {USER_COLS}, t.expires_at AS _exp, IFNULL(u.issued_password,'') AS _tmp "
+            f"SELECT {USER_COLS}, t.expires_at AS _exp, IFNULL(u.issued_password,'') AS _tmp, IFNULL(u.seen,'') AS _seen "
             "FROM tokens t JOIN users u ON u.id=t.user_id WHERE t.token=?", (th,)
         ).fetchone()
         if not u:
@@ -1011,8 +1017,11 @@ def current_user(authorization: Optional[str] = Header(default=None)) -> dict:
         # sirpanuvchi muddat: faol foydalanuvchi chiqarib yuborilmaydi
         if not u["_exp"] or parse_ts(u["_exp"]) < n + timedelta(days=TOKEN_DAYS / 2):
             c.execute("UPDATE tokens SET expires_at=? WHERE token=?", (ts(n + timedelta(days=TOKEN_DAYS)), th))
+        if u["_seen"] != ts(n)[:10]:           # kuniga bir marta yoziladi
+            c.execute("UPDATE users SET seen=? WHERE id=?", (ts(n)[:10], u["id"]))
     d = dict(u)
     d.pop("_exp", None)
+    d.pop("_seen")
     d["must_change_password"] = d.pop("_tmp") == "1"
     return user_out(d)
 
@@ -1465,8 +1474,7 @@ def overview():
             "SELECT * FROM mocks WHERE center_id IS NULL AND results_at >= ? ORDER BY starts_at", (ts(now() - timedelta(days=7)),))]
         stats = {
             "questions": c.execute("SELECT COUNT(*) FROM questions WHERE IFNULL(pool,'')<>'archive'").fetchone()[0],
-            "students": c.execute("SELECT COUNT(*) FROM users WHERE role='student'").fetchone()[0],
-            "attempts": c.execute("SELECT COUNT(*) FROM attempts WHERE status='submitted'").fetchone()[0],
+            "people": odam.stats(c, ts(now())[:10]),
         }
         with exams.center_scope(None):
             fmt = exams.formats(c)
@@ -5255,6 +5263,8 @@ def telegram_update(upd: dict) -> None:
         return group_message(msg, text, cb)
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
         return
+    with db() as c:
+        odam.bot_seen(c, frm["id"], ts(now())[:10])
     code = text[7:].strip() if text.startswith("/start ") else ""
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
@@ -5273,6 +5283,10 @@ def telegram_update(upd: dict) -> None:
         return bot_join_group(frm, m[1], bool(m[2]))
     if m := re.fullmatch(r"p_([0-9a-f]{18})", code):
         return bot_join_parent(frm, m[1])
+    if text == "/statistika":
+        with db() as c:
+            s = odam.stats(c, ts(now())[:10])
+        return telegram.send(frm["id"], odam.bot_text(s))
     if text == "/ota":
         return bot_parent_link(frm["id"])
     if text in ("/farzandim", "/farzandim uzish"):
@@ -6122,6 +6136,13 @@ def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
             else "Platforma kanali olib tashlandi"}
 
 
+def purge_student(c, sid: int) -> None:
+    c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
+    for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
+        c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
+    c.execute("DELETE FROM users WHERE id=?", (sid,))
+
+
 @app.delete("/api/teacher/students/{sid}")
 def delete_student(sid: int, u: dict = Depends(admin_only)):
     """O‘quvchini (masalan sinov akkauntini) butunlay o‘chirish — natijalari va yozma ishlari bilan."""
@@ -6130,10 +6151,7 @@ def delete_student(sid: int, u: dict = Depends(admin_only)):
         gone = c.execute("SELECT username, IFNULL(balance,0) AS balance, (SELECT COUNT(*) FROM attempts WHERE user_id=users.id) AS n "
                          "FROM users WHERE id=?", (sid,)).fetchone()
         audit(c, u, "student.delete", sid, f"{st['name']} ({gone['username']}); hamyon {fmt_som(gone['balance'])}; imtihonlar {gone['n']} ta")
-        c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
-        for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
-            c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
-        c.execute("DELETE FROM users WHERE id=?", (sid,))
+        purge_student(c, sid)
     return {"ok": True, "message": f"{st['name']} o‘chirildi"}
 
 
@@ -6371,15 +6389,17 @@ def system_status(u: dict = Depends(dev_only)):
         counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                   for t in ("users", "questions", "attempts", "mocks", "centers", "topups")}
         tok = c.execute("SELECT COUNT(*) FROM tokens").fetchone()[0]
+        people = odam.stats(c, ts(now())[:10])
         sources = [dict(r) for r in c.execute(
             "SELECT IFNULL(source,'') AS source, COUNT(*) AS users, SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.user_id=u.id "
-            "AND a.status='submitted')) AS active FROM users u WHERE role='student' GROUP BY 1 ORDER BY users DESC")]
+            "AND a.status='submitted')) AS active "
+            f"FROM users u WHERE role='student' AND username NOT IN {odam.SINOV} GROUP BY 1 ORDER BY users DESC")]
     db_abs = os.path.abspath(DB)
     backups = sorted((f for f in os.listdir(backup_dir()) if f.endswith(".db")), reverse=True)
     return {
         "db_path": db_abs, "db_env": bool(os.environ.get("DTM_DB")),
         "db_size": os.path.getsize(db_abs) if os.path.exists(db_abs) else 0,
-        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "sessions": tok, "sources": sources,
+        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "people": people, "sessions": tok, "sources": sources,
         "media_dir": media_dir(), "backup_dir": backup_dir(),
         "backups": [{"name": f, "size": os.path.getsize(os.path.join(backup_dir(), f))} for f in backups],
         "production": is_production(), "demo_accounts": demo_enabled(),

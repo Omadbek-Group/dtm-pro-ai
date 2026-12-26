@@ -42,6 +42,14 @@ function DevStatus({ notify }) {
         <Stat icon={ShieldCheck} tone="green" label="Demo akkauntlar" value={s.demo_accounts ? 'Yoqiq' : 'O‘chiq'} />
       </div>
       <div className="panel">
+        <h3>Haqiqiy odamlar</h3>
+        <p className="muted">Demo va sinov akkauntlari hisoblanmaydi. Botdagi son: botga yozganlar va Telegram’i ulanganlar.</p>
+        <div className="tablewrap"><Table className="compact"><thead><tr><th></th><th>Jami</th><th>Bugun kirgan</th><th>Bugun yangi</th></tr></thead><tbody>
+          <tr><td>Sayt, o‘quvchilar</td><td>{s.people.web}</td><td>{s.people.web_today}</td><td>{s.people.web_new}</td></tr>
+          <tr><td>Telegram bot</td><td>{s.people.bot}</td><td>{s.people.bot_today}</td><td>{s.people.bot_new}</td></tr>
+        </tbody></Table></div>
+      </div>
+      <div className="panel">
         <h3>O‘quvchilar qayerdan kelgan</h3>
         <p className="muted">Manbani bilish uchun bot havolasiga belgi qo‘shing: <code>t.me/bot_nomi?start=s_yt</code> (YouTube), <code>s_tg</code> (Telegram), <code>s_ig</code> (Instagram), <code>s_tt</code> (TikTok).</p>
         <div className="tablewrap"><Table className="compact"><thead><tr><th>Manba</th><th>Ro‘yxatdan o‘tgan</th><th>Test yakunlagan</th></tr></thead><tbody>

@@ -144,6 +144,7 @@ def set_webhook(public_url: str) -> Optional[str]:
     api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
                                 {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"},
                                 {"command": "reyting", "description": "Guruhdagi o‘rningiz"},
+                                {"command": "statistika", "description": "Saytda va botda nechta odam bor"},
                                 {"command": "ota", "description": "Ota-onani hisobotga ulash"},
                                 {"command": "farzandim", "description": "Ota-ona uchun: farzandim natijalari"},
                                 {"command": "ustoz", "description": "O‘qituvchi bo‘lib kirish, guruh ochish"}])

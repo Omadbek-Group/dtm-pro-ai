@@ -256,6 +256,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
             DTM, IELTS, SAT, Multilevel va Goethe bo‘yicha mock imtihonlar: taymer, haqiqiy imtihondagi tartib,
             ball va har bir xato tahlili. {data ? `Bazada ${data.stats.questions} ta savol va ${directions} ta yo‘nalish bor.` : ''}
           </p>
+          {data && <p className="xpeople"><span><b>{data.stats.people.web}</b> o‘quvchi saytda</span><span><b>{data.stats.people.bot}</b> kishi botda</span><span><b>{data.stats.people.exams}</b> imtihon yechilgan</span></p>}
           <div className="xbtns">
             <button className="xbtn" onClick={onStart}>Bepul boshlash <ArrowUpRight size={20} /></button>
             <button className="xbtn line" onClick={onSchedule}>Mock jadvali</button>
