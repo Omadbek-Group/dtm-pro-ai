@@ -140,6 +140,7 @@ COMMANDS = {
     "ota": "Ota-onani hisobotga ulash",
     "farzandim": "Ota-ona uchun: farzandim natijalari",
     "ustoz": "O‘qituvchi bo‘lib kirish, guruh ochish",
+    "eslatma": "Eslatmalarni yoqish",
     "help": "Bot nimalarni qila oladi",
 }
 

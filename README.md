@@ -257,6 +257,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - Yangiliklar (`backend/yangilik.py`): har soatda agentlik (`t.me/BaholashUz`) va vazirlik (`t.me/eduuz`) rasmiy kanallarining ochiq sahifasidan (gov.uz chet eldagi serverlarga 403 qaytaradi) sarlavha, qisqa matn va havola olinadi. O‘quvchi va o‘qituvchida bosh sahifada hamda «Yangiliklar» bo‘limida chiqadi. Faqat productionda o‘zi yangilanadi.
 - Bot o‘zi yozadi (`backend/xabar.py`): mockdan bir soat oldin eslatma, natija e’lon qilinganda, yozma ish tekshirilganda va to‘lov ko‘rib chiqilganda xabar.
 - Ota-ona hisoboti: o‘quvchi botda `/ota` yoki saytda «Natijalarim» orqali havola beradi, ota-ona har yakshanba 19:00 da 7 kunlik hisobot oladi, istagan payt `/farzandim`. O‘quvchi ham, ota-ona ham to‘xtata oladi.
+- Eslatma: botga 1, 3, 7, 14 va 30 kun kirmagan o‘quvchiga kechqurun (18:00–20:59) bittadan xabar boradi, qaytib kirsa hisob yangidan boshlanadi. O‘chirish: xabardagi tugma, yoqish: `/eslatma` (`backend/eslatma.py`).
 - Ustoz guruhga xabar yuboradi: botda «Guruhlarim» yoki saytda «Guruhlar» sahifasi.
 
 ## Xavfsizlik va zaxira nusxa

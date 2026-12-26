@@ -31,6 +31,7 @@ import autograde
 import daraja
 import duel
 import english
+import eslatma
 import exams
 import importer
 import botquiz
@@ -435,7 +436,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -886,7 +887,9 @@ def send_due() -> None:
     with db() as c:
         finalize_expired(c)      # vaqti tugab yuborilmay qolgan mock ham natija e’loniga kirsin
         todo = xabar.claim(c, now())
-    broadcast([(chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]) if page else xabar_stop()) for chat, text, page in todo])
+        idle = eslatma.claim(c, now())
+    broadcast([(chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]) if page else xabar_stop()) for chat, text, page in todo]
+              + [(chat, text, eslatma.keyboard(public_url(), step)) for chat, text, step in idle])
 
 
 def xabar_stop() -> dict:
@@ -5290,7 +5293,7 @@ def telegram_update(upd: dict) -> None:
         text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
     if not text.startswith("/") and key_test_message(msg):
         return
-    missing = bot_missing_channels(frm["id"])
+    missing = [] if text.startswith("/eslatma") else bot_missing_channels(frm["id"])      # eslatmani obunasiz ham o‘chira oladi
     if cb:
         answer_button(cb, "Avval kanalga obuna bo‘ling" if missing else "Rahmat! Obuna tasdiqlandi" if text.startswith("/start") else "", bool(missing))
     if missing:
@@ -5310,6 +5313,12 @@ def telegram_update(upd: dict) -> None:
     if text == "/help":
         return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
                              + bot_ask_hint() + "\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi", telegram.app_menu(public_url()))
+    if text in ("/eslatma", "/eslatma uzish"):
+        on = text == "/eslatma"
+        with db() as c:
+            eslatma.switch(c, frm["id"], on)
+        return telegram.send(frm["id"], "🔔 Eslatmalar yoqildi. Bir necha kun kirmasangiz, bot eslatib qo‘yadi." if on
+                             else "🔕 Eslatmalar o‘chirildi. Qayta yoqish: /eslatma")
     if text in ("/farzandim", "/farzandim uzish"):
         return bot_children(frm["id"], stop=text.endswith("uzish"))
     if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar)(?:\s+(.+))?", text, re.S):
