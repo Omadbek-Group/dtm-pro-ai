@@ -1,11 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Check, GraduationCap } from 'lucide-react';
 import { call, post } from '../api';
-import { Empty, RichText } from '../ui';
+import { Empty, KIND, RichText } from '../ui';
 import { speller } from '../alifbo';
 
-/* Imtihonda xato qilingan savollar bittalab qayta chiqadi; to‘g‘ri topilgani ro‘yxatdan tushadi */
-export function MistakesPage({ notify, onLearn }) {
+/* Imtihonda xato qilingan savollar bittalab qayta chiqadi; to‘g‘ri topilgani ro‘yxatdan tushadi.
+   Har bir imtihon turining xatolari alohida turadi. */
+export function MistakesPage({ kind: opened, notify, onLearn }) {
+  const [kind, setKind] = useState(opened);
   const [subject, setSubject] = useState('');
   const [d, setD] = useState(null);
   const [answer, setAnswer] = useState('');
@@ -13,23 +15,36 @@ export function MistakesPage({ notify, onLearn }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
 
-  const next = (skip = 0) => call(`/me/mistakes?subject=${encodeURIComponent(subject)}&skip=${skip}`)
-    .then((r) => { setD(r); setRes(null); setAnswer(''); }).catch((e) => setErr(e.message));
-  useEffect(() => { next(); }, [subject]); // eslint-disable-line react-hooks/exhaustive-deps
+  const turn = useRef(0);      // tez almashtirilganda oldingi imtihonning kechikkan javobi chiqib qolmasin
+  const next = (skip = 0) => {
+    const mine = ++turn.current;
+    return call(`/me/mistakes?kind=${kind}&subject=${encodeURIComponent(subject)}&skip=${skip}`).then((r) => {
+      if (mine !== turn.current) return;
+      if (!kind && r.kinds.length) { setKind(r.kinds[0].kind); return; }
+      setD(r); setRes(null); setAnswer('');
+    }).catch((e) => setErr(e.message));
+  };
+  useEffect(() => { next(); }, [kind, subject]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const q = d?.question;
   const send = async (value) => {
     if (busy || res) return;
+    const mine = turn.current;
     setBusy(true); setAnswer(value);
-    try { setRes(await post('/me/mistakes/' + q.id, { answer: value })); } catch (e) { notify(e.message, true); setAnswer(''); }
+    try { const r = await post('/me/mistakes/' + q.id, { answer: value }); if (mine === turn.current) setRes(r); } catch (e) { notify(e.message, true); setAnswer(''); }
     setBusy(false);
   };
   if (err) return <p className="error">{err}</p>;
   if (!d) return <p className="muted">Yuklanmoqda…</p>;
-  if (!q && !subject) return <Empty>Tuzatilmagan xatongiz yo‘q. Imtihon ishlang: xato qilgan savollaringiz shu yerda yig‘iladi.</Empty>;
+  if (!d.kinds.length) return <Empty>Tuzatilmagan xatongiz yo‘q. Imtihon ishlang: xato qilgan savollaringiz shu yerda yig‘iladi.</Empty>;
   const say = q && speller(q.subject, q);
+  const label = (k) => KIND[k]?.label || k;
+  const tabs = Object.keys(KIND).map((k) => d.kinds.find((x) => x.kind === k) || (k === kind && { kind: k, count: 0 })).filter(Boolean);
   return (
     <div className="mashq">
+      <div className="seg" role="group" aria-label="Imtihon turi">
+        {tabs.map((t) => <button key={t.kind} className={t.kind === kind ? 'on' : ''} aria-pressed={t.kind === kind} onClick={() => { setKind(t.kind); setSubject(''); }}>{label(t.kind)} <small>{t.count}</small></button>)}
+      </div>
       <div className="filters">
         <select value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="Fan">
           <option value="">Hamma fanlar ({d.subjects.reduce((n, s) => n + s.count, 0)})</option>
@@ -37,7 +52,7 @@ export function MistakesPage({ notify, onLearn }) {
           {d.subjects.map((s) => <option key={s.subject} value={s.subject}>{s.name} ({s.count})</option>)}
         </select>
       </div>
-      {!q && <Empty>Bu fandagi hamma xatoni tuzatdingiz. Boshqa fanni tanlang.</Empty>}
+      {!q && <Empty>{label(kind)}: {subject ? 'bu fandagi' : 'bu imtihondagi'} hamma xatoni tuzatdingiz. {subject ? 'Boshqa fanni' : 'Boshqa imtihonni'} tanlang.</Empty>}
       {q && (
         <article className="sheet" key={q.id}>
           <small>{q.subject}{q.topic ? ' · ' + q.topic : ''}</small>

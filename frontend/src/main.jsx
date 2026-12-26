@@ -196,6 +196,7 @@ function App() {
 
   const learnTopic = (t) => { setLearn(t); nav('speaking'); };
   const night = useNight();
+  const [retryKind, setRetryKind] = useState('');            // «Xatolarim» qaysi imtihon bilan ochiladi
   const [duel, setDuel] = useState(duelToken ? {} : null);   // do‘st chorlovi: {} — yuklanmoqda
   useEffect(() => {
     if (!duel || !user) return;
@@ -315,7 +316,7 @@ function App() {
             <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
         )}
         {result ? (
-          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => nav('mistakes')} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
+          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => { setRetryKind(result.kind); nav('mistakes'); }} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
             {(page === 'home' || page === 't_home') && <Winter snow teacher={user.role === 'teacher'} />}
@@ -324,7 +325,7 @@ function App() {
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
             {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} notify={notify} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
-            {page === 'mistakes' && <MistakesPage key={subjKey} notify={notify} onLearn={learnTopic} />}
+            {page === 'mistakes' && <MistakesPage key={subjKey} kind={retryKind} notify={notify} onLearn={learnTopic} />}
             {page === 'mashq' && <MashqPage user={user} notify={notify} />}
             {page === 'speaking' && <TutorPage key={user.study_subject} subject={user.study_subject} user={user} setUser={setUser} notify={notify} nav={nav} start={user.needs_setup ? null : learn} onStarted={() => setLearn(null)} />}
             {page === 'pricing' && <PricingPage />}

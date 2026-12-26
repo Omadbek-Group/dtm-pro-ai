@@ -9,9 +9,9 @@ from test_api import S, T, client, login, main  # noqa: F401,E402
 import xato  # noqa: E402
 
 
-def exam(c, uid, at, detail, mock_id=None):
+def exam(c, uid, at, detail, mock_id=None, kind="subject"):
     return c.execute("INSERT INTO attempts(user_id,kind,subject,title,blocks,answers,started_at,deadline,submitted_at,status,percent,mock_id,detail) "
-                     "VALUES(?,'subject','Kimyo','t','[]','{\"1\":\"A\"}',?,?,?,'submitted',10,?,?)", (uid, at, at, at, mock_id, json.dumps(detail))).lastrowid
+                     "VALUES(?,?,'Kimyo','t','[]','{\"1\":\"A\"}',?,?,?,'submitted',10,?,?)", (uid, kind, at, at, at, mock_id, json.dumps(detail))).lastrowid
 
 
 def test_mistakes(client, main):
@@ -19,7 +19,7 @@ def test_mistakes(client, main):
     assert r.status_code == 200, r.text
     H = {"Authorization": "Bearer " + r.json()["token"]}
     uid = client.get("/api/auth/me", headers=H).json()["id"]
-    assert client.get("/api/me/mistakes", headers=H).json() == {"subjects": [], "left": 0, "question": None}
+    assert client.get("/api/me/mistakes", headers=H).json() == {"kinds": [], "subjects": [], "left": 0, "question": None}
     assert client.get("/api/me/mistakes").status_code == 401
     with main.db() as c:
         ids = [c.execute("INSERT INTO questions(subject,prompt,options,answer,topic) VALUES(?,?,'[\"bir\",\"ikki\"]','B','Mavzu')", (s, f"Xato savol {n}")).lastrowid
@@ -28,13 +28,17 @@ def test_mistakes(client, main):
         begona = c.execute("INSERT INTO questions(subject,prompt,options,answer,center_id) VALUES('Kimyo','begona','[\"1\",\"2\"]','B',1)").lastrowid
         bad = {"chosen": "A", "correct": "B", "is_correct": False}
         mock = c.execute("INSERT INTO mocks(title,kind,starts_at,ends_at,results_at) VALUES('m','subject','2026-01-01T00:00:00','2026-01-01T01:00:00','2099-01-01T00:00:00')").lastrowid
-        exam(c, uid, "2026-01-01T10:00:00", {a: bad, t: bad, fixed: bad, begona: bad, blank: {**bad, "chosen": None}})
+        exam(c, uid, "2026-01-01T10:00:00", {a: bad, t: bad, fixed: bad, begona: bad, blank: {**bad, "chosen": None}}, kind="dtm")
         exam(c, uid, "2026-01-02T10:00:00", {b: bad, fixed: {**bad, "is_correct": True}})     # keyingi imtihonda to‘g‘ri topgan
         exam(c, uid, "2026-01-03T10:00:00", {secret: bad}, mock)                               # natijasi hali e’lon qilinmagan
 
     d = client.get("/api/me/mistakes", headers=H).json()
     assert d["left"] == 3 and {s["subject"]: s["count"] for s in d["subjects"]} == {"Kimyo": 2, "Tarix": 1}
     assert d["question"]["id"] == b and "answer" not in d["question"]                          # yangi xato oldin, javobsiz
+    assert d["kinds"] == [{"kind": "subject", "count": 1}, {"kind": "dtm", "count": 2}]          # har bir imtihon xatosi alohida
+    one = client.get("/api/me/mistakes?kind=dtm", headers=H).json()
+    assert one["left"] == 2 and {s["subject"] for s in one["subjects"]} == {"Kimyo", "Tarix"} and one["question"]["id"] in (a, t) and one["kinds"] == d["kinds"]
+    assert client.get("/api/me/mistakes?kind=sat", headers=H).json()["question"] is None
     seen = [b]
     for _ in range(3):                                                                         # «Boshqa savol» hammasini aylanib chiqadi
         seen.append(client.get(f"/api/me/mistakes?skip={seen[-1]}", headers=H).json()["question"]["id"])

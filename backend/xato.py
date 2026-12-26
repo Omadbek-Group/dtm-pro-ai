@@ -19,19 +19,19 @@ ATTEMPTS = 60      # shortcut: faqat oxirgi 60 ta imtihon xatolari, undan eskisi
 
 def queue(c, uid: int, now: str) -> list[dict]:
     """Hali tuzatilmagan xatolar: yangi imtihondagilar oldin, mashqda yana xato qilinganlar oxirida.
-    exams.center_scope ichida chaqiriladi. Matnli savollar (passage) kirmaydi: ular matnsiz tushunarsiz."""
-    last: dict[int, tuple[bool, str]] = {}
+    `kind` — xato qilingan imtihon turi. exams.center_scope ichida chaqiriladi. Matnli savollar (passage) kirmaydi: ular matnsiz tushunarsiz."""
+    last: dict[int, tuple[bool, str, str]] = {}
     for a in reversed(c.execute(
-            "SELECT detail, submitted_at FROM attempts a WHERE user_id=? AND status='submitted' "
+            "SELECT kind, detail, submitted_at FROM attempts a WHERE user_id=? AND status='submitted' "
             "AND NOT EXISTS(SELECT 1 FROM mocks m WHERE m.id=a.mock_id AND m.results_at>?) ORDER BY id DESC LIMIT ?", (uid, now, ATTEMPTS)).fetchall()):
         for q, d in json.loads(a["detail"] or "{}").items():
             if d.get("chosen"):                                       # bo‘sh qoldirilgani xato hisoblanmaydi
-                last[int(q)] = (bool(d.get("is_correct")), a["submitted_at"])
+                last[int(q)] = (bool(d.get("is_correct")), a["submitted_at"], a["kind"])
     tried = {r["qid"]: r for r in c.execute("SELECT qid, ok, at FROM xato WHERE user_id=?", (uid,))}
-    wrong = {q: at for q, (ok, at) in last.items() if not ok and not (q in tried and tried[q]["ok"] and tried[q]["at"] >= at)}
+    wrong = {q: at for q, (ok, at, _) in last.items() if not ok and not (q in tried and tried[q]["ok"] and tried[q]["at"] >= at)}
     if not wrong:
         return []
-    rows = [dict(r) for r in c.execute(
+    rows = [{**r, "kind": last[r["id"]][2]} for r in c.execute(
         f"SELECT id, subject FROM questions WHERE id IN ({','.join('?' * len(wrong))}) AND passage_id IS NULL "
         f"AND {exams.center_sql()} AND {exams.open_sql()}", [*wrong])]
     again = {q for q in wrong if q in tried and tried[q]["at"] >= wrong[q]}

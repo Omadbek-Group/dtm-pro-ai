@@ -2368,16 +2368,18 @@ def my_mistakes(c, u: dict) -> list[dict]:
 
 
 @app.get("/api/me/mistakes")
-def mistakes(subject: str = "", skip: int = 0, u: dict = Depends(student_only)):
+def mistakes(kind: str = "", subject: str = "", skip: int = 0, u: dict = Depends(student_only)):
     """Tuzatilmagan xatolar soni va navbatdagi savol (javobisiz)."""
     with db() as c:
         ensure_subscribed(c, u)
-        rows = my_mistakes(c, u)
+        every = my_mistakes(c, u)
+        rows = [r for r in every if not kind or r["kind"] == kind]
         mine = [r for r in rows if not subject or r["subject"] == subject]
         i = next((n + 1 for n, r in enumerate(mine) if r["id"] == skip), 0)
         nxt = mine[i % len(mine)] if mine else None
         q = load_questions(c, [{"name": "", "subject": nxt["subject"], "weight": 1, "question_ids": [nxt["id"]]}])[0]["questions"][0] if nxt else None
-    return {"subjects": [{"subject": s, "name": exams.label(s), "count": n} for s, n in Counter(r["subject"] for r in rows).most_common()],
+    return {"kinds": [{"kind": k, "count": n} for k, n in Counter(r["kind"] for r in every).items()],      # yangi imtihon oldin
+            "subjects": [{"subject": s, "name": exams.label(s), "count": n} for s, n in Counter(r["subject"] for r in rows).most_common()],
             "left": len(mine), "question": {**q, "subject": nxt["subject"]} if q else None}
 
 
