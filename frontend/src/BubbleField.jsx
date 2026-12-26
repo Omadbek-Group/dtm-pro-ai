@@ -1,10 +1,13 @@
 import React, { useEffect, useRef } from 'react';
+import { useNight } from './tema';
 
 const FONT = '700 100px Unbounded, Onest, sans-serif';
 
 /* Javoblar varaqasi maydoni: A–D doirachalar bo‘yalib, `text`ni hosil qiladi. Kursor yaqinidagi doirachalar ham bo‘yaladi.
    `cover` — maydon pastini yopgan blok: maydon .xtrack ichida qotib turadi va scroll bilan hammasi bo‘yalib ketadi. */
-export default function BubbleField({ text, line = '#d9405a', fill = '#2f4be0', cover }) {
+export default function BubbleField({ text, line = '#d9405a', fill: color, cover }) {
+  const night = useNight();
+  const fill = color || (night ? '#8ea0ff' : '#2f4be0');
   const ref = useRef(null);
   const api = useRef(null);
   const latest = useRef(text);

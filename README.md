@@ -250,6 +250,7 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - `TELEGRAM_BOT_TOKEN` o‘rnatilsa, botga `/start` yozganda «Ovozli ustozlar», «AI ustoz: darslar», «Imtihonlar», «Natijalarim» tugmalari chiqadi va sayt Telegram ichida ochiladi.
 - Parol so‘ralmaydi: Telegram imzosi (`initData`) serverda tekshiriladi. Birinchi marta yangi o‘quvchi yaratiladi. Saytdagi akkauntini ochmoqchi bo‘lgan o‘quvchi ilovada chiqib, login-parol bilan kiradi — keyingi safar o‘sha akkaunt ochiladi. Parol almashtirilsa bu bog‘lanish bekor bo‘ladi.
 - Xatolar ustida ishlash (`backend/xato.py`): imtihonda xato qilingan savollar «Xatolarim» sahifasida bittalab qayta chiqadi, to‘g‘ri topilgani ro‘yxatdan tushadi. Reyting va o‘rtacha ballga ta’sir qilmaydi. Bosh sahifada ketma-ket mashq kunlari ko‘rinadi.
+- Tungi rejim (`frontend/tungi.js`, `src/tema.js`): yuqoridagi oy belgisi yoki pastdagi «Tungi rejim» tugmasi. Tanlov shu qurilmada saqlanadi. Ranglar CSS yig‘ilganda o‘zi o‘giriladi, istisnolar `src/tungi.css` da. Chop etishda doim kunduzgi ranglar chiqadi.
 - Bot o‘zi yozadi (`backend/xabar.py`): mockdan bir soat oldin eslatma, natija e’lon qilinganda, yozma ish tekshirilganda va to‘lov ko‘rib chiqilganda xabar.
 - Ota-ona hisoboti: o‘quvchi botda `/ota` yoki saytda «Natijalarim» orqali havola beradi, ota-ona har yakshanba 19:00 da 7 kunlik hisobot oladi, istagan payt `/farzandim`. O‘quvchi ham, ota-ona ham to‘xtata oladi.
 - Ustoz guruhga xabar yuboradi: botda «Guruhlarim» yoki saytda «Guruhlar» sahifasi.

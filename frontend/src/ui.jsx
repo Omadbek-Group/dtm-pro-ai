@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { API } from './api';
 import BubbleField from './BubbleField';
+import { switchNight, useNight } from './tema';
 import { newLetters, switchLetters } from './alifbo';
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
@@ -141,10 +142,14 @@ export function PartPick({ value, onChange, prices, disabled = [], skills }) {
 /* Logo: javoblar varaqasidagi bo‘yalgan doiracha */
 /* Mualliflar qatori va alifbo tanlovi: bosh sahifada ham, ichkarida ham */
 export function Credit() {
+  const night = useNight();
   return (
     <div className="credit">
       <span><b>Saminov school</b><b>Omadbek Group</b><span>G‘oya muallifi: Abduvohid Maxmudjonov</span></span>
+      <span className="creditbtns">
+      <button onClick={switchNight}>{night ? 'Kunduzgi rejim' : 'Tungi rejim'}</button>
       <button translate="no" onClick={switchLetters}>{newLetters ? 'Eski alifbo (o‘, g‘, sh, ch)' : 'Yangi alifbo (ö, ğ, ş, ç)'}</button>
+      </span>
     </div>
   );
 }

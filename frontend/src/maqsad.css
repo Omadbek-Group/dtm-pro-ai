@@ -67,7 +67,7 @@
 @keyframes sway { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
 @keyframes bulb { 0%, 55%, 100% { background: var(--c); color: #131d4b; } 70%, 85% { background: #0000; color: var(--c); } }
 @keyframes fall { from { transform: translate(0, 0); } 50% { transform: translate(26px, 52vh); } to { transform: translate(-10px, 106vh); } }
-@keyframes fillin { from { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 0 var(--brand); } }
+@keyframes fillin { from { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 0 var(--brand-fon, var(--brand)); } }
 @keyframes page { from { opacity: 0; transform: translateX(28px) rotate(.6deg); } }
 
 .credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 14.5px; line-height: 1.5; }

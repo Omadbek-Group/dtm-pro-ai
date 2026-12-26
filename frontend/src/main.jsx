@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
-  Users, Database, LayoutDashboard, Menu, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3, ListChecks,
+  Users, Database, LayoutDashboard, Menu, Moon, Sun, KeyRound, Activity, UserCog, UserCheck, Send, Banknote, ShieldCheck, BarChart3, ListChecks,
 } from 'lucide-react';
+import { switchNight, useNight } from './tema';
 import './style.css';
 import './app.css';
 import './phone.css';
 import './maqsad.css';
+import './tungi.css';
 import { call, post, getToken, setToken, duelToken, source } from './api';
 import { Credit, Logo } from './ui';
 import { startLetters } from './alifbo';
@@ -193,6 +195,7 @@ function App() {
   };
 
   const learnTopic = (t) => { setLearn(t); nav('speaking'); };
+  const night = useNight();
   const [duel, setDuel] = useState(duelToken ? {} : null);   // do‘st chorlovi: {} — yuklanmoqda
   useEffect(() => {
     if (!duel || !user) return;
@@ -294,6 +297,7 @@ function App() {
           {user.role === 'student' && user.study_subject && <SubjectSwitch user={user} notify={notify} onSaved={setUser} />}
           <div className="headeruser">
             {user.role === 'student' ? <BalanceChip user={user} onClick={() => nav('wallet')} /> : <><span className="live" /> Tizim faol</>}
+            <button className="iconbtn" onClick={switchNight} aria-label={night ? 'Kunduzgi rejim' : 'Tungi rejim'} title={night ? 'Kunduzgi rejim' : 'Tungi rejim'}>{night ? <Sun size={20} /> : <Moon size={20} />}</button>
             <div className="avatar small">{user.name[0]}</div>
           </div>
         </header>

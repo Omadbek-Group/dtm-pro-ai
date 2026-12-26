@@ -211,7 +211,7 @@ header h2 { font-size: clamp(28px, 3.3vw, 48px); line-height: 1.05; letter-spaci
 @keyframes growup { from { transform: scaleY(0); } }
 @keyframes up { from { opacity: 0; translate: 0 48px; } }
 @keyframes line { from { clip-path: inset(-12% 0 112% 0); translate: 0 80%; } to { clip-path: inset(-12% 0 -12% 0); } }
-@keyframes mark { 0% { background: none; color: var(--mark); border-color: var(--mark); } 20%, 60% { background: var(--brand); color: #fff; border-color: var(--brand); } }
+@keyframes mark { 0% { background: none; color: var(--mark); border-color: var(--mark); } 20%, 60% { background: var(--brand-fon, var(--brand)); color: #fff; border-color: var(--brand-fon, var(--brand)); } }
 @keyframes open { from { clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%)); } to { clip-path: circle(150vmax at var(--wx, 50%) var(--wy, 50%)); } }
 @keyframes shut { from { clip-path: circle(150vmax at var(--wx, 50%) var(--wy, 50%)); } to { clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%)); } }
 @keyframes shake { 20%, 60% { translate: -7px; } 40%, 80% { translate: 7px; } }
