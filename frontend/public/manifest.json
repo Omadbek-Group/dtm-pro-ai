@@ -1,0 +1,22 @@
+{
+  "name": "DTM PRO AI",
+  "short_name": "DTM PRO AI",
+  "description": "DTM, IELTS, SAT va milliy sertifikat imtihonlarini haqiqiydek ishlang: taymer, ball, xato tahlili va AI ustoz. Boshlash bepul.",
+  "lang": "uz",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101b3c",
+  "theme_color": "#101b3c",
+  "icons": [
+    {
+      "src": "/belgi-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/belgi-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

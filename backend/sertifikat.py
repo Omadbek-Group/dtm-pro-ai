@@ -130,12 +130,13 @@ _NAME = re.compile(r"^(?:[^\s:]{1,14}(?: [^\s:]{1,14})?:|[\u4e00-\u9fff]{1,5}：
 
 
 def voice_chunks(body: str, limit: int = 900) -> list[str]:
-    """Tinglash matni ovoz xizmati uchun: so‘zlovchi ismlarisiz, har bo‘lak limit belgidan oshmaydi."""
+    """Tinglash matni ovoz xizmati uchun: so‘zlovchi ismlarisiz, har bo‘lak limit belgidan oshmaydi (uzun qator gaplarga bo‘linadi)."""
     out = [""]
     for line in filter(None, (_NAME.sub("", ln.strip()) for ln in body.split("\n"))):
-        if out[-1] and len(out[-1]) + len(line) + 1 > limit:
-            out.append("")
-        out[-1] = (out[-1] + "\n" + line).strip()
+        for n, part in enumerate(re.split(r"(?<=[.!?])\s+|(?<=[。！？])(?=.)", line) if len(line) > limit else [line]):
+            if out[-1] and len(out[-1]) + len(part) + 1 > limit:
+                out.append("")
+            out[-1] = (out[-1] + (" " if n else "\n") + part).strip()
     return [x for x in out if x]
 
 

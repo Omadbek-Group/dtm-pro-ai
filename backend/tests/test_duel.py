@@ -110,11 +110,11 @@ def test_bot_invites_friend_and_tells_the_challenger(client, main, S, T, monkeyp
     say("/start " + start)
     btn = sent[-1]["reply_markup"]["inline_keyboard"][0][0]
     assert "3/" in sent[-1]["text"] and btn["web_app"]["url"] == "https://dtm.example/?duel=" + start[5:]
-    # manba belgisi tugmalar manziliga o‘tadi; buzuq havolada oddiy salom chiqadi
+    # manba belgisi tugmalar manziliga o‘tadi; buzuq havolada «eskirgan» deb aytiladi
     say("/start s_yt")
     assert sent[-1]["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("&src=yt")
     say("/start duel_1_soxta")
-    assert "Assalomu alaykum" in sent[-1]["text"]
+    assert "eskirgan" in sent[-1]["text"]
 
     F = friend(client, source="duel")
     play(client, main, F, 5, {"duel": start[5:]})

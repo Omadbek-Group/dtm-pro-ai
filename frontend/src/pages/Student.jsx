@@ -561,7 +561,7 @@ function ParentReport({ notify }) {
   );
 }
 
-export function MyResults({ openAttempt, resume, user, notify }) {
+export function MyResults({ openAttempt, resume, user, notify, nav }) {
   const [every] = useLoad(() => call('/me/attempts'));
   const [all, setAll] = useState(false);
   const mine = every?.filter((r) => mySubjects(user).some((s) => r.subjects.includes(s)));
@@ -576,7 +576,7 @@ export function MyResults({ openAttempt, resume, user, notify }) {
         <h3>{all ? 'Hamma fanlar' : mySubjects(user).join(', ')}</h3>
         {every.length > mine.length && <button className="link" onClick={() => setAll(!all)}>{all ? 'Faqat o‘z fanlarim' : `Boshqa fanlardan yana ${every.length - mine.length} ta`}</button>}
       </div>
-      {!rows.length && <Empty>Bu fandan hali test yechmagansiz.</Empty>}
+      {!rows.length && <Empty>Bu fandan hali test yechmagansiz. <button className="link" onClick={() => nav('exams')}>Birinchi testni ishlash</button></Empty>}
       {rows.length > 0 && <div className="tablewrap">
         <Table>
           <thead><tr><th>Imtihon</th><th>Sana</th><th>Natija</th><th>Daraja</th><th></th></tr></thead>

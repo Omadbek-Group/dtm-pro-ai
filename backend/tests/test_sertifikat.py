@@ -48,6 +48,9 @@ def test_bank_is_complete():
             assert sum(len(v[0]["questions"]) for v in parts.values() if v[0]["section"] == sec) == n, (name, sec)
     body = "主持人：你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nFrau Keller: Guten Tag."
     assert sertifikat.voice_chunks(body) == ["你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nGuten Tag."]
+    long = "Speaker: " + " ".join(f"This is sentence number {i}." for i in range(60))      # bitta uzun qator ham xizmat chegarasiga sig‘adi
+    cut = sertifikat.voice_chunks(long)
+    assert len(cut) > 1 and max(map(len, cut)) <= 900 and "Speaker: " + " ".join(cut) == long
 
 
 def test_model_solutions_get_full_marks():

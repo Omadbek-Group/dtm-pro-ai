@@ -152,7 +152,7 @@
 }
 @media (max-width: 430px) { .balancechip svg { display: none; } }      /* sarlavha bir qatorga sig‘sin */
 @media (max-width: 360px) {
-  .tile { padding: 14px; } .tiles { gap: 10px; } .tiles3 { gap: 6px; } .tiles3 .pick { padding: 10px; } .tiles3 .pick b { font-size: 13px; }
+  .tile { padding: 14px; } .tiles { gap: 10px; } .tiles3 { gap: 6px; } .tiles3 .pick { padding: 10px; } .tiles3 .pick b { font-size: clamp(11px, 3.2vw, 13px); }
   .hleft { gap: 8px; }
   .tabbar { gap: 0; padding: 6px; } .tabbar button { flex-basis: 34px; min-width: 34px; gap: 5px; font-size: 13px; } .tabbar .on { padding: 0 12px; }
 }

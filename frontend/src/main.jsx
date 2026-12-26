@@ -326,7 +326,7 @@ function App() {
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
             {page === 'home' && <StudentHome key={subjKey} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}
-            {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} notify={notify} />}
+            {page === 'results' && <MyResults key={subjKey} openAttempt={openAttempt} resume={openAttempt} user={user} notify={notify} nav={nav} />}
             {page === 'writing' && <StudentWritings key={subjKey} notify={notify} user={user} />}
             {page === 'mistakes' && <MistakesPage key={subjKey} kind={retryKind} notify={notify} onLearn={learnTopic} />}
             {page === 'mashq' && <MashqPage user={user} notify={notify} />}

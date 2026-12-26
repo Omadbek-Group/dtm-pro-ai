@@ -132,6 +132,18 @@ def download(file_id: str) -> bytes:
         raise TgError(f"Faylni olib bo‘lmadi: {e.__class__.__name__}")
 
 
+COMMANDS = {
+    "start": "Ustozlar, testlar va natijalar",
+    "quiz": "Fan bo‘yicha 10 savollik quiz",
+    "reyting": "Guruhdagi o‘rningiz",
+    "statistika": "Saytda va botda nechta odam bor",
+    "ota": "Ota-onani hisobotga ulash",
+    "farzandim": "Ota-ona uchun: farzandim natijalari",
+    "ustoz": "O‘qituvchi bo‘lib kirish, guruh ochish",
+    "help": "Bot nimalarni qila oladi",
+}
+
+
 def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
@@ -141,13 +153,7 @@ def set_webhook(public_url: str) -> Optional[str]:
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
                                                                       {"command": "stop", "description": "Quizni to‘xtatish"}])
-    api("setMyCommands", commands=[{"command": "start", "description": "Ustozlar, testlar va natijalar"},
-                                {"command": "quiz", "description": "Fan bo‘yicha 10 savollik quiz"},
-                                {"command": "reyting", "description": "Guruhdagi o‘rningiz"},
-                                {"command": "statistika", "description": "Saytda va botda nechta odam bor"},
-                                {"command": "ota", "description": "Ota-onani hisobotga ulash"},
-                                {"command": "farzandim", "description": "Ota-ona uchun: farzandim natijalari"},
-                                {"command": "ustoz", "description": "O‘qituvchi bo‘lib kirish, guruh ochish"}])
+    api("setMyCommands", commands=[{"command": k, "description": v} for k, v in COMMANDS.items()])
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
     return public_url

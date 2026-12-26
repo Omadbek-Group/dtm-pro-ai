@@ -961,16 +961,19 @@ async def lifespan(_: FastAPI):
     domain = public_url()
     if telegram.enabled() and domain:
         def _hook():
-            try:
-                telegram.set_webhook(domain)
-                telegram.bot()
-                with db() as c:
-                    old = c.execute("SELECT value FROM meta WHERE key='bot_photo'").fetchone()
-                sha = telegram.set_photo(old["value"] if old else "")
-                with db() as c:
-                    c.execute("INSERT INTO meta(key,value) VALUES('bot_photo',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (sha,))
-            except telegram.TgError as e:
-                print("Telegram bot to‘liq sozlanmadi:", e)
+            for wait in (30, 120, 600, 0):       # server endi yonganda tarmoq bir zum uzilsa, bot sozlanmay qolmasin
+                try:
+                    telegram.set_webhook(domain)
+                    telegram.bot()
+                    with db() as c:
+                        old = c.execute("SELECT value FROM meta WHERE key='bot_photo'").fetchone()
+                    sha = telegram.set_photo(old["value"] if old else "")
+                    with db() as c:
+                        c.execute("INSERT INTO meta(key,value) VALUES('bot_photo',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (sha,))
+                    return
+                except telegram.TgError as e:
+                    print("Telegram bot to‘liq sozlanmadi:", e)
+                    time.sleep(wait)
         threading.Thread(target=_hook, daemon=True).start()
         quiz_rearm()
         if is_production():
@@ -4366,7 +4369,12 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
         raise HTTPException(422, "Ovozli savol formati noto‘g‘ri")
     with db() as c:
         lesson = open_lesson(c, u, code, n)
-    key = "" if audio else lessons.ask_key(lesson, x.step, text)
+    return ask_teacher(u, lesson, x.step, text, mime, audio)
+
+
+def ask_teacher(u: dict, lesson: dict, step: int, text: str, mime: str = "", audio: str = "") -> dict:
+    """AI ustozdan savol: saytdagi darsda ham, botda ham bitta kunlik hisob va bitta tayyor javoblar ombori."""
+    key = "" if audio else lessons.ask_key(lesson, step, text)
 
     def ready() -> Optional[dict]:      # shu joyda shu savol oldin berilgan: tayyor javob, kunlik hisobga kirmaydi
         with db() as c:
@@ -4381,11 +4389,11 @@ def lesson_ask(code: str, n: int, x: LessonAsk, u: dict = Depends(student_only))
         with db() as c:
             use_daily(c, u["id"], "", lessons.DAILY_ASKS, ASKS_OVER)
         with daily_back(u["id"], ""):
-            r = lessons.ask(lesson, x.step, text, mime, audio)
+            r = lessons.ask(lesson, step, text, mime, audio)
         if key or r["question"].strip():      # ovozli savolning javobi keyin shu savolni yozganlarga ham tayyor turadi
             with db() as c:
                 c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING",
-                          (key or lessons.ask_key(lesson, x.step, r["question"]),
+                          (key or lessons.ask_key(lesson, step, r["question"]),
                            json.dumps({k: r[k] for k in ("question", "say", "board")}, ensure_ascii=False)))
     return r
 
@@ -5274,6 +5282,7 @@ def telegram_update(upd: dict) -> None:
         return
     with db() as c:
         odam.bot_seen(c, frm["id"], ts(now())[:10])
+    text = re.sub(r"^/\w+(@\w+)?", lambda m: m[0].split("@")[0].lower(), text)      # «/Quiz», «/quiz@bot» ham buyruq
     code = text[7:].strip() if text.startswith("/start ") else ""
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
@@ -5298,6 +5307,9 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], odam.bot_text(s))
     if text == "/ota":
         return bot_parent_link(frm["id"])
+    if text == "/help":
+        return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
+                             + bot_ask_hint() + "\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi", telegram.app_menu(public_url()))
     if text in ("/farzandim", "/farzandim uzish"):
         return bot_children(frm["id"], stop=text.endswith("uzish"))
     if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar)(?:\s+(.+))?", text, re.S):
@@ -5311,6 +5323,8 @@ def telegram_update(upd: dict) -> None:
     if rival:
         telegram.send(frm["id"], duel.invite_text(rival),
                       telegram.app_buttons(public_url(), [("⚔️ Bellashuvni qabul qilish", "duel=" + code[5:])]))
+    elif code.startswith("duel_"):
+        telegram.send(frm["id"], "Bu bellashuv havolasi eskirgan. Do‘stingizdan yangisini so‘rang", telegram.app_menu(public_url()))
     elif row and row["role"] == "teacher":
         bot_teacher_menu(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.")
     elif row:
@@ -5319,14 +5333,47 @@ def telegram_update(upd: dict) -> None:
                       telegram.app_menu(public_url()))
     elif teacher:
         bot_teacher_menu(frm["id"], f"Assalomu alaykum, {teacher['name']}!")
+    elif speaking.enabled() and re.match(r"(?!/|\d{4,})\S.*[\s?]", text, re.S):      # buyruq ham, test kodi ham emas: savol
+        bot_ask(frm["id"], text)
     else:
         kb = telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else "")
         if kb:
             kb["inline_keyboard"].append([{"text": "👨‍🏫 O‘qituvchi bo‘lib kirish", "callback_data": "/ustoz"}])
-        telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + "\n\n"
+        telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + bot_ask_hint() + "\n\n"
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
                                  "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345", kb)
+
+
+def bot_ask_hint() -> str:
+    return "\n\n❓ O‘quvchimisiz? Savolingizni shu yerga yozing: AI ustoz faningiz bo‘yicha javob beradi" if speaking.enabled() else ""
+
+
+def bot_ask(chat: int, text: str) -> None:
+    """O‘quvchining erkin savoli. AI javobi uzoq kutiladi, shuning uchun Telegram so‘rovi ushlab turilmaydi."""
+    with db() as c:
+        u = bot_account(c, chat, "student")
+    if not u or not u["study_subject"]:
+        return telegram.send(chat, "Savolingizga AI ustoz javob beradi. Avval ilovani bir marta ochib, faningizni tanlang, "
+                                   "so‘ng savolni shu yerga qayta yozing.", telegram.app_menu(public_url()))
+    if len(text) > 500:
+        return telegram.send(chat, "Savol 500 belgidan oshmasin. Qisqaroq yozib yuboring")
+    telegram.send(chat, "🦉 O‘ylayapman…")
+    later(0, bot_answer, chat, u, text)
+
+
+def bot_answer(chat: int, u: dict, text: str) -> None:
+    subject = u["study_subject"]
+    other = f", {exams.label(u['study_subject2'])}" if u["study_subject2"] else ""
+    lesson = {"subject": subject, "title": "Erkin savol", "steps": [{"board": [
+        {"text": f"O‘quvchi Telegram botda savol berdi. Fanlari: {exams.label(subject)}{other}. Javob qisqa va aniq bo‘lsin.", "uz": ""}]}]}
+    try:
+        r = ask_teacher(u, lesson, 0, text)
+    except HTTPException as e:
+        return telegram.send(chat, f"⚠️ {e.detail}")
+    board = "\n".join(f"▫️ {b['text']} {b['uz']}".strip() for b in r["board"])
+    # til fanida javob ichida chet tili bor: yangi alifboga o‘girilmaydi
+    telegram.send(chat, f"🦉 {r['say']}\n\n{board}".replace("**", "").strip()[:4000], asis=subject.endswith(" tili"))
 
 
 def link_telegram(c, row, tg: dict) -> None:
@@ -6483,7 +6530,12 @@ def audit_list(limit: int = 200, u: dict = Depends(admin_only)):
 DIST = os.path.realpath(os.path.join(BASE_DIR, "..", "frontend", "dist"))
 if os.path.isdir(DIST):
     if os.path.isdir(os.path.join(DIST, "assets")):
-        app.mount("/assets", StaticFiles(directory=os.path.join(DIST, "assets")), name="assets")
+        class Assets(StaticFiles):
+            def file_response(self, *a, **k):      # nomida xeshi bor fayl hech qachon o‘zgarmaydi: qayta so‘ralmasin
+                r = super().file_response(*a, **k)
+                r.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                return r
+        app.mount("/assets", Assets(directory=os.path.join(DIST, "assets")), name="assets")
 
     @app.get("/{path:path}", include_in_schema=False)
     def spa(path: str):
