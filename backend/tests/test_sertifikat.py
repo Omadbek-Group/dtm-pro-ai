@@ -15,7 +15,7 @@ import speaking  # noqa: E402
 import yozma  # noqa: E402
 
 FANLAR = sorted(sertifikat.FANLAR)
-TILLAR = sorted(sertifikat.LANG_CODE)
+TILLAR = ["Ingliz tili", "Nemis tili"]      # xitoy tilida faqat HSK: test_daraja.py
 
 
 def start(client, S, **body):
@@ -144,14 +144,14 @@ def test_speaking_is_fourth_skill(client, main, S, monkeypatch):
 def test_listening_voice_only_for_own_exam(client, main, S, T, monkeypatch):
     monkeypatch.setattr(speaking, "SECRET", "test-kalit")
     monkeypatch.setattr(speaking, "voice", lambda lang, text: f"{lang}:{text}".encode())
-    a = start(client, S, kind="cefr", subject="Xitoy tili", part="listening")
+    a = start(client, S, kind="cefr", subject="Nemis tili", part="listening")
     p = next(iter(a["passages"].values()))
-    assert p["lang"] == "zh" and p["voices"] >= 1
+    assert p["lang"] == "de" and p["voices"] >= 1
     url = f"/api/attempts/{a['id']}/voice/{p['id']}/"
     assert client.get(url + "0", headers=S).json()["name"].endswith(".wav")
     assert client.get(url + "99", headers=S).status_code == 404 and client.get(url + "0", headers=T).status_code == 403
     with main.db() as c:
-        other = c.execute("SELECT id FROM passages WHERE section='listening' AND subject='Nemis tili'").fetchone()[0]
+        other = c.execute("SELECT id FROM passages WHERE section='listening' AND subject='Xitoy tili'").fetchone()[0]
     assert client.get(f"/api/attempts/{a['id']}/voice/{other}/0", headers=S).status_code == 404
 
 

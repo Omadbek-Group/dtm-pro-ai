@@ -451,7 +451,7 @@
 ? 第2空 => D
 ? 第3空 => A
 ? 第4空 => C
-@W1 | 书写 第一部分 (65)
+@W1 | 书写 第一部分 (65–69)
 请根据图片，用词语写句子，每张图片写一个句子。
 Har bir rasm uchun berilgan so‘z bilan bittadan gap yozing.
 1) 🌂 Qiz yomg‘irda soyabonini do‘stiga tutib turibdi → 帮助
@@ -464,7 +464,7 @@ Har bir rasm uchun berilgan so‘z bilan bittadan gap yozing.
 ! 3) 这里禁止抽烟。
 ! 4) 她在比赛中获得了第一名，心里非常高兴。
 ! 5) 他站在门口找了半天，也没找到钥匙。
-@W2 | 书写 第二部分 (66)
+@W2 | 书写 第二部分 (70)
 请写一篇不少于80字的短文，介绍一个对你帮助很大的人。
 Sizga katta yordam bergan bir inson haqida kamida 80 ta iyeroglifdan iborat qisqa matn yozing.
 ! 对我帮助很大的人是我的数学老师。以前我的数学成绩很差，上课也不敢回答问题。老师发现以后，并没有批评我，而是每天放学后耐心地给我讲题，还鼓励我多提问。半年以后，我的成绩提高了很多，也变得有信心了。我非常感谢她。

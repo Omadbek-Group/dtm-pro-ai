@@ -161,6 +161,11 @@ def titles(subject: str, level: str) -> str:
     return f"{IMTIHON[subject]['name']} {level}".strip()
 
 
+def nishon(subject: str, level: str) -> str:
+    """Savol va matn yonidagi daraja belgisi: xitoy tilida yolg‘iz «3» emas, «HSK 3»."""
+    return titles(subject, level) if subject == "Xitoy tili" and level in HSK else level
+
+
 def modules(subject: str, level: str) -> list[str]:
     """Bo‘limlar rasmiy tartibda (Goethe A2 dan boshlab avval Lesen, keyin Hören)."""
     order = list(MODULES)

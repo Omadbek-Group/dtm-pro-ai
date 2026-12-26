@@ -90,6 +90,10 @@ export function Table({ className = '', children }) {
   return <table ref={ref} className={`table ${stack ? 'stack ' : ''}${className}`}>{children}</table>;
 }
 
+/* Xitoy va koreys tilida daraja o‘z imtihoni nomi bilan: HSK 3 = B1, HSK 4 = B2 … (vazirlikning 3515-son ro‘yxati, lex.uz/docs/6943986) */
+const LEVEL_EXAM = { 'Xitoy tili': 'HSK', 'Koreys tili': 'TOPIK' };
+export const langLevel = (subject, level) => (LEVEL_EXAM[subject] && level ? `${LEVEL_EXAM[subject]} ${['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].indexOf(level) + 1}` : level);
+
 export function levelTone(kind, level) {
   if (!level) return 'gray';
   if (kind === 'ielts') { const b = Number(level); return b >= 7 ? 'green' : b >= 6 ? 'teal' : b >= 5 ? 'amber' : 'red'; }

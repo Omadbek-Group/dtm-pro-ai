@@ -353,8 +353,8 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
         </section>
         <section className="xpanel ink" data-scrub>
           <div><h2>Til sertifikati</h2><p>Ingliz tilida Multilevel, nemis tilida Goethe, xitoy tilida HSK. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
-          <strong>C1 <small>75 ballik shkala</small></strong>
-          <Split scale={75} parts={[['B1 dan past', 38, '0'], ['B1', 13, '38'], ['B2', 14, '51'], ['C1', 10, '65']]} />
+          <strong>3 <small>til sertifikati</small></strong>
+          <Split parts={[['Ingliz tili · Multilevel', 1, 'B1–C1'], ['Nemis tili · Goethe', 1, 'A1–C1'], ['Xitoy tili · HSK', 1, 'HSK 1–6']]} />
         </section>
         <section className="xpanel pink" data-scrub>
           <div><h2>Fan sertifikati</h2><p>Test, moslashtirish, ochiq savollar va yozma qism: har fan o‘z rasmiy tuzilishida. {subjects}.</p></div>

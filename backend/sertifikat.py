@@ -17,7 +17,7 @@ SOURCE = "DTM PRO: sertifikat formati"
 LANG_CODE = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh"}
 SKILLS = {"Ingliz tili": ("Listening", "Reading", "Writing", "Speaking"),
           "Nemis tili": ("Hören", "Lesen", "Schreiben", "Sprechen"),
-          "Xitoy tili": ("听力 (Listening)", "阅读 (Reading)", "写作 (Writing)", "口语 (Speaking)")}
+          "Xitoy tili": ("听力 (Listening)", "阅读 (Reading)", "书写 (Writing)", "口语 (Speaking)")}
 
 # fan: (daqiqa, [(blok nomi, savollar turi, topshiriqlar soni)]); «yopiq» — oddiy test, qolganlari passages.section
 FANLAR = {

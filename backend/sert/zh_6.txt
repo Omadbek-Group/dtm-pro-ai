@@ -557,7 +557,7 @@
 - 读的遍数越多，成绩越好
 - 应该先测试，以后不必阅读
 
-@W1 | 写作 第一部分
+@W1 | 书写 第一部分 (81)
 你是学校图书角的负责人王明。学校决定下个月举办“旧书交换日”活动。请给全校同学写一则通知，不少于150字，内容必须包括：活动的时间和地点；可以带什么样的书；交换的办法；需要志愿者以及报名方式。
 (Siz maktab kitob burchagi mas’uli Van Mingsiz. Maktabda keyingi oy “eski kitoblar almashinuvi kuni” o‘tkaziladi. Barcha o‘quvchilarga kamida 150 ta iyeroglifdan iborat e’lon yozing: tadbir vaqti va joyi; qanday kitoblar olib kelish mumkin; almashish tartibi; ko‘ngillilar kerakligi va ro‘yxatdan o‘tish usuli.)
 ! 关于举办“旧书交换日”活动的通知
@@ -569,7 +569,7 @@
 ! 学校图书角负责人　王明
 ! 十二月二十三日
 
-@W2 | 写作 第二部分
+@W2 | 书写 第二部分 (82)
 现在，很多人遇到问题时首先上网查找答案。有人认为这样大大提高了学习效率，也有人担心这会让人越来越不愿意思考。请写一篇议论文，谈谈你的看法，不少于300字。
 (Hozir ko‘pchilik muammoga duch kelsa, avvalo javobni internetdan qidiradi. Kimdir bu o‘qish samaradorligini oshiradi deydi, kimdir esa odamlar o‘ylashni istamay qo‘yadi deb xavotirlanadi. Kamida 300 ta iyeroglifdan iborat o‘z fikringizni asoslovchi insho yozing.)
 ! 如今，只要拿出手机，几秒钟就能找到各种问题的答案。这究竟是帮助了我们，还是让我们变懒了？在我看来，关键不在于工具本身，而在于人怎样使用它。

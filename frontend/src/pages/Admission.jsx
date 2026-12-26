@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { GraduationCap, Search } from 'lucide-react';
 import { post } from '../api';
-import { Badge, Empty, Table } from '../ui';
+import { Badge, Empty, langLevel, Table } from '../ui';
 
 const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
@@ -27,7 +27,7 @@ export function CertForm({ pair, value, onChange, locked = [] }) {
             <label>{s}
               <select value={c.level || ''} disabled={locked.includes(s)} onChange={(e) => set(s, { level: e.target.value, percent: null, use: true })}>
                 <option value="">Sertifikat yo‘q</option>
-                {(isLang(s) ? ['C2', 'C1', 'B2', 'B1'] : ['A+', 'A', 'B+', 'B', 'C+', 'C']).map((l) => <option key={l}>{l}</option>)}
+                {(isLang(s) ? ['C2', 'C1', 'B2', 'B1'] : ['A+', 'A', 'B+', 'B', 'C+', 'C']).map((l) => <option key={l} value={l}>{langLevel(s, l)}</option>)}
               </select>
             </label>
             {partial && c.use !== false && (
@@ -43,7 +43,7 @@ export function CertForm({ pair, value, onChange, locked = [] }) {
           </div>
         );
       })}
-      <p className="muted small">Chet tili: B1 maksimal ballning 75 foizini, B2 va undan yuqorisi to‘liq ballni beradi (IELTS 5,5 = B2). Majburiy fanda istalgan daraja 11 ball. Foizni yozmasangiz, darajaning eng past foizi olinadi.</p>
+      <p className="muted small">{spec.filter(isLang).map((s) => `${s}: ${langLevel(s, 'B1')} maksimal ballning 75 foizini, ${langLevel(s, 'B2')} va undan yuqorisi to‘liq ballni beradi${s === 'Ingliz tili' ? ' (IELTS 5,5 = B2)' : ''}. `)} Majburiy fanda istalgan daraja 11 ball. Foizni yozmasangiz, darajaning eng past foizi olinadi.</p>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function AdmissionPanel({ attempt }) {
           {d.total >= d.min_grant ? 'Grant minimumidan yuqori' : d.total >= d.min_contract ? 'Kontrakt minimumidan yuqori' : 'Eng past balldan kam'}</Badge></div>
       {short && <p className="muted">Fanlar: {d.pair.split('|').join(' + ')}. Bu qisqa test edi, shuning uchun qolgan fanlar oxirgi natijalaringizdan olindi.{guessed.length > 0 && <> <b>Taxminan qo‘shildi: {guessed.join(', ')}.</b> Aniq ball uchun to‘liq DTM topshiring.</>}</p>}
       {!short && d.missing.length > 0 && <p className="error">{d.missing.join(', ')}: bu testda savoli yo‘q edi, 0 ball deb olindi. Sertifikatingiz bo‘lsa, pastda tanlang.</p>}
-      {d.lang_first && <p className="error">Chet tili birinchi fan bo‘lgan yo‘nalishga hujjat topshirish uchun kamida B1 sertifikat kerak.</p>}
+      {d.lang_first && <p className="error">Chet tili birinchi fan bo‘lgan yo‘nalishga hujjat topshirish uchun kamida {langLevel(d.pair.split('|')[0], 'B1')} sertifikat kerak.</p>}
       {(best.ok.length > 0 || best.near.length > 0) && (
         <section className="admbest" aria-label="Mos o‘qishlar">
           <h4>{best.ok.length ? 'Mana shu o‘qishlarga kirishingiz mumkin' : 'Sizga eng yaqin o‘qishlar'}</h4>

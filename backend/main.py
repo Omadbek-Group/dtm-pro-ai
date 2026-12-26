@@ -1447,6 +1447,9 @@ def mock_public(m: sqlite3.Row) -> dict:
     return d
 
 
+HSK_ONLY = "Xitoy tilida imtihon HSK bo‘yicha topshiriladi. HSK darajasini tanlang"
+
+
 def language_of(x) -> str:
     """IELTS / Multilevel imtihoni yoki mockining tili (IELTS da subject — modul, eski Multilevelda — bo‘sh)."""
     return x["subject"] if x["kind"] in ("cefr", "daraja") and x["subject"] else exams.CEFR_SUBJECT
@@ -1805,7 +1808,7 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
                 opts = [opts[i] for i in order]
             else:
                 order = None
-            q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": r["level"],
+            q = {"id": r["id"], "prompt": r["prompt"], "options": opts, "topic": r["topic"], "level": daraja.nishon(r["subject"], r["level"]),
                  "qtype": r["qtype"] or "mcq", "passage_id": r["passage_id"]}
             if b.get("balls"):
                 q["ball"] = b["balls"].get(str(qid))
@@ -1829,7 +1832,7 @@ def load_passages(c, blocks: list[dict], full: bool) -> dict:
         if not p:
             continue
         d = {"id": p["id"], "section": p["section"], "title": p["title"], "audio": p["audio"] or "",
-             "level": p["level"], "part": p["part"] or ""}
+             "level": daraja.nishon(p["subject"], p["level"]), "part": p["part"] or ""}
         if p["source"] == daraja.SOURCE and p["section"] == "listening":
             d["plays"] = daraja.plays(p["subject"], p["level"], p["part"])
         if p["section"] != "listening" or full or not p["audio"]:
@@ -2104,6 +2107,8 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bo‘limni tanlang")
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
+        if kind == "cefr" and subject == "Xitoy tili" and not mock_id:
+            raise HTTPException(422, HSK_ONLY)
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
@@ -2580,6 +2585,8 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
             raise HTTPException(422, "SAT uchun bazada savollar yetarli emas")
         if x.kind == "daraja" and not daraja.bor(x.subject, x.pair):
             raise HTTPException(422, "Til va darajani tanlang")
+        if x.kind == "cefr" and x.subject == "Xitoy tili":
+            raise HTTPException(422, HSK_ONLY)
         lang = x.subject if x.kind in ("cefr", "daraja") and x.subject in sertifikat.LANG_CODE else exams.CEFR_SUBJECT
         if x.kind != "daraja" and part in ("listening", "reading") and not exams.passage_counts(c, lang).get(part):
             raise HTTPException(422, f"{exams.PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
@@ -4069,6 +4076,8 @@ def speaking_start(x: SpeakingStart, u: dict = Depends(student_only)):
             if part["done"]:
                 raise HTTPException(409, "Bu imtihonning Speaking qismi topshirilgan")
         subject = speaking.LANGS[x.lang]
+        if x.lang == "zh" and not x.level and not x.attempt_id:
+            raise HTTPException(422, HSK_ONLY)
         if x.level and not (daraja.bor(subject, x.level) and "speaking" in daraja.modules(subject, x.level)):
             raise HTTPException(422, "Bu daraja uchun gapirish topshiriqlari yo‘q")
         spets.SEEN.set(seen_before(c, u["id"]))

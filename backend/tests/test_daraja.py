@@ -124,3 +124,15 @@ def test_formats_and_mock(client, T):
     m = client.post("/api/teacher/mocks", json=body, headers=T).json()
     assert m["subjects"] == [DE] and m["duration"] == 90 and m["kind_label"] == "Goethe-Zertifikat A2"
     assert client.post("/api/teacher/mocks", json={**body, "pair": "X"}, headers=T).status_code == 422
+
+
+def test_chinese_is_hsk_only(client, S, T, monkeypatch):
+    """Xitoy tilida B1/B2/C1 beradigan Multilevel ochilmaydi: faqat HSK."""
+    monkeypatch.setattr(speaking, "SECRET", "test-kalit")
+    assert client.post("/api/attempts/start", json={"kind": "cefr", "subject": "Xitoy tili"}, headers=S).status_code == 422
+    assert client.post("/api/speaking/start", json={"lang": "zh"}, headers=S).status_code == 422
+    body = {"title": "Xitoy tili mock", "kind": "cefr", "subject": "Xitoy tili", "starts_at": "2026-01-01T00:00",
+            "ends_at": "2099-01-01T00:00", "results_at": "2099-01-01T00:00", "price": 0}
+    assert client.post("/api/teacher/mocks", json=body, headers=T).status_code == 422
+    a = client.post("/api/attempts/start", json={"kind": "daraja", "subject": "Xitoy tili", "pair": "3", "part": "reading"}, headers=S).json()
+    assert {q["level"] for b in a["blocks"] for q in b["questions"]} == {"HSK 3"}

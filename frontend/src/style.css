@@ -573,6 +573,7 @@ header h2 { font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin: 4
   .balancechip { white-space: nowrap; }
 }
 header { gap: 12px; } .hleft { flex: 1; min-width: 0; } .headeruser { flex: none; }
+@media (min-width: 761px) { .hleft { min-width: max-content; } .subjswitch, .subjswitch select { min-width: 0; } } /* tor oynada fan tanlagich sarlavhani yopmasin */
 @media (max-width: 600px) { header h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hleft > div { min-width: 0; } }
 @media (max-width: 600px) { .headeruser .avatar { display: none; } }
 .qactions { display: flex; align-items: flex-start; gap: 6px; }
