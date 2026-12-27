@@ -9,7 +9,7 @@ Har bir yozuv: (mavzu, savol, [TO‘G‘RI javob, xato, xato, xato]); ro‘yxatl
 """
 SOURCE = "DTM PRO: olimpiada savollari"
 DIFFICULTY = (0.0, 1.0, 2.0)      # bosqichlar; exams.STAGE_FROM shu chegaralar bilan ajratadi
-GENERAL = ("Mantiq", "IT va dasturlash")      # pool='mashq'
+GENERAL = ("Mantiq", "Tanqidiy fikrlash", "IT va dasturlash")      # pool='mashq'
 
 MATEMATIKA = ([
     ("Sonlar nazariyasi", "2⁵ · 5⁷ sonida nechta raqam bor?", ["7", "8", "6", "12"]),
@@ -228,6 +228,14 @@ MANTIQ = ([
     ("Matnli masala", "Daftar va qalam birga 11 000 so‘m. Daftar qalamdan 10 000 so‘m qimmat. Qalam necha so‘m?", ["500", "1000", "1500", "550"]),
     ("Dirixle prinsipi", "Qorong‘ida qutidan paypoq olyapsiz: 5 ta qora, 5 ta oq. Bir xil rangli juft albatta chiqishi uchun kamida nechta olish kerak?", ["3", "2", "6", "10"]),
     ("Mulohaza", "Tanlovga faqat imtihondan o‘tganlar taklif qilinadi. Anvar taklif qilindi. Qaysi xulosa to‘g‘ri?", ["Anvar imtihondan o‘tgan", "Anvar tanlovda yutadi", "imtihondan o‘tgan hamma taklif qilingan", "Anvar imtihon topshirmagan"]),
+    ("Ketma-ketlik", "5, 10, 20, 40, … qatorini davom ettiring.", ["80", "60", "50", "100"]),
+    ("Ketma-ketlik", "100, 93, 86, 79, … qatorini davom ettiring.", ["72", "71", "73", "70"]),
+    ("O‘xshatish", "Oq bilan qora qanday bog‘langan bo‘lsa, baland so‘zi qaysi so‘z bilan shunday bog‘langan?", ["past", "katta", "uzun", "keng"]),
+    ("Diqqat", "Ikki ota va ikki o‘g‘il baliq ovladi. Har biri bittadan tutdi, jami esa 3 ta baliq chiqdi. Qanday qilib?", ["ular bobo, ota va nabira", "bittasi baliq tutmadi", "bitta baliq qochib ketdi", "bunday bo‘lishi mumkin emas"]),
+    ("Mulohaza", "Hamma baliqlar suzadi. Delfin suzadi. Qaysi xulosa to‘g‘ri?", ["bu gaplardan delfin baliq ekani kelib chiqmaydi", "delfin baliq", "suzadiganlarning hammasi baliq", "delfin suzmaydi"]),
+    ("Diqqat", "Yilning nechta oyida 28-kun bor?", ["12", "1", "11", "2"]),
+    ("Tartiblash", "Lola Nodiradan, Nodira Zaradan, Zara Umidadan katta. Yoshi bo‘yicha ikkinchi eng katta kim?", ["Nodira", "Lola", "Zara", "Umida"]),
+    ("Vaqt va taqvim", "Devor soati 6 marta bong urishiga 10 soniya ketadi. 12 marta urishiga necha soniya ketadi? Bonglar orasi bir xil.", ["22", "20", "24", "12"]),
 ], [
     ("Tarozi", "8 ta tangadan bittasi yengilroq. Uni pallali tarozida toshsiz topish uchun kamida necha marta tortish yetarli?", ["2", "3", "4", "1"]),
     ("Rost va yolg‘on", "Orolda rostgo‘ylar doim rost, yolg‘onchilar doim yolg‘on gapiradi. A: «Ikkalamiz ham yolg‘onchimiz», dedi. A va B kim?", ["A yolg‘onchi, B rostgo‘y", "ikkalasi ham yolg‘onchi", "A rostgo‘y, B yolg‘onchi", "ikkalasi ham rostgo‘y"]),
@@ -244,6 +252,14 @@ MANTIQ = ([
     ("Sanash", "1 dan 100 gacha barcha sonlarni yozishda 9 raqami necha marta ishlatiladi?", ["20", "19", "10", "11"]),
     ("Sanash", "Uchrashuvda hamma bir-biri bilan qo‘l siqib ko‘rishdi, jami 66 ta qo‘l siqish bo‘ldi. Necha kishi bo‘lgan?", ["12", "11", "33", "13"]),
     ("Dirixle prinsipi", "Qutida 10 ta qizil, 8 ta ko‘k, 6 ta yashil shar bor. Har rangdan albatta chiqishi uchun qaramasdan kamida nechta shar olish kerak?", ["19", "17", "15", "24"]),
+    ("Ketma-ketlik", "3, 4, 7, 11, 18, 29, … qatorini davom ettiring.", ["47", "40", "45", "58"]),
+    ("Diqqat", "Oilada 6 nafar aka-uka bor, har birining bitta singlisi bor. Oilada jami nechta farzand bor?", ["7", "12", "6", "13"]),
+    ("Kodlash", "OLMA so‘zi PMNB deb yozildi: har harf o‘rniga alifbodagi keyingisi qo‘yilgan. TIL so‘zi qanday yoziladi?", ["UJM", "UIM", "UJN", "VJM"]),
+    ("Vaqt va taqvim", "Dorini har 2 soatda bittadan, jami 5 ta ichish kerak. Birinchisi 8:00 da ichildi. Oxirgisi soat nechada ichiladi?", ["16:00", "18:00", "14:00", "17:00"]),
+    ("Vaqt va taqvim", "Kabisa bo‘lmagan yilda 1-yanvar dushanba edi. Shu yilning 31-dekabri qaysi kun?", ["dushanba", "yakshanba", "seshanba", "juma"]),
+    ("Tartiblash", "To‘rt do‘st aylana stol atrofida o‘tiribdi. Aziz Bekning ro‘parasida. Davron kimning ro‘parasida, agar to‘rtinchisi Komil bo‘lsa?", ["Komilning", "Azizning", "Bekning", "aniqlab bo‘lmaydi"]),
+    ("Mulohaza", "Hamma shoirlar xayolparast. Hech bir xayolparast shoshqaloq emas. Qaysi xulosa to‘g‘ri?", ["hech bir shoir shoshqaloq emas", "hamma xayolparastlar shoir", "ba’zi shoirlar shoshqaloq", "ba’zi xayolparastlar shoshqaloq"]),
+    ("Sonli jadval", "1 dan 9 gacha sonlardan 3×3 sehrli kvadrat tuzildi: har qator, ustun va diagonal yig‘indisi teng. Bu yig‘indi nechaga teng?", ["15", "12", "18", "45"]),
 ], [
     ("Tarozi", "12 ta tangadan bittasi qalbaki, lekin yengil yoki og‘irligi noma’lum. Uni pallali tarozida toshsiz topish uchun kamida necha tortish yetarli?", ["3", "4", "2", "5"]),
     ("Rost va yolg‘on", "Har kim yo rostgo‘y, yo yolg‘onchi. A: «B yolg‘onchi». B: «C yolg‘onchi». C: «A ham, B ham yolg‘onchi». Kim rostgo‘y?", ["faqat B", "faqat A", "faqat C", "A va C"]),
@@ -256,9 +272,60 @@ MANTIQ = ([
     ("Sanash", "8×8 shaxmat doskasida har xil o‘lchamdagi jami nechta kvadrat bor?", ["204", "64", "65", "128"]),
     ("Sanash", "5 jamoa bir davrali turnir o‘ynadi: g‘alaba 3, durang 1, mag‘lubiyat 0 ochko. Hamma jamoalar jami 26 ochko to‘pladi. Nechta o‘yin durang tugagan?", ["4", "2", "6", "8"]),
     ("Dirixle prinsipi", "Kamida necha kishi yig‘ilsa, ular orasida albatta 3 nafar o‘zaro tanish yoki 3 nafar o‘zaro notanish odam topiladi?", ["6", "5", "7", "9"]),
+    ("Sanash", "Uch xonali sonning raqamlari ko‘paytmasi ham, yig‘indisi ham 6 ga teng. Bunday sonlar nechta?", ["6", "3", "1", "9"]),
+    ("Rost va yolg‘on", "A, B, C dan biri doim rost, biri doim yolg‘on, biri goh rost, goh yolg‘on gapiradi (aralash). A: «Men aralashman». B: «A rost aytdi». C: «Men aralash emasman». Kim rostgo‘y?", ["C", "A", "B", "aniqlab bo‘lmaydi"]),
+    ("Sanash", "1 dan 1000 gacha bo‘lgan sonlardan nechtasi 3 ga ham, 5 ga ham bo‘linmaydi?", ["533", "467", "466", "534"]),
+    ("Mulohaza", "100 ta yopiq shkaf bor. n-o‘quvchi (n = 1, …, 100) raqami n ga karrali shkaflarning ochig‘ini yopadi, yopig‘ini ochadi. Oxirida nechta shkaf ochiq qoladi?", ["10", "50", "25", "1"]),
+    ("Tarozi", "27 ta tangadan bittasi og‘irroq. Uni pallali tarozida toshsiz albatta topish uchun kamida necha marta tortish yetarli?", ["3", "4", "5", "9"]),
+    ("Optimal reja", "Ikki arqonning har biri 60 daqiqada, lekin notekis yonib tugaydi. Ular bilan 45 daqiqani o‘lchash uchun boshida jami nechta uchini yoqish kerak?", ["3", "2", "4", "1"]),
+    ("Tartiblash", "Qatorda 5 uy bor: yashil eng o‘ngda, sariq o‘rtada, qizil ko‘kning darrov chap yonida, bittasi oq. Eng chapdagi uy qaysi rangda?", ["qizil", "ko‘k", "oq", "aniqlab bo‘lmaydi"]),
+    ("Sanash", "10 ta to‘g‘ri chiziq tekislikni ko‘pi bilan nechta bo‘lakka bo‘ladi?", ["56", "55", "20", "100"]),
+    ("Sanash", "1, 2, 3, 4 raqamlari bir martadan ishlatilib, 1 bilan boshlanmaydigan nechta to‘rt xonali son tuziladi?", ["18", "24", "12", "6"]),
+])
+TANQIDIY = ([
+    ("Fakt va fikr", "Qaysi gap fakt, ya’ni tekshirib ko‘rsa bo‘ladi?", ["Bir kecha-kunduzda 24 soat bor", "Yoz eng yaxshi fasl", "Matematika zerikarli fan", "Bu kitob juda qiziqarli"]),
+    ("Fakt va fikr", "Qaysi gap fikr, ya’ni fakt emas?", ["Futbol eng qiziqarli sport turi", "Futbolda jamoadan 11 kishi maydonga tushadi", "Bir haftada 7 kun bor", "Toshkent O‘zbekiston poytaxti"]),
+    ("Dalil", "«Maktab kutubxonasi kechqurun ham ochiq bo‘lsin». Qaysi dalil bu taklifni eng yaxshi qo‘llaydi?", ["so‘rovda o‘quvchilarning 70 foizi kechqurun kelishini aytgan", "kutubxona binosi chiroyli", "kutubxonada eski kitoblar ko‘p", "direktor kitob o‘qishni yaxshi ko‘radi"]),
+    ("Sabab va oqibat", "Muzqaymoq ko‘p sotilgan kunlarda suvda cho‘kish holatlari ham ko‘payadi. Eng to‘g‘ri izoh qaysi?", ["issiq kunda ikkalasi ham ko‘payadi", "muzqaymoq cho‘kishga sabab bo‘ladi", "cho‘kish muzqaymoq savdosini oshiradi", "muzqaymoq sotilmasa, hech kim cho‘kmaydi"]),
+    ("Manbaga baho", "Dorining foydasi haqida qaysi manbaga ko‘proq ishonsa bo‘ladi?", ["ko‘p bemorda o‘tkazilgan tekshiruv natijasi", "dori sotuvchining reklamasi", "bitta qo‘shnining hikoyasi", "noma’lum kanaldagi xabar"]),
+    ("Yashirin taxmin", "«Anvarning bo‘yi baland, demak u basketbolni yaxshi o‘ynaydi». Bu gap qaysi aytilmagan taxminga tayanadi?", ["bo‘yi balandlar basketbolni yaxshi o‘ynaydi", "Anvar basketbolni yoqtirmaydi", "basketbol qiyin o‘yin", "Anvar sinfdagi eng baland bola"]),
+    ("Fikrdagi xato", "«Bizning jamoa yutadi, chunki biz g‘olib bo‘lamiz». Bu fikrning kamchiligi nimada?", ["xulosaning o‘zi dalil qilib olingan", "misollar juda ko‘p", "raqamlar noto‘g‘ri", "jamoa nomi aytilmagan"]),
+    ("Fikrdagi xato", "Dilnoza bir shaharga ikki marta borib, ikkalasida ham yomg‘irga tushdi va «Bu yerda doim yomg‘ir yog‘adi», dedi. Xatosi nimada?", ["ikki holatdan umumiy xulosa chiqargan", "yomg‘irni noto‘g‘ri sanagan", "boshqa shahar haqida gapirgan", "fasl nomini aytmagan"]),
+    ("Savol berish", "Do‘stingiz «Bu telefon eng yaxshisi», dedi. Fikrini tekshirish uchun eng foydali savol qaysi?", ["Uni qaysi telefonlar bilan va nimasi bo‘yicha solishtirding?", "Rangi qanday?", "Uni qachon sotib olding?", "Menga ham olib berasanmi?"]),
+    ("Ma’lumot tahlili", "Do‘kon e’loni: «Narxlar 50% gacha tushdi». Bundan nima aniq kelib chiqadi?", ["hech bir chegirma 50% dan katta emas", "hamma narsa ikki baravar arzonlashgan", "ko‘p mahsulot 50% arzonlashgan", "hamma mahsulot arzonlashgan"]),
+    ("Ma’lumot tahlili", "Velosiped xavfsizmi yoki yo‘qligini aniqlayapsiz. Qaysi ma’lumot bunga aloqasiz?", ["velosipedning rangi", "tormozning ishlashi", "g‘ildirakning holati", "chirog‘ining yonishi"]),
+    ("Savol berish", "Qaysi savolga tajriba o‘tkazib javob topsa bo‘ladi?", ["O‘simlik sho‘r suvda sekinroq o‘sadimi?", "Qaysi gul eng chiroyli?", "Odam rostgo‘y bo‘lishi kerakmi?", "Qaysi fasl yoqimliroq?"]),
+], [
+    ("Xulosa", "Sinfda 30 o‘quvchi bor: 18 nafari shaxmat, 20 nafari futbol to‘garagiga boradi. Qaysi gap albatta to‘g‘ri?", ["kamida 8 nafari ikkala to‘garakka ham boradi", "hamma biror to‘garakka boradi", "futbolchilarning hammasi shaxmatga ham boradi", "10 nafari hech qaysi to‘garakka bormaydi"]),
+    ("Sabab va oqibat", "«Shifoxonada bemorlar ko‘p, demak shifoxona odamni kasal qiladi». Bu fikrning xatosi nimada?", ["sabab bilan oqibat o‘rni almashgan", "shifoxonalar kam sanalgan", "bemorlar soni aytilmagan", "xulosa juda ehtiyotkor"]),
+    ("Fikrdagi xato", "«Uning dars jadvali haqidagi taklifi yaramaydi, chunki u sport bilan shug‘ullanmaydi». Xatosi nimada?", ["taklifga emas, odamning o‘ziga baho berilgan", "taklif juda qisqa aytilgan", "sportning foydasi isbotlanmagan", "jadval sanasi ko‘rsatilmagan"]),
+    ("Fikrdagi xato", "«Yo shu kursga yozilasan, yo imtihondan yiqilasan». Xatosi nimada?", ["boshqa yo‘llar borligi yashirilgan", "kurs narxi aytilmagan", "imtihon sanasi aytilmagan", "kurs nomi noto‘g‘ri yozilgan"]),
+    ("Fikrdagi xato", "«Bu ichimlikning zarari isbotlanmagan, demak u zararsiz». Xatosi nimada?", ["dalil yo‘qligi zararsizlik dalili qilib olingan", "ichimlik nomi aytilmagan", "zarar foizda berilmagan", "ichimlikning narxi aytilmagan"]),
+    ("Dalil", "«Yangi darslik tufayli ballar oshdi». Qaysi ma’lumot bu xulosaga eng ko‘p shubha uyg‘otadi?", ["shu yili test ham ancha osonlashgan", "darslikning muqovasi yangilangan", "darslikni ko‘p maktab sotib olgan", "darslik o‘quvchilarga yoqqan"]),
+    ("Ma’lumot tahlili", "Besh xodimning maoshi 4, 4, 5, 5 va 32 mln so‘m. E’londa «o‘rtacha maosh 10 mln», deyilgan. Bu nega chalg‘itadi?", ["bitta katta maosh o‘rtachani ko‘tarib yuborgan", "o‘rtacha noto‘g‘ri hisoblangan", "xodimlar juda ko‘p", "hamma 10 mln oladi"]),
+    ("Ma’lumot tahlili", "O‘yinlar saytida so‘rov o‘tkazilib, «Bolalarning 95 foizi har kuni o‘yin o‘ynaydi», deyildi. Asosiy kamchilik nima?", ["faqat o‘yin saytiga kirganlardan so‘ralgan", "foiz yaxlitlangan", "so‘rov qog‘ozda o‘tkazilmagan", "o‘yinlarning nomi aytilmagan"]),
+    ("Xulosa", "«Imtihonga kirish uchun pasport shart». Qaysi xulosa to‘g‘ri?", ["pasportsiz odam imtihonga kira olmaydi", "pasporti bor hamma imtihonga kiradi", "imtihonga kirmaganning pasporti yo‘q", "imtihondan o‘tish uchun pasport yetarli"]),
+    ("Yashirin taxmin", "«Yangi yo‘l qurilsa, tirbandlik yo‘qoladi». Bu fikr qaysi taxminga tayanadi?", ["yo‘l ochilgach mashinalar soni ko‘p oshmaydi", "yangi yo‘l chiroyli bo‘ladi", "yo‘l qurish arzon", "yo‘l tunda quriladi"]),
+    ("Manbaga baho", "Uch sayt bir xil xabarni yozgan, lekin uchalasi ham bitta maqolaga havola qilgan. Xabarning nechta mustaqil manbasi bor?", ["1 ta", "3 ta", "2 ta", "4 ta"]),
+    ("Xulosa", "«Kitob qiziqarli bo‘lsa, Lola uni oxirigacha o‘qiydi». Lola kitobni oxirigacha o‘qidi. Qaysi xulosa to‘g‘ri?", ["kitob qiziqarli bo‘lgani aniq emas", "kitob qiziqarli bo‘lgan", "kitob zerikarli bo‘lgan", "Lola hamma kitobni oxirigacha o‘qiydi"]),
+    ("Ma’lumot tahlili", "Narx avval 20% oshdi, keyin 20% tushdi. «Narx o‘zgarmadi», degan gap to‘g‘rimi?", ["yo‘q, narx 4% pasaygan", "ha, narx o‘zgarmagan", "yo‘q, narx 4% oshgan", "yo‘q, narx 40% o‘zgargan"]),
+    ("Fikrdagi xato", "«Bugun darsga kechiksang, ertaga maktabni tashlaysan, keyin ishsiz qolasan». Xatosi nimada?", ["bir qadam keyingisiga olib borishi isbotlanmagan", "necha daqiqa kechikkani aytilmagan", "ishsizlar soni keltirilmagan", "maktab nomi aytilmagan"]),
+], [
+    ("Ma’lumot tahlili", "Bir yilda shahardagi mashinalar 10 mingdan 5 mingga, avariyalar 200 tadan 150 taga kamaydi. Qaysi xulosa to‘g‘ri?", ["bitta mashinaga to‘g‘ri keladigan avariya ko‘paygan", "har bir mashina uchun yo‘l xavfsizroq bo‘lgan", "avariyalar soni oshgan", "ikkalasi bir xil ulushda kamaygan"]),
+    ("Ehtimol", "Kasallik 1000 kishidan 1 tasida bor. Test bemorni doim topadi, sog‘lomlarning 5 foizida esa xato qilib «kasal» deydi. «Kasal» chiqqan odam haqiqatan kasal bo‘lish ehtimoli taxminan qancha?", ["2%", "95%", "50%", "5%"]),
+    ("Qoidani tekshirish", "Kartalarning bir tomonida harf, ikkinchisida son bor. Ko‘rinib turgani: A, K, 4, 7. «Unli harf orqasida juft son bor» qoidasini tekshirish uchun qaysilarini ochish shart?", ["A va 7", "A va 4", "faqat A", "A, 4 va 7"]),
+    ("Qoidani tekshirish", "18 yoshga to‘lmaganga energetik ichimlik sotilmaydi. Ma’lum: 1-xaridor energetik oldi, 2-si suv oldi, 3-si 16 yoshda, 4-si 25 yoshda. Qoida buzilmaganini bilish uchun kimlarni tekshirish shart?", ["1- va 3-xaridorni", "faqat 1-xaridorni", "1- va 4-xaridorni", "to‘rttalasini"]),
+    ("Ma’lumot tahlili", "A shifoxonada yengil bemorlarning 95%, og‘irlarning 60%, B shifoxonada 90% va 50% tuzaladi. Lekin umumiy hisobda B yuqori chiqdi. Sababi nima?", ["A ga og‘ir bemorlar ko‘proq keladi", "B da davolash yaxshiroq", "hisobda albatta xato bor", "A da bemorlar umuman yo‘q"]),
+    ("Dalil", "Urushdan qaytgan samolyotlarning qanotida o‘q izi ko‘p, dvigatelida kam edi. Olimlar aynan dvigatelni mustahkamlashni aytdi. Nega?", ["dvigateliga o‘q tekkanlari qaytib kelmagan", "dvigatelga o‘q umuman tegmaydi", "qanotni mustahkamlab bo‘lmaydi", "dvigatel arzonroq turadi"]),
+    ("Xulosa", "Ba’zi shifokorlar sportchi. Hamma sportchilar erta turadi. Hech bir dangasa erta turmaydi. Qaysi xulosa to‘g‘ri?", ["ba’zi shifokorlar dangasa emas", "hamma shifokorlar erta turadi", "hech bir shifokor dangasa emas", "ba’zi dangasalar shifokor"]),
+    ("Sabab va oqibat", "Eng past ball olgan 10 o‘quvchiga «omadli ruchka» berildi. Keyingi testda ko‘pining bali oshdi. Ruchkasiz ham shunday bo‘lishini nima tushuntiradi?", ["juda past natijadan keyin odatda o‘rtachaga yaqinrog‘i keladi", "past ball olganlar doim past oladi", "ruchkaning siyohi sifatli bo‘lgan", "ball hech qachon o‘zgarmaydi"]),
+    ("Dalil", "O‘g‘it hosilni oshirishini tekshirmoqchisiz. Qaysi tajriba eng ishonchli?", ["bir xil yerning yarmiga o‘g‘it berib, ikki yarmini solishtirish", "ikki viloyatdagi har xil dalani solishtirish", "hamma yerga o‘g‘it sepib, hosilni kutish", "o‘g‘it sotuvchisidan so‘rash"]),
+    ("Sabab va oqibat", "«Uyida kitobi ko‘p bolalar boyroq oilada o‘sadi, demak kitob oilani boyitadi». Qaysi muqobil izoh kuchliroq?", ["boy oilaning kitob olishga imkoni ko‘proq", "kitoblar og‘ir bo‘ladi", "bolalar kitobni yoqtirmaydi", "kambag‘al oilada bola bo‘lmaydi"]),
+    ("Ehtimol", "To‘g‘ri tanga 5 marta ketma-ket gerb tushdi. 6-tashlashda raqam tushish ehtimoli qancha?", ["1/2, oldingi natijalar ta’sir qilmaydi", "1/2 dan katta, navbat raqamga keldi", "1/2 dan kichik, gerbning omadi bor", "1/64"]),
+    ("Ehtimol", "Uch eshikdan birining ortida sovg‘a bor. Siz 1-eshikni tanladingiz. Sovg‘a qayerdaligini biladigan boshlovchi bo‘sh 3-eshikni ochdi va fikringizni o‘zgartirishni taklif qildi. Nima foydaliroq?", ["2-eshikka o‘tish: imkon 2/3", "farqi yo‘q: imkon 1/2 dan", "1-eshikda qolish: imkon 2/3", "1-eshikda qolish: imkon 1/2"]),
 ])
 
-BY_SUBJECT = {"Matematika": MATEMATIKA, "Fizika": FIZIKA, "Kimyo": KIMYO, "Biologiya": BIOLOGIYA, "IT va dasturlash": IT, "Mantiq": MANTIQ}
+BY_SUBJECT = {"Matematika": MATEMATIKA, "Fizika": FIZIKA, "Kimyo": KIMYO, "Biologiya": BIOLOGIYA, "IT va dasturlash": IT, "Mantiq": MANTIQ, "Tanqidiy fikrlash": TANQIDIY}
 
 
 def rows() -> list[tuple]:

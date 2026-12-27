@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Atom, Code, Dna, FlaskConical, Play, Puzzle, Sigma } from 'lucide-react';
+import { ArrowLeft, Atom, Code, Dna, FlaskConical, Lightbulb, Play, Puzzle, Sigma } from 'lucide-react';
 import { call } from '../api';
 import { Badge, Empty, levelTone, Table } from '../ui';
 import { num } from './English';
@@ -11,6 +11,7 @@ const LOOK = {
   Matematika: [Sigma, 'reading', 'Sonlar, algebra, geometriya'], Fizika: [Atom, 'essay', 'Mexanika, elektr, optika'],
   Kimyo: [FlaskConical, 'listening', 'Hisoblash, organik kimyo'], Biologiya: [Dna, 'test', 'Genetika, hujayra, DNK'],
   'IT va dasturlash': [Code, 'writing', 'Algoritm, Python, tarmoq'], Mantiq: [Puzzle, 'moslash', 'Mulohaza, tarozi, reja'],
+  'Tanqidiy fikrlash': [Lightbulb, 'reading', 'Dalil, taxmin, fikrdagi xato'],
 };
 const MANBA = 'https://gov.uz/oz/edu/news/view/234608';
 

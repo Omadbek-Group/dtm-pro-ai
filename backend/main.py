@@ -47,6 +47,7 @@ import security
 import speaking
 import sertifikat
 import spets
+import taklif
 import telegram
 import xabar
 import xato
@@ -439,7 +440,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -590,11 +591,12 @@ def migrate_sat_bank(c) -> None:
 
 
 def migrate_pool_bank(c, key: str, bank) -> None:
-    """Bir martalik: bank_olimp.py va bank_maktab.py savollari."""
+    """Bir martalik: bank_olimp.py va bank_maktab.py savollari. Bankka savol qo‘shilsa kalit raqami oshiriladi: bazada borlari takrorlanmaydi."""
     if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES(?,'1')", (key,)).rowcount:
+        old = {tuple(r) for r in c.execute("SELECT subject, prompt FROM questions WHERE source=?", (bank.SOURCE,))}
         c.executemany("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) VALUES(?,?,'',?,?,?,?,?,?)",
                       [(s, t, p, json.dumps(o, ensure_ascii=False), a, d, bank.SOURCE, pool)
-                       for s, t, p, x, d, pool in bank.rows() for o, a in (bank_dtm._place(p, x),)])
+                       for s, t, p, x, d, pool in bank.rows() if (s, p) not in old for o, a in (bank_dtm._place(p, x),)])
 
 
 def migrate_sert_bank(c) -> None:
@@ -789,7 +791,7 @@ def init_db() -> None:
         migrate_spets_bank(c)
         migrate_sert_bank(c)
         migrate_sat_bank(c)
-        migrate_pool_bank(c, "bank_olimp_v1", bank_olimp)
+        migrate_pool_bank(c, "bank_olimp_v2", bank_olimp)
         migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
@@ -1522,6 +1524,38 @@ def news(_: dict = Depends(current_user)):
 @app.get("/api/dates")
 def exam_dates(u: dict = Depends(current_user)):
     return sanalar.royxat(now().date(), [u.get(k) for k in ("study_subject", "study_subject2", "subject")])
+
+
+class FeedbackIn(BaseModel):
+    kind: Literal["taklif", "xato"]
+    text: str = Field(max_length=taklif.MAX)
+
+
+class FeedbackDone(BaseModel):
+    done: bool
+
+
+@app.get("/api/feedback")
+def feedback_list(u: dict = Depends(current_user)):
+    with db() as c:
+        return taklif.rows(c, None if u["is_dev"] else u["id"])
+
+
+@app.post("/api/feedback")
+def feedback_send(x: FeedbackIn, u: dict = Depends(current_user)):
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")      # kunlik chegara bir vaqtda kelgan so‘rovlarda ham ishlasin
+        if err := taklif.add(c, u["id"], x.kind, x.text, ts(now())):
+            raise HTTPException(400, err)
+    return {"message": taklif.RAHMAT}
+
+
+@app.put("/api/feedback/{fid}")
+def feedback_done(fid: int, x: FeedbackDone, u: dict = Depends(dev_only)):
+    with db() as c:
+        if not c.execute("UPDATE takliflar SET done=? WHERE id=?", (x.done, fid)).rowcount:
+            raise HTTPException(404, "Xabar topilmadi")
+    return {"ok": True}
 
 
 @app.get("/api/formats")
@@ -5352,6 +5386,8 @@ def telegram_update(upd: dict) -> None:
             a = bot_account(c, frm["id"], "student") or bot_account(c, frm["id"], "teacher") or {}
         d = sanalar.royxat(now().date(), [a.get(k) for k in ("study_subject", "study_subject2", "subject")])
         return telegram.send(frm["id"], sanalar.bot_text(d), telegram.app_buttons(public_url(), [("📝 Tayyorlanish", "page=exams")]))
+    if m := re.fullmatch(r"/(taklif|xato)(?:\s+(.+))?", text, re.S):
+        return bot_feedback(frm["id"], m[1], m[2] or "")
     if text == "/maktab":
         kb = telegram.app_buttons(public_url(), [("📝 To‘liq test: ilovada", "page=exams")]) or {"inline_keyboard": []}
         return telegram.send(frm["id"], sanalar.maktab_text(), {"inline_keyboard": [
@@ -5404,6 +5440,17 @@ def telegram_update(upd: dict) -> None:
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
                                  "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345", kb)
+
+
+def bot_feedback(chat: int, kind: str, text: str) -> None:
+    if not text:
+        return telegram.send(chat, "✍️ Fikringizni buyruqdan keyin yozing.\n\nTaklif: /taklif Geografiyadan xarita mashqi bo‘lsin\n"
+                                   "Xato: /xato Kimyo quizida ikkita to‘g‘ri javob bor")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        a = bot_account(c, chat, "student") or bot_account(c, chat, "teacher")
+        err = taklif.add(c, a["id"], kind, text, ts(now())) if a else "Avval ilovani bir marta oching, so‘ng qayta yozing"
+    telegram.send(chat, f"⚠️ {err}" if err else "✅ " + taklif.RAHMAT, None if a else telegram.app_menu(public_url()))
 
 
 def bot_ask_hint() -> str:

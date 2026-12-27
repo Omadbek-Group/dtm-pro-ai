@@ -106,7 +106,7 @@ READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23
 SAT = {"verbal": ("Reading and Writing", "Ingliz tili", 27, 32), "math": ("Math", "Matematika", 22, 35)}
 # (to‘g‘ri javoblar ulushi, ball), orasi chiziqli. College Board jadvali har variantda boshqacha va e’lon qilinmaydi, bu taxmin
 SAT_SCALE = ((0, 200), (0.2, 330), (0.5, 500), (0.75, 630), (0.9, 720), (1, 800))
-OLIMP = ("Matematika", "Fizika", "Kimyo", "Biologiya", "IT va dasturlash", "Mantiq")
+OLIMP = ("Matematika", "Fizika", "Kimyo", "Biologiya", "IT va dasturlash", "Mantiq", "Tanqidiy fikrlash")
 OLIMP_STAGES = ((3, 6), (5, 8), (7, 6))      # (ball, savollar soni): jami 100 ball
 STAGE_FROM = (-9, 0.5, 1.5)      # oson, o‘rta va qiyin bosqich shu qiyinlikdan boshlanadi
 OLIMP_MINUTES = 90      # Asosiy olimpiadaning tuman bosqichida 1-guruh fanlariga ham shuncha vaqt beriladi (gov.uz/oz/edu/news/view/234608)

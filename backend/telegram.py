@@ -143,6 +143,7 @@ COMMANDS = {
     "farzandim": "Ota-ona uchun: farzandim natijalari",
     "ustoz": "O‘qituvchi bo‘lib kirish, guruh ochish",
     "eslatma": "Eslatmalarni yoqish",
+    "taklif": "Taklif yozish (xato topsangiz: /xato)",
     "help": "Bot nimalarni qila oladi",
 }
 

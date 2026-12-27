@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School, Lightbulb,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
-  'IT va dasturlash': [Code, 'indigo'], Mantiq: [Puzzle, 'purple'],
+  'IT va dasturlash': [Code, 'indigo'], Mantiq: [Puzzle, 'purple'], 'Tanqidiy fikrlash': [Lightbulb, 'orange'],
   SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
   'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
 };
@@ -406,7 +406,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
         <div className="ticket lead opens">
           <div>
             <h3>Olimpiada</h3>
-            <p className="certnames">Fan, mantiq va dasturlash</p>
+            <p className="certnames">Fanlar, mantiq, tanqidiy fikrlash, IT</p>
             <p className="small">{f.olimp.questions} savol · {f.olimp.duration} daqiqa · oylik reyting</p>
             <Medal className="ghosticon" size={88} />
           </div>
