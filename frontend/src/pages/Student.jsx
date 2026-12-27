@@ -1,16 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
+  'IT va dasturlash': [Code, 'indigo'], Mantiq: [Puzzle, 'purple'],
   SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
   'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
 };
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
+import { Olimp } from './Olimp';
 import { Owl } from './Board';
 import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
@@ -348,6 +350,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   if (!f) return <p className="muted">Yuklanmoqda…</p>;
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
+  if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
   const isEng = subjs.includes('Ingliz tili');
   const part = (v) => f.dtm.parts.find((x) => x.value === v);
@@ -395,6 +398,15 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
             <div className="tear"><b>{list[0].range}</b><button className="primary" onClick={() => show(setOpen, s)}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
           </div>
         ); })}
+        <div className="ticket lead opens">
+          <div>
+            <h3>Olimpiada</h3>
+            <p className="certnames">Fan, mantiq va dasturlash</p>
+            <p className="small">{f.olimp.questions} savol · {f.olimp.duration} daqiqa · oylik reyting</p>
+            <Medal className="ghosticon" size={88} />
+          </div>
+          <div className="tear"><b>{f.olimp.max_score} ball</b><button className="primary" onClick={() => show(setOpen, 'olimp')}>Qatnashish <ArrowUpRight size={17} /></button></div>
+        </div>
       </div>
 
       {subjs.some((s) => isLang(s) && programs(s, f).length > 0) && (
@@ -403,6 +415,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
 
       <h3 className="secthead">DTM testlari</h3>
       {subjs.filter((s) => !single(s)).map((s) => (
+        f.olimp.subjects.includes(s) ? <div className="info slim" key={s}><div><b>{s} DTM fanlari ro‘yxatida yo‘q</b><p>Bu fandan yuqoridagi «Olimpiada»da va botdagi quizda mashq qiling.</p></div></div> :
         <div className="info slim" key={s}><div><b>{s} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
       ))}
       <div className="certhub">
@@ -588,7 +601,7 @@ export function MyResults({ openAttempt, resume, user, notify, nav }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{['dtm', 'sat'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>

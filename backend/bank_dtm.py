@@ -5,6 +5,8 @@ Savollar «pool» ustuni bilan ajratiladi:
   dtm     — faqat DTM mockda ishlatiladi
   cert    — faqat Milliy sertifikat uslubidagi fan mockida
   sat     — faqat SAT imtihonida (bank_sat.py)
+  olimp   — faqat olimpiadada (bank_olimp.py)
+  mashq   — Mantiq va IT: olimpiada va botdagi quizda, DTM va sertifikatda emas (bank_olimp.py)
   ''      — umumiy (DTM va sertifikatda ham)
   archive — eski, juda oson namuna savollar: imtihonlarga tushmaydi, eski natijalar uchun saqlanadi
 """
@@ -16,6 +18,7 @@ import bank_cert_tabiiy
 import bank_geografiya
 import bank_huquq
 import bank_koreys
+import bank_olimp
 import bank_qoshimcha
 import bank_rasmiy
 import bank_rus
@@ -26,8 +29,8 @@ SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
 SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
 SAT_SOURCE = "DTM PRO: SAT savollari"
-PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE)
-POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "archive": "Arxiv"}
+PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE, bank_olimp.SOURCE)
+POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "olimp": "Olimpiada", "mashq": "Mashq", "archive": "Arxiv"}
 
 BY_SUBJECT = {
     "Ona tili": ONA_TILI, "Matematika": MATEMATIKA, "Tarix": TARIX,

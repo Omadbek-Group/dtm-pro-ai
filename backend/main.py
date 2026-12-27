@@ -55,6 +55,7 @@ import time
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
+import bank_olimp
 import bank_sat
 import bank_tuzatish
 import guruh
@@ -586,6 +587,14 @@ def migrate_sat_bank(c) -> None:
                       (subject, topic, prompt, json.dumps(opts, ensure_ascii=False), answer, diff, bank_dtm.SAT_SOURCE, "mcq" if opts else "text"))
 
 
+def migrate_olimp_bank(c) -> None:
+    """Bir martalik: olimpiada, mantiq va IT savollari (bank_olimp.py)."""
+    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('bank_olimp_v1','1')").rowcount:
+        c.executemany("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) VALUES(?,?,'',?,?,?,?,?,?)",
+                      [(s, t, p, json.dumps(o, ensure_ascii=False), a, d, bank_olimp.SOURCE, pool)
+                       for s, t, p, x, d, pool in bank_olimp.rows() for o, a in (bank_dtm._place(p, x),)])
+
+
 def migrate_sert_bank(c) -> None:
     """Bir martalik: sertifikat imtihonlarining matn va topshiriqlari (sert/*.txt)."""
     if c.execute("SELECT 1 FROM meta WHERE key='bank_sert_v1'").fetchone():
@@ -778,6 +787,7 @@ def init_db() -> None:
         migrate_spets_bank(c)
         migrate_sert_bank(c)
         migrate_sat_bank(c)
+        migrate_olimp_bank(c)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
         migrate_daraja_bank(c)
@@ -2054,7 +2064,7 @@ def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
@@ -2118,7 +2128,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
-        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -2499,6 +2509,28 @@ def register_mock(mock_id: int, u: dict = Depends(student_only)):
         c.execute("INSERT OR IGNORE INTO registrations(mock_id,user_id,paid,created_at) VALUES(?,?,?,?)",
                   (mock_id, u["id"], 1 if m["price"] == 0 else 0, ts(now())))
     return {"ok": True, "message": "Ro‘yxatdan o‘tdingiz" + (". To‘lov tasdiqlanishi kutilmoqda" if m["price"] else "")}
+
+
+@app.get("/api/olimp/ranking")
+def olimp_ranking(subject: str, u: dict = Depends(current_user)):
+    """Shu oy reytingi: har kimning oydagi birinchi urinishi (savollarni ko‘rib olib qayta ishlash hisobga olinmaydi), teng ballda tezroq ishlagan yuqorida."""
+    with db() as c:
+        finalize_expired(c)
+        rows = c.execute(
+            """SELECT a.user_id, u.name, u.center_id, a.score, a.level,
+                      ROUND((julianday(a.submitted_at) - julianday(a.started_at)) * 1440) AS minutes
+               FROM attempts a JOIN users u ON u.id=a.user_id WHERE a.status='submitted' AND a.id IN (
+                   SELECT MIN(id) FROM attempts WHERE kind='olimp' AND subject=? AND duel_of IS NULL AND started_at>=? GROUP BY user_id)
+               ORDER BY a.score DESC, julianday(a.submitted_at) - julianday(a.started_at), a.id""", (subject, ts(now())[:7])).fetchall()
+    mine = u.get("center_id") if u["role"] == "student" else center_of(u)
+    out = []
+    for i, r in enumerate(rows, 1):
+        me = r["user_id"] == u["id"]
+        if i > 10 and not me:
+            continue
+        hidden = not me and not u.get("is_dev") and (mine is None or r["center_id"] != mine)      # begona ism ko‘rsatilmaydi (mock reytingidagidek)
+        out.append({"rank": i, "me": me, "name": "Boshqa ishtirokchi" if hidden else r["name"], "score": r["score"], "level": r["level"], "minutes": r["minutes"]})
+    return {"rows": out, "total": len(rows)}
 
 
 @app.get("/api/mocks/{mock_id}/ranking")
@@ -3236,7 +3268,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq)$")
     source: str = Field(default="", max_length=120)
     ball: Optional[float] = Field(default=None, gt=0, le=100)
 
@@ -3270,7 +3302,7 @@ def list_questions(subject: Optional[str] = None, source: Optional[str] = None, 
             sql, args = sql + " AND subject=?", args + [subject]
         if source:
             sql, args = sql + " AND source=?", args + [source]
-        if pool in ("dtm", "cert", "sat", "archive"):
+        if pool in bank_dtm.POOL_LABEL and pool:
             sql, args = sql + " AND IFNULL(pool,'')=?", args + [pool]
         elif pool == "general":
             sql += " AND IFNULL(pool,'')=''"
@@ -3317,7 +3349,7 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat") else "", ball, author))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq") else "", ball, author))
     return cur.lastrowid
 
 
@@ -3339,7 +3371,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
 
 
 class PoolIn(BaseModel):
-    pool: str = Field(pattern=r"^(|dtm|cert|sat|archive)$")
+    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|archive)$")
 
 
 @app.put("/api/teacher/questions/{qid}/pool")
@@ -4734,7 +4766,7 @@ def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
 BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili",
-                 "Rus tili", "Koreys tili", "Geografiya", "Huquqshunoslik"}
+                 "Rus tili", "Koreys tili", "Geografiya", "Huquqshunoslik", *bank_olimp.GENERAL}
 
 
 def custom_subjects(c) -> list:
@@ -5643,7 +5675,8 @@ def bot_join_group(frm: dict, code: str, sure: bool) -> None:
 
 # ───────────────────────────── Botdagi quiz ─────────────────────────────
 def quiz_blocks(pool: dict, subject: str) -> list[dict]:
-    return [{"name": exams.label(subject), "subject": subject, "weight": 1.0, "question_ids": spets.fresh(pool[subject], botquiz.COUNT)}]
+    return [{"name": exams.label(subject), "subject": subject.removeprefix(botquiz.OLIMP), "weight": 1.0,
+             "question_ids": spets.fresh(pool[subject], botquiz.COUNT)}]
 
 
 def quiz_attempt(c, uid: int, subject: str, title: str, blocks: list[dict], variant: dict, started: str) -> int:
@@ -5671,7 +5704,7 @@ def quiz_rearm() -> None:
     with db() as c:
         polls = [r[0] for r in c.execute("SELECT poll_id FROM bot_quiz WHERE poll_id<>'' UNION ALL SELECT poll_id FROM group_quiz WHERE done=0 AND poll_id<>''")]
     for p in polls:
-        later(botquiz.SECONDS, quiz_timeout, p)
+        later(botquiz.OLIMP_SECONDS, quiz_timeout, p)      # eng uzuni: hech qaysi savol erta yopilmaydi
 
 
 def bot_quiz(chat: int, subject: str = "") -> None:
@@ -5704,7 +5737,7 @@ def bot_quiz(chat: int, subject: str = "") -> None:
         bot_quiz_ask(aid)
     else:
         mine = [s for s in (u["study_subject"], u["study_subject2"]) if s in pool]
-        telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya. "
+        telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya, olimpiadada {botquiz.OLIMP_SECONDS} soniya. "
                             "To‘g‘ri javob darhol ko‘rinadi, natija saytda ham saqlanadi. To‘xtab qolsa, fanni qayta tanlang: o‘sha joydan davom etadi.",
                       {"inline_keyboard": botquiz.menu(mine + [s for s in pool if s not in mine])["inline_keyboard"] + [group]})
 
@@ -5728,15 +5761,16 @@ def bot_quiz_ask(aid: int) -> None:
             [{"text": "⚔️ Do‘stni chorlash", "url": share}, {"text": "🥇 Reyting", "callback_data": "/reyting men"}],
             [{"text": "🔁 Yana 10 ta", "callback_data": "/quiz " + a["subject"]}, {"text": "📚 Boshqa fan", "callback_data": "/quiz"}]]})
         return
+    seconds = botquiz.seconds(a["subject"])
     try:
-        sent = telegram.api("sendPoll", chat_id=a["chat"], **botquiz.poll(qs[a["n"]], a["n"] + 1, len(qs), a["subject"]))
+        sent = telegram.api("sendPoll", chat_id=a["chat"], **botquiz.poll(qs[a["n"]], a["n"] + 1, len(qs), a["subject"], seconds))
     except telegram.TgError as e:
         print("Quiz savoli yuborilmadi:", aid, e)
         telegram.send(a["chat"], "⚠️ Savol yuborilmadi. Birozdan so‘ng davom eting.", botquiz.resume(a["subject"]))
         return
     with db() as c:
         c.execute("UPDATE bot_quiz SET poll_id=? WHERE attempt_id=?", (sent["poll"]["id"], aid))
-    later(botquiz.SECONDS + 2, quiz_timeout, sent["poll"]["id"])
+    later(seconds + 2, quiz_timeout, sent["poll"]["id"])
 
 
 def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int] = None) -> None:

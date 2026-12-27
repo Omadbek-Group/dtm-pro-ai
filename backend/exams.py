@@ -13,6 +13,8 @@ Fan sertifikati (ichki nomi "subject"): tuzilishi sertifikat.FANLAR da. O‘qitu
 
 SAT (ichki nomi "sat"): Reading and Writing 2 × 27 savol, Math 2 × 22 savol, har biri 200–800 ball. Savollari pool='sat' da (bank_sat.py).
 
+Olimpiada (ichki nomi "olimp"): bitta fan, 20 savol, uch bosqich (OLIMP_STAGES), 100 ball, 90 daqiqa. Savollari bank_olimp.py da.
+
 Barcha daraja va baholar TAXMINIY — rasmiy DTM / Multilevel / Milliy sertifikat natijasi emas.
 """
 import contextlib
@@ -75,7 +77,8 @@ SUBJECT_MOCK_SUBJECTS = ["Kimyo", "Biologiya"]
 SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
-KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT", "quiz": "Telegram quiz"}
+KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT", "quiz": "Telegram quiz",
+              "olimp": "Olimpiada"}
 
 # IELTS: Listening 40 savol / 30 daq, Reading 40 savol / 60 daq, Writing 2 topshiriq / 60 daq.
 # Bazada kamroq savol bo‘lsa — vaqt mutanosib qisqaradi, band esa 40 savolga moslab hisoblanadi.
@@ -90,6 +93,9 @@ READING_BANDS = [(39, 9), (37, 8.5), (35, 8), (33, 7.5), (30, 7), (27, 6.5), (23
 SAT = {"verbal": ("Reading and Writing", "Ingliz tili", 27, 32), "math": ("Math", "Matematika", 22, 35)}
 # (to‘g‘ri javoblar ulushi, ball), orasi chiziqli. College Board jadvali har variantda boshqacha va e’lon qilinmaydi, bu taxmin
 SAT_SCALE = ((0, 200), (0.2, 330), (0.5, 500), (0.75, 630), (0.9, 720), (1, 800))
+OLIMP = ("Matematika", "Fizika", "Kimyo", "Biologiya", "IT va dasturlash", "Mantiq")
+OLIMP_STAGES = ((3, 6, -9), (5, 8, 0.5), (7, 6, 1.5))      # (ball, savollar soni, qiyinlik shundan boshlanadi): jami 100 ball
+OLIMP_MINUTES = 90      # Asosiy olimpiadaning tuman bosqichida 1-guruh fanlariga ham shuncha vaqt beriladi (gov.uz/oz/edu/news/view/234608)
 PARTS = ("full", "listening", "reading", "writing")       # IELTS/CEFR: to‘liq test yoki bitta bo‘lim
 PART_LABEL = {"full": "To‘liq test", "listening": "Listening", "reading": "Reading", "writing": "Writing"}
 CEFR_SECTION_COUNT = 35     # Multilevel: Listening ~35, Reading ~35 savol (bazada bor matnlar bo‘yicha)
@@ -219,7 +225,9 @@ def pool_sql(pool: str | None) -> str:
         return "IFNULL(pool,'') IN ('cert','')"
     if pool == "sat":
         return "pool='sat'"
-    return "IFNULL(pool,'') NOT IN ('archive','sat')"
+    if pool == "olimp":
+        return "pool IN ('olimp','mashq')"
+    return "IFNULL(pool,'') NOT IN ('archive','sat','olimp')"
 
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
@@ -344,6 +352,10 @@ def formats(c: sqlite3.Connection) -> dict:
         "sat": {
             "available": sat_available(c), "duration": duration_for("sat"),
             "parts": [{"value": p, "name": name, "questions": 2 * n, "minutes": 2 * m} for p, (name, _, n, m) in SAT.items()],
+        },
+        "olimp": {
+            "questions": sum(n for _, n, _ in OLIMP_STAGES), "duration": OLIMP_MINUTES, "max_score": sum(b * n for b, n, _ in OLIMP_STAGES),
+            "stages": [{"ball": b, "count": n} for b, n, _ in OLIMP_STAGES], "subjects": list(OLIMP),
         },
         "subject": {
             "title": "Fan sertifikati (Milliy sertifikat uslubida)",
@@ -479,6 +491,22 @@ def _sat_modules(c: sqlite3.Connection, part: str, used: set, source: str | None
             for i, m in enumerate(modules, 1)]
 
 
+def _olimp_block(c: sqlite3.Connection, subject: str | None) -> dict:
+    """Osondan qiyinga uch bosqich. Qiyinlik mock natijasidan qayta hisoblansa ham savol o‘z bosqichida qoladi (base_difficulty)."""
+    if subject not in OLIMP:
+        raise ValueError("Olimpiada fanini tanlang")
+    rows = c.execute(f"SELECT id, IFNULL(IFNULL(base_difficulty, difficulty), 0) FROM questions WHERE subject=? AND passage_id IS NULL "
+                     f"AND {pool_sql('olimp')} AND {center_sql()} AND {open_sql()}", (subject,)).fetchall()
+    balls: dict = {}
+    for i, (ball, n, low) in enumerate(OLIMP_STAGES):
+        high = OLIMP_STAGES[i + 1][2] if i + 1 < len(OLIMP_STAGES) else 99
+        ids = spets.fresh([q for q, d in rows if low <= d < high], n)
+        if len(ids) < n:
+            raise ValueError("Bu fandan olimpiada savollari yetarli emas")
+        balls.update(dict.fromkeys(ids, ball))
+    return {"name": label(subject), "subject": subject, "weight": 1.0, "question_ids": list(balls), "balls": {str(q): b for q, b in balls.items()}}
+
+
 def subject_parts(subject: str | None) -> dict:
     return {p["part"]: p for p in sertifikat.bolimlar(subject or "")}
 
@@ -498,6 +526,8 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
                 for m in daraja.modules(subject, pair) if part in ("full", m) and (ids := _sample_parts(c, subject, m, pair))]
     if kind == "sat":
         return [b for p in SAT if part in ("full", p) for b in _sat_modules(c, p, used, source)]
+    if kind == "olimp":
+        return [_olimp_block(c, subject)]
     if part == "writing":        # faqat Writing — test savollari yo‘q
         return []
     if kind == "dtm" and part == "majburiy":
@@ -600,7 +630,7 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         return sum(d[s] for s in ("listening", "reading") if not blocks or n.get(s)) + 60
     if kind == "dtm" and part in DTM_PART_DURATION:
         return DTM_PART_DURATION[part]
-    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10}[kind]      # quiz: botdagi savolga 1 daqiqa
+    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10, "olimp": OLIMP_MINUTES}[kind]      # quiz: botdagi savolga 1 daqiqa
 
 
 def title_for(kind: str, pair: str | None, subject: str | None, part: str = "full") -> str:
@@ -631,6 +661,8 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
         return f"IELTS · {IELTS_MODULES.get(subject or 'academic', 'Academic')}"
     if kind == "subject" and subject:
         return f"Sertifikat · {label(subject)}"
+    if kind == "olimp" and subject:
+        return f"Olimpiada · {label(subject)}"
     return KIND_LABEL.get(kind, kind)
 
 
@@ -645,6 +677,10 @@ def cefr_level(percent: float) -> str:
     if s >= 38:
         return "B1"
     return "B1 dan past"
+
+
+def olimp_medal(percent: float) -> str:
+    return next((name for low, name in ((85, "Oltin"), (70, "Kumush"), (50, "Bronza")) if percent >= low), "Ishtirokchi")
 
 
 def cert_grade(percent: float) -> str:
@@ -754,6 +790,8 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
         level = cefr_level(percent)
     elif kind == "subject":
         level = cert_grade(percent)
+    elif kind == "olimp":
+        level = olimp_medal(percent)
     else:
         level = dtm_band(score, max_score)
     return {"score": score, "max_score": max_score, "percent": percent, "level": level,

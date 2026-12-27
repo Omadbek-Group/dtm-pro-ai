@@ -263,3 +263,21 @@ def test_center_questions_stay_out_of_foreign_groups(main, bot, group, monkeypat
     monkeypatch.setattr(main.exams, "center_scope", lambda cid, *a: seen.append(cid) or real(cid, *a))
     group.say("/quiz", who=ME)                       # o‘quvchi: faqat umumiy baza
     assert seen == [None]
+
+
+def test_olympiad_and_logic_in_bot(main, bot):
+    bot.say("/quiz")
+    menu = json.dumps(bot.sent[-1][1], ensure_ascii=False)
+    assert all(x in menu for x in ("/quiz Mantiq", "/quiz IT va dasturlash", "/quiz Olimpiada: Kimyo"))
+    bot.press("/quiz Olimpiada: Kimyo")
+    assert bot.polls()[-1]["open_period"] == botquiz.OLIMP_SECONDS
+    with main.db() as c:
+        a = c.execute("SELECT * FROM attempts WHERE kind='quiz' ORDER BY id DESC LIMIT 1").fetchone()
+        block, = json.loads(a["blocks"])
+        assert a["subject"] == "Olimpiada: Kimyo" and block["subject"] == "Kimyo"
+        assert {r[0] for r in c.execute(f"SELECT pool FROM questions WHERE id IN ({','.join(map(str, block['question_ids']))})")} == {"olimp"}
+    for _ in range(botquiz.COUNT):
+        bot.answer()
+    assert "10/10" in bot.sent[-1][1]["text"]
+    bot.press("/quiz Mantiq")
+    assert bot.polls()[-1]["open_period"] == botquiz.SECONDS
