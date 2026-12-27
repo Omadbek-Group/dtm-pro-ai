@@ -43,10 +43,10 @@ const MANDATORY = ['Ona tili', 'Matematika', 'Tarix'];
 const mySubjects = (u) => [u.study_subject, u.study_subject2].filter(Boolean);
 
 /* Tanlov katagi: ichida oddiy radio yoki belgi katagi, shuning uchun klaviatura va ekran o‘quvchi bilan ham ishlaydi */
-function Pick({ type = 'radio', name, checked, disabled, onChange, icon: Icon, title, sub }) {
+function Pick({ type = 'radio', name, checked, onChange, icon: Icon, title, sub }) {
   return (
     <label className="pick">
-      <input type={type} name={name} checked={checked} disabled={disabled} onChange={onChange} />
+      <input type={type} name={name} checked={checked} onChange={onChange} />
       <i><Icon size={20} /></i><span><b>{title}</b>{sub && <small>{sub}</small>}</span><Check className="tick" size={18} />
     </label>
   );
@@ -64,7 +64,8 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const teachersOf = (s) => (d?.teachers || []).filter((t) => t.subject === s && t.center_id === Number(f.center_id));
   // boshqa markaz tanlansa, eski o‘qituvchi o‘z-o‘zidan bekor bo‘ladi
   const teacherOf = (s) => (f.mode === 'center' && teachersOf(s).find((t) => t.id === f.teachers[s])?.id) || null;
-  const toggle = (s) => setF({ ...f, subjects: f.subjects.includes(s) ? f.subjects.filter((x) => x !== s) : [...f.subjects, s] });
+  // uchinchi fan bosilsa ikkinchisining o‘rniga o‘tadi: qolgan fanlar xiralashib, bosilmay qolmaydi
+  const toggle = (s) => setF({ ...f, subjects: f.subjects.includes(s) ? f.subjects.filter((x) => x !== s) : [...f.subjects.slice(0, 1), s] });
   const lang = f.subjects.find((s) => s === 'Rus tili' || isLang(s));      // til tanlansa maqsadi ham so‘raladi
   // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
   useEffect(() => { if (d) setErr(''); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -131,7 +132,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
               <legend>Fanlarim: bitta yoki ikkitasini tanlang</legend>
               {d.subjects.map((s) => (
                 <Pick key={s.value} type="checkbox" name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
-                  checked={f.subjects.includes(s.value)} disabled={f.subjects.length > 1 && !f.subjects.includes(s.value)} onChange={() => toggle(s.value)} />
+                  checked={f.subjects.includes(s.value)} onChange={() => toggle(s.value)} />
               ))}
             </fieldset>
             {lang && <fieldset className="picks">

@@ -157,3 +157,4 @@
   .tabbar { gap: 0; padding: 6px; } .tabbar button { flex-basis: 34px; min-width: 34px; gap: 5px; font-size: 13px; } .tabbar .on { padding: 0 12px; }
 }
 @media (max-width: 360px) { .mockitem dl { font-size: 13.5px; column-gap: 8px; } }
+@media (max-width: 430px) { .tiles3 .pick { padding: 10px 8px; } .tiles3 .pick b { font-size: clamp(10px, 4.4vw - 3.8px, 14px); } }      /* «Huquqshunoslik» katakka sig‘sin */
