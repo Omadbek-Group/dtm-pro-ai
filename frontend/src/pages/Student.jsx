@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -13,6 +13,8 @@ const SUBJECT_ICON = {
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
+import { Maktab } from './Maktab';
+import { Sanalar } from './Sanalar';
 import { Owl } from './Board';
 import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
@@ -238,6 +240,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
   return (
     <>
+      <Sanalar nav={nav} />
       <section className="ringcard">
         <div className="ring" style={{ '--p': sum?.average ?? 0 }}>
           <b>{sum?.average != null ? Math.round(sum.average) + '%' : '—'}</b><small>o‘rtacha</small>
@@ -351,6 +354,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
+  if (open === 'maktab') return <Maktab list={f.maktab} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
   const isEng = subjs.includes('Ingliz tili');
   const part = (v) => f.dtm.parts.find((x) => x.value === v);
@@ -406,6 +410,15 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
             <Medal className="ghosticon" size={88} />
           </div>
           <div className="tear"><b>{f.olimp.max_score} ball</b><button className="primary" onClick={() => show(setOpen, 'olimp')}>Qatnashish <ArrowUpRight size={17} /></button></div>
+        </div>
+        <div className="ticket lead opens">
+          <div>
+            <h3>Maktabga tayyorlov</h3>
+            <p className="certnames">Prezident va al-Xorazmiy maktablari</p>
+            <p className="small">Matematika · mantiq · ingliz tili</p>
+            <School className="ghosticon" size={88} />
+          </div>
+          <div className="tear"><b>5-sinfga</b><button className="primary" onClick={() => show(setOpen, 'maktab')}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
         </div>
       </div>
 
@@ -601,7 +614,7 @@ export function MyResults({ openAttempt, resume, user, notify, nav }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp', 'maktab'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>

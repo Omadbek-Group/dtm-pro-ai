@@ -189,7 +189,7 @@ def test_start_asks_to_subscribe_first(client, main, S, monkeypatch):
     state["now"] = "member"
     assert press("/start s_yt") == 200
     assert [m for m, _ in sent[-2:]] == ["answerCallbackQuery", "sendMessage"] and sent[-2][1]["show_alert"] is False
-    assert sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["web_app"]["url"].endswith("&src=yt")
+    assert sent[-1][1]["reply_markup"]["inline_keyboard"][1][0]["web_app"]["url"].endswith("&src=yt")
     # saytdan ulash kodi ham tekshiruvdan omon chiqadi
     state["now"] = "left"
     start = "/start " + client.post("/api/me/telegram/link", headers=S).json()["url"].split("start=")[1]

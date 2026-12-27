@@ -272,6 +272,8 @@ def origin(q, profile: str | None = None) -> str:
     """Savol manbasi, o‘quvchi va o‘qituvchi ko‘radigan bir qator matn. profile — savol tushgan imtihon dasturi."""
     if q["center_id"]:
         return f"O‘qituvchi savoli: {q['author']}" if q["author"] else "O‘qituvchi savoli"
+    if q["pool"] in ("olimp", "mashq", "maktab"):      # bu savollar DTM yoki sertifikat dasturi bo‘yicha emas
+        return "DTM PRO savoli"
     order = ("sat",) if q["pool"] == "sat" else ("dtm", "majburiy", "cert") if q["pool"] == "dtm" else ("cert", "dtm", "majburiy")
     for p in (profile, *order):
         name = section(p, q["subject"], q["topic"] or "")

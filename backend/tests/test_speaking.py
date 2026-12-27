@@ -152,7 +152,8 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
     upd = {"message": {"text": "/start", "chat": {"type": "private", "id": 5}, "from": {"id": 5}}}
     assert client.post("/api/telegram/webhook", json=upd, headers=hook).status_code == 200
     rows = sent[-1][1]["reply_markup"]["inline_keyboard"]
-    assert [r[0]["web_app"]["url"] for r in rows[:2]] == ["https://dtm.example/?page=speaking&talk=1", "https://dtm.example/?page=speaking"]
+    assert rows[0][0]["callback_data"] == "/sanalar"      # imtihon sanalari birinchi o‘rinda
+    assert [r[0]["web_app"]["url"] for r in rows[1:3]] == ["https://dtm.example/?page=speaking&talk=1", "https://dtm.example/?page=speaking"]
 
 
 def test_bot_profile_within_telegram_limits(monkeypatch):

@@ -8,7 +8,7 @@ Savollarni platforma tuzgan, rasmiy olimpiada variantlaridan ko‘chirilmagan. T
 Har bir yozuv: (mavzu, savol, [TO‘G‘RI javob, xato, xato, xato]); ro‘yxatlar bosqich bo‘yicha: oson, o‘rta, qiyin.
 """
 SOURCE = "DTM PRO: olimpiada savollari"
-DIFFICULTY = (0.0, 1.0, 2.0)      # bosqichlar; exams.OLIMP_STAGES shu chegaralar bilan ajratadi
+DIFFICULTY = (0.0, 1.0, 2.0)      # bosqichlar; exams.STAGE_FROM shu chegaralar bilan ajratadi
 GENERAL = ("Mantiq", "IT va dasturlash")      # pool='mashq'
 
 MATEMATIKA = ([

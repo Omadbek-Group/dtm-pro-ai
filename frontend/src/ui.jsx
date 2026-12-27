@@ -26,6 +26,7 @@ export const KIND = {
   sat: { label: 'SAT', color: 'indigo' },
   quiz: { label: 'Telegram quiz', color: 'teal' },
   olimp: { label: 'Olimpiada', color: 'amber' },
+  maktab: { label: 'Maktabga tayyorlov', color: 'teal' },
 };
 
 export const STATE = {

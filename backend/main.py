@@ -42,6 +42,7 @@ import level_topics
 import mashq
 import odam
 import otish
+import sanalar
 import security
 import speaking
 import sertifikat
@@ -55,6 +56,7 @@ import time
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
+import bank_maktab
 import bank_olimp
 import bank_sat
 import bank_tuzatish
@@ -587,12 +589,12 @@ def migrate_sat_bank(c) -> None:
                       (subject, topic, prompt, json.dumps(opts, ensure_ascii=False), answer, diff, bank_dtm.SAT_SOURCE, "mcq" if opts else "text"))
 
 
-def migrate_olimp_bank(c) -> None:
-    """Bir martalik: olimpiada, mantiq va IT savollari (bank_olimp.py)."""
-    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('bank_olimp_v1','1')").rowcount:
+def migrate_pool_bank(c, key: str, bank) -> None:
+    """Bir martalik: bank_olimp.py va bank_maktab.py savollari."""
+    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES(?,'1')", (key,)).rowcount:
         c.executemany("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) VALUES(?,?,'',?,?,?,?,?,?)",
-                      [(s, t, p, json.dumps(o, ensure_ascii=False), a, d, bank_olimp.SOURCE, pool)
-                       for s, t, p, x, d, pool in bank_olimp.rows() for o, a in (bank_dtm._place(p, x),)])
+                      [(s, t, p, json.dumps(o, ensure_ascii=False), a, d, bank.SOURCE, pool)
+                       for s, t, p, x, d, pool in bank.rows() for o, a in (bank_dtm._place(p, x),)])
 
 
 def migrate_sert_bank(c) -> None:
@@ -787,7 +789,8 @@ def init_db() -> None:
         migrate_spets_bank(c)
         migrate_sert_bank(c)
         migrate_sat_bank(c)
-        migrate_olimp_bank(c)
+        migrate_pool_bank(c, "bank_olimp_v1", bank_olimp)
+        migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
         migrate_daraja_bank(c)
@@ -1516,6 +1519,11 @@ def news(_: dict = Depends(current_user)):
         return yangilik.latest(c)
 
 
+@app.get("/api/dates")
+def exam_dates(u: dict = Depends(current_user)):
+    return sanalar.royxat(now().date(), [u.get(k) for k in ("study_subject", "study_subject2", "subject")])
+
+
 @app.get("/api/formats")
 def get_formats(u: Optional[dict] = Depends(optional_user)):
     """O‘quvchi — umumiy baza + o‘z markazi; markaz xodimi — o‘z markazi; dasturchi va mehmon — umumiy baza."""
@@ -1927,7 +1935,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else spets.sources(b["subject"] for b in blocks),
+        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else [] if a["kind"] in ("olimp", "maktab") or botquiz.base(a["subject"] or "") != (a["subject"] or "") else spets.sources(b["subject"] for b in blocks),
     })
     if a["kind"] == "subject":
         base["varaqa"] = cert_sheet(c, a, viewer)
@@ -2064,7 +2072,7 @@ def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp", "maktab"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
@@ -2128,7 +2136,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
-        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp", "maktab") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -3268,7 +3276,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab)$")
     source: str = Field(default="", max_length=120)
     ball: Optional[float] = Field(default=None, gt=0, le=100)
 
@@ -3349,7 +3357,7 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq") else "", ball, author))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq", "maktab") else "", ball, author))
     return cur.lastrowid
 
 
@@ -3371,7 +3379,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
 
 
 class PoolIn(BaseModel):
-    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|archive)$")
+    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|archive)$")
 
 
 @app.put("/api/teacher/questions/{qid}/pool")
@@ -5339,6 +5347,15 @@ def telegram_update(upd: dict) -> None:
         return bot_join_group(frm, m[1], bool(m[2]))
     if m := re.fullmatch(r"p_([0-9a-f]{18})", code):
         return bot_join_parent(frm, m[1])
+    if text == "/sanalar":
+        with db() as c:
+            a = bot_account(c, frm["id"], "student") or bot_account(c, frm["id"], "teacher") or {}
+        d = sanalar.royxat(now().date(), [a.get(k) for k in ("study_subject", "study_subject2", "subject")])
+        return telegram.send(frm["id"], sanalar.bot_text(d), telegram.app_buttons(public_url(), [("📝 Tayyorlanish", "page=exams")]))
+    if text == "/maktab":
+        kb = telegram.app_buttons(public_url(), [("📝 To‘liq test: ilovada", "page=exams")]) or {"inline_keyboard": []}
+        return telegram.send(frm["id"], sanalar.maktab_text(), {"inline_keyboard": [
+            *([{"text": "🧩 " + s, "callback_data": f"/quiz {botquiz.MAKTAB}{s}"}] for s in bank_maktab.BY_SUBJECT), *kb["inline_keyboard"]]})
     if text == "/statistika":
         with db() as c:
             s = odam.stats(c, ts(now())[:10])
@@ -5675,7 +5692,7 @@ def bot_join_group(frm: dict, code: str, sure: bool) -> None:
 
 # ───────────────────────────── Botdagi quiz ─────────────────────────────
 def quiz_blocks(pool: dict, subject: str) -> list[dict]:
-    return [{"name": exams.label(subject), "subject": subject.removeprefix(botquiz.OLIMP), "weight": 1.0,
+    return [{"name": exams.label(subject), "subject": botquiz.base(subject), "weight": 1.0,
              "question_ids": spets.fresh(pool[subject], botquiz.COUNT)}]
 
 

@@ -134,7 +134,9 @@ def download(file_id: str) -> bytes:
 
 COMMANDS = {
     "start": "Ustozlar, testlar va natijalar",
+    "sanalar": "DTM va sertifikat sanalari: necha kun qoldi",
     "quiz": "Fan bo‘yicha 10 savollik quiz",
+    "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
     "statistika": "Saytda va botda nechta odam bor",
     "ota": "Ota-onani hisobotga ulash",
@@ -205,7 +207,8 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
         ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
         ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
     if kb:
-        kb["inline_keyboard"] += [[{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
+        kb["inline_keyboard"].insert(0, [{"text": "📅 Imtihon sanalari: necha kun qoldi", "callback_data": "/sanalar"}])
+        kb["inline_keyboard"] += [[{"text": "🏫 Prezident va al-Xorazmiy maktabiga", "callback_data": "/maktab"}], [{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
                                   [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}],
                                   [{"text": "👪 Ota-onamga hisobot", "callback_data": "/ota"}]]
     return kb

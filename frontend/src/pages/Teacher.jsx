@@ -9,6 +9,7 @@ import { BalanceButton } from './Wallet';
 import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
 import { NewsBlock } from './Yangilik';
+import { Sanalar } from './Sanalar';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
 import { uploadPhoto } from './English';
@@ -25,6 +26,7 @@ export function TeacherHome({ nav, user, notify }) {
   const mean = Math.round(kinds.reduce((a, k) => a + k.avg * k.count, 0) / total);
   return (
     <>
+      <Sanalar nav={nav} />
       {total > 0 && <Sheet text={mean + '%'} label="O‘quvchilaringizning barcha imtihonlardagi o‘rtacha natijasi" value={total + ' ta imtihon'} />}
       <div className="stats">
         <Stat icon={Users} label="O‘quvchilar" value={s.students} />
@@ -412,9 +414,9 @@ export function TeacherWritings({ notify }) {
   );
 }
 
-const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['sat', 'SAT'], ['olimp', 'Olimpiada'], ['mashq', 'Mashq'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
-const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', sat: 'SAT', olimp: 'Olimpiada', mashq: 'Mashq', archive: 'Arxiv' };
-const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', sat: 'orange', olimp: 'orange', mashq: 'green', archive: 'amber' };
+const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['sat', 'SAT'], ['olimp', 'Olimpiada'], ['mashq', 'Mashq'], ['maktab', 'Maktabga tayyorlov'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
+const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', sat: 'SAT', olimp: 'Olimpiada', mashq: 'Mashq', maktab: 'Maktabga tayyorlov', archive: 'Arxiv' };
+const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', sat: 'orange', olimp: 'orange', mashq: 'green', maktab: 'teal', archive: 'amber' };
 
 export function QuestionBank({ notify, user }) {
   const [subject, setSubject] = useState(user.subject || 'Kimyo');
@@ -424,7 +426,7 @@ export function QuestionBank({ notify, user }) {
   const [pool, setPool] = useState('all');
   const [owner, setOwner] = useState(user.is_dev ? 'base' : 'teacher');      // o‘qituvchilar kiritgani va platforma bazasi alohida
   const [d, reload] = useLoad(() => call('/teacher/questions?owner=' + owner + '&subject=' + encodeURIComponent(subject) + (pool !== 'all' ? '&pool=' + pool : '')), [subject, pool, owner]);
-  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: ['cert', 'dtm', 'sat', 'olimp', 'mashq'].includes(pool) ? pool : '' };
+  const empty = { subject, topic: '', level: '', prompt: '', options: ['', '', '', ''], answer: 'A', difficulty: 0, source: '', ball: '', pool: ['cert', 'dtm', 'sat', 'olimp', 'mashq', 'maktab'].includes(pool) ? pool : '' };
   const pc = d?.pools?.[subject] || {};
   const setQPool = async (q, value) => {
     try { const r = await put(`/teacher/questions/${q.id}/pool`, { pool: value }); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
@@ -479,8 +481,8 @@ export function QuestionBank({ notify, user }) {
           ))}
         </div>
         <div className="seg wrap">
-          {POOLS.filter(([k]) => !['sat', 'olimp', 'mashq'].includes(k) || pc[k]).map(([k, l]) => (
-            <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.sat || 0) + (pc.olimp || 0) + (pc.mashq || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
+          {POOLS.filter(([k]) => !['sat', 'olimp', 'mashq', 'maktab'].includes(k) || pc[k]).map(([k, l]) => (
+            <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.sat || 0) + (pc.olimp || 0) + (pc.mashq || 0) + (pc.maktab || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
           ))}
         </div>
       </div>
@@ -525,7 +527,7 @@ export function QuestionBank({ notify, user }) {
           </div>
           <p className="muted small">{inSet ? `«${inSet.source}» testida hozir ${inSet.count} ta savol${inSet.balls ? `, jami ${num(inSet.balls)} ball` : ''}. ` : ''}Tayyor testni o‘quvchilarga ochish: {user.is_admin ? '«Mock va to‘lovlar»' : '«Fan mocklari»'} sahifasida «Yangi mock», turi «DTM test», «Bitta fan» va shu to‘plam. To‘liq DTM va mashqda rasmiy ballar qoladi.</p>
           <label className="inline">Qaysi imtihon uchun<select value={f.pool} onChange={(e) => setF({ ...f, pool: e.target.value })}>
-            <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>{['Ingliz tili', 'Matematika'].includes(f.subject) && <option value="sat">Faqat SAT</option>}{(pc.olimp || pc.mashq) && <option value={pc.olimp ? 'olimp' : 'mashq'}>Faqat olimpiada{pc.mashq ? ' va quiz' : ''}</option>}
+            <option value="">Umumiy (DTM va sertifikat)</option><option value="dtm">Faqat DTM</option><option value="cert">Faqat Milliy sertifikat</option>{['Ingliz tili', 'Matematika'].includes(f.subject) && <option value="sat">Faqat SAT</option>}{(pc.olimp || pc.mashq) && <option value={pc.olimp ? 'olimp' : 'mashq'}>Faqat olimpiada{pc.mashq ? ' va quiz' : ''}</option>}{pc.maktab && <option value="maktab">Faqat maktabga tayyorlov</option>}
           </select></label>
           <label>Savol matni (formula: x^{2}, H_{2}O, √(9), a/b)<textarea required rows={3} value={f.prompt} onChange={(e) => setF({ ...f, prompt: e.target.value })} /></label>
           <div className="formfoot">
@@ -564,7 +566,7 @@ export function QuestionBank({ notify, user }) {
               {(user.is_dev || (q.center_id && q.center_id === user.center_id)) ? <>
                 {q.source && !q.source.startsWith('DTM PRO:') && <input className="smallinput" type="number" step="0.1" min={0.1} max={100} key={q.ball ?? ''} defaultValue={q.ball ?? ''} placeholder="Ball" aria-label="Savol bali" title="Savol bali (bitta fanlik DTM testida)" onBlur={(e) => setBall(q, e.target.value)} />}
                 <select className="poolselect" value={q.pool || ''} title="Qaysi imtihonga tushadi" onChange={(e) => setQPool(q, e.target.value)}>
-                  <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option>{(q.pool === 'sat' || ['Ingliz tili', 'Matematika'].includes(q.subject)) && <option value="sat">SAT</option>}{(q.pool === 'olimp' || pc.olimp) && <option value="olimp">Olimpiada</option>}{(q.pool === 'mashq' || pc.mashq) && <option value="mashq">Mashq</option>}<option value="archive">Arxiv</option>
+                  <option value="">Umumiy</option><option value="dtm">DTM</option><option value="cert">Sertifikat</option>{(q.pool === 'sat' || ['Ingliz tili', 'Matematika'].includes(q.subject)) && <option value="sat">SAT</option>}{(q.pool === 'olimp' || pc.olimp) && <option value="olimp">Olimpiada</option>}{(q.pool === 'mashq' || pc.mashq) && <option value="mashq">Mashq</option>}{(q.pool === 'maktab' || pc.maktab) && <option value="maktab">Maktabga tayyorlov</option>}<option value="archive">Arxiv</option>
                 </select>
               {q.pool !== 'archive' && !q.source?.startsWith('DTM PRO:') && <button className="iconbtn" title="Tahrirlash" onClick={() => edit(q)}><Pencil size={15} /></button>}
               <button className="iconbtn" title="O‘chirish" onClick={() => remove(q.id)}><Trash2 size={15} /></button>

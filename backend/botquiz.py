@@ -27,6 +27,8 @@ SECONDS = 60          # bitta savolga: hisob-kitobli fanlarda ham o‘qib, yechi
 MINUTES = 120         # tashlab ketilgan quiz shuncha vaqtdan keyin yakunlanadi
 PAUSE_AFTER = 2       # ketma-ket shuncha savol javobsiz qolsa, bot kutib turadi (guruhda tugatadi)
 OLIMP = "Olimpiada: "      # menyuda alohida qator: maktab fanidan olimpiada savollari
+MAKTAB = "Maktabga tayyorlov: "      # Prezident va al-Xorazmiy maktabiga kiradiganlarga
+PREFIX = {"olimp": OLIMP, "maktab": MAKTAB}      # savol havzasi -> menyudagi nomi
 OLIMP_SECONDS = 120
 HARD = ("Matematika", "Fizika", "Kimyo", *bank_olimp.GENERAL)
 GROUP_SECONDS = 30    # guruhda hamma vaqt tugashini kutadi, shuning uchun hisob-kitobsiz fanlarda qisqaroq
@@ -38,14 +40,19 @@ def fits(prompt: str, options: list[str]) -> bool:
             and not any(mark in text for text in (prompt, *options) for mark in ("[[img:", "^{", "_{")))
 
 
+def base(subject: str) -> str:
+    """Menyudagi nomdan fanning o‘zi: «Olimpiada: Kimyo» -> «Kimyo»."""
+    return subject.removeprefix(OLIMP).removeprefix(MAKTAB)
+
+
 def pool(c) -> dict[str, list[int]]:
     """Quiz tuzsa bo‘ladigan fanlar va savollari. exams.center_scope ichida chaqiriladi: begona markaz savoli chiqmasin."""
     out: dict[str, list[int]] = {}
     for r in c.execute("SELECT id, subject, prompt, options, pool FROM questions WHERE passage_id IS NULL AND IFNULL(qtype,'mcq')='mcq' "
-                       f"AND ({exams.pool_sql(None)} OR pool='olimp') AND {exams.center_sql()} AND {exams.open_sql()}"):
+                       f"AND ({exams.pool_sql(None)} OR pool IN ('olimp','maktab')) AND {exams.center_sql()} AND {exams.open_sql()}"):
         if fits(r["prompt"], json.loads(r["options"])):
-            out.setdefault((OLIMP if r["pool"] == "olimp" else "") + r["subject"], []).append(r["id"])
-    return {s: out[s] for s in sorted(out, key=lambda s: (s.startswith(OLIMP), s)) if len(out[s]) >= COUNT}
+            out.setdefault(PREFIX.get(r["pool"], "") + r["subject"], []).append(r["id"])
+    return {s: out[s] for s in sorted(out, key=lambda s: (s != base(s), s)) if len(out[s]) >= COUNT}
 
 
 def menu(subjects: list[str]) -> dict:
@@ -62,7 +69,7 @@ def seconds(subject: str) -> int:
 
 
 def group_seconds(subject: str) -> int:
-    return seconds(subject) if subject in HARD or subject.startswith(OLIMP) else GROUP_SECONDS
+    return seconds(subject) if base(subject) in HARD or subject.startswith(OLIMP) else GROUP_SECONDS
 
 
 def board(c, quiz_id: int) -> list:

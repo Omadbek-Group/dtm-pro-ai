@@ -281,3 +281,17 @@ def test_olympiad_and_logic_in_bot(main, bot):
     assert "10/10" in bot.sent[-1][1]["text"]
     bot.press("/quiz Mantiq")
     assert bot.polls()[-1]["open_period"] == botquiz.SECONDS
+
+
+def test_school_prep_and_dates_in_bot(main, bot):
+    bot.say("/maktab")
+    menu = json.dumps(bot.sent[-1][1], ensure_ascii=False)
+    assert "30 savol, 90 daqiqa" in menu and "/quiz Maktabga tayyorlov: Mantiq" in menu
+    bot.press("/quiz Maktabga tayyorlov: Mantiq")
+    with main.db() as c:
+        block, = json.loads(c.execute("SELECT blocks FROM attempts WHERE kind='quiz' ORDER BY id DESC LIMIT 1").fetchone()[0])
+        assert block["subject"] == "Mantiq"
+        assert {r[0] for r in c.execute(f"SELECT pool FROM questions WHERE id IN ({','.join(map(str, block['question_ids']))})")} == {"maktab"}
+    bot.say("/sanalar")
+    text = bot.sent[-1][1]["text"]
+    assert "necha kun qoldi" in text and "Prezident maktablari 2027" in text and len(text) < 4096

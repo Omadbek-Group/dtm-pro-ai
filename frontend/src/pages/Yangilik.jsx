@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import { call } from '../api';
 import { Empty, fmtDate } from '../ui';
 import { useLoad } from './Student';
+import { Sanalar } from './Sanalar';
 
 /* Rasmiy yangiliklar (agentlik va vazirlik kanallari): sarlavha bosilsa, manbaning o‘zi ochiladi */
 function NewsList({ rows }) {
@@ -19,12 +20,17 @@ function NewsList({ rows }) {
 }
 
 export function NewsPage() {
+  return <><Sanalar all /><Xabarlar /></>;
+}
+
+function Xabarlar() {
   const [rows, , err] = useLoad(() => call('/news'));
   if (err) return <p className="error">{err}</p>;
   if (!rows) return <p className="muted">Yuklanmoqda…</p>;
   if (!rows.length) return <Empty>Yangiliklar hali yuklanmadi. Birozdan keyin qayta kiring.</Empty>;
   return (
     <>
+      <h3 className="secthead">Rasmiy xabarlar</h3>
       <p className="muted">DTM, milliy sertifikat, qabul va ta’limga oid rasmiy xabarlar. Bosilsa, to‘liq matni rasmiy Telegram kanalda ochiladi.</p>
       <div className="panel"><NewsList rows={rows} /></div>
     </>

@@ -18,6 +18,7 @@ const LEVEL_NOTE = {
   cefr: 'Taxminiy Multilevel darajasi (75 ballik shkala: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65). Topshirilgan ko‘nikmalar teng ulushda.',
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
   olimp: 'Medal: 50 balldan bronza, 70 dan kumush, 85 dan oltin.',
+  maktab: 'Har to‘g‘ri javob 1 ball. Daraja to‘g‘ri javoblar ulushi bo‘yicha, maktabning o‘tish bali emas.',
   sat: 'Har bo‘lim 200–800 ball. Ball to‘g‘ri javoblar ulushidan hisoblangan.',
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
@@ -84,7 +85,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
         <div className="bigscore">
-          {['dtm', 'daraja', 'sat', 'quiz', 'olimp'].includes(result.kind) ? (
+          {['dtm', 'daraja', 'sat', 'quiz', 'olimp', 'maktab'].includes(result.kind) ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
@@ -107,7 +108,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
         </section>
       )}
       {result.duel && <DuelPanel result={result} />}
-      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat', 'quiz', 'olimp'].includes(result.kind) && (
+      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat', 'quiz', 'olimp', 'maktab'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
@@ -243,7 +244,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
             </React.Fragment>
           ))}
         </div>
-        {all.some((q) => q.ball) ? <p className="muted small">Savollar va ballarni o‘qituvchi belgilagan. Ball rasmiy DTM baliga teng emas.</p> : all.length > 0 && <p className="muted small">Savollarni DTM PRO tuzgan, ular rasmiy variant emas. Bo‘limlar va ulushlar manbasi: {(result.sources || []).map((s, i) => (
+        {result.kind !== 'olimp' && all.some((q) => q.ball) ? <p className="muted small">Savollar va ballarni o‘qituvchi belgilagan. Ball rasmiy DTM baliga teng emas.</p> : all.length > 0 && <p className="muted small">Savollarni DTM PRO tuzgan, ular rasmiy variant emas{result.sources?.length > 0 && '. Bo‘limlar va ulushlar manbasi: '}{(result.sources || []).map((s, i) => (
           <React.Fragment key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a></React.Fragment>))}.</p>}
       </div>
     </div>

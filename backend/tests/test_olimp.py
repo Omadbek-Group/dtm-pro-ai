@@ -38,7 +38,7 @@ def test_bank_is_sound():
         assert botquiz.fits(prompt, options), prompt
     assert set(bank_olimp.BY_SUBJECT) == set(exams.OLIMP)
     for stages in bank_olimp.BY_SUBJECT.values():
-        assert all(len(bank) >= n for bank, (_, n, _) in zip(stages, exams.OLIMP_STAGES))
+        assert all(len(bank) >= n for bank, (_, n) in zip(stages, exams.OLIMP_STAGES))
 
 
 @pytest.mark.parametrize("subject", exams.OLIMP)
