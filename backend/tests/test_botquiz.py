@@ -295,3 +295,51 @@ def test_school_prep_and_dates_in_bot(main, bot):
     bot.say("/sanalar")
     text = bot.sent[-1][1]["text"]
     assert "necha kun qoldi" in text and "Prezident maktablari 2027" in text and len(text) < 4096
+
+
+def test_subscription_is_asked_mid_quiz_then_prompt_vanishes_and_quiz_goes_on(main, bot, monkeypatch):
+    """Quiz o‘rtasida kanaldan chiqsa bot to‘xtaydi; obunadan keyin so‘rov xabari yo‘qoladi va quiz shu joydan davom etadi."""
+    real, n = telegram.api, iter(range(100, 200))
+    monkeypatch.setattr(telegram, "api", lambda m, **p: {**(real(m, **p) or {}), **({"message_id": next(n)} if m == "sendMessage" else {})})
+    monkeypatch.setattr(main, "SUB_ASKS", {})
+    kinds = lambda k: [p for m, p in bot.sent if m == k]
+
+    def press(data, mid, text="Avval … «Obuna böldim» tugmasini bosing", reply=None):
+        bot.update(callback_query={"id": "q", "from": {"id": ME}, "data": data, "message": {
+            "chat": {"type": "private", "id": ME}, "message_id": mid, "text": text, **({"reply_to_message": {"text": reply}} if reply else {})}})
+
+    bot.press("/quiz Kimyo")
+    bot.answer()
+    assert len(bot.polls()) == 2
+    bot.left.add(main.BOT_CHANNEL)
+    bot.answer()                                          # javob yozildi, lekin keyingi savol berilmaydi
+    ask = main.SUB_ASKS[ME]
+    assert len(bot.polls()) == 2 and buttons(bot.sent[-1][1])[-1]["callback_data"] == "/quiz Kimyo"
+    press("/quiz Kimyo", ask)                             # hali obuna emas: faqat ogohlantirish
+    assert bot.sent[-1][0] == "answerCallbackQuery" and main.BOT_CHANNEL in bot.sent[-1][1]["text"] and not kinds("deleteMessage")
+    bot.left.clear()
+    press("/quiz Kimyo", ask)
+    assert [m for m, _ in bot.sent[-3:]] == ["answerCallbackQuery", "deleteMessage", "sendPoll"]
+    assert kinds("deleteMessage")[-1]["message_id"] == ask and ME not in main.SUB_ASKS and bot.polls()[-1]["question"].startswith("3/")
+
+    # boshqa menyudagi tugma: xabarida «obuna» so‘zi bo‘lsa ham so‘rov chiqadi; yangisi eskisining o‘rniga keladi
+    bot.left.add(main.BOT_CHANNEL)
+    press("/reyting", 50, "Kanalim: o‘quvchilaringiz kanalingizga obuna bo‘lgach ishlaydi")
+    first = main.SUB_ASKS[ME]
+    bot.update(message={"chat": {"type": "private", "id": ME}, "from": {"id": ME}, "message_id": 77, "text": "Mol nima degani?"})
+    assert kinds("deleteMessage")[-1]["message_id"] == first
+    assert kinds("sendMessage")[-1]["reply_parameters"]["message_id"] == 77      # tugmaga sig‘magan savol yo‘qolmaydi
+    asked = []
+    monkeypatch.setattr(main.speaking, "enabled", lambda: True)
+    monkeypatch.setattr(main, "bot_ask", lambda chat, text: asked.append(text))
+    bot.left.clear()
+    press("/start", main.SUB_ASKS[ME], reply="Mol nima degani?")
+    assert asked == ["Mol nima degani?"] and not main.SUB_ASKS
+
+    # tugmani bosmay, obunadan keyin shunchaki yozsa ham so‘rov yo‘qoladi
+    bot.left.add(main.BOT_CHANNEL)
+    bot.say("/sanalar")
+    ask = main.SUB_ASKS[ME]
+    bot.left.clear()
+    bot.say("/sanalar")
+    assert kinds("deleteMessage")[-1]["message_id"] == ask and "reply_parameters" not in kinds("sendMessage")[-2]

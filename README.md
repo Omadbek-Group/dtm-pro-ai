@@ -206,6 +206,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   (`RAILWAY_PUBLIC_DOMAIN` yoki `PUBLIC_URL`) avtomatik o‘rnatiladi. Kanal ochiq (public, @username) bo‘lishi kerak.
 - Botda ham, saytda ham hamma o‘quvchi botga ulanib, asosiy kanalga obuna bo‘ladi: «Platforma kanali», u yozilmagan bo‘lsa `BOT_CHANNEL`
   (odatda `@dtm_pro_ai`, bo‘sh qiymat kanalni o‘chiradi). Bot kanalda admin bo‘lmasa yoki Telegram javob bermasa, o‘quvchi to‘silmaydi.
+- Bot obunani har xabar, tugma va quiz savolidan oldin tekshiradi. Obuna bo‘lmasa so‘rov chiqadi; obunadan keyin so‘rov xabari o‘chadi va bot to‘xtagan joyidan davom etadi (quiz savoli, yozilgan savol, havola).
 
 ## IELTS / Multilevel bo‘limlari alohida va hamyonbop narxlar
 - O‘quvchi IELTS yoki Multilevel’ni **to‘liq** yoki faqat **Listening**, **Reading**, **Writing** bo‘limi bo‘yicha topshira oladi (amaliy rejim bepul). Faqat Writing tanlansa, imtihon darhol yozish oynasidan boshlanadi; Multilevel’da natija 100 % Writing bahosidan.

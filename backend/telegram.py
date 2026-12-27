@@ -215,12 +215,29 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     return kb
 
 
-def ask_subscribe(chat_id: int, channels: list[str], start: str) -> None:
-    """start — asl «/start …» yoki «/quiz …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi."""
+def ask_subscribe(chat_id: int, channels: list[str], start: str, reply_to: Optional[int] = None) -> Optional[int]:
+    """start — asl «/start …» yoki «/quiz …» matni: tekshiruv tugmasida saqlanadi, bellashuv yoki ulash havolasi yo‘qolmaydi.
+    Tugmaga sig‘magan matn (oddiy savol) reply_to orqali topiladi. Yuborilgan xabar raqamini qaytaradi."""
     data = start if start.startswith("/") and len(start.encode()) <= 64 else "/start"      # Telegram chegarasi: 64 bayt
-    send(chat_id, "Assalomu alaykum! Botdan foydalanish uchun avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing 👇",
-         {"inline_keyboard": [*([{"text": f"📢 {ch}", "url": link(ch)}] for ch in channels),
-                              [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]})
+    markup = {"inline_keyboard": [*([{"text": f"📢 {ch}", "url": link(ch)}] for ch in channels), [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]}
+    try:
+        return api("sendMessage", chat_id=chat_id, reply_markup=markup,
+                   text="Avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing. Shunda bot ishni davom ettiradi 👇",
+                   **({"reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True}} if reply_to and data != start else {})).get("message_id")
+    except TgError:
+        return None
+
+
+def is_ask_subscribe(cb: Optional[dict]) -> bool:
+    """Bosilgan tugma obuna so‘rovinikimi. «Obuna b…» eski va yangi alifboda bir xil."""
+    return bool(cb) and ("«Obuna b" in ((cb.get("message") or {}).get("text") or "") or (cb.get("data") or "").startswith("/start"))
+
+
+def delete(chat_id: int, message_id: int) -> None:
+    try:
+        api("deleteMessage", chat_id=chat_id, message_id=message_id)
+    except TgError as e:       # 48 soatdan eski xabarni Telegram o‘chirtirmaydi
+        print("Bot xabari o‘chmadi:", e)
 
 
 def send_file(chat_id: int, url: str) -> None:

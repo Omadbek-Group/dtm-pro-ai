@@ -5279,9 +5279,10 @@ def bot_missing_channels(tg_id: int) -> list[str]:
     """Botdagi odam hali obuna bo‘lmagan kanallar: platformaniki, o‘quvchida markazi va o‘qituvchisiniki ham."""
     with db() as c:
         ch, u = platform_channel(c), bot_account(c, tg_id, "student")
-        own = [x["channel"] for x in sub_state(c, u)["channels"] if not x["ok"]] if u else []
+        if u:       # refresh: kanaldan chiqib ketgani bot ishlayotganda ham darhol bilinsin
+            return [x["channel"] for x in sub_state(c, u, refresh=True)["channels"] if not x["ok"]]
     first = bot_missing_channel(ch, tg_id)
-    return ([first] if first else []) + [x for x in own if x != ch]
+    return [first] if first else []
 
 
 def bot_missing_channel(ch: str, tg_id: int) -> str:
@@ -5329,10 +5330,23 @@ def bot_added_to_channel(m: dict) -> None:
     telegram.send(frm["id"], text, kb)
 
 
-def ask_channels(chat: int, missing: list[str], text: str, cb: Optional[dict]) -> None:
-    """Obuna so‘rovi. So‘rovning o‘zidagi tugma qayta bosilsa, xabar takrorlanmaydi."""
-    if not cb or (not text.startswith("/start") and "obuna" not in ((cb.get("message") or {}).get("text") or "")):
-        telegram.ask_subscribe(chat, missing, text)
+# chat → undagi obuna so‘rovi xabari. shortcut: xotirada turadi, server qayta yursa so‘rov faqat o‘z tugmasi bosilganda o‘chadi; bir nechta server jarayoni bo‘lsa bazaga ko‘chirilsin
+SUB_ASKS: dict[int, int] = {}
+
+
+def ask_channels(chat: int, missing: list[str], text: str, cb: Optional[dict] = None, reply_to: Optional[int] = None) -> None:
+    """Obuna so‘rovi: chatda bittadan ortiq turmaydi. So‘rovning o‘zidagi tugma qayta bosilsa, xabar takrorlanmaydi."""
+    if not telegram.is_ask_subscribe(cb):
+        close_ask(chat)
+        if mid := telegram.ask_subscribe(chat, missing, text, reply_to):
+            SUB_ASKS[chat] = mid
+
+
+def close_ask(chat: int, cb: Optional[dict] = None) -> None:
+    """Obuna so‘rovi xabarini yo‘qotadi: obuna tasdiqlangach chatda ortiqcha narsa qolmaydi."""
+    pressed = cb["message"].get("message_id") if telegram.is_ask_subscribe(cb) and cb.get("message") else None
+    for mid in {SUB_ASKS.pop(chat, None), pressed} - {None}:
+        telegram.delete(chat, mid)
 
 
 def answer_button(cb: dict, text: str, alert: bool) -> None:
@@ -5363,7 +5377,6 @@ def telegram_update(upd: dict) -> None:
     with db() as c:
         odam.bot_seen(c, frm["id"], ts(now())[:10])
     text = re.sub(r"^/\w+(@\w+)?", lambda m: m[0].split("@")[0].lower(), text)      # «/Quiz», «/quiz@bot» ham buyruq
-    code = text[7:].strip() if text.startswith("/start ") else ""
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
@@ -5372,9 +5385,13 @@ def telegram_update(upd: dict) -> None:
         return
     missing = [] if text.startswith("/eslatma") else bot_missing_channels(frm["id"])      # eslatmani obunasiz ham o‘chira oladi
     if cb:
-        answer_button(cb, "Avval kanalga obuna bo‘ling" if missing else "Rahmat! Obuna tasdiqlandi" if text.startswith("/start") else "", bool(missing))
+        answer_button(cb, "Avval obuna bo‘ling: " + ", ".join(missing) if missing else "Rahmat! Obuna tasdiqlandi" if telegram.is_ask_subscribe(cb) else "", bool(missing))
     if missing:
-        return ask_channels(frm["id"], missing, text, cb)
+        return ask_channels(frm["id"], missing, text, cb, None if cb else msg.get("message_id"))
+    close_ask(frm["id"], cb)
+    if cb and text == "/start":            # tugmaga sig‘magan matn: so‘rov o‘sha xabarga javob qilib yuborilgan
+        text = ((msg.get("reply_to_message") or {}).get("text") or text).strip()
+    code = text[7:].strip() if text.startswith("/start ") else ""
     if text.startswith("/quiz") or code == "quiz":
         return bot_quiz(frm["id"], "" if code else text[5:].strip())
     if m := re.fullmatch(r"g_([A-Z0-9]{6})( ok)?", code):
@@ -5853,6 +5870,8 @@ def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int]
                       (json.dumps({**json.loads(r["answers"] or "{}"), str(ids[r["n"]]): chr(65 + option)}), r["attempt_id"]))
     if misses >= botquiz.PAUSE_AFTER and r["n"] + 1 < len(ids):
         telegram.send(r["chat"], "⏸ Quiz to‘xtab turibdi. Tayyor bo‘lsangiz, davom eting.", botquiz.resume(r["subject"]))
+    elif r["n"] + 1 < len(ids) and (missing := bot_missing_channels(r["chat"])):      # quiz o‘rtasida kanaldan chiqqan: obunadan keyin shu joydan davom etadi
+        ask_channels(r["chat"], missing, "/quiz " + r["subject"])
     else:
         bot_quiz_ask(r["attempt_id"])
 
@@ -5871,11 +5890,13 @@ def group_message(msg: dict, text: str, cb: Optional[dict]) -> None:
     if m[1] == "stop":
         note = group_quiz_stop(chat, who, anonymous and msg["sender_chat"].get("id") == chat)
     elif missing:
-        note = "Avval kanalga obuna bo‘ling" if cb else ""
+        note = "Avval obuna bo‘ling: " + ", ".join(missing) if cb else ""
     if cb:
         answer_button(cb, note, bool(note))
     if missing:
         return ask_channels(chat, missing, ("/quiz " + subject).strip(), cb)
+    if telegram.is_ask_subscribe(cb):
+        close_ask(chat, cb)
     if m[1] != "stop":
         note = group_quiz_start(chat, who, subject)
     if note:
