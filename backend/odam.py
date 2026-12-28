@@ -1,7 +1,9 @@
 """Haqiqiy odamlar soni: saytda ro‘yxatdan o‘tganlar va botga kirganlar. Demo va sinov akkauntlari hisobga kirmaydi."""
+from datetime import date, timedelta
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bot_odam(tg_id INTEGER PRIMARY KEY, first_day TEXT NOT NULL, last_day TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS bot_holat(tg_id INTEGER PRIMARY KEY, left_day TEXT NOT NULL DEFAULT '', sub INTEGER);
 """
 SINOV = "('student','claude_sinov')"      # demo o‘quvchi va jonli saytni tekshiradigan akkaunt
 
@@ -11,6 +13,37 @@ def bot_seen(c, tg_id: int, day: str) -> None:
               "ON CONFLICT(tg_id) DO UPDATE SET last_day=excluded.last_day WHERE last_day<>excluded.last_day", (tg_id, day, day))
 
 
+# hisob boshlanishidan oldin kelganlar ham: Telegram’i akkauntga yoki farzandiga ulanganlar
+KNOWN = f"SELECT tg_id FROM bot_odam UNION SELECT tg_id FROM parents UNION SELECT tg_id FROM users WHERE tg_id IS NOT NULL AND username NOT IN {SINOV}"
+GONE = "SELECT tg_id FROM bot_holat WHERE left_day<>''"
+
+
+def bot_left(c, tg_id: int, day: str) -> None:
+    """day — botni bloklagan kuni («-» — qachonligi noma’lum), '' — qaytib keldi."""
+    c.execute("INSERT INTO bot_holat(tg_id,left_day) VALUES(?,?) ON CONFLICT(tg_id) DO UPDATE SET left_day=excluded.left_day", (tg_id, day))
+
+
+def save_check(c, rows: list[tuple]) -> None:
+    """Kunlik tekshiruv: (tg_id, bloklaganmi, obunami). Obuna None — tekshirib bo‘lmadi, eski javob qoladi."""
+    for tg_id, gone, sub in rows:
+        c.execute("INSERT INTO bot_holat(tg_id,left_day,sub) VALUES(?,?,?) ON CONFLICT(tg_id) DO UPDATE SET sub=IFNULL(excluded.sub, sub), "
+                  "left_day=CASE WHEN excluded.left_day<>'' AND left_day<>'' THEN left_day ELSE excluded.left_day END", (tg_id, "-" if gone else "", sub))
+
+
+def bot_stats(c, day: str) -> dict:
+    """Faqat dasturchiga: botga kirgan, chiqib ketgan, faol odamlar va asosiy kanalga obuna."""
+    one = lambda sql, *a: c.execute(sql, a).fetchone()[0]      # noqa: E731
+    week, month = ((date.fromisoformat(day) - timedelta(days=n)).isoformat() for n in (6, 29))
+    left = "SELECT COUNT(*) FROM bot_holat WHERE left_day<>'' AND left_day>=?"
+    sub = f"SELECT COUNT(*) FROM bot_holat WHERE sub=? AND left_day='' AND tg_id IN ({KNOWN})"
+    checked = c.execute("SELECT value FROM meta WHERE key='bot_check'").fetchone()
+    return {"now": one(f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE})"),
+            "new": [one("SELECT COUNT(*) FROM bot_odam WHERE first_day>=?", d) for d in (day, week, month)],
+            "active": [one("SELECT COUNT(*) FROM bot_odam WHERE last_day>=?", d) for d in (day, week, month)],
+            "left": [one(left, d) for d in (day, week, month)], "left_all": one(left, ""),
+            "sub": one(sub, 1), "unsub": one(sub, 0), "checked": checked["value"] if checked else None}
+
+
 def stats(c, day: str) -> dict:
     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]
     real = f"FROM users WHERE role='student' AND username NOT IN {SINOV}"
@@ -18,13 +51,18 @@ def stats(c, day: str) -> dict:
         "web": one(f"SELECT COUNT(*) {real}"),
         "web_new": one(f"SELECT COUNT(*) {real} AND substr(created_at,1,10)=?", day),
         "web_today": one(f"SELECT COUNT(*) {real} AND seen=?", day),
-        # hisob boshlanishidan oldin kelganlar ham: Telegram’i akkauntga yoki farzandiga ulanganlar
-        "bot": one("SELECT COUNT(*) FROM (SELECT tg_id FROM bot_odam UNION SELECT tg_id FROM parents "
-                   f"UNION SELECT tg_id FROM users WHERE tg_id IS NOT NULL AND username NOT IN {SINOV})"),
+        "bot": one(f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE})"),
         "bot_new": one("SELECT COUNT(*) FROM bot_odam WHERE first_day=?", day),
         "bot_today": one("SELECT COUNT(*) FROM bot_odam WHERE last_day=?", day),
         "exams": one(f"SELECT COUNT(*) FROM attempts WHERE status='submitted' AND user_id IN (SELECT id {real})"),
     }
+
+
+def dev_text(b: dict) -> str:
+    row = lambda name, v: f"{name}: bugun {v[0]}, 7 kunda {v[1]}, 30 kunda {v[2]}"      # noqa: E731
+    return ("🔒 Faqat sizga ko‘rinadi\n\n" + f"👤 Hozir botda: {b['now']} kishi\n" + row("➕ Yangi kirgan", b["new"]) + "\n" + row("🟢 Faol", b["active"]) + "\n"
+            + row("🚪 Chiqib ketgan", b["left"]) + f" (jami {b['left_all']})\n"
+            + (f"📢 Kanalga obuna: {b['sub']}, obuna emas: {b['unsub']}" if b["sub"] or b["unsub"] else "📢 Kanal obunasi hali tekshirilmagan"))
 
 
 def bot_text(s: dict) -> str:

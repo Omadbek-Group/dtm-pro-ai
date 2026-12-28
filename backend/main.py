@@ -936,6 +936,38 @@ def _send_due_loop() -> None:
         time.sleep(60)
 
 
+def check_bot_people() -> None:
+    """Kuniga bir marta: botdagi har bir odam botni bloklaganmi va asosiy kanalga obunami.
+    shortcut: odamlar birma-bir so‘raladi (1000 kishiga 5 daqiqacha), o‘n minglab bo‘lsa bo‘lib-bo‘lib tekshirilsin."""
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        last = c.execute("SELECT value FROM meta WHERE key='bot_check'").fetchone()
+        if last and now() - parse_ts(last["value"]) < timedelta(days=1):
+            return
+        c.execute("INSERT INTO meta(key,value) VALUES('bot_check',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (ts(now()),))
+        ch, ids = platform_channel(c), [r[0] for r in c.execute(odam.KNOWN)]
+    can = bool(ch) and bool(telegram.channel_status(ch)["ok"])      # bot kanalda admin bo‘lmasa javobiga ishonib bo‘lmaydi
+    for tg_id in ids:
+        gone, member = telegram.is_gone(tg_id), None
+        if can and not gone:
+            try:
+                member = telegram.is_member(ch, tg_id)
+            except telegram.TgError:
+                pass
+        with db() as c:
+            odam.save_check(c, [(tg_id, gone, member)])
+        time.sleep(0.05)
+
+
+def _bot_people_loop() -> None:
+    while True:
+        try:
+            check_bot_people()
+        except Exception as e:
+            print("Botdagi odamlar tekshirilmadi:", repr(e))
+        time.sleep(3600)
+
+
 def refresh_news() -> bool:
     """Bitta manba ochilmasa ham ikkinchisi yangilanadi; eski yangiliklar joyida qoladi."""
     ok = True
@@ -996,6 +1028,7 @@ async def lifespan(_: FastAPI):
         quiz_rearm()
         if is_production():
             threading.Thread(target=_send_due_loop, daemon=True).start()
+            threading.Thread(target=_bot_people_loop, daemon=True).start()
     yield
 
 
@@ -5365,6 +5398,9 @@ def telegram_update(upd: dict) -> None:
         return
     if upd.get("poll"):
         return quiz_timeout(upd["poll"]["id"]) if upd["poll"].get("is_closed") else None
+    if (m := upd.get("my_chat_member")) and (m.get("chat") or {}).get("type") == "private":      # botni blokladi yoki qaytib keldi
+        with db() as c:
+            return odam.bot_left(c, m["chat"]["id"], ts(now())[:10] if (m.get("new_chat_member") or {}).get("status") == "kicked" else "")
     if upd.get("my_chat_member"):
         return bot_added_to_channel(upd["my_chat_member"])
     cb = upd.get("callback_query")         # «Obuna bo‘ldim» tugmasi asl /start matnini qaytaradi
@@ -5421,8 +5457,9 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], note) if note else None
     if text == "/statistika":
         with db() as c:
-            s = odam.stats(c, ts(now())[:10])
-        return telegram.send(frm["id"], odam.bot_text(s))
+            s, t = odam.stats(c, ts(now())[:10]), bot_account(c, frm["id"], "teacher")
+            more = "\n\n" + odam.dev_text(odam.bot_stats(c, ts(now())[:10])) if t and t["is_dev"] else ""
+        return telegram.send(frm["id"], odam.bot_text(s) + more)
     if text == "/ota":
         return bot_parent_link(frm["id"])
     if text == "/help":
@@ -6763,7 +6800,7 @@ def system_status(u: dict = Depends(dev_only)):
         counts = {t: c.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
                   for t in ("users", "questions", "attempts", "mocks", "centers", "topups")}
         tok = c.execute("SELECT COUNT(*) FROM tokens").fetchone()[0]
-        people = odam.stats(c, ts(now())[:10])
+        people, bot_people = odam.stats(c, ts(now())[:10]), odam.bot_stats(c, ts(now())[:10])
         sources = [dict(r) for r in c.execute(
             "SELECT IFNULL(source,'') AS source, COUNT(*) AS users, SUM(EXISTS(SELECT 1 FROM attempts a WHERE a.user_id=u.id "
             "AND a.status='submitted')) AS active "
@@ -6773,7 +6810,7 @@ def system_status(u: dict = Depends(dev_only)):
     return {
         "db_path": db_abs, "db_env": bool(os.environ.get("DTM_DB")),
         "db_size": os.path.getsize(db_abs) if os.path.exists(db_abs) else 0,
-        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "people": people, "sessions": tok, "sources": sources,
+        "on_volume": db_abs.startswith("/data/"), "journal_mode": jm, "counts": counts, "people": people, "bot_people": bot_people, "sessions": tok, "sources": sources,
         "media_dir": media_dir(), "backup_dir": backup_dir(),
         "backups": [{"name": f, "size": os.path.getsize(os.path.join(backup_dir(), f))} for f in backups],
         "production": is_production(), "demo_accounts": demo_enabled(),

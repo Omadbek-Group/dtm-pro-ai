@@ -99,6 +99,15 @@ def is_member(channel: str, tg_id: int) -> bool:
     return st in ("creator", "administrator", "member") or (st == "restricted" and m.get("is_member"))
 
 
+def is_gone(tg_id: int) -> bool:
+    """Odam botni bloklaganmi. Xabar yuborilmaydi: «yozmoqda» belgisi so‘raladi, bloklagan bo‘lsa Telegram rad etadi."""
+    try:
+        api("sendChatAction", chat_id=tg_id, action="typing")
+        return False
+    except TgError as e:
+        return any(w in str(e) for w in ("blocked by the user", "user is deactivated"))
+
+
 def channel_status(channel: str) -> dict:
     """Admin uchun: bot kanalni ko‘ra oladimi va u yerda adminmi."""
     if not channel:

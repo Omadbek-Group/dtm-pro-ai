@@ -63,3 +63,12 @@ def test_sent_with_buttons(client, main, bot, monkeypatch):
     kb = [m for m in bot.sent if m[1].get("chat_id") == BEGONA][-1][1]["reply_markup"]["inline_keyboard"]
     assert kb[0][0]["web_app"]["url"] == "https://sayt.uz/?page=speaking" and kb[1][0]["callback_data"] == "/eslatma uzish"
     assert eslatma.keyboard("", 3)["inline_keyboard"][0][0]["callback_data"] == "/quiz"
+
+
+def test_no_reminder_to_those_who_left(client, main, bot):
+    with main.db() as c:
+        odam.bot_seen(c, BEGONA, "2034-01-01")
+        odam.bot_left(c, BEGONA, "2034-01-01")
+        assert BEGONA not in [x[0] for x in eslatma.claim(c, datetime(2034, 1, 2, 19, 0))]
+        odam.bot_left(c, BEGONA, "")
+        assert BEGONA in [x[0] for x in eslatma.claim(c, datetime(2034, 1, 2, 19, 0))]

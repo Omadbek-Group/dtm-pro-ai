@@ -58,7 +58,7 @@ def claim(c, now: datetime) -> list[tuple[int, str, int]]:
             "SELECT tg_id, MAX(day) AS day FROM (SELECT tg_id, last_day AS day FROM bot_odam UNION ALL "
             "SELECT tg_id, MAX(IFNULL(seen,''), substr(IFNULL(created_at,''),1,10), "
             f"IFNULL((SELECT substr(MAX(started_at),1,10) FROM attempts WHERE user_id=users.id),'')) {STUDENT}) "
-            "WHERE tg_id NOT IN (SELECT tg_id FROM eslatma_yoq) "
+            f"WHERE tg_id NOT IN (SELECT tg_id FROM eslatma_yoq) AND tg_id NOT IN ({odam.GONE}) "
             "AND tg_id NOT IN (SELECT tg_id FROM users WHERE tg_id IS NOT NULL AND role<>'student') "
             f"AND (tg_id NOT IN (SELECT tg_id FROM parents) OR tg_id IN (SELECT tg_id {STUDENT})) "
             "GROUP BY tg_id HAVING day>? AND day<?",

@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
+import odam  # noqa: E402
 import telegram  # noqa: E402
 
 
@@ -56,3 +57,58 @@ def test_demo_student_is_removed_when_demo_is_off(main, monkeypatch):
             assert c.execute("SELECT COUNT(*) FROM users WHERE id=?", (demo,)).fetchone()[0] == 0
             assert c.execute("SELECT COUNT(*) FROM attempts WHERE user_id=?", (demo,)).fetchone()[0] == 0
             assert c.execute("SELECT COUNT(*) FROM users WHERE id=? OR username='teacher'", (real,)).fetchone()[0] == 2
+
+
+def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
+    sent, blocked, outside = [], {802}, {803}
+
+    def api(method, **p):
+        if method == "sendChatAction" and p["chat_id"] in blocked:
+            raise telegram.TgError("Forbidden: bot was blocked by the user")
+        if method == "getMe":
+            return {"id": 999, "username": "dtm_test_bot"}
+        if method == "getChatMember":
+            return {"status": "administrator" if p["user_id"] == 999 else "left" if p["user_id"] in outside else "member"}
+        sent.append((method, p))
+        return {"title": "DTM"} if method == "getChat" else {}
+
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", api)
+    monkeypatch.setattr(main.time, "sleep", lambda s: None)
+    telegram._me.clear()
+    day = main.ts(main.now())[:10]
+    old = (main.now() - main.timedelta(days=10)).date().isoformat()
+    with main.db() as c:
+        c.execute("DELETE FROM bot_odam"), c.execute("DELETE FROM bot_holat"), c.execute("DELETE FROM meta WHERE key='bot_check'")
+        c.execute("UPDATE users SET tg_id=NULL"), c.execute("DELETE FROM parents")
+        for who, d in ((801, day), (802, old), (803, old), (804, day)):
+            odam.bot_seen(c, who, d)
+    stats = lambda: client.get("/api/admin/system", headers=T).json()["bot_people"]      # noqa: E731
+    s = stats()
+    assert (s["now"], s["new"], s["active"], s["left_all"], s["checked"]) == (4, [2, 2, 4], [2, 2, 4], 0, None)
+
+    main.check_bot_people()
+    s = stats()                                              # 802 oldin bloklagan: qachonligi noma’lum, faqat jamida
+    assert (s["now"], s["left"], s["left_all"], s["sub"], s["unsub"]) == (3, [0, 0, 0], 1, 2, 1) and s["checked"]
+    n = len(sent)
+    main.check_bot_people()                                  # kuniga bir marta
+    assert len(sent) == n
+
+    def member(who, status):
+        main.telegram_update({"my_chat_member": {"chat": {"type": "private", "id": who}, "from": {"id": who}, "new_chat_member": {"status": status}}})
+    member(801, "kicked")
+    s = stats()
+    assert (s["now"], s["left"], s["left_all"], s["sub"]) == (2, [1, 1, 1], 2, 1)
+    member(801, "member")
+    assert (stats()["now"], stats()["left_all"], stats()["sub"]) == (3, 1, 2)
+
+    # chiqib ketganlar sonini faqat dasturchi ko‘radi
+    def write(who):
+        main.telegram_update({"message": {"text": "/statistika", "chat": {"type": "private", "id": who}, "from": {"id": who}}})
+        return sent[-1][1]["text"]
+    assert "Chiqib ketgan" not in write(804)
+    with main.db() as c:
+        c.execute("UPDATE users SET tg_id=804 WHERE username='teacher'")
+    assert "Hozir botda: 3 kishi" in write(804) and "obuna emas: 1" in write(804)
+    assert "bot_people" not in client.get("/api/public/overview").text and client.get("/api/admin/system", headers=S).status_code == 403
+    telegram._me.clear()
