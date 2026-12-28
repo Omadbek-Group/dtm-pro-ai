@@ -1,5 +1,5 @@
 /* Brauzerning o‘z ovozi va nutqni tanishi: bepul va cheklovsiz. Gapir ovozi (server) kuniga bir necha marta yaratiladi, xolos. */
-export const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN', ru: 'ru-RU', ko: 'ko-KR' };
+export const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN', ru: 'ru-RU', ko: 'ko-KR', ar: 'ar-SA' };
 
 /* Shu tildagi ovozlar, eng tabiiysi oldin. Boshqa til ovozi hech qachon tanlanmaydi: u so‘zni buzib o‘qiydi. */
 export function rank(voices, lang) {
@@ -39,7 +39,7 @@ export async function speak(text, lang, rate = 0.92) {
 
 /* Xitoy va koreys matni belgilab, boshqalari so‘zlab solishtiriladi */
 export const parts = (text, lang) => (lang === 'zh' || lang === 'ko' ? [...text] : text.split(/\s+/).filter(Boolean));
-const clean = (s) => s.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/[^\p{L}\p{N}]/gu, '');
+const clean = (s) => s.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}]/gu, '');
 
 /* Qaysi so‘zlar eshitildi: eng uzun umumiy ketma-ketlik. Tinish belgisi va bo‘sh joy xato hisoblanmaydi */
 function heardMarks(target, heard) {

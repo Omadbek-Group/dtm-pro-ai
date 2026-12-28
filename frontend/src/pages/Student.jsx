@@ -8,7 +8,7 @@ const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
   'IT va dasturlash': [Code, 'indigo'], Mantiq: [Puzzle, 'purple'], 'Tanqidiy fikrlash': [Lightbulb, 'orange'],
   SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
-  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'],
+  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'], 'Arab tili': [Languages, 'green'],
 };
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
@@ -469,7 +469,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
         )}
         <div className="skills">
           {subjs[1] && subjs.every(single) && dtmTile('ikki', { part: 'ikki', pair: subjs.join('|'), notes: f.dtm.pairs.some((p) => p.group === 'direction' && p.value === subjs.join('|')) ? [] : ['Rasmiy ro‘yxatda bu juftlik bilan yo‘nalish yo‘q, test mashq uchun.'] }, { tone: 'test', icon: ClipboardList, kicker: 'Ikki fan birga', title: subjs.join(' + ') })}
-          {subjs.filter(single).map((s) => dtmTile('fan ' + s, { part: 'fan', subject: s, notes: isLang(s) ? ['Haqiqiy DTMdagidek: tinglash, yozish va gapirish yo‘q.'] : [] }, { tone: tone(s), icon: look(s), kicker: 'Bitta fan', title: s }))}
+          {subjs.filter(single).map((s) => dtmTile('fan ' + s, { part: 'fan', subject: s, notes: s === 'Arab tili' ? ['Kirish imtihonida arab tili testi borligini hujjat topshirishdan oldin agentlikdan aniqlang.'] : isLang(s) ? ['Haqiqiy DTMdagidek: tinglash, yozish va gapirish yo‘q.'] : [] }, { tone: tone(s), icon: look(s), kicker: 'Bitta fan', title: s }))}
           {dtmTile('majburiy', { part: 'majburiy' }, { tone: 'writing', icon: Landmark, kicker: 'Hamma uchun', title: 'Majburiy fanlar' })}
           <SkillTile tone="essay" icon={PenLine} kicker="Alohida mashq" title="Yozma ish" facts={isEng ? ['Writing, insho,', 'esse'] : ['Insho, esse,', 'masala yechimi']} disabled={!!busy} onClick={() => nav('writing')} />
         </div>

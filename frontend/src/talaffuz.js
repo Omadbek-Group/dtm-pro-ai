@@ -89,4 +89,21 @@ export const TALAFFUZ = {
       ['감사합니다.', 'Rahmat.'], ['반갑습니다.', 'Tanishganimdan xursandman.'], ['저는 학생입니다.', 'Men o‘quvchiman.'],
       ['고맙습니다.', 'Tashakkur.'], ['만나서 반갑습니다.', 'Uchrashganimizdan xursandman.'], ['한국어를 공부합니다.', 'Koreys tilini o‘qiyapman.']] },
   ] },
+  ar: { name: 'Arab tili', sounds: [
+    { name: 'ع', tip: 'Bo‘g‘izning o‘rtasini sal siqib, ovoz chiqaring. Oddiy a emas.', items: [
+      ['السلام عليكم', 'Assalomu alaykum.'], ['عندي سؤال', 'Savolim bor.'], ['أنا أتعلم العربية', 'Men arab tilini o‘rganyapman.'],
+      ['هذا عمي', 'Bu amakim.'], ['نعم، أعرف', 'Ha, bilaman.'], ['أعمل في المدرسة', 'Men maktabda ishlayman.']] },
+    { name: 'ح va ه', tip: 'ح da oynaga hovur puflagandek bo‘g‘izdan havo chiqadi. ه esa o‘zbekcha yengil h.', items: [
+      ['صباح الخير', 'Xayrli tong.'], ['كيف حالك؟', 'Qalaysiz?'], ['الحمد لله', 'Allohga shukr.'],
+      ['هو يحب الحليب', 'U sutni yaxshi ko‘radi.'], ['الجو حار اليوم', 'Bugun havo issiq.'], ['هذه حديقة جميلة', 'Bu chiroyli bog‘.']] },
+    { name: 'ص, ض, ط, ظ', tip: 'Til orqasini yuqoriga ko‘taring: tovush yo‘g‘onlashadi, yonidagi a «o» ga yaqin eshitiladi.', items: [
+      ['أخي الصغير طالب', 'Ukam talaba.'], ['الطعام لذيذ', 'Ovqat mazali.'], ['هذا صديقي', 'Bu do‘stim.'],
+      ['الصيف طويل', 'Yoz uzun.'], ['القميص أبيض', 'Ko‘ylak oq.'], ['أنتظر الطبيب', 'Shifokorni kutyapman.']] },
+    { name: 'ث va ذ', tip: 'Til uchi tishlar orasida. ث jarangsiz (think), ذ jarangli (this). S va z emas.', items: [
+      ['هذا كتاب', 'Bu kitob.'], ['شكراً يا أستاذ', 'Rahmat, ustoz.'], ['الثلج أبيض', 'Qor oq.'],
+      ['ماذا تأكل؟', 'Nima yeyapsan?'], ['أذهب إلى البيت', 'Uyga ketyapman.'], ['هذا الثوب جميل', 'Bu kiyim chiroyli.']] },
+    { name: 'ال: quyosh harflari', tip: 'ت ث د ذ ر ز س ش ص ض ط ظ ل ن oldida l aytilmaydi, keyingi harf ikkilanadi: الشمس — ash-shams.', items: [
+      ['الشمس جميلة', 'Quyosh chiroyli.'], ['أشرب الشاي', 'Choy ichaman.'], ['السيارة جديدة', 'Mashina yangi.'],
+      ['مع السلامة', 'Xayr.'], ['النافذة مفتوحة', 'Deraza ochiq.'], ['الدرس سهل', 'Dars oson.']] },
+  ] },
 };

@@ -27,6 +27,9 @@ assert.ok(marks('你好吗？', ['你好吗'], 'zh').every(Boolean));
 assert.ok(marks('이름이 뭐예요?', ['이름이뭐예요'], 'ko').every(Boolean));   // bo‘sh joy farqi xato emas
 assert.ok(marks('그가 와요.', ['그가 봐요'], 'ko').includes(false));
 
+assert.ok(marks('أنا أتعلم العربية', ['انا اتعلم العربية'], 'ar').every(Boolean));   // hamza yozilmasa ham xato emas
+assert.ok(marks('شكراً يا أستاذ', ['شكرا يا استاذ'], 'ar').every(Boolean));
+
 assert.deepEqual(Object.keys(TALAFFUZ), Object.keys(SPEECH_LANG));
 for (const [lang, { sounds }] of Object.entries(TALAFFUZ)) for (const s of sounds) {
   assert.ok(s.name && s.tip && s.items.length === 6, lang + s.name);

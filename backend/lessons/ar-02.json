@@ -1,0 +1,345 @@
+{
+ "level": "A1",
+ "unit": "Arab alifbosi",
+ "title": "ج dan ش gacha",
+ "goal": "Bu darsdan keyin siz yana to‘qqizta harfni taniysiz va qaysi harflar keyingisiga ulanmasligini bilasiz.",
+ "steps": [
+  {
+   "say": "Yana bitta shakl, uchta harf. Ichida nuqta bo‘lsa, jim. Nuqtasi bo‘lmasa, ha. Tepasida nuqta bo‘lsa, xo.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bitta shakl: ج ح خ",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "j: **ج** (nuqta ichida)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "h, bo‘g‘izdan: **ح** (nuqta yo‘q)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "x: **خ** (nuqta tepada)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ha tovushi o‘zbekcha h dan chuqurroq. Oynaga hovur puflagandek, bo‘g‘izdan havo chiqaring, ovoz jarangsiz bo‘lsin.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ح qanday aytiladi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**حَال** (haal)",
+     "uz": "hol, ahvol"
+    },
+    {
+     "kind": "example",
+     "text": "**حُبّ** (hubb)",
+     "uz": "sevgi"
+    },
+    {
+     "kind": "tip",
+     "text": "Oynaga hovur puflagandek ayting",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Shadda: **بّ**, undosh ikki marta aytiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Dol va zol. Bir xil shakl, zolning tepasida nuqta bor. Zol inglizcha this so‘zidagi tovush: til uchi tishlar orasida, ovoz jarangli.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "د va ذ",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "d: **د**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "z, inglizcha «this» dagidek: **ذ**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**دَار** (daar)",
+     "uz": "hovli, uy"
+    }
+   ]
+  },
+  {
+   "say": "Ro va zo. Bular satrdan pastga tushadi. Nuqtasizi r, nuqtalisi z.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ر va ز",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "r: **ر**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "z: **ز**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**رَأْس** (ra’s)",
+     "uz": "bosh"
+    },
+    {
+     "kind": "example",
+     "text": "**خُبْز** (xubz)",
+     "uz": "non"
+    }
+   ]
+  },
+  {
+   "say": "Sin va shin. Uchta tishcha. Nuqtasizi s, tepasida uchta nuqta borisi sh.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "س va ش",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "s: **س**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "sh: **ش**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**شَمْس** (shams)",
+     "uz": "quyosh"
+    },
+    {
+     "kind": "example",
+     "text": "**دَرْس** (dars)",
+     "uz": "dars"
+    }
+   ]
+  },
+  {
+   "say": "Muhim qoida. Oltita harf o‘zidan keyingi harfga ulanmaydi: alif, dol, zol, ro, zo va vov. Ulardan keyin so‘z ichida kichik bo‘shliq qoladi, bu yangi so‘z emas.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Keyingisiga ulanmaydigan 6 harf",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ا د ذ ر ز و",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**دَار**",
+     "uz": "uchala harf alohida turadi"
+    },
+    {
+     "kind": "tip",
+     "text": "Bo‘shliq ko‘rsangiz, darrov yangi so‘z deb o‘ylamang",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zbekchaga o‘xshagan so‘zlar ko‘p. دَرْس, dars. خَبَر, xabar. جَوَاب, javob. حَال, hol. Siz allaqachon ko‘p arabcha so‘zni bilasiz!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tanish so‘zlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**دَرْس** (dars)",
+     "uz": "dars"
+    },
+    {
+     "kind": "example",
+     "text": "**خَبَر** (xabar)",
+     "uz": "xabar"
+    },
+    {
+     "kind": "example",
+     "text": "**جَوَاب** (javaab)",
+     "uz": "javob"
+    },
+    {
+     "kind": "example",
+     "text": "**شَجَر** (shajar)",
+     "uz": "daraxtlar"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "دَرْس",
+   "read": "dars",
+   "uz": "dars"
+  },
+  {
+   "word": "خُبْز",
+   "read": "xubz",
+   "uz": "non"
+  },
+  {
+   "word": "شَمْس",
+   "read": "shams",
+   "uz": "quyosh"
+  },
+  {
+   "word": "خَبَر",
+   "read": "xabar",
+   "uz": "xabar"
+  },
+  {
+   "word": "جَوَاب",
+   "read": "javaab",
+   "uz": "javob"
+  },
+  {
+   "word": "حَال",
+   "read": "haal",
+   "uz": "hol, ahvol"
+  },
+  {
+   "word": "رَأْس",
+   "read": "ra’s",
+   "uz": "bosh"
+  },
+  {
+   "word": "دَار",
+   "read": "daar",
+   "uz": "hovli, uy"
+  },
+  {
+   "word": "جَدِيد",
+   "read": "jadiid",
+   "uz": "yangi"
+  },
+  {
+   "word": "بَارِد",
+   "read": "baarid",
+   "uz": "sovuq"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Qaysi harfning nuqtasi yo‘q?",
+   "options": [
+    "ج",
+    "ح",
+    "خ",
+    "ذ"
+   ],
+   "answer": 1,
+   "why": "ح nuqtasiz; ج ichida, خ tepasida nuqta bor."
+  },
+  {
+   "q": "«خ» qaysi tovush?",
+   "options": [
+    "x",
+    "j",
+    "h",
+    "sh"
+   ],
+   "answer": 0,
+   "why": "Nuqta tepada: خ, x."
+  },
+  {
+   "q": "«ز» va «ر» nimasi bilan farq qiladi?",
+   "options": [
+    "uzunligi",
+    "farqi yo‘q",
+    "nuqtasi",
+    "ulanishi"
+   ],
+   "answer": 2,
+   "why": "ز ning tepasida nuqta bor, ر da yo‘q."
+  },
+  {
+   "q": "Qaysi harf keyingi harfga ulanmaydi?",
+   "options": [
+    "ب",
+    "س",
+    "ج",
+    "د"
+   ],
+   "answer": 3,
+   "why": "ا د ذ ر ز و keyingisiga ulanmaydi."
+  },
+  {
+   "q": "«sh» tovushi qaysi harf?",
+   "options": [
+    "ش",
+    "س",
+    "ث",
+    "خ"
+   ],
+   "answer": 0,
+   "why": "ش: uchta tishcha va uchta nuqta."
+  },
+  {
+   "q": "«خُبْز» nima degani?",
+   "options": [
+    "dars",
+    "non",
+    "bosh",
+    "xabar"
+   ],
+   "answer": 1,
+   "why": "خبز (xubz): non."
+  },
+  {
+   "q": "Shadda nimani bildiradi?",
+   "options": [
+    "unli yo‘q",
+    "cho‘ziq unli",
+    "undosh ikki marta aytiladi",
+    "so‘z tugadi"
+   ],
+   "answer": 2,
+   "why": "حُبّ: b ikki marta aytiladi, hubb."
+  },
+  {
+   "q": "«شَمْس» nima degani?",
+   "options": [
+    "daraxt",
+    "uy",
+    "yangi",
+    "quyosh"
+   ],
+   "answer": 3,
+   "why": "شمس (shams): quyosh."
+  }
+ ]
+}

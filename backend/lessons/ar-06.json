@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Oilam: عندي va kimniki",
+ "goal": "Bu darsdan keyin siz oilangizni tanishtirasiz va nimangiz borligini aytasiz.",
+ "steps": [
+  {
+   "say": "Oila a’zolari. أَب ota, أُمّ ona, أَخ aka yoki uka, أُخْت opa yoki singil. Arabchada aka va uka uchun bitta so‘z.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Oila: عائلة",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**أَب** (ab)",
+     "uz": "ota"
+    },
+    {
+     "kind": "example",
+     "text": "**أُمّ** (umm)",
+     "uz": "ona"
+    },
+    {
+     "kind": "example",
+     "text": "**أَخ** (ax)",
+     "uz": "aka, uka"
+    },
+    {
+     "kind": "example",
+     "text": "**أُخْت** (uxt)",
+     "uz": "opa, singil"
+    }
+   ]
+  },
+  {
+   "say": "Kimniki ekanini so‘z oxiridagi qo‘shimcha bildiradi. Mening i, sening ka yoki ki, uning hu yoki haa.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Egalik qo‘shimchalari",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَابِي** (kitaabii)",
+     "uz": "kitobim"
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَابُكَ، كِتَابُكِ** (kitaabuka, kitaabuki)",
+     "uz": "kitobing (erkak, ayol)"
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَابُهُ** (kitaabuhu)",
+     "uz": "uning kitobi (erkakning)"
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَابُهَا** (kitaabuhaa)",
+     "uz": "uning kitobi (ayolning)"
+    }
+   ]
+  },
+  {
+   "say": "Te marbuta bilan tugagan so‘zga qo‘shimcha qo‘shilsa, u oddiy te ga aylanadi: عَائِلَة, عَائِلَتِي. أَب va أَخ so‘zlari esa أَبِي, أَخِي bo‘ladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Oilam",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**عَائِلَتِي** (aailatii)",
+     "uz": "oilam"
+    },
+    {
+     "kind": "example",
+     "text": "**أَبِي وَأُمِّي** (abii va ummii)",
+     "uz": "otam va onam"
+    },
+    {
+     "kind": "tip",
+     "text": "ة qo‘shimcha oldida ت ga aylanadi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Menda bor deyish uchun عِنْدِي. Bu ham egalik qo‘shimchasi: عِنْدَكَ senda, عِنْدَهُ unda.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Menda bor",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**عِنْدِي أَخ** (indii ax)",
+     "uz": "Mening akam (ukam) bor"
+    },
+    {
+     "kind": "example",
+     "text": "**عِنْدَكَ سَيَّارَة؟** (indaka sayyaara)",
+     "uz": "Mashinang bormi?"
+    },
+    {
+     "kind": "example",
+     "text": "**عِنْدَهُ بَيْت** (indahu bayt)",
+     "uz": "Uning uyi bor"
+    }
+   ]
+  },
+  {
+   "say": "Yo‘q deyish uchun oldiga لَيْسَ qo‘shamiz: لَيْسَ عِنْدِي أَخ, akam yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Menda yo‘q",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**لَيْسَ عِنْدِي أَخ** (laysa indii ax)",
+     "uz": "Akam (ukam) yo‘q"
+    },
+    {
+     "kind": "example",
+     "text": "**لَيْسَ عِنْدِي وَقْت** (laysa indii vaqt)",
+     "uz": "Vaqtim yo‘q"
+    }
+   ]
+  },
+  {
+   "say": "U erkak bo‘lsa هُوَ, ayol bo‘lsa هِيَ. Kasb ham jinsga moslashadi: طَبِيب va طَبِيبَة.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "U kim?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**هُوَ طَبِيب** (huva tabiib)",
+     "uz": "U shifokor (erkak)"
+    },
+    {
+     "kind": "example",
+     "text": "**هِيَ طَبِيبَة** (hiya tabiiba)",
+     "uz": "U shifokor (ayol)"
+    }
+   ]
+  },
+  {
+   "say": "Endi oilamizni tanishtiramiz. Bu otam, u o‘qituvchi. Bu onam, u shifokor. O‘zingiznikini ham shunday ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Tanishtiramiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "هٰذَا أَبِي، هُوَ مُدَرِّس.",
+     "uz": "Bu otam, u o‘qituvchi."
+    },
+    {
+     "kind": "example",
+     "text": "هٰذِهِ أُمِّي، هِيَ طَبِيبَة.",
+     "uz": "Bu onam, u shifokor."
+    },
+    {
+     "kind": "example",
+     "text": "عِنْدِي أُخْت، اِسْمُهَا مَرْيَم.",
+     "uz": "Singlim bor, ismi Maryam."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "أَب",
+   "read": "ab",
+   "uz": "ota"
+  },
+  {
+   "word": "أُمّ",
+   "read": "umm",
+   "uz": "ona"
+  },
+  {
+   "word": "أَخ",
+   "read": "ax",
+   "uz": "aka, uka"
+  },
+  {
+   "word": "أُخْت",
+   "read": "uxt",
+   "uz": "opa, singil"
+  },
+  {
+   "word": "عَائِلَة",
+   "read": "aaila",
+   "uz": "oila"
+  },
+  {
+   "word": "عِنْدِي",
+   "read": "indii",
+   "uz": "menda bor"
+  },
+  {
+   "word": "هُوَ",
+   "read": "huva",
+   "uz": "u (erkak)"
+  },
+  {
+   "word": "هِيَ",
+   "read": "hiya",
+   "uz": "u (ayol)"
+  },
+  {
+   "word": "طَبِيب",
+   "read": "tabiib",
+   "uz": "shifokor"
+  },
+  {
+   "word": "وَقْت",
+   "read": "vaqt",
+   "uz": "vaqt"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«أخت» kim?",
+   "options": [
+    "ona",
+    "aka",
+    "opa yoki singil",
+    "ota"
+   ],
+   "answer": 2,
+   "why": "أخت (uxt): opa yoki singil."
+  },
+  {
+   "q": "«Kitobim» qaysi?",
+   "options": [
+    "كتابي",
+    "كتابه",
+    "كتابها",
+    "كتابك"
+   ],
+   "answer": 0,
+   "why": "ي qo‘shimchasi: mening."
+  },
+  {
+   "q": "«كتابها» kimning kitobi?",
+   "options": [
+    "mening",
+    "sening",
+    "u erkakning",
+    "u ayolning"
+   ],
+   "answer": 3,
+   "why": "ها: u ayolning."
+  },
+  {
+   "q": "«Oilam» qanday yoziladi?",
+   "options": [
+    "عائلةي",
+    "عائلتي",
+    "عائلي",
+    "عائلتها"
+   ],
+   "answer": 1,
+   "why": "ة qo‘shimcha oldida ت ga aylanadi."
+  },
+  {
+   "q": "«عندي سيارة» nima degani?",
+   "options": [
+    "Bu mashina",
+    "Mashina qayerda?",
+    "Mening mashinam bor",
+    "Mashinam yo‘q"
+   ],
+   "answer": 2,
+   "why": "عندي: menda bor."
+  },
+  {
+   "q": "«ليس عندي وقت» nima degani?",
+   "options": [
+    "Vaqtim yo‘q",
+    "Vaqtim bor",
+    "Vaqting bormi?",
+    "Soat necha?"
+   ],
+   "answer": 0,
+   "why": "ليس inkor qiladi."
+  },
+  {
+   "q": "«___ طبيبة»: qaysi olmosh mos?",
+   "options": [
+    "هو",
+    "هذا",
+    "أنتَ",
+    "هي"
+   ],
+   "answer": 3,
+   "why": "طبيبة ayol jinsida: هي."
+  },
+  {
+   "q": "«هذا أبي» nima degani?",
+   "options": [
+    "Bu akam",
+    "Bu otam",
+    "Bu onam",
+    "Bu kim?"
+   ],
+   "answer": 1,
+   "why": "أبي: otam."
+  }
+ ]
+}

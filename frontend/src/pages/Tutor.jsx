@@ -10,7 +10,7 @@ import { Talaffuz } from './Talaffuz';
 import { speak } from '../ovoz';
 
 const TOPIC = 't'; // AI tayyorlagan mavzu darsi (backend: /api/lessons/t/<id>)
-const LANGS = ['en', 'de', 'zh', 'ru', 'ko'];
+const LANGS = ['en', 'de', 'zh', 'ru', 'ko', 'ar'];
 const isLang = (subject) => subject.endsWith(' tili') && subject !== 'Ona tili';
 // Gapir’dagi (personas.js) o‘quvchilarga ochiq ustozlar
 const LEVEL_KEY = 'dtm_til_daraja';

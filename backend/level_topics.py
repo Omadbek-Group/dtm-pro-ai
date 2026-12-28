@@ -34,6 +34,14 @@ TOPICS = {
         "C1": ["Yozma uslub: -다 bilan tugash", "에 따르면, 에 의하면", "는 반면에 va 는 데 비해", "Yaqin so‘zlar farqi", "사자성어: ko‘p ishlatiladiganlari", "Rasmiy xat va nutq", "Grafik va ma’lumotni tasvirlash", "(으)ㄹ지라도 va 더라도"],
         "C2": ["속담: matn ichida", "관용어 va ko‘chma ma’no", "Kinoya va ishora", "기 마련이다 va 기 십상이다", "Badiiy va ilmiy uslub", "Matnni qisqartirib yozish", "Xato gapni topish va tuzatish", "Hanja so‘zlarning nozik farqi"],
     },
+    "ar": {
+        "A1": ["Oila haqida gapirish", "Harakatlar: fatha, kasra, damma", "هذا va هذه: bu nima?", "ال artikli", "Kishilik olmoshlari: أنا, أنت, هو", "Egalik qo‘shimchalari: كتابي", "Sonlar: 1 dan 10 gacha", "Ovqat va ichimliklar"],
+        "A2": ["O‘tgan zamon: كتبتُ", "Hozirgi zamon: أكتب", "Izofa: كتاب الطالب", "Predloglar: في, على, من, إلى", "Muannas va muzakkar", "Do‘konda xarid qilish", "Soat va kunlar", "Kelasi zamon: سأكتب"],
+        "B1": ["Ko‘plik: siniq va to‘g‘ri", "Kelishiklar: raf’, nasb, jar", "لم va لن bilan inkor", "كان va uning turkumi", "إنّ va uning turkumi", "Fe’l boblari: II, III, IV", "الذي va التي bilan gap", "Fikr bildirish: أعتقد أنّ"],
+        "B2": ["Majhul nisbat: كُتِبَ", "Shart gaplar: إذا va لو", "Fe’l boblari: V dan X gacha", "Masdar", "Ism foil va ism maf’ul", "Son va sanalmish", "Holat: الحال", "Dalil keltirib yozish"],
+        "C1": ["Matbuot tili", "Istisno: إلّا va غير", "Tamyiz", "Kasal fe’llar: قال, رمى", "Bog‘lovchilar: على الرغم من, بينما", "Rasmiy xat va nutq", "Yaqin so‘zlar farqi", "Akademik matn tuzish"],
+        "C2": ["Balog‘at: tashbeh va istiora", "Maqollar: matn ichida", "Klassik va zamonaviy til farqi", "Fusha va lahjalar", "She’r tili", "Matnni qisqartirib yozish", "Uslubni o‘zgartirib qayta yozish", "Xato gapni topish va tuzatish"],
+    },
     "ru": {
         "A1": ["Oila haqida gapirish", "Rod: он, она, оно", "Hozirgi zamon: я читаю, ты читаешь", "Мой, моя, моё", "Sonlar va vaqt", "Ovqat va ichimliklar", "Где? — в va на bilan", "У меня есть…"],
         "A2": ["O‘tgan zamon: читал, читала", "Винительный падеж", "Идти va ехать", "Дательный падеж: мне нравится", "Родительный падеж: нет времени", "Do‘konda xarid qilish", "Kelasi zamon: буду читать", "Sifatlarni taqqoslash"],

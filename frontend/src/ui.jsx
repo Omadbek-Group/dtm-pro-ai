@@ -112,7 +112,7 @@ const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
 export function RichText({ text, as: Tag = 'span', className, translate = 'no' }) {
   const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
   return (
-    <Tag className={className} translate={translate}>
+    <Tag className={'rich ' + (className || '')} translate={translate}>
       {parts.map((p, i) => {
         if (p.startsWith('[[img:')) return <img key={i} className="qimg" alt="rasm" loading="lazy" src={`${API}/media/${p.slice(6, -2)}`} />;
         if (p.startsWith('^{')) return <sup key={i}>{p.slice(2, -1)}</sup>;

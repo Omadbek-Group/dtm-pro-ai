@@ -32,7 +32,7 @@ const FOR_TEACHERS = [
 ];
 
 const FAQ = [
-  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis, xitoy, koreys va rus tilida jonli suhbat, ingliz, nemis va xitoy tilida sertifikat imtihonidagidek og‘zaki qism ham bor.'],
+  ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis, xitoy, koreys, rus va arab tilida jonli suhbat, ingliz, nemis va xitoy tilida sertifikat imtihonidagidek og‘zaki qism ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
   ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Multilevel ingliz tili uchun; nemis tilida Goethe, xitoy tilida HSK darajasini o‘zingiz tanlaysiz.'],
@@ -40,7 +40,7 @@ const FAQ = [
   ['SAT qanday o‘tadi?', 'Raqamli SAT tuzilishida: Reading and Writing 54 savol, 64 daqiqa, Math 44 savol, 70 daqiqa. Har bo‘lim 200–800 ball, jami 1600. Bo‘limlarni alohida ham topshirsa bo‘ladi. Savollarni o‘zimiz tuzganmiz, ball taxminiy.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Saytga qanday kiraman?', '«Kirish»ni bosib, Google yoki Telegram’ni tanlang: akkaunt o‘zi ochiladi, parol kerak emas. Telefon raqam va parol bilan ham kirsa bo‘ladi.'],
-  ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy va Koreys tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
+  ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy, Koreys va Arab tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
   ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
   ['Imtihon qoidalari qanday?', [
@@ -370,7 +370,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <h2>Tushunmagan mavzuni AI ustoz doskada yozib beradi</h2>
           <p>
             Mavzuni aytasiz, ustoz ovoz bilan tushuntiradi va savolingizga javob beradi. Testda xato qilgan
-            mavzularingizni o‘zi taklif qiladi. Ingliz, nemis, xitoy, koreys va rus tilida jonli suhbat ham bor.
+            mavzularingizni o‘zi taklif qiladi. Ingliz, nemis, xitoy, koreys, rus va arab tilida jonli suhbat ham bor.
           </p>
           <button className="xbtn" onClick={start}>Darsni boshlash <ArrowUpRight size={20} /></button>
         </div>

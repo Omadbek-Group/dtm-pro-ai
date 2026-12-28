@@ -15,7 +15,7 @@ DAILY_ASKS = 20        # bitta o‘quvchining bir kunlik savollari (AI xarajati)
 DAILY_TOPICS = 5       # bitta o‘quvchi bir kunda yangi tayyorlatadigan mavzular (AI xarajati)
 MAX_QUESTION_AUDIO = 3_000_000   # base64, taxminan 1 daqiqalik savol
 CODES = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh", "Biologiya": "bio", "Kimyo": "kim", "Fizika": "fiz",
-         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Koreys tili": "ko", "Geografiya": "geo", "Huquqshunoslik": "huq",
+         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Koreys tili": "ko", "Arab tili": "ar", "Geografiya": "geo", "Huquqshunoslik": "huq",
          "IT va dasturlash": "das"}
 SUBJECTS = {code: name for name, code in CODES.items()}
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lessons")
@@ -135,5 +135,8 @@ def make(subject: str, topic: str, samples: list[str], level: str = "") -> dict 
                 and all(0 <= q["answer"] < len(q["options"]) for q in quiz)):
             raise ValueError("dars to‘liq emas")
         return {"title": topic, "level": level, "goal": str(r["goal"]), "steps": steps, "words": words, "quiz": quiz}
-    body = {**speaking.course(course(subject)), "title": topic, "samples": [x[:1000] for x in samples], **({"level": level} if level else {})}
+    # shortcut: Gapir arab tilini til kursi sifatida bilmaydi, daraja mavzu nomida ketadi; bilsa speaking.TALK ga "ar" qo‘shiladi
+    as_lang = course(subject) in speaking.TALK
+    body = {**speaking.course(course(subject)), "title": topic if as_lang or not level else f"{topic} ({level} daraja)",
+            "samples": [x[:1000] for x in samples], **({"level": level} if level and as_lang else {})}
     return _read(speaking.api("/api/lesson", body, timeout=170), build)

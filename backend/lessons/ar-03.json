@@ -1,0 +1,380 @@
+{
+ "level": "A1",
+ "unit": "Arab alifbosi",
+ "title": "ص dan ي gacha",
+ "goal": "Bu darsdan keyin siz alifboning hamma harfini taniysiz va arabchaga xos qalin tovushlarni ajratasiz.",
+ "steps": [
+  {
+   "say": "To‘rtta qalin harf bor: sod, dod, to, zo. Ularni aytganda til orqasi yuqoriga ko‘tariladi va tovush yo‘g‘onlashadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qalin harflar",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qalin s: **ص**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qalin d: **ض**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qalin t: **ط**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qalin ذ: **ظ**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Yonidagi a ham «o» ga yaqin eshitiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Ma’nosi shu bilan o‘zgaradi. سَيْف qilich, صَيْف esa yoz. تِين anjir, طِين esa loy.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yupqa va qalin",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**سَيْف** (sayf)",
+     "uz": "qilich"
+    },
+    {
+     "kind": "example",
+     "text": "**صَيْف** (sayf, qalin s)",
+     "uz": "yoz"
+    },
+    {
+     "kind": "example",
+     "text": "**تِين** (tiin)",
+     "uz": "anjir"
+    },
+    {
+     "kind": "example",
+     "text": "**طِين** (tiin, qalin t)",
+     "uz": "loy"
+    }
+   ]
+  },
+  {
+   "say": "Ayn arabchaning eng mashhur tovushi: bo‘g‘iz siqiladi va ovoz chiqadi. G‘ayn esa o‘zbekcha g‘.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ع va غ",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ayn, bo‘g‘izdan: **ع**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "g‘: **غ**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**عَيْن** (ayn)",
+     "uz": "ko‘z"
+    },
+    {
+     "kind": "example",
+     "text": "**غَدًا** (g‘adan)",
+     "uz": "ertaga"
+    }
+   ]
+  },
+  {
+   "say": "Fe va qof. Fening tepasida bitta nuqta, qofning tepasida ikkita. Qof o‘zbekcha q, kof esa yupqa k. قَلْب yurak, كَلْب esa it, ehtiyot bo‘ling!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ف ق ك",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "f: **ف**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "q: **ق**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "k: **ك**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**قَلْب** (qalb)",
+     "uz": "yurak"
+    },
+    {
+     "kind": "example",
+     "text": "**كَلْب** (kalb)",
+     "uz": "it"
+    }
+   ]
+  },
+  {
+   "say": "Lom, mim va he. Bu he yengil, o‘zbekcha hamma so‘zidagidek. So‘z oxirida ikki nuqtali te marbuta uchraydi, u ko‘pincha ayol jinsini bildiradi va to‘xtaganda a deb o‘qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ل م ه ة",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "l: **ل**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "m: **م**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "h, yengil: **ه**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**مَدْرَسَة** (madrasa)",
+     "uz": "maktab"
+    },
+    {
+     "kind": "tip",
+     "text": "Oxiridagi ة ko‘pincha muannas (ayol jinsi) belgisi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Vov va ye ikki xil ishlaydi. So‘z boshida undosh: v va y. Undoshdan keyin cho‘ziq unli: uu va ii.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "و va ي",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**وَلَد** (valad)",
+     "uz": "o‘g‘il bola"
+    },
+    {
+     "kind": "example",
+     "text": "**نُور** (nuur)",
+     "uz": "nur, yorug‘lik"
+    },
+    {
+     "kind": "example",
+     "text": "**يَد** (yad)",
+     "uz": "qo‘l"
+    },
+    {
+     "kind": "example",
+     "text": "**كَبِير** (kabiir)",
+     "uz": "katta"
+    }
+   ]
+  },
+  {
+   "say": "Tabriklayman, alifbo tugadi! Endi butun so‘zlarni o‘qing: كِتَاب, kitob. قَلَم, qalam. مَدْرَسَة, maktab. مَكْتَب, ish xonasi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Endi o‘qiymiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَاب** (kitaab)",
+     "uz": "kitob"
+    },
+    {
+     "kind": "example",
+     "text": "**قَلَم** (qalam)",
+     "uz": "qalam, ruchka"
+    },
+    {
+     "kind": "example",
+     "text": "**مَدْرَسَة** (madrasa)",
+     "uz": "maktab"
+    },
+    {
+     "kind": "example",
+     "text": "**مَكْتَب** (maktab)",
+     "uz": "ish xonasi, yozuv stoli"
+    },
+    {
+     "kind": "tip",
+     "text": "مكتب maktab emas: maktab arabcha مدرسة",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "كِتَاب",
+   "read": "kitaab",
+   "uz": "kitob"
+  },
+  {
+   "word": "قَلَم",
+   "read": "qalam",
+   "uz": "qalam, ruchka"
+  },
+  {
+   "word": "مَدْرَسَة",
+   "read": "madrasa",
+   "uz": "maktab"
+  },
+  {
+   "word": "وَلَد",
+   "read": "valad",
+   "uz": "o‘g‘il bola"
+  },
+  {
+   "word": "عَيْن",
+   "read": "ayn",
+   "uz": "ko‘z"
+  },
+  {
+   "word": "صَيْف",
+   "read": "sayf (qalin s)",
+   "uz": "yoz"
+  },
+  {
+   "word": "قَلْب",
+   "read": "qalb",
+   "uz": "yurak"
+  },
+  {
+   "word": "يَد",
+   "read": "yad",
+   "uz": "qo‘l"
+  },
+  {
+   "word": "كَبِير",
+   "read": "kabiir",
+   "uz": "katta"
+  },
+  {
+   "word": "غَدًا",
+   "read": "g‘adan",
+   "uz": "ertaga"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Qaysi harf qalin «s»?",
+   "options": [
+    "س",
+    "ث",
+    "ص",
+    "ش"
+   ],
+   "answer": 2,
+   "why": "ص: qalin s. س esa oddiy s."
+  },
+  {
+   "q": "«ق» qaysi tovush?",
+   "options": [
+    "f",
+    "k",
+    "g‘",
+    "q"
+   ],
+   "answer": 3,
+   "why": "ق: q, tepasida ikkita nuqta."
+  },
+  {
+   "q": "«غ» qaysi tovush?",
+   "options": [
+    "g‘",
+    "x",
+    "ayn",
+    "q"
+   ],
+   "answer": 0,
+   "why": "غ: o‘zbekcha g‘."
+  },
+  {
+   "q": "«صَيْف» nima degani?",
+   "options": [
+    "qilich",
+    "yoz",
+    "loy",
+    "qish"
+   ],
+   "answer": 1,
+   "why": "صيف: yoz, سيف: qilich."
+  },
+  {
+   "q": "«مدرسة» nima degani?",
+   "options": [
+    "ish xonasi",
+    "kitob",
+    "maktab",
+    "kutubxona"
+   ],
+   "answer": 2,
+   "why": "مدرسة (madrasa): maktab. مكتب esa ish xonasi."
+  },
+  {
+   "q": "«نُور» so‘zida و qanday o‘qiladi?",
+   "options": [
+    "v",
+    "o‘qilmaydi",
+    "o",
+    "cho‘ziq u"
+   ],
+   "answer": 3,
+   "why": "Undoshdan keyin و cho‘ziq u: nuur."
+  },
+  {
+   "q": "So‘z oxiridagi «ة» ko‘pincha nimani bildiradi?",
+   "options": [
+    "ayol jinsini",
+    "ko‘plikni",
+    "savolni",
+    "inkorni"
+   ],
+   "answer": 0,
+   "why": "ة ko‘pincha muannas otlar oxirida keladi."
+  },
+  {
+   "q": "«it» arabcha qaysi?",
+   "options": [
+    "قلب",
+    "كلب",
+    "كتاب",
+    "قلم"
+   ],
+   "answer": 1,
+   "why": "كلب (kalb): it, قلب (qalb): yurak."
+  }
+ ]
+}

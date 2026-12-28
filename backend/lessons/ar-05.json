@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Bu nima? هذا va هذه",
+ "goal": "Bu darsdan keyin siz atrofingizdagi narsalarni ko‘rsatib, nomini va qandayligini ayta olasiz.",
+ "steps": [
+  {
+   "say": "Arabchada har bir ot muzakkar yoki muannas, ya’ni erkak yoki ayol jinsida bo‘ladi. Oxirida te marbuta bo‘lsa, deyarli doim muannas.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ikki jins",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**كِتَاب** (kitaab)",
+     "uz": "kitob: muzakkar"
+    },
+    {
+     "kind": "example",
+     "text": "**سَيَّارَة** (sayyaara)",
+     "uz": "mashina: muannas"
+    },
+    {
+     "kind": "tip",
+     "text": "Oxiriga qarang: ة bo‘lsa, muannas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Bu demoqchi bo‘lsak, muzakkar uchun هٰذَا, muannas uchun هٰذِهِ. Orada boshqa so‘z kerak emas.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bu…",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**هٰذَا كِتَاب** (haazaa kitaab)",
+     "uz": "Bu kitob"
+    },
+    {
+     "kind": "example",
+     "text": "**هٰذِهِ سَيَّارَة** (haazihi sayyaara)",
+     "uz": "Bu mashina"
+    }
+   ]
+  },
+  {
+   "say": "So‘raymiz: مَا هٰذَا, bu nima. مَنْ هٰذَا esa bu kim. Ha نَعَم, yo‘q لَا.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol berish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**مَا هٰذَا؟** (maa haazaa)",
+     "uz": "Bu nima?"
+    },
+    {
+     "kind": "example",
+     "text": "**مَنْ هٰذَا؟** (man haazaa)",
+     "uz": "Bu kim?"
+    },
+    {
+     "kind": "example",
+     "text": "**هَلْ هٰذَا قَلَم؟ نَعَم.**",
+     "uz": "Bu ruchkami? Ha."
+    },
+    {
+     "kind": "tip",
+     "text": "هل gapni «-mi?» li savolga aylantiradi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Aniq narsa haqida gapirsak, oldiga ال qo‘shamiz: الْكِتَاب, o‘sha kitob. Quyosh harflari oldida l aytilmaydi, keyingi harf ikkilanadi: الشَّمْس, ash-shams.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ال qo‘shimchasi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**الْكِتَاب** (al-kitaab)",
+     "uz": "o‘sha kitob"
+    },
+    {
+     "kind": "example",
+     "text": "**الشَّمْس** (ash-shams)",
+     "uz": "quyosh"
+    },
+    {
+     "kind": "text",
+     "text": "Quyosh harflari: ت ث د ذ ر ز س ش ص ض ط ظ ل ن",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Sifat otdan keyin keladi va jinsda unga moslashadi. Katta uy: بَيْت كَبِير. Katta mashina: سَيَّارَة كَبِيرَة.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sifat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**بَيْت كَبِير** (bayt kabiir)",
+     "uz": "katta uy"
+    },
+    {
+     "kind": "example",
+     "text": "**سَيَّارَة كَبِيرَة** (sayyaara kabiira)",
+     "uz": "katta mashina"
+    },
+    {
+     "kind": "tip",
+     "text": "Muannas otda sifatga ham ة qo‘shiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Farqni sezing. بَيْت كَبِير, katta uy. الْبَيْت كَبِير esa uy katta, bu to‘liq gap. الْبَيْت الْكَبِير, o‘sha katta uy.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Birikma va gap",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "بَيْت كَبِير",
+     "uz": "katta uy (qaysidir)"
+    },
+    {
+     "kind": "example",
+     "text": "الْبَيْت كَبِير",
+     "uz": "Uy katta. (gap)"
+    },
+    {
+     "kind": "example",
+     "text": "الْبَيْت الْكَبِير",
+     "uz": "o‘sha katta uy"
+    }
+   ]
+  },
+  {
+   "say": "Endi atrofga qarang va uchta narsani ayting: هٰذَا بَاب. هٰذِهِ طَاوِلَة. هٰذَا قَلَم جَدِيد.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "هٰذَا بَاب",
+     "uz": "Bu eshik"
+    },
+    {
+     "kind": "example",
+     "text": "هٰذِهِ طَاوِلَة",
+     "uz": "Bu stol"
+    },
+    {
+     "kind": "example",
+     "text": "هٰذَا قَلَم جَدِيد",
+     "uz": "Bu yangi ruchka"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "هٰذَا",
+   "read": "haazaa",
+   "uz": "bu (muzakkar)"
+  },
+  {
+   "word": "هٰذِهِ",
+   "read": "haazihi",
+   "uz": "bu (muannas)"
+  },
+  {
+   "word": "مَا",
+   "read": "maa",
+   "uz": "nima"
+  },
+  {
+   "word": "مَنْ",
+   "read": "man",
+   "uz": "kim"
+  },
+  {
+   "word": "نَعَم",
+   "read": "na’am",
+   "uz": "ha"
+  },
+  {
+   "word": "لَا",
+   "read": "laa",
+   "uz": "yo‘q"
+  },
+  {
+   "word": "سَيَّارَة",
+   "read": "sayyaara",
+   "uz": "mashina"
+  },
+  {
+   "word": "طَاوِلَة",
+   "read": "taavila (qalin t)",
+   "uz": "stol"
+  },
+  {
+   "word": "صَغِير",
+   "read": "sag‘iir",
+   "uz": "kichik"
+  },
+  {
+   "word": "جَمِيل",
+   "read": "jamiil",
+   "uz": "chiroyli"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Bu mashina» qaysi?",
+   "options": [
+    "هذا سيارة",
+    "هذه سيارة",
+    "ما سيارة",
+    "من سيارة"
+   ],
+   "answer": 1,
+   "why": "سيارة muannas: هذه."
+  },
+  {
+   "q": "«ما هذا؟» nima degani?",
+   "options": [
+    "Bu kim?",
+    "Bu qayerda?",
+    "Bu nima?",
+    "Bu qanday?"
+   ],
+   "answer": 2,
+   "why": "ما: nima, من: kim."
+  },
+  {
+   "q": "Qaysi so‘z muannas?",
+   "options": [
+    "طاولة",
+    "باب",
+    "قلم",
+    "بيت"
+   ],
+   "answer": 0,
+   "why": "Oxirida ة bor."
+  },
+  {
+   "q": "«Katta uy» qaysi?",
+   "options": [
+    "كبير بيت",
+    "بيت كبيرة",
+    "البيت كبير",
+    "بيت كبير"
+   ],
+   "answer": 3,
+   "why": "Sifat otdan keyin va jinsda mos."
+  },
+  {
+   "q": "«الشمس» qanday o‘qiladi?",
+   "options": [
+    "al-shams",
+    "ash-shams",
+    "shams",
+    "a-shams"
+   ],
+   "answer": 1,
+   "why": "ش quyosh harfi: l aytilmaydi, sh ikkilanadi."
+  },
+  {
+   "q": "«هل» nima uchun kerak?",
+   "options": [
+    "inkor uchun",
+    "ko‘plik uchun",
+    "ha-yo‘q savoli uchun",
+    "aniqlik uchun"
+   ],
+   "answer": 2,
+   "why": "هل gapni «-mi?» li savolga aylantiradi."
+  },
+  {
+   "q": "«البيت كبير» nima degani?",
+   "options": [
+    "Uy katta.",
+    "katta uylar",
+    "katta uymi?",
+    "uyda katta"
+   ],
+   "answer": 0,
+   "why": "ال faqat birinchi so‘zda: to‘liq gap."
+  },
+  {
+   "q": "«سيارة ___»: qaysi sifat mos?",
+   "options": [
+    "جديد",
+    "الجديد",
+    "كبير",
+    "جديدة"
+   ],
+   "answer": 3,
+   "why": "Muannas otga ة li sifat: جديدة."
+  }
+ ]
+}

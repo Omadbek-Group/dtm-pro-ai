@@ -1,0 +1,330 @@
+{
+ "level": "A1",
+ "unit": "Arab alifbosi",
+ "title": "Birinchi harflar va harakatlar",
+ "goal": "Bu darsdan keyin siz arab yozuvi qanday tuzilganini bilasiz, besh harfni taniysiz va birinchi so‘zlarni o‘qiysiz.",
+ "steps": [
+  {
+   "say": "Arab yozuvi o‘ngdan chapga o‘qiladi. Alifboda yigirma sakkizta harf bor, katta va kichik harf farqi yo‘q. Bugun beshta harf va uchta harakatni o‘rganamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Arab alifbosi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**العَرَبِيَّة**",
+     "uz": "arab tili (al-arabiyya)"
+    },
+    {
+     "kind": "text",
+     "text": "28 ta harf, o‘ngdan chapga yoziladi",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Katta harf yo‘q: ism ham, gap boshi ham bir xil yoziladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Mana bitta shakl, uchta harf. Pastida bitta nuqta bo‘lsa, be. Tepasida ikkita nuqta bo‘lsa, te. Tepasida uchta nuqta bo‘lsa, se: inglizcha think so‘zidagi tovush, til uchi tishlar orasida.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bitta shakl, uch xil nuqta",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "b: **ب** (pastda 1 nuqta)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "t: **ت** (tepada 2 nuqta)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "s, inglizcha «think» dagidek: **ث** (tepada 3 nuqta)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Yana ikkita harf. Nun chuqurroq, tepasida bitta nuqta. Alif esa oddiy tik chiziq: cho‘ziq a tovushini beradi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nun va alif",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "n: **ن** (tepada 1 nuqta)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "cho‘ziq a: **ا** (tik chiziq)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qisqa unlilar harf emas, belgi bilan yoziladi. Ular harakat deyiladi. Harf ustidagi chiziqcha a, harf ostidagi chiziqcha i, harf ustidagi kichik ilmoq esa u.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uchta harakat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**بَ**",
+     "uz": "ba: fatha, ustida chiziqcha"
+    },
+    {
+     "kind": "example",
+     "text": "**بِ**",
+     "uz": "bi: kasra, ostida chiziqcha"
+    },
+    {
+     "kind": "example",
+     "text": "**بُ**",
+     "uz": "bu: damma, ustida ilmoq"
+    },
+    {
+     "kind": "tip",
+     "text": "Kitob va gazetada harakat odatda yozilmaydi, lekin o‘rganayotganda yordam beradi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Harflar bir-biriga ulanadi. Shuning uchun harf so‘z boshida va o‘rtasida qisqaradi, nuqtasi esa o‘zgarmaydi. Alif o‘zidan oldingi harfga ulanadi, keyingisiga ulanmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Harflar ulanadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "ب + ا + ب = **باب**",
+     "uz": "eshik (baab)"
+    },
+    {
+     "kind": "example",
+     "text": "ب + ن + ت = **بنت**",
+     "uz": "qiz bola (bint)"
+    },
+    {
+     "kind": "tip",
+     "text": "Harfni shaklidan emas, nuqtasidan taniysiz",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Endi o‘qiymiz. بَاب, eshik. بِنْت, qiz bola. ثَابِت esa mustahkam degani. Harf ustidagi kichik doiracha sukun: undoshdan keyin unli yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Birinchi so‘zlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**بَاب** (baab)",
+     "uz": "eshik"
+    },
+    {
+     "kind": "example",
+     "text": "**بِنْت** (bint)",
+     "uz": "qiz bola"
+    },
+    {
+     "kind": "example",
+     "text": "**ثَابِت** (saabit)",
+     "uz": "mustahkam"
+    },
+    {
+     "kind": "text",
+     "text": "Sukun: **نْ**, unlisiz n",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Takrorlaymiz. Pastda bitta nuqta be, tepada ikkita te, tepada uchta se, chuqur shaklda bitta nuqta nun. Har birini daftarga o‘ngdan chapga besh martadan yozing.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Takrorlaymiz",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ب ت ث ن ا",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "بَ بِ بُ",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "باب، بنت",
+     "uz": "eshik, qiz bola"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "بَاب",
+   "read": "baab",
+   "uz": "eshik"
+  },
+  {
+   "word": "بِنْت",
+   "read": "bint",
+   "uz": "qiz bola"
+  },
+  {
+   "word": "ثَابِت",
+   "read": "saabit",
+   "uz": "mustahkam"
+  },
+  {
+   "word": "أَنَا",
+   "read": "anaa",
+   "uz": "men"
+  },
+  {
+   "word": "أَنْتَ",
+   "read": "anta",
+   "uz": "sen (erkak)"
+  },
+  {
+   "word": "أَنْتِ",
+   "read": "anti",
+   "uz": "sen (ayol)"
+  },
+  {
+   "word": "بَيْت",
+   "read": "bayt",
+   "uz": "uy"
+  },
+  {
+   "word": "نَبَات",
+   "read": "nabaat",
+   "uz": "o‘simlik"
+  },
+  {
+   "word": "تِين",
+   "read": "tiin",
+   "uz": "anjir"
+  },
+  {
+   "word": "ثَلَاثَة",
+   "read": "salaasa",
+   "uz": "uch"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Arab yozuvi qaysi tomonga o‘qiladi?",
+   "options": [
+    "o‘ngdan chapga",
+    "chapdan o‘ngga",
+    "yuqoridan pastga",
+    "farqi yo‘q"
+   ],
+   "answer": 0,
+   "why": "Arabcha o‘ngdan chapga yoziladi va o‘qiladi."
+  },
+  {
+   "q": "Arab alifbosida nechta harf bor?",
+   "options": [
+    "26",
+    "28",
+    "33",
+    "24"
+   ],
+   "answer": 1,
+   "why": "Arab alifbosida 28 ta harf bor."
+  },
+  {
+   "q": "Qaysi harf «b»?",
+   "options": [
+    "ت",
+    "ن",
+    "ب",
+    "ث"
+   ],
+   "answer": 2,
+   "why": "Pastida bitta nuqta: ب."
+  },
+  {
+   "q": "«ت» harfida nuqtalar qayerda?",
+   "options": [
+    "pastda bitta",
+    "tepada bitta",
+    "tepada uchta",
+    "tepada ikkita"
+   ],
+   "answer": 3,
+   "why": "ت: tepada ikkita nuqta."
+  },
+  {
+   "q": "«بِ» qanday o‘qiladi?",
+   "options": [
+    "bi",
+    "ba",
+    "bu",
+    "b"
+   ],
+   "answer": 0,
+   "why": "Ostidagi chiziqcha (kasra) «i» beradi."
+  },
+  {
+   "q": "«u» tovushini qaysi harakat beradi?",
+   "options": [
+    "fatha",
+    "damma",
+    "kasra",
+    "sukun"
+   ],
+   "answer": 1,
+   "why": "Damma, harf ustidagi ilmoq: u."
+  },
+  {
+   "q": "«بنت» nima degani?",
+   "options": [
+    "eshik",
+    "uy",
+    "qiz bola",
+    "uch"
+   ],
+   "answer": 2,
+   "why": "بنت (bint): qiz bola."
+  },
+  {
+   "q": "Sukun nimani bildiradi?",
+   "options": [
+    "cho‘ziq a",
+    "ikki marta o‘qish",
+    "so‘z oxiri",
+    "undoshdan keyin unli yo‘q"
+   ],
+   "answer": 3,
+   "why": "Sukunli undosh unlisiz o‘qiladi: بِنْت."
+  }
+ ]
+}

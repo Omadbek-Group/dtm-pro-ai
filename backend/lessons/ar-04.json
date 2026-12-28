@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Salomlashish va tanishish",
+ "goal": "Bu darsdan keyin siz arabcha salomlashasiz, ismingizni aytasiz va qayerdanligingizni bildirasiz.",
+ "steps": [
+  {
+   "say": "Eng mashhur salomni bilasiz: السَّلَامُ عَلَيْكُمْ. Javobi: وَعَلَيْكُمُ السَّلَامُ. Bu kunning istalgan vaqtida ishlaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Salomlashish",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**السَّلَامُ عَلَيْكُمْ** (as-salaamu alaykum)",
+     "uz": "Assalomu alaykum"
+    },
+    {
+     "kind": "example",
+     "text": "**وَعَلَيْكُمُ السَّلَامُ** (va alaykumu s-salaam)",
+     "uz": "Va alaykum assalom"
+    }
+   ]
+  },
+  {
+   "say": "Do‘stlar va oddiy suhbatda مَرْحَبًا deyiladi, salom degani. Ertalab صَبَاحُ الْخَيْر, kechqurun مَسَاءُ الْخَيْر deymiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Boshqa salomlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**مَرْحَبًا** (marhaban)",
+     "uz": "Salom"
+    },
+    {
+     "kind": "example",
+     "text": "**صَبَاحُ الْخَيْر** (sabaahu l-xayr)",
+     "uz": "Xayrli tong"
+    },
+    {
+     "kind": "example",
+     "text": "**مَسَاءُ الْخَيْر** (masaau l-xayr)",
+     "uz": "Xayrli kech"
+    }
+   ]
+  },
+  {
+   "say": "Hol so‘rash. Erkakka كَيْفَ حَالُكَ, ayolga كَيْفَ حَالُكِ deymiz. Farqi faqat oxirgi unlida. Javob: بِخَيْر، الْحَمْدُ لِلَّه.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qalaysiz?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**كَيْفَ حَالُكَ؟** (kayfa haaluka)",
+     "uz": "Qalaysiz? (erkakka)"
+    },
+    {
+     "kind": "example",
+     "text": "**كَيْفَ حَالُكِ؟** (kayfa haaluki)",
+     "uz": "Qalaysiz? (ayolga)"
+    },
+    {
+     "kind": "example",
+     "text": "**بِخَيْر، الْحَمْدُ لِلَّه**",
+     "uz": "Yaxshi, Allohga shukr"
+    }
+   ]
+  },
+  {
+   "say": "Ismni aytamiz. اِسْمِي, ismim. Oxiridagi i tovushi mening degani. So‘rash uchun: مَا اسْمُكَ, ismingiz nima. Arabchada bo‘lmoq fe’li hozirgi zamonda aytilmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismim…",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**اِسْمِي عَلِيّ** (ismii aliyy)",
+     "uz": "Ismim Ali"
+    },
+    {
+     "kind": "example",
+     "text": "**مَا اسْمُكَ؟** (masmuka)",
+     "uz": "Ismingiz nima? (erkakka)"
+    },
+    {
+     "kind": "tip",
+     "text": "«am, is, are» kabi so‘z kerak emas: ismim Ali, tamom",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qayerdansiz? مِنْ أَيْنَ أَنْتَ. Javobi: أَنَا مِنْ أُوزْبَكِسْتَان. من so‘zi dan degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qayerdansiz?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**مِنْ أَيْنَ أَنْتَ؟** (min ayna anta)",
+     "uz": "Qayerdansiz? (erkakka)"
+    },
+    {
+     "kind": "example",
+     "text": "**أَنَا مِنْ أُوزْبَكِسْتَان** (anaa min uzbakistaan)",
+     "uz": "Men O‘zbekistondanman"
+    },
+    {
+     "kind": "text",
+     "text": "Ayolga: أَنْتِ (anti)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Rahmat va xayrlashuv. شُكْرًا, rahmat. عَفْوًا, arzimaydi. مَعَ السَّلَامَة, xayr. إِلَى اللِّقَاء, ko‘rishguncha.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Rahmat va xayr",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**شُكْرًا** (shukran)",
+     "uz": "Rahmat"
+    },
+    {
+     "kind": "example",
+     "text": "**عَفْوًا** (afvan)",
+     "uz": "Arzimaydi"
+    },
+    {
+     "kind": "example",
+     "text": "**مَعَ السَّلَامَة** (ma’a s-salaama)",
+     "uz": "Xayr"
+    },
+    {
+     "kind": "example",
+     "text": "**إِلَى اللِّقَاء** (ila l-liqaa)",
+     "uz": "Ko‘rishguncha"
+    }
+   ]
+  },
+  {
+   "say": "Butun suhbatni o‘qiymiz. Salom! Ismim Karim. Sizniki-chi? Endi o‘z ismingiz bilan aytib ko‘ring.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "مَرْحَبًا! اِسْمِي كَرِيم. مَا اسْمُكِ؟",
+     "uz": "Salom! Ismim Karim. Ismingiz nima?"
+    },
+    {
+     "kind": "example",
+     "text": "اِسْمِي لَيْلَى. أَنَا مِنْ سَمَرْقَنْد.",
+     "uz": "Ismim Laylo. Men Samarqanddanman."
+    },
+    {
+     "kind": "tip",
+     "text": "Karim ayolga gapiryapti, shuning uchun اسمكِ",
+     "uz": ""
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "مَرْحَبًا",
+   "read": "marhaban",
+   "uz": "salom"
+  },
+  {
+   "word": "شُكْرًا",
+   "read": "shukran",
+   "uz": "rahmat"
+  },
+  {
+   "word": "عَفْوًا",
+   "read": "afvan",
+   "uz": "arzimaydi"
+  },
+  {
+   "word": "اِسْم",
+   "read": "ism",
+   "uz": "ism"
+  },
+  {
+   "word": "مِنْ",
+   "read": "min",
+   "uz": "dan (qayerdan)"
+  },
+  {
+   "word": "أَيْنَ",
+   "read": "ayna",
+   "uz": "qayerda"
+  },
+  {
+   "word": "كَيْفَ",
+   "read": "kayfa",
+   "uz": "qanday"
+  },
+  {
+   "word": "بِخَيْر",
+   "read": "bixayr",
+   "uz": "yaxshi"
+  },
+  {
+   "word": "مَعَ السَّلَامَة",
+   "read": "ma’a s-salaama",
+   "uz": "xayr"
+  },
+  {
+   "word": "صَبَاح",
+   "read": "sabaah",
+   "uz": "tong"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«السلام عليكم» ga javob qaysi?",
+   "options": [
+    "شكراً",
+    "وعليكم السلام",
+    "عفواً",
+    "مرحباً بك"
+   ],
+   "answer": 1,
+   "why": "Javob: وعليكم السلام."
+  },
+  {
+   "q": "«شكراً» nima degani?",
+   "options": [
+    "xayr",
+    "salom",
+    "rahmat",
+    "kechirasiz"
+   ],
+   "answer": 2,
+   "why": "شكراً: rahmat."
+  },
+  {
+   "q": "«Ismim Ali» qaysi?",
+   "options": [
+    "اسمي علي",
+    "اسمك علي",
+    "أنا من علي",
+    "ما اسمك علي"
+   ],
+   "answer": 0,
+   "why": "Oxiridagi ي «mening» degani: اسمي."
+  },
+  {
+   "q": "Ayoldan hol so‘rash qaysi?",
+   "options": [
+    "كيف حالُكَ؟",
+    "ما اسمُكَ؟",
+    "من أين أنتَ؟",
+    "كيف حالُكِ؟"
+   ],
+   "answer": 3,
+   "why": "Ayolga oxirgi unli «i»: haaluki."
+  },
+  {
+   "q": "«أنا من أوزبكستان» nima degani?",
+   "options": [
+    "Men O‘zbekistonga boraman",
+    "Men O‘zbekistondanman",
+    "Men o‘zbek tilini bilaman",
+    "Men O‘zbekistonni yaxshi ko‘raman"
+   ],
+   "answer": 1,
+   "why": "من: dan."
+  },
+  {
+   "q": "«صباح الخير» qachon aytiladi?",
+   "options": [
+    "kechqurun",
+    "xayrlashganda",
+    "ertalab",
+    "ovqatdan keyin"
+   ],
+   "answer": 2,
+   "why": "صباح: tong."
+  },
+  {
+   "q": "«أين» nimani so‘raydi?",
+   "options": [
+    "joyni",
+    "ismni",
+    "vaqtni",
+    "sababni"
+   ],
+   "answer": 0,
+   "why": "أين: qayerda."
+  },
+  {
+   "q": "«Xayr» qaysi?",
+   "options": [
+    "مرحباً",
+    "بخير",
+    "عفواً",
+    "مع السلامة"
+   ],
+   "answer": 3,
+   "why": "مع السلامة: xayr."
+  }
+ ]
+}

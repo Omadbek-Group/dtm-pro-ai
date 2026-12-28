@@ -12,15 +12,15 @@ OYLAR = ("yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "
 TIL, FAN, DTM = (f"https://t.me/BaholashUz/{n}" for n in (12555, 12556, 12596))
 MAKTAB = "https://gov.uz/oz/ima/news/view/181359"
 D = date.fromisoformat
-_TIL = ("Ingliz tili", "Nemis tili")      # saytdagi fanlardan har oyda bori; koreys va xitoy tili ayrim oylarda
+_TIL = ("Ingliz tili", "Nemis tili")      # saytdagi fanlardan har oyda bori; koreys, xitoy va arab tili ayrim oylarda
 
 # (nomi, fanlar, ro‘yxat boshi, ro‘yxat oxiri, to‘lov oxiri, imtihon boshi, imtihon oxiri, izoh, manba). Fanlar bo‘sh — hammaga tegishli.
 JADVAL = [
-    ("Chet tili sertifikati: yanvar", (*_TIL, "Koreys tili"), "2026-12-16", "2026-12-28", "2026-12-29", "2027-01-09", "2027-01-22",
+    ("Chet tili sertifikati: yanvar", (*_TIL, "Koreys tili", "Arab tili"), "2026-12-16", "2026-12-28", "2026-12-29", "2027-01-09", "2027-01-22",
      "Ingliz, turk, arab, koreys, dariy, nemis, fransuz tillari", TIL),
-    ("Chet tili sertifikati: fevral", (*_TIL, "Xitoy tili"), "2026-12-22", "2027-01-09", "2027-01-10", "2027-02-06", "2027-02-19",
+    ("Chet tili sertifikati: fevral", (*_TIL, "Xitoy tili", "Arab tili"), "2026-12-22", "2027-01-09", "2027-01-10", "2027-02-06", "2027-02-19",
      "Ingliz, turk, arab, xitoy, fors, urdu, nemis, fransuz tillari", TIL),
-    ("Chet tili sertifikati: aprel", (*_TIL, "Xitoy tili", "Koreys tili"), "2026-12-22", "2027-03-24", "2027-03-25", "2027-04-10", "2027-04-30",
+    ("Chet tili sertifikati: aprel", (*_TIL, "Xitoy tili", "Koreys tili", "Arab tili"), "2026-12-22", "2027-03-24", "2027-03-25", "2027-04-10", "2027-04-30",
      "Ingliz, nemis, fransuz, koreys, xitoy, yapon, arab, turk va boshqa tillar", TIL),
     ("Milliy sertifikat: Fizika, Geografiya", ("Fizika", "Geografiya"), "2026-12-28", "2027-01-11", "2027-01-12", "2027-01-23", "2027-02-05", "", FAN),
     ("Milliy sertifikat: Biologiya, Kimyo", ("Biologiya", "Kimyo"), "2026-12-28", "2027-01-23", "2027-01-24", "2027-02-13", "2027-03-07", "", FAN),
