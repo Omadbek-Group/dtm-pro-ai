@@ -110,5 +110,27 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     with main.db() as c:
         c.execute("UPDATE users SET tg_id=804 WHERE username='teacher'")
     assert "Hozir botda: 3 kishi" in write(804) and "obuna emas: 1" in write(804)
+    # ro‘yxat: ismi bilan, faqat dasturchiga
+    kb = [b["callback_data"] for row in sent[-1][1]["reply_markup"]["inline_keyboard"] for b in row]
+    assert kb == ["/odamlar " + k for k in odam.LISTS]
+
+    def people(who, kind):
+        main.telegram_update({"message": {"text": "/odamlar " + kind, "chat": {"type": "private", "id": who}, "from": {"id": who, "first_name": "Bosh"}}})
+        return sent[-1][1]["text"]
+    main.telegram_update({"my_chat_member": {"chat": {"type": "private", "id": 801, "first_name": "Vali", "username": "vali_1"}, "from": {"id": 801},
+                                             "new_chat_member": {"status": "kicked"}}})
+    d = f"{day[8:]}.{day[5:7]}.{day[:4]}"
+    left = people(804, "chiqqan")
+    assert "2 kishi" in left
+    assert f"Vali (@vali_1) — {d}" in left and "Ismi noma’lum — sanasi noma’lum" in left
+    assert "4 kishi" in people(804, "kirgan") and f"Bosh — {d}" in people(804, "faol") and "Vali" not in people(804, "faol")
+    assert "1 kishi" in people(804, "obunasiz")
+    assert "Vali" not in people(801, "chiqqan") and "reply_markup" not in sent[-1][1]
+    with main.db() as c:
+        for i in range(odam.SHOW + 5):
+            odam.save_name(c, {"id": 70000 + i, "first_name": "I" * 64, "last_name": "F" * 64, "username": "u" * 32})
+            odam.bot_seen(c, 70000 + i, day)
+    full = people(804, "kirgan")
+    assert "Yana 9 kishi" in full and len(full) < 4096         # Telegram xabari 4096 belgigacha
     assert "bot_people" not in client.get("/api/public/overview").text and client.get("/api/admin/system", headers=S).status_code == 403
     telegram._me.clear()

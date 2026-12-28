@@ -162,6 +162,24 @@ def test_group(client, main, bot, group, test_code):
     assert r["answers"] == "B--"                       # akkaunti ulangan o‘quvchining natijasi ustozga tushadi
 
 
+def test_pdf_goes_from_bot_to_group(client, main, bot, group, test_code, monkeypatch):
+    lines = ["1. 2+2 nechaga teng?", "A) 3 B) 4 C) 5", "2. 3+3 nechaga teng?", "A) 6 B) 7 C) 8"]
+    monkeypatch.setattr(telegram, "download", lambda fid: make_pdf(lines))
+    bot.sent.clear()
+    bot.update(message={"chat": {"type": "private", "id": UZTOZ}, "from": {"id": UZTOZ}, "caption": "Matematika\n1b2a",
+                        "document": {"file_id": "pdf", "file_name": "test.pdf"}})
+    code = re.search(r"kodi: (\d{5})", texts(bot)[-1])[1]
+    bot.say(f"/vaqt {code} 30", UZTOZ)
+    group.say(code, who=UZTOZ)
+    p = bot.polls()[-1]
+    assert (p["type"], p["open_period"], p["correct_option_ids"]) == ("quiz", 30, [1]) and [o["text"] for o in p["options"]] == ["3", "4", "5"]
+    pick(bot, "B")
+    group.tick()
+    pick(bot, "A")
+    group.tick()
+    assert "Matematika quizi tugadi" in texts(bot)[-1] and "Ali: 2/2" in texts(bot)[-1]
+
+
 def test_files_without_full_questions_stay_file_tests(client, main, bot, test_code):
     upload(bot, "faqat_kalit", "Varaqdagi test")
     assert "Botga shu kodni" not in "".join(texts(bot)) and "Kalit fayldan o‘qildi" in texts(bot)[-1]

@@ -5400,6 +5400,7 @@ def telegram_update(upd: dict) -> None:
         return quiz_timeout(upd["poll"]["id"]) if upd["poll"].get("is_closed") else None
     if (m := upd.get("my_chat_member")) and (m.get("chat") or {}).get("type") == "private":      # botni blokladi yoki qaytib keldi
         with db() as c:
+            odam.save_name(c, m["chat"])
             return odam.bot_left(c, m["chat"]["id"], ts(now())[:10] if (m.get("new_chat_member") or {}).get("status") == "kicked" else "")
     if upd.get("my_chat_member"):
         return bot_added_to_channel(upd["my_chat_member"])
@@ -5412,6 +5413,7 @@ def telegram_update(upd: dict) -> None:
         return
     with db() as c:
         odam.bot_seen(c, frm["id"], ts(now())[:10])
+        odam.save_name(c, frm)
     text = re.sub(r"^/\w+(@\w+)?", lambda m: m[0].split("@")[0].lower(), text)      # «/Quiz», «/quiz@bot» ham buyruq
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
@@ -5455,11 +5457,15 @@ def telegram_update(upd: dict) -> None:
     if text == "/stop":
         note = group_quiz_stop(frm["id"], frm["id"], True)
         return telegram.send(frm["id"], note) if note else None
-    if text == "/statistika":
+    if m := re.fullmatch(r"/statistika|/odamlar(?: (\w+))?", text):
         with db() as c:
-            s, t = odam.stats(c, ts(now())[:10]), bot_account(c, frm["id"], "teacher")
-            more = "\n\n" + odam.dev_text(odam.bot_stats(c, ts(now())[:10])) if t and t["is_dev"] else ""
-        return telegram.send(frm["id"], odam.bot_text(s) + more)
+            t = bot_account(c, frm["id"], "teacher")
+            dev = bool(t and t["is_dev"])
+            if dev and m[1] in odam.LISTS:
+                out = odam.people_text(c, m[1])
+            else:
+                out = odam.bot_text(odam.stats(c, ts(now())[:10])) + ("\n\n" + odam.dev_text(odam.bot_stats(c, ts(now())[:10])) if dev else "")
+        return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
     if text == "/ota":
         return bot_parent_link(frm["id"])
     if text == "/help":
