@@ -262,7 +262,7 @@ function Tutor({ user, setUser, notify, nav, start, onStarted }) {
         </form>
         {weak.length > 0 && <div><b className="tlabel">Testda xato qilganlaringiz</b><TopicChips topics={weak} disabled={busy} onPick={learn} /></div>}
         {goalTopics.length > 0 && <div><b className="tlabel">{purpose.name} uchun mavzular, {level.name}</b><TopicChips topics={goalTopics} disabled={busy} onPick={learn} /></div>}
-        {rest.length > 0 && <div><b className="tlabel">{level ? level.name : 'DTM'} mavzulari</b><TopicChips topics={rest} disabled={busy} onPick={learn} /></div>}
+        {rest.length > 0 && <div><b className="tlabel">{level ? level.name : code === 'das' ? 'Dasturlash' : 'DTM'} mavzulari</b><TopicChips topics={rest} disabled={busy} onPick={learn} /></div>}
       </section>
 
       {own.length > 0 && <Course title={`${purpose.name} uchun tayyor darslar`} lessons={own} pass={pass} onOpen={(n) => !busy && open(code, n)} onTalk={(n) => talk({ code, n })} />}

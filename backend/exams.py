@@ -30,6 +30,7 @@ from collections import Counter
 from fractions import Fraction
 
 import bank_dtm
+import bank_it
 import daraja
 import sertifikat
 import spets
@@ -80,7 +81,11 @@ SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
 KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT", "quiz": "Telegram quiz",
-              "olimp": "Olimpiada", "maktab": "Maktabga tayyorlov"}
+              "olimp": "Olimpiada", "maktab": "Maktabga tayyorlov", "dastur": "Dasturlash tili"}
+
+# Dasturlash tillari testi: attempts.subject — til nomi (bank_it.BY_LANG), har til bo‘yicha (oson, o‘rta, qiyin) savollar soni, har biri 1 ball
+DASTUR = (6, 6, 0)
+DASTUR_MINUTES = 15
 
 # Maktabga tayyorlov: {attempts.subject: (nomi, daqiqa, [(blok, fan, (oson, o‘rta, qiyin savollar soni))])}, har savol 1 ball.
 # Prezident 1-bosqich: 30 savol, 10 oson, 10 o‘rta, 10 qiyin (ariza.piima.uz, 2026). 2-bosqich: 40 savol fikrlash va masala, 40 savol ingliz tili;
@@ -243,7 +248,9 @@ def pool_sql(pool: str | None) -> str:
         return "pool IN ('olimp','mashq')"
     if pool == "maktab":
         return "pool='maktab'"
-    return "IFNULL(pool,'') NOT IN ('archive','sat','olimp','maktab')"
+    if pool == "dastur":
+        return "pool='dastur'"
+    return "IFNULL(pool,'') NOT IN ('archive','sat','olimp','maktab','dastur')"
 
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
@@ -375,6 +382,7 @@ def formats(c: sqlite3.Connection) -> dict:
         },
         "maktab": [{"value": k, "name": name, "duration": minutes, "questions": sum(sum(n) for *_, n in blocks),
                     "blocks": [{"name": b, "count": sum(n)} for b, _, n in blocks]} for k, (name, minutes, blocks) in MAKTAB.items()],
+        "dastur": {"langs": list(bank_it.BY_LANG), "questions": sum(DASTUR), "duration": DASTUR_MINUTES},
         "subject": {
             "title": "Fan sertifikati (Milliy sertifikat uslubida)",
             "duration": SUBJECT_MOCK_DURATION,
@@ -509,10 +517,10 @@ def _sat_modules(c: sqlite3.Connection, part: str, used: set, source: str | None
             for i, m in enumerate(modules, 1)]
 
 
-def _by_stage(c: sqlite3.Connection, subject: str, pool: str, counts) -> list[list[int]]:
+def _by_stage(c: sqlite3.Connection, subject: str, pool: str, counts, topic: str | None = None) -> list[list[int]]:
     """Osondan qiyinga: har bosqichdan so‘ralgancha savol. Qiyinlik mock natijasidan qayta hisoblansa ham savol o‘z bosqichida qoladi (base_difficulty)."""
-    rows = c.execute(f"SELECT id, IFNULL(IFNULL(base_difficulty, difficulty), 0) FROM questions WHERE subject=? AND passage_id IS NULL "
-                     f"AND {pool_sql(pool)} AND {center_sql()} AND {open_sql()}", (subject,)).fetchall()
+    rows = c.execute(f"SELECT id, IFNULL(IFNULL(base_difficulty, difficulty), 0) FROM questions WHERE subject=? AND (? IS NULL OR topic=?) "
+                     f"AND passage_id IS NULL AND {pool_sql(pool)} AND {center_sql()} AND {open_sql()}", (subject, topic, topic)).fetchall()
     out = []
     for n, low, high in zip(counts, STAGE_FROM, (*STAGE_FROM[1:], 99)):
         out.append(spets.fresh([q for q, d in rows if low <= d < high], n))
@@ -550,6 +558,11 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
         return [b for p in SAT if part in ("full", p) for b in _sat_modules(c, p, used, source)]
     if kind == "olimp":
         return [_olimp_block(c, subject)]
+    if kind == "dastur":
+        if subject not in bank_it.BY_LANG:
+            raise ValueError("Dasturlash tilini tanlang")
+        ids = [q for stage in _by_stage(c, bank_it.SUBJECT, "dastur", DASTUR, subject) for q in stage]
+        return [{"name": subject, "subject": bank_it.SUBJECT, "weight": 1.0, "question_ids": ids}]
     if kind == "maktab":
         if subject not in MAKTAB:
             raise ValueError("Maktab va bosqichni tanlang")
@@ -659,7 +672,7 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         return DTM_PART_DURATION[part]
     if kind == "maktab":
         return MAKTAB[subject][1]
-    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10, "olimp": OLIMP_MINUTES}[kind]      # quiz: botdagi savolga 1 daqiqa
+    return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10, "olimp": OLIMP_MINUTES, "dastur": DASTUR_MINUTES}[kind]      # quiz: botdagi savolga 1 daqiqa
 
 
 def title_for(kind: str, pair: str | None, subject: str | None, part: str = "full") -> str:
@@ -692,6 +705,8 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
         return f"Sertifikat · {label(subject)}"
     if kind == "olimp" and subject:
         return f"Olimpiada · {label(subject)}"
+    if kind == "dastur" and subject:
+        return f"Dasturlash · {subject}"
     if kind == "maktab" and subject in MAKTAB:
         return MAKTAB[subject][0]
     return KIND_LABEL.get(kind, kind)

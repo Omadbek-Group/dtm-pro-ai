@@ -7,7 +7,7 @@ export const switchLetters = () => { localStorage.setItem(KEY, newLetters ? 'esk
 const MAP = { o: 'ö', g: 'ğ', s: 'ş', c: 'ç', O: 'Ö', G: 'Ğ', S: 'Ş', C: 'Ç' };
 // Qoidalar botdagi backend/alifbo.py bilan bir xil bo‘lishi shart (tests/test_alifbo.py solishtiradi).
 // o‘zbekcha bo‘lmagan so‘zlar: English, Rasch, Deutsch, school, Click; login, pochta va havola; formulalar: CH₄, g'(x)
-const FOREIGN = /w|sch|ck|^[^\p{L}]*(english|rasch|chrome|speech|chat|match|french)|[@_\\]|:\/\/|\p{L}\.\p{L}|[a-z][\d₀-₉]|ch[=≡]|≡ch|(^|[^\p{L}\d_])[og][‘’ʻʼ'`]([^\p{L}\d_]|$)/iu;
+const FOREIGN = /w|sch|ck|^[^\p{L}]*(english|rasch|chrome|speech|chat|match|french)|\becho\b|\beach\b|scratch|[@_\\]|:\/\/|\p{L}\.\p{L}|[a-z][\d₀-₉]|ch[=≡]|≡ch|(^|[^\p{L}\d_])[og][‘’ʻʼ'`]([^\p{L}\d_]|$)/iu;
 export const toNew = (text) => text.replace(/\S+/g, (word) => (FOREIGN.test(word) ? word
   : word.replace(/([og])[‘’ʻʼ'`]|([sc])h/gi, (_, a, b) => MAP[a || b])));
 

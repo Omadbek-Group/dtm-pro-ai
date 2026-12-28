@@ -159,10 +159,12 @@ def download(file_id: str) -> bytes:
         raise TgError(f"Faylni olib bo‘lmadi: {e.__class__.__name__}")
 
 
+BOT_ADMIN = "Teacher_texno"      # bot admini: statistika, yangi obunachi xabari, /hammaga. Birinchi yozganda raqami (tg_id) eslab qolinadi
 COMMANDS = {
     "start": "Ustozlar, testlar va natijalar",
     "sanalar": "DTM va sertifikat sanalari: necha kun qoldi",
     "quiz": "Fan bo‘yicha 10 savollik quiz",
+    "dasturlash": "Dasturlash tillari: Python, JavaScript, C++ va boshqalar",
     "kod": "Ustoz bergan test kodi bilan test boshlash",
     "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
@@ -239,6 +241,7 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     if kb:
         kb["inline_keyboard"].insert(0, [{"text": "📅 Imtihon sanalari: necha kun qoldi", "callback_data": "/sanalar"}])
         kb["inline_keyboard"] += [[{"text": "🏫 Prezident va al-Xorazmiy maktabiga", "callback_data": "/maktab"}], [{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
+                                  [{"text": "💻 Dasturlash tillari va IT ustoz", "callback_data": "/dasturlash"}],
                                   [{"text": "🔑 Test kodi: ustoz bergan test", "callback_data": "/kod"}],
                                   [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}],
                                   [{"text": "👪 Ota-onamga hisobot", "callback_data": "/ota"}]]

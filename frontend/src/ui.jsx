@@ -27,6 +27,7 @@ export const KIND = {
   quiz: { label: 'Telegram quiz', color: 'teal' },
   olimp: { label: 'Olimpiada', color: 'amber' },
   maktab: { label: 'Maktabga tayyorlov', color: 'teal' },
+  dastur: { label: 'Dasturlash tili', color: 'indigo' },
 };
 
 export const STATE = {

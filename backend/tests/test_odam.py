@@ -120,6 +120,8 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     main.telegram_update({"my_chat_member": {"chat": {"type": "private", "id": 801, "first_name": "Vali", "username": "vali_1"}, "from": {"id": 801},
                                              "new_chat_member": {"status": "kicked"}}})
     d = f"{day[8:]}.{day[5:7]}.{day[:4]}"
+    full = write(804)
+    assert "🌐 Sayt" in full and "Savollar bazasi" in full and "ustoz testlari" in full and len(full) < 4096
     left = people(804, "chiqqan")
     assert "2 kishi" in left
     assert f"Vali (@vali_1) — {d}" in left and "Ismi noma’lum — sanasi noma’lum" in left
@@ -134,6 +136,52 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     assert "Yana 9 kishi" in full and len(full) < 4096         # Telegram xabari 4096 belgigacha
     assert "bot_people" not in client.get("/api/public/overview").text and client.get("/api/admin/system", headers=S).status_code == 403
     telegram._me.clear()
+
+
+def test_owner_hears_about_new_people(client, main, monkeypatch):
+    sent = []
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", lambda method, **p: sent.append((method, p)) or {})
+    monkeypatch.setattr(main, "bot_missing_channels", lambda tg_id: [])
+    day = main.ts(main.now())[:10]
+    with main.db() as c:
+        c.execute("DELETE FROM bot_odam"), c.execute("DELETE FROM bot_holat"), c.execute("DELETE FROM parents"), c.execute("UPDATE users SET tg_id=NULL")
+        c.execute("UPDATE users SET tg_id=901 WHERE username='teacher'")
+        add(c, "eski_odam", tg=905)
+        c.execute("UPDATE users SET created_at=? WHERE id=?", (day + "T08:00:00", add(c, "bugungi", tg=906)))
+
+    def notes(who, **frm):
+        sent.clear()
+        main.telegram_update({"message": {"text": "/start", "chat": {"type": "private", "id": who}, "from": {"id": who, **frm}}})
+        return [p["text"] for _, p in sent if p.get("chat_id") == 901 and "Yangi obunachi" in p.get("text", "")]
+    note, = notes(904, first_name="Vali", username="vali_1")
+    assert "Vali (@vali_1)" in note and "Botda jami: 4 kishi, bugun yangi: 1" in note
+    assert notes(904, first_name="Vali") == []                 # ikkinchi xabar yangi odam emas
+    assert notes(905) == [] and len(notes(906)) == 1           # hisobdan oldin ulangan odam yangi emas, bugun ilovadan kirgan — yangi
+    assert notes(901) == []                                    # bosh adminning o‘zi haqida xabar kelmaydi
+
+
+def test_bot_admin_is_remembered_by_id(client, main, monkeypatch):
+    sent = []
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", lambda method, **p: sent.append((method, p)) or {})
+    monkeypatch.setattr(main, "bot_missing_channels", lambda tg_id: [])
+    monkeypatch.setattr(main, "later", lambda s, fn, *a: sent.append(("later", a)))
+    with main.db() as c:
+        c.execute("DELETE FROM meta WHERE key='bot_admin'"), c.execute("UPDATE users SET tg_id=NULL"), c.execute("DELETE FROM bot_odam")
+
+    def write(who, text, name="", cb=False):
+        sent.clear()
+        m = {"message_id": 9, "date": int(main.time.time()), "text": text, "chat": {"type": "private", "id": who}, "from": {"id": who, "username": name}}
+        main.telegram_update({"callback_query": {"id": "q", "from": m["from"], "data": text, "message": m}} if cb else {"message": m})
+        return [p["text"] for k, p in sent if k == "sendMessage" and p["chat_id"] == who][-1]
+    assert "Faqat sizga" not in write(910, "/statistika", "Teacher_texn0")
+    assert "Faqat sizga" in write(911, "/statistika", "teacher_TEXNO")
+    assert write(911, "/hammaga") == main.ALL_ASK and "Yuborilyapti" in write(911, "/hammaga 55", cb=True)      # saytda akkaunti yo‘q bo‘lsa ham
+    assert "Faqat sizga" not in write(912, "/statistika", "Teacher_texno")      # @nom boshqaga o‘tdi: adminlik o‘tmaydi
+    write(913, "/start")
+    assert [p["chat_id"] for k, p in sent if k == "sendMessage" and "Yangi obunachi" in p["text"]] == [911]      # faqat adminga
+    assert "@Teacher_texno" in write(913, "/help")
 
 
 def test_message_to_everyone(client, main, T, monkeypatch):

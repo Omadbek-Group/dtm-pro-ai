@@ -17,9 +17,13 @@ def save_name(c, who: dict) -> None:
                   (who["id"], name.strip()))
 
 
-def bot_seen(c, tg_id: int, day: str) -> None:
+def bot_seen(c, tg_id: int, day: str) -> bool:
+    """True — botga birinchi marta yozdi (hisob boshlanishidan oldin ulanganlar yangi emas)."""
+    new = not c.execute("SELECT 1 FROM bot_odam WHERE tg_id=? UNION SELECT 1 FROM parents WHERE tg_id=? "
+                        "UNION SELECT 1 FROM users WHERE tg_id=? AND IFNULL(created_at,'')<?", (tg_id, tg_id, tg_id, day)).fetchone()
     c.execute("INSERT INTO bot_odam(tg_id,first_day,last_day) VALUES(?,?,?) "
               "ON CONFLICT(tg_id) DO UPDATE SET last_day=excluded.last_day WHERE last_day<>excluded.last_day", (tg_id, day, day))
+    return new
 
 
 # hisob boshlanishidan oldin kelganlar ham: Telegram’i akkauntga yoki farzandiga ulanganlar
@@ -92,6 +96,33 @@ def stats(c, day: str) -> dict:
         "bot_today": one("SELECT COUNT(*) FROM bot_odam WHERE last_day=?", day),
         "exams": one(f"SELECT COUNT(*) FROM attempts WHERE status='submitted' AND user_id IN (SELECT id {real})"),
     }
+
+
+def new_text(c, tg_id: int, day: str) -> str:
+    name = c.execute("SELECT name FROM bot_ism WHERE tg_id=?", (tg_id,)).fetchone()
+    b = bot_stats(c, day)
+    return f"🆕 Yangi obunachi qo‘shildi: {name[0] if name else 'Ismi noma’lum'}\n\n👤 Botda jami: {b['now']} kishi, bugun yangi: {b['new'][0]}"
+
+
+def site_text(c, day: str) -> str:
+    """Faqat dasturchiga: saytning to‘liq hisobi. Demo va sinov akkauntlari kirmaydi."""
+    one = lambda sql, *a: c.execute(sql, a).fetchone()[0]      # noqa: E731
+    days = [(date.fromisoformat(day) - timedelta(days=n)).isoformat() for n in (0, 6, 29)]
+    real = f"FROM users WHERE role='student' AND username NOT IN {SINOV}"
+    done = f"FROM attempts WHERE status='submitted' AND user_id IN (SELECT id {real})"
+    row = lambda name, sql: "{}: bugun {}, 7 kunda {}, 30 kunda {}".format(name, *(one(sql, d) for d in days))      # noqa: E731
+    top = c.execute(f"SELECT study_subject, COUNT(*) AS n {real} AND IFNULL(study_subject,'')<>'' GROUP BY 1 ORDER BY n DESC, 1 LIMIT 5").fetchall()
+    quiz = f"SELECT COUNT(*) {done} AND kind='quiz'"
+    bank = "SELECT COUNT(*) FROM questions WHERE IFNULL(pool,'')<>'archive'"
+    return "\n".join([
+        "🌐 Sayt", f"👨‍🎓 O‘quvchilar: {one(f'SELECT COUNT(*) {real}')}", row("➕ Yangi o‘quvchi", f"SELECT COUNT(*) {real} AND substr(created_at,1,10)>=?"),
+        row("🟢 Kirgan", f"SELECT COUNT(*) {real} AND seen>=?"), row("📝 Imtihon va quiz", f"SELECT COUNT(*) {done} AND substr(submitted_at,1,10)>=?"),
+        f"🧩 Jami yechilgan: {one(f'SELECT COUNT(*) {done}')}, shundan botdagi quiz: {one(quiz)}",
+        f"👥 Guruhda o‘tgan quizlar: {one('SELECT COUNT(*) FROM group_quiz WHERE done=1')}, ustoz testlari: {one('SELECT COUNT(*) FROM key_tests')}",
+        "👨‍🏫 Ustozlar: {}, markazlar: {}, guruhlar: {}".format(one("SELECT COUNT(*) FROM users WHERE role='teacher' AND IFNULL(subject,'')<>''"),
+                                                             one("SELECT COUNT(*) FROM centers"), one("SELECT COUNT(*) FROM study_groups")),
+        f"📚 Savollar bazasi: {one(bank)}, IT va dasturlash: {one(bank + ' AND subject=?', 'IT va dasturlash')}",
+        *(["⭐ Eng ko‘p tanlangan fanlar: " + ", ".join(f"{r[0]} {r[1]}" for r in top)] if top else [])])
 
 
 def dev_text(b: dict) -> str:

@@ -45,7 +45,8 @@ def test_levels_and_no_leak(client, main, S):
         quiz = botquiz.pool(c)
     assert {botquiz.MAKTAB + s for s in bank_maktab.BY_SUBJECT} <= set(quiz)
     assert botquiz.base("Maktabga tayyorlov: Ingliz tili") == "Ingliz tili" and botquiz.group_seconds("Maktabga tayyorlov: Mantiq") == 60
-    assert len(botquiz.menu(list(quiz))["inline_keyboard"]) * 2 >= len(quiz)      # hamma tugma 64 baytga sig‘adi
+    fanlar = [s for s in quiz if not s.startswith(botquiz.DASTUR)]
+    assert len(botquiz.menu(list(quiz))["inline_keyboard"]) * 2 >= len(fanlar) + 1      # hamma tugma 64 baytga sig‘adi, dasturlash tillari bitta tugmada
     assert client.post("/api/attempts/start", json={"kind": "maktab", "subject": "Matematika"}, headers=S).status_code == 400
     assert [x["questions"] for x in client.get("/api/formats", headers=S).json()["maktab"]] == [30, 80, 45]
 

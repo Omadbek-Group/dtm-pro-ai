@@ -7,6 +7,7 @@ Savollar «pool» ustuni bilan ajratiladi:
   sat     — faqat SAT imtihonida (bank_sat.py)
   olimp   — faqat olimpiadada (bank_olimp.py)
   maktab  — faqat Prezident va al-Xorazmiy maktabiga tayyorlovda (bank_maktab.py)
+  dastur  — faqat dasturlash tillari testida va botdagi quizda (bank_it.py)
   mashq   — Mantiq va IT: olimpiada va botdagi quizda, DTM va sertifikatda emas (bank_olimp.py)
   ''      — umumiy (DTM va sertifikatda ham)
   archive — eski, juda oson namuna savollar: imtihonlarga tushmaydi, eski natijalar uchun saqlanadi
@@ -19,6 +20,7 @@ import bank_cert_tabiiy
 import bank_geografiya
 import bank_huquq
 import bank_koreys
+import bank_it
 import bank_maktab
 import bank_olimp
 import bank_qoshimcha
@@ -31,8 +33,8 @@ SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
 SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
 SAT_SOURCE = "DTM PRO: SAT savollari"
-PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE, bank_olimp.SOURCE, bank_maktab.SOURCE)
-POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "olimp": "Olimpiada", "mashq": "Mashq", "maktab": "Maktabga tayyorlov", "archive": "Arxiv"}
+PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE, bank_olimp.SOURCE, bank_maktab.SOURCE, bank_it.SOURCE)
+POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "olimp": "Olimpiada", "mashq": "Mashq", "maktab": "Maktabga tayyorlov", "dastur": "Dasturlash tillari", "archive": "Arxiv"}
 
 BY_SUBJECT = {
     "Ona tili": ONA_TILI, "Matematika": MATEMATIKA, "Tarix": TARIX,

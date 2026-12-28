@@ -6,6 +6,7 @@ Guruhda savolga hamma birga javob beradi, keyingi savol vaqt tugagach keladi, ox
 import json
 
 import alifbo
+import bank_it
 import bank_olimp
 import exams
 import importer
@@ -29,6 +30,8 @@ MINUTES = 120         # tashlab ketilgan quiz shuncha vaqtdan keyin yakunlanadi
 PAUSE_AFTER = 2       # ketma-ket shuncha savol javobsiz qolsa, bot kutib turadi (guruhda tugatadi)
 OLIMP = "Olimpiada: "      # menyuda alohida qator: maktab fanidan olimpiada savollari
 MAKTAB = "Maktabga tayyorlov: "      # Prezident va al-Xorazmiy maktabiga kiradiganlarga
+DASTUR = "Dasturlash: "      # til nomi savolning mavzusi: «Dasturlash: Python»
+LANGS = "Dasturlash tillari"      # menyuda bitta tugma, ichida hamma til
 PREFIX = {"olimp": OLIMP, "maktab": MAKTAB}      # savol havzasi -> menyudagi nomi
 OLIMP_SECONDS = 120
 HARD = ("Matematika", "Fizika", "Kimyo", *bank_olimp.GENERAL)
@@ -43,21 +46,26 @@ def fits(prompt: str, options: list[str]) -> bool:
 
 def base(subject: str) -> str:
     """Menyudagi nomdan fanning o‘zi: «Olimpiada: Kimyo» -> «Kimyo»."""
-    return subject.removeprefix(OLIMP).removeprefix(MAKTAB)
+    return bank_it.SUBJECT if subject.startswith(DASTUR) else subject.removeprefix(OLIMP).removeprefix(MAKTAB)
 
 
 def pool(c) -> dict[str, list[int]]:
     """Quiz tuzsa bo‘ladigan fanlar va savollari. exams.center_scope ichida chaqiriladi: begona markaz savoli chiqmasin."""
     out: dict[str, list[int]] = {}
-    for r in c.execute("SELECT id, subject, prompt, options, pool FROM questions WHERE passage_id IS NULL AND IFNULL(qtype,'mcq')='mcq' "
-                       f"AND ({exams.pool_sql(None)} OR pool IN ('olimp','maktab')) AND {exams.center_sql()} AND {exams.open_sql()}"):
+    for r in c.execute("SELECT id, subject, topic, prompt, options, pool FROM questions WHERE passage_id IS NULL AND IFNULL(qtype,'mcq')='mcq' "
+                       f"AND ({exams.pool_sql(None)} OR pool IN ('olimp','maktab','dastur')) AND {exams.center_sql()} AND {exams.open_sql()}"):
         if fits(r["prompt"], json.loads(r["options"])):
-            out.setdefault(PREFIX.get(r["pool"], "") + r["subject"], []).append(r["id"])
+            name = DASTUR + r["topic"] if r["pool"] == "dastur" else PREFIX.get(r["pool"], "") + r["subject"]
+            out.setdefault(name, []).append(r["id"])
     return {s: out[s] for s in sorted(out, key=lambda s: (s != base(s), s)) if len(out[s]) >= COUNT}
 
 
-def menu(subjects: list[str]) -> dict:
-    keys = [{"text": s, "callback_data": "/quiz " + s} for s in subjects if len(("/quiz " + s).encode()) <= 64]
+def menu(subjects: list[str], langs: bool = False) -> dict:
+    """Fanlar tugmalari; langs — dasturlash tillari ro‘yxati, asosiy menyuda ular bitta tugma."""
+    keys = [{"text": s.removeprefix(DASTUR), "callback_data": "/quiz " + s} for s in subjects
+            if s.startswith(DASTUR) == langs and len(("/quiz " + s).encode()) <= 64]
+    if not langs and any(s.startswith(DASTUR) for s in subjects):
+        keys.append({"text": "💻 " + LANGS, "callback_data": "/quiz " + LANGS})
     return {"inline_keyboard": [keys[i:i + 2] for i in range(0, len(keys), 2)]}
 
 
@@ -88,7 +96,7 @@ def board_text(rows, subject: str, total: int) -> str:
 
 def poll(q: dict, no: int, total: int, subject: str, seconds: int = SECONDS) -> dict:
     """sendPoll maydonlari. q — main.load_questions bergan savol: variantlar aralashgan, javob shunga mos harf."""
-    say = alifbo.to_new if alifbo.convertible(subject, " ".join([q["prompt"], *q["options"]])) else str
+    say = alifbo.to_new if alifbo.convertible(base(subject), " ".join([q["prompt"], *q["options"]])) else str
     return {"question": f"{no}/{total}. {say(q['prompt'])}", "options": [{"text": say(o)} for o in q["options"]], "type": "quiz",
             "correct_option_ids": [ord(q["answer"]) - 65], "is_anonymous": False, "open_period": seconds}
 

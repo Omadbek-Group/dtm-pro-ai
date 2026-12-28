@@ -14,6 +14,7 @@ import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
 import { Maktab } from './Maktab';
+import { Dastur } from './Dastur';
 import { Owl } from './Board';
 import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
@@ -331,7 +332,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   );
 }
 
-export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
+export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }) {
   const subj = user.study_subject;
   const subjs = mySubjects(user);
   const [f] = useLoad(() => call('/formats'));
@@ -347,7 +348,8 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
     return { label: fmtMoney(price), price, short: w.balance < price };
   };
   const [pick, setPick] = useState('');
-  const [open, setOpen] = useState(null);            // sertifikat tayyorlovi ochilgan fan
+  // sertifikat tayyorlovi ochilgan fan; botdagi «IT ustoz va testlar» tugmasi dasturlash bo‘limini ochadi
+  const [open, setOpen] = useState(() => (new URLSearchParams(window.location.search).get('open') === 'dastur' ? 'dastur' : null));
   const [speak, setSpeak] = useState(null);          // sertifikatning gapirish qismi: { lang, level, title }
   const [busy, setBusy] = useState('');
   const [certs, setCerts] = useState(() => { try { return JSON.parse(localStorage.getItem('dtm_certs')) || {}; } catch { return {}; } });
@@ -358,6 +360,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
+  if (open === 'dastur') return <Dastur f={f.dastur} go={go} busy={busy} onLearn={onLearn} onBack={() => { window.history.replaceState(null, '', window.location.pathname); show(setOpen, null); }} />;
   if (open === 'maktab') return <Maktab list={f.maktab} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
   const isEng = subjs.includes('Ingliz tili');
@@ -414,6 +417,15 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav }) {
             <Medal className="ghosticon" size={88} />
           </div>
           <div className="tear"><b>{f.olimp.max_score} ball</b><button className="primary" onClick={() => show(setOpen, 'olimp')}>Qatnashish <ArrowUpRight size={17} /></button></div>
+        </div>
+        <div className="ticket lead opens">
+          <div>
+            <h3>Dasturlash tillari</h3>
+            <p className="certnames">Python, JavaScript, C++ va yana {f.dastur.langs.length - 3} ta til</p>
+            <p className="small">Test va IT ustoz darslari</p>
+            <Code className="ghosticon" size={88} />
+          </div>
+          <div className="tear"><b>{f.dastur.questions} savol</b><button className="primary" onClick={() => show(setOpen, 'dastur')}>Boshlash <ArrowUpRight size={17} /></button></div>
         </div>
         <div className="ticket lead opens">
           <div>
@@ -618,7 +630,7 @@ export function MyResults({ openAttempt, resume, user, notify, nav }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp', 'maktab'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp', 'maktab', 'dastur'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>

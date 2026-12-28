@@ -15,7 +15,8 @@ DAILY_ASKS = 20        # bitta o‘quvchining bir kunlik savollari (AI xarajati)
 DAILY_TOPICS = 5       # bitta o‘quvchi bir kunda yangi tayyorlatadigan mavzular (AI xarajati)
 MAX_QUESTION_AUDIO = 3_000_000   # base64, taxminan 1 daqiqalik savol
 CODES = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh", "Biologiya": "bio", "Kimyo": "kim", "Fizika": "fiz",
-         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Koreys tili": "ko", "Geografiya": "geo", "Huquqshunoslik": "huq"}
+         "Matematika": "mat", "Tarix": "tar", "Ona tili": "ona", "Rus tili": "ru", "Koreys tili": "ko", "Geografiya": "geo", "Huquqshunoslik": "huq",
+         "IT va dasturlash": "das"}
 SUBJECTS = {code: name for name, code in CODES.items()}
 _DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lessons")
 
@@ -117,7 +118,8 @@ def review(subject: str, title: str, level: str, board: str, work: str) -> dict:
 
 
 def topic_key(topic: str) -> str:
-    return re.sub(r"[\W_]+", " ", re.sub(r"[‘’ʻʼ'`]", "", topic.lower())).strip()
+    topic = topic.lower().replace("++", " plus plus").replace("#", " sharp ")      # C, C++ va C# bitta darsga tushib qolmasin
+    return re.sub(r"[\W_]+", " ", re.sub(r"[‘’ʻʼ'`]", "", topic)).strip()
 
 
 def make(subject: str, topic: str, samples: list[str], level: str = "") -> dict | None:

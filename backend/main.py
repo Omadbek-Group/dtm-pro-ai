@@ -57,6 +57,7 @@ import time
 from collections import Counter
 from bank import QUESTIONS
 import bank_dtm
+import bank_it
 import bank_maktab
 import bank_olimp
 import bank_sat
@@ -591,7 +592,7 @@ def migrate_sat_bank(c) -> None:
 
 
 def migrate_pool_bank(c, key: str, bank) -> None:
-    """Bir martalik: bank_olimp.py va bank_maktab.py savollari. Bankka savol qo‘shilsa kalit raqami oshiriladi: bazada borlari takrorlanmaydi."""
+    """Bir martalik: bank_olimp.py, bank_maktab.py va bank_it.py savollari. Bankka savol qo‘shilsa kalit raqami oshiriladi: bazada borlari takrorlanmaydi."""
     if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES(?,'1')", (key,)).rowcount:
         old = {tuple(r) for r in c.execute("SELECT subject, prompt FROM questions WHERE source=?", (bank.SOURCE,))}
         c.executemany("INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,pool) VALUES(?,?,'',?,?,?,?,?,?)",
@@ -793,6 +794,7 @@ def init_db() -> None:
         migrate_sat_bank(c)
         migrate_pool_bank(c, "bank_olimp_v2", bank_olimp)
         migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
+        migrate_pool_bank(c, "bank_dastur_v1", bank_it)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
         migrate_daraja_bank(c)
@@ -2002,7 +2004,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else [] if a["kind"] in ("olimp", "maktab") or botquiz.base(a["subject"] or "") != (a["subject"] or "") else spets.sources(b["subject"] for b in blocks),
+        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else [] if a["kind"] in ("olimp", "maktab", "dastur") or botquiz.base(a["subject"] or "") != (a["subject"] or "") else spets.sources(b["subject"] for b in blocks),
     })
     if a["kind"] == "subject":
         base["varaqa"] = cert_sheet(c, a, viewer)
@@ -2139,7 +2141,7 @@ def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp", "maktab"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp", "maktab", "dastur"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
@@ -2203,7 +2205,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
-        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp", "maktab") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp", "maktab", "dastur") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -3343,7 +3345,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur)$")
     source: str = Field(default="", max_length=120)
     ball: Optional[float] = Field(default=None, gt=0, le=100)
 
@@ -3424,7 +3426,7 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq", "maktab") else "", ball, author))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq", "maktab", "dastur") else "", ball, author))
     return cur.lastrowid
 
 
@@ -3446,7 +3448,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
 
 
 class PoolIn(BaseModel):
-    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|archive)$")
+    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur|archive)$")
 
 
 @app.put("/api/teacher/questions/{qid}/pool")
@@ -4385,7 +4387,8 @@ def lesson_home(u: dict = Depends(student_only)):
     with db() as c, exams.center_scope(u.get("center_id")):
         topics = [r[0] for r in c.execute(
             f"""SELECT topic FROM questions WHERE subject=? AND passage_id IS NULL AND IFNULL(topic,'')<>''
-                AND {exams.pool_sql(None)} AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT 16""", (subject,))]
+                AND ({exams.pool_sql(None)} OR pool='dastur') AND {exams.center_sql()} GROUP BY topic ORDER BY COUNT(*) DESC, topic LIMIT ?""",
+            (subject, 16 + len(bank_it.BY_LANG) * (subject == bank_it.SUBJECT)))]
         return {"enabled": speaking.enabled(), "pass_percent": lessons.PASS_PERCENT, "subject": subject, "code": code,
                 "talk": code in speaking.TALK, "exam": code in speaking.LANGS, "lessons": lessons.path(code, lessons_done(c, u["id"], code)),
                 "weak": weak_topics(c, u, subject), "topics": topics, "levels": level_topics.for_course(code), "purposes": level_topics.purposes(code)}
@@ -5412,8 +5415,15 @@ def telegram_update(upd: dict) -> None:
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
         return
     with db() as c:
-        odam.bot_seen(c, frm["id"], ts(now())[:10])
+        new = odam.bot_seen(c, frm["id"], ts(now())[:10])
         odam.save_name(c, frm)
+        # nom emas, raqam eslab qolinadi: @nom keyin boshqa odamga o‘tsa ham adminlik o‘tmaydi
+        if (frm.get("username") or "").lower() == telegram.BOT_ADMIN.lower():
+            c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('bot_admin',?)", (str(frm["id"]),))
+        devs = [d for d in dev_chats(c) if d != frm["id"]] if new else []
+        news = odam.new_text(c, frm["id"], ts(now())[:10]) if devs else ""
+    for chat in devs:      # shortcut: har odamga alohida xabar; reklamadan keyin bir kunda yuzlab odam kelsa, kunlik bitta xabarga o‘tkazilsin
+        telegram.send(chat, news, {"inline_keyboard": [[{"text": "📊 To‘liq statistika", "callback_data": "/statistika"}]]})
     text = re.sub(r"^/\w+(@\w+)?", lambda m: m[0].split("@")[0].lower(), text)      # «/Quiz», «/quiz@bot» ham buyruq
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
@@ -5445,6 +5455,8 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], sanalar.bot_text(d), telegram.app_buttons(public_url(), [("📝 Tayyorlanish", "page=exams")]))
     if m := re.fullmatch(r"/(taklif|xato)(?:\s+(.+))?", text, re.S):
         return bot_feedback(frm["id"], m[1], m[2] or "")
+    if text == "/dasturlash":
+        return bot_quiz(frm["id"], botquiz.LANGS)
     if text == "/maktab":
         kb = telegram.app_buttons(public_url(), [("📝 To‘liq test: ilovada", "page=exams")]) or {"inline_keyboard": []}
         return telegram.send(frm["id"], sanalar.maktab_text(), {"inline_keyboard": [
@@ -5461,12 +5473,12 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], note) if note else None
     if m := re.fullmatch(r"/statistika|/odamlar(?: (\w+))?", text):
         with db() as c:
-            t = bot_account(c, frm["id"], "teacher")
-            dev = bool(t and t["is_dev"])
+            dev = is_dev_chat(c, frm["id"])
             if dev and m[1] in odam.LISTS:
                 out = odam.people_text(c, m[1])
             else:
-                out = odam.bot_text(odam.stats(c, ts(now())[:10])) + ("\n\n" + odam.dev_text(odam.bot_stats(c, ts(now())[:10])) if dev else "")
+                day = ts(now())[:10]
+                out = odam.dev_text(odam.bot_stats(c, day)) + "\n\n" + odam.site_text(c, day) if dev else odam.bot_text(odam.stats(c, day))
         return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
     if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
         return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
@@ -5474,7 +5486,7 @@ def telegram_update(upd: dict) -> None:
         return bot_parent_link(frm["id"])
     if text == "/help":
         return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
-                             + bot_ask_hint() + "\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi", telegram.app_menu(public_url()))
+                             + bot_ask_hint() + f"\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi\n👤 Bot admini: @{telegram.BOT_ADMIN}", telegram.app_menu(public_url()))
     if text in ("/eslatma", "/eslatma uzish"):
         on = text == "/eslatma"
         with db() as c:
@@ -5524,8 +5536,14 @@ def announce_people(c) -> list[int]:
 
 
 def is_dev_chat(c, chat: int) -> bool:
+    """Saytning bosh admini yoki bot admini (telegram.BOT_ADMIN)."""
     t = bot_account(c, chat, "teacher")
-    return bool(t and t["is_dev"])
+    return bool(t and t["is_dev"]) or bool(c.execute("SELECT 1 FROM meta WHERE key='bot_admin' AND value=?", (str(chat),)).fetchone())
+
+
+def dev_chats(c) -> list[int]:
+    ids = c.execute("SELECT tg_id FROM users WHERE role='teacher' AND tg_id IS NOT NULL UNION SELECT CAST(value AS INTEGER) FROM meta WHERE key='bot_admin'")
+    return [r[0] for r in ids.fetchall() if is_dev_chat(c, r[0])]
 
 
 def bot_announce_ask(chat: int, message_id: int) -> None:
@@ -5937,6 +5955,11 @@ def bot_quiz(chat: int, subject: str = "") -> None:
                             "Ustozlar quizni guruhda o‘tkazishi mumkin: pastdagi tugma botni guruhga qo‘shadi.", kb)
     elif aid:
         bot_quiz_ask(aid)
+    elif subject == botquiz.LANGS:
+        kb = telegram.app_buttons(public_url(), [("👨‍💻 IT ustoz va testlar: ilovada", "page=exams&open=dastur")]) or {"inline_keyboard": []}
+        telegram.send(chat, f"💻 Qaysi dasturlash tilidan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya. "
+                            "Tilni noldan o‘rganmoqchi bo‘lsangiz, ilovada IT ustoz kod yozishni bosqichma-bosqich tushuntiradi.",
+                      {"inline_keyboard": botquiz.menu(list(pool), True)["inline_keyboard"] + kb["inline_keyboard"]})
     else:
         mine = [s for s in (u["study_subject"], u["study_subject2"]) if s in pool]
         telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya, olimpiadada {botquiz.OLIMP_SECONDS} soniya. "
@@ -6053,7 +6076,7 @@ def group_quiz_start(chat: int, who: int, subject: str) -> str:
         group_quiz_ask(gid)
     else:
         telegram.send(chat, f"🧩 Guruh quizi: fanni tanlang.\n\n{botquiz.COUNT} ta savol, hamma birga javob beradi. Keyingi savol vaqt tugagach "
-                            "keladi, oxirida reyting chiqadi. Botga akkaunti ulangan o‘quvchilarning natijasi saytda ham saqlanadi.", botquiz.menu(list(pool)))
+                            "keladi, oxirida reyting chiqadi. Botga akkaunti ulangan o‘quvchilarning natijasi saytda ham saqlanadi.", botquiz.menu(list(pool), subject == botquiz.LANGS))
     return ""
 
 
