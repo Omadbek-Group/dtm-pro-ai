@@ -3,10 +3,12 @@ import { SkipForward, Play, Volume2, VolumeX } from 'lucide-react';
 import film from './assets/yangi-yil.mp4';
 import first from './assets/yangi-yil-boshi.webp';
 import { calm } from './motion';
-import { season } from './Winter';
 
-/* Sayt ochilganda butun ekranda bir marta o‘ynaydi, tugagach yo‘qoladi. Chiqib qayta kirganda takrorlanmaydi. */
-let seen = false;
+/* Yangi yil videosi (15-dekabr – 14-yanvar): bitta qurilmada bir marta o‘ynaydi, keyingi kirishlarni kutdirmaydi. */
+const now = new Date();
+const season = (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 14);
+const KEY = 'dtm_film';
+let seen = !!localStorage.getItem(KEY);
 export const introDue = () => season && !seen && !calm();
 
 /* Yozuvlar videoda 1–2 soniya turadi: ular chiqqanda sekinlashadi (soniya, tezlik), oxirgi kadr esa biroz ushlab turiladi */
@@ -24,6 +26,7 @@ export default function Intro({ onDone }) {
   const finish = () => {
     if (seen) return;
     seen = true;
+    localStorage.setItem(KEY, '1');
     video.current?.pause();
     setBye(true);
     setTimeout(onDone, 600);

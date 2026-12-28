@@ -13,7 +13,6 @@ import './tungi.css';
 import { call, post, getToken, setToken, duelToken, source } from './api';
 import { Credit, Logo } from './ui';
 import { startLetters } from './alifbo';
-import Winter from './Winter';
 import { wipe } from './motion';
 import Landing from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
@@ -325,7 +324,6 @@ function App() {
           <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => { setRetryKind(result.kind); nav('mistakes'); }} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
         ) : (
           <>
-            {(page === 'home' || page === 't_home') && <Winter snow teacher={user.role === 'teacher'} />}
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
             {page === 'home' && <StudentHome key={subjKey} user={user} nav={nav} onChoose={() => setChoiceOpen(true)} onLearn={learnTopic} />}
             {page === 'exams' && <ExamsPage key={subjKey} startExam={startExam} openAttempt={openAttempt} notify={(m, e) => { notify(m, e); refreshUser(); }} user={user} nav={nav} />}

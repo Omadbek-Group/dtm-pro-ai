@@ -46,29 +46,11 @@ button + .mashq { margin-top: 16px; } .mashq > .filters { margin: 0; }
 .option.iswrong b { background: var(--mark); border-color: var(--mark); color: #fff; } .option.iswrong { color: var(--mark); } .mlinks .primary { min-height: 48px; }
 .mlinks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 16px; } .mlinks .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
-/* yangi yil: simga osilgan javob doirachalari */
-.winter { position: relative; overflow: hidden; background: var(--ink); color: #fff; } .main .winter { margin-bottom: 20px; border-radius: var(--r, 0); }
-.lights { display: flex; height: 56px; } .lights i { position: relative; flex: 0 0 72px; height: 16px; border: solid #6f7cc0; border-width: 0 0 1.5px; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.lights i::after { content: attr(data-l); position: absolute; left: 50%; top: 14px; width: 30px; height: 30px; translate: -50%; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--c); background: var(--c); color: #131d4b; font: 600 13px Onest, sans-serif; font-style: normal; }
-.lights i { --c: #ffd166; } .lights i:nth-child(4n+2) { --c: #ff8fa3; } .lights i:nth-child(4n+3) { --c: #8ea0ff; } .lights i:nth-child(4n) { --c: #7fe0b2; }
-.winter p { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 0; padding: 4px 60px 14px clamp(16px, 4vw, 40px); font-size: 15px; line-height: 1.4; color: #dfe5ff; } .main .winter p { padding-left: 20px; }
-.winter p b { font: 600 19px/1.3 var(--display); letter-spacing: -.02em; color: #fff; }
-.winter button { position: absolute; right: 10px; bottom: 6px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: none; color: #fff; } .winter button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
-.snow { display: none; }
 @media screen and (prefers-reduced-motion: no-preference) {
-  .lights i { animation: sway 5s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -.6s); transform-origin: top; }
-  .lights i::after { animation: bulb 4.8s infinite; animation-delay: calc(var(--i) * .16s); }
-  .snow { display: block; position: fixed; inset: 0; z-index: 4; overflow: hidden; pointer-events: none; }
-  .snow i { position: absolute; top: -40px; left: var(--x); width: var(--s); height: var(--s); opacity: var(--o); animation: fall var(--t) linear var(--d) infinite; }
-  .snow b { display: block; height: 100%; animation: drift var(--w) ease-in-out var(--d) infinite alternate; }
-  .snow b svg { display: block; width: 100%; height: 100%; animation: turn var(--r) linear infinite var(--dir); }
   .manswer.wrong { animation: shake .4s; } .manswer.right input { animation: fillin .5s cubic-bezier(.2,.7,.2,1); }
   .sheet { animation: page .45s cubic-bezier(.2,.7,.2,1) backwards; }
   .road > i, .goalparts em { animation: grow .9s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: left; }
 }
-@keyframes sway { from { transform: skewX(-3deg); } to { transform: skewX(3deg); } }
-@keyframes bulb { 0%, 55%, 100% { background: var(--c); color: #131d4b; } 70%, 85% { background: #0000; color: var(--c); } }
-@keyframes fall { from { transform: translate(0, 0); } 50% { transform: translate(26px, 52vh); } to { transform: translate(-10px, 106vh); } }
 @keyframes fillin { from { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 0 var(--brand-fon, var(--brand)); } }
 @keyframes page { from { opacity: 0; transform: translateX(28px) rotate(.6deg); } }
 
@@ -99,6 +81,3 @@ html:has(.film) { overflow: hidden; }
   .film.titles video { width: 128vw; -webkit-mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
   .film div { justify-content: center; }
 }
-@keyframes drift { from { transform: translateX(-22px); } to { transform: translateX(22px); } }
-@keyframes turn { to { transform: rotate(1turn); } }
-@media (max-width: 620px) { .snow i:nth-of-type(n+15) { display: none; } }

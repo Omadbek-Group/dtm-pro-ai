@@ -20,7 +20,7 @@ function NewsList({ rows }) {
 }
 
 export function NewsPage() {
-  return <><Sanalar all /><Xabarlar /></>;
+  return <><Sanalar /><Xabarlar /></>;
 }
 
 function Xabarlar() {

@@ -9,7 +9,6 @@ import { BalanceButton } from './Wallet';
 import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
 import { NewsBlock } from './Yangilik';
-import { Sanalar } from './Sanalar';
 import { TaklifBlock } from './Taklif';
 import { useLoad, RankingModal, PairSelect } from './Student';
 import { ImportPanel, RaschButtons } from './TeacherExtra';
@@ -28,7 +27,6 @@ export function TeacherHome({ nav, user, notify }) {
   return (
     <>
       {user.is_dev && <TaklifBlock nav={nav} />}
-      <Sanalar nav={nav} />
       {total > 0 && <Sheet text={mean + '%'} label="O‘quvchilaringizning barcha imtihonlardagi o‘rtacha natijasi" value={total + ' ta imtihon'} />}
       <div className="stats">
         <Stat icon={Users} label="O‘quvchilar" value={s.students} />

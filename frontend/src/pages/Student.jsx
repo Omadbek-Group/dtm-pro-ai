@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School, Lightbulb,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School, Lightbulb,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -14,7 +14,6 @@ import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
 import { Maktab } from './Maktab';
-import { Sanalar } from './Sanalar';
 import { Owl } from './Board';
 import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
@@ -57,6 +56,8 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const [d, setD] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const setup = user.needs_setup;
+  const [step, setStep] = useState(0);      // yangi o‘quvchi: 0 — fan, 1 — daraja (bosilishi bilan saqlanadi)
   const [f, setF] = useState({ goal: user.goal || null, level: user.study_level, lang_goal: user.lang_goal, mode: user.center_id ? 'center' : 'solo', center_id: user.center_id || '', subjects: mySubjects(user), teachers: { [user.study_subject]: user.teacher_id, [user.study_subject2]: user.teacher2_id } });
   useEffect(() => {
     call('/choices').then(setD).catch((e) => setErr(e.message));
@@ -69,25 +70,26 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   const lang = f.subjects.find((s) => s === 'Rus tili' || isLang(s));      // til tanlansa maqsadi ham so‘raladi
   // tanlov o‘zgarsa eski «tanlang» xatosi yo‘qoladi
   useEffect(() => { if (d) setErr(''); }, [f]); // eslint-disable-line react-hooks/exhaustive-deps
-  const save = async (e) => {
+  const save = async (e, level = f.level) => {
     e.preventDefault();
     const solo = f.mode === 'solo';
     if (!solo && !f.center_id) { setErr('O‘quv markazini tanlang'); return; }
     if (f.goal === undefined) { setErr('Yo‘nalishni ham tanlang yoki «Hali bilmayman»ni belgilang'); return; }
     const [subject, subject2 = ''] = f.subjects;
     if (!subject) { setErr('Fan tanlang'); return; }
-    if (!f.level) { setErr('Darajangizni tanlang'); return; }
-    if (lang && !f.lang_goal) { setErr(`${lang}ni nima uchun o‘rganishingizni tanlang`); return; }
+    if (setup && !level) { setErr(''); setStep(1); return; }
+    if (!level) { setErr('Darajangizni tanlang'); return; }
+    if (lang && !setup && !f.lang_goal) { setErr(`${lang}ni nima uchun o‘rganishingizni tanlang`); return; }
     setBusy(true); setErr('');
     try {
-      const r = await put('/me/choice', { ...(lang && { lang_goal: f.lang_goal }), goal: f.goal, level: f.level, subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
+      const r = await put('/me/choice', { ...(lang && f.lang_goal && { lang_goal: f.lang_goal }), goal: f.goal, level, subject, subject2, center_id: solo ? null : Number(f.center_id), teacher_id: teacherOf(subject), teacher2_id: teacherOf(subject2) });
       onSaved(r.user, r.message);
     } catch (er) { setErr(er.message); }
     setBusy(false);
   };
   // yangi o‘quvchidan faqat fan va daraja so‘raladi, bular yopiq turadi
   const more = d && (
-    <details className="certs" open={!user.needs_setup}>
+    <details className="certs" open={!setup}>
       <summary>Universitet, o‘quv markazi yoki guruh parolim bor</summary>
       <GroupCode user={user} onJoined={(u, msg) => { setF({ ...f, mode: 'center', center_id: u.center_id, subjects: mySubjects(u), teachers: { [u.study_subject]: u.teacher_id, [u.study_subject2]: u.teacher2_id } }); onSaved(u, msg); }} />
       <GoalPick value={f.goal} subjects={d.subjects.map((s) => s.value)} onChange={(goal) => setF({ ...f, goal, subjects: goal ? goal.pair.split('|') : f.subjects })} />
@@ -121,35 +123,39 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   );
   return (
     <div className="modalbg">
-      <form className="modal choicemodal" onSubmit={save}>
-        <h2>{user.needs_setup ? 'Qaysi fandan tayyorlanasiz?' : 'Universitet, daraja va fanlar'}</h2>
-        <p className="muted">Testlar va AI ustoz tanlagan faningizga moslashadi. Keyin istalgan payt almashtirasiz.</p>
+      <form className={'modal choicemodal' + (setup ? ' setup' : '')} onSubmit={save}>
+        <h2>{!setup ? 'Universitet, daraja va fanlar' : step ? `${f.subjects.join(' va ')}: darajangiz?` : 'Qaysi fandan tayyorlanasiz?'}</h2>
+        <p className="muted">{setup && !step ? 'Bitta yoki ikkitasini bosing.' : 'Keyin istalgan payt almashtirasiz.'}</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
-        {d && (
+        {d && setup && step === 1 && LEVELS.map(([v, title, sub]) => { const Ic = LEVEL_ICON[v]; return (
+          <button key={v} type="button" className="pick" disabled={busy} onClick={(e) => save(e, v)}><i><Ic size={20} /></i><span><b>{title}</b><small>{sub}</small></span><ArrowRight size={18} /></button>
+        ); })}
+        {d && !(setup && step) && (
           <>
-            {!user.needs_setup && more}
+            {!setup && more}
             <fieldset className="picks tiles3">
-              <legend>Fanlarim: bitta yoki ikkitasini tanlang</legend>
+              <legend className={setup ? 'sr' : ''}>Fanlarim: bitta yoki ikkitasini tanlang</legend>
               {d.subjects.map((s) => (
                 <Pick key={s.value} type="checkbox" name="subject" icon={(SUBJECT_ICON[s.value] || [ClipboardList])[0]} title={s.label}
                   checked={f.subjects.includes(s.value)} onChange={() => toggle(s.value)} />
               ))}
             </fieldset>
-            {lang && <fieldset className="picks">
+            {!setup && lang && <fieldset className="picks">
               <legend>{lang}ni nima uchun o‘rganasiz?</legend>
               {PURPOSES.map(([v, title, sub]) => <Pick key={v} name="lang_goal" icon={PURPOSE_ICON[v]} title={title} sub={sub} checked={f.lang_goal === v} onChange={() => setF({ ...f, lang_goal: v })} />)}
             </fieldset>}
-            <fieldset className="picks">
+            {!setup && <fieldset className="picks">
               <legend>Hozirgi darajam</legend>
               {LEVELS.map(([v, title, sub]) => <Pick key={v} name="level" icon={LEVEL_ICON[v]} title={title} sub={sub} checked={f.level === v} onChange={() => setF({ ...f, level: v })} />)}
-            </fieldset>
-            {user.needs_setup && more}
+            </fieldset>}
+            {setup && more}
           </>
         )}
         {err && <p className="error" role="alert" ref={(el) => el?.scrollIntoView({ block: 'center' })}>{err}</p>}
         <div className="modalbtns">
-          {!user.needs_setup && <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>}
-          <button className="primary" disabled={busy || !d}>{busy ? 'Saqlanmoqda…' : user.needs_setup ? 'Boshlash' : 'Saqlash'}</button>
+          {!setup && <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>}
+          {setup && step === 1 && <button type="button" className="ghost" disabled={busy} onClick={() => setStep(0)}>{busy ? 'Saqlanmoqda…' : 'Orqaga'}</button>}
+          {!(setup && step) && <button className="primary" disabled={busy || !d || (setup && !f.subjects.length)}>{busy ? 'Saqlanmoqda…' : setup ? 'Davom etish' : 'Saqlash'}</button>}
         </div>
       </form>
     </div>
@@ -241,19 +247,6 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 
   return (
     <>
-      <Sanalar nav={nav} />
-      <section className="ringcard">
-        <div className="ring" style={{ '--p': sum?.average ?? 0 }}>
-          <b>{sum?.average != null ? Math.round(sum.average) + '%' : '—'}</b><small>o‘rtacha</small>
-        </div>
-        <ul>
-          <li><ClipboardList size={18} /><span><b>{sum?.attempts ?? '…'}</b><small>yechilgan test</small></span></li>
-          <li><Trophy size={18} /><span><b>{last ? Math.round(last.percent) + '%' : '—'}</b><small>oxirgi natija</small></span></li>
-          <li><Flame size={18} /><span><b>{sum ? `${sum.streak.days} kun` : '…'}</b><small>{!sum || sum.streak.today ? 'ketma-ket mashq' : sum.streak.days ? 'bugun ham mashq qiling' : 'bugundan boshlang'}</small></span></li>
-          {sum?.awaiting_results > 0 && <li><Hourglass size={18} /><span><b>{sum.awaiting_results}</b><small>natija kutilmoqda</small></span></li>}
-        </ul>
-      </section>
-
       <div className="tiles">
         <button className="tile tiletest" onClick={() => nav('exams')}>
           <small><ClipboardList size={17} /> {subj}</small>
@@ -268,6 +261,18 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
           <Owl size={92} />
         </button>
       </div>
+      {/* hali test yechmagan o‘quvchiga bo‘sh ko‘rsatkichlar chiqmaydi */}
+      {sum?.attempts > 0 && <section className="ringcard">
+        <div className="ring" style={{ '--p': sum?.average ?? 0 }}>
+          <b>{sum?.average != null ? Math.round(sum.average) + '%' : '—'}</b><small>o‘rtacha</small>
+        </div>
+        <ul>
+          <li><ClipboardList size={18} /><span><b>{sum?.attempts ?? '…'}</b><small>yechilgan test</small></span></li>
+          <li><Trophy size={18} /><span><b>{last ? Math.round(last.percent) + '%' : '—'}</b><small>oxirgi natija</small></span></li>
+          <li><Flame size={18} /><span><b>{sum ? `${sum.streak.days} kun` : '…'}</b><small>{!sum || sum.streak.today ? 'ketma-ket mashq' : sum.streak.days ? 'bugun ham mashq qiling' : 'bugundan boshlang'}</small></span></li>
+          {sum?.awaiting_results > 0 && <li><Hourglass size={18} /><span><b>{sum.awaiting_results}</b><small>natija kutilmoqda</small></span></li>}
+        </ul>
+      </section>}
       {wrong?.left > 0 && (
         <button className="quizrow" onClick={() => nav('mistakes')}><RefreshCw size={20} /><span><b>Xatolarim: {wrong.left} ta savol</b>Xato qilgan savollaringizni qayta ishlang</span><ArrowUpRight size={18} /></button>
       )}
@@ -286,9 +291,8 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         </div>
       )}
 
-      <section className="mocksec">
+      {open.length > 0 && <section className="mocksec">
         <div className="panelhead"><h3>Yaqin mocklar</h3><button className="link" onClick={() => nav('exams')}>Barchasi</button></div>
-        {open.length ? (
           <div className="ticketrow">
             {open.map((m) => (
               <article className="ticket" key={m.id}>
@@ -301,8 +305,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
               </article>
             ))}
           </div>
-        ) : <Empty>Ochiq mock yo‘q.</Empty>}
-      </section>
+      </section>}
 
       {sum?.trend?.length > 1 && (
         <div className="panel">

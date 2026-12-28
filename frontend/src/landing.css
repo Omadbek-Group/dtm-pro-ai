@@ -172,6 +172,9 @@
 @media (max-width: 600px) {
   .landing { --nav: 64px; font-size: 16px; }
   .xscores p { margin: 0; flex-basis: 100%; }
+  /* telefonda tugma birinchi ekranda turadi */
+  .xhero { min-height: 0; padding-top: 210px; } .xscores, .xbtns .line { display: none; }
+  .xintro { padding-top: 22px; } .xintro > div { display: flex; flex-direction: column; } .xbtns { order: -1; margin: 0 0 18px; } .xbtns .xbtn { width: 100%; min-height: 56px; justify-content: center; font-size: 18px; }
   .xsplit { flex-direction: column; gap: 7px; }
   .xsplit li { flex: none; border-top: 0; padding: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
   .xsplit li::before { content: ''; grid-column: 1 / -1; height: 8px; width: var(--w); background: currentColor; }
