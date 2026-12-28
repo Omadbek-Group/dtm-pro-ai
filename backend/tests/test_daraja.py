@@ -42,6 +42,13 @@ def test_file_matches_official_structure(subject, level):
 
 
 @pytest.mark.parametrize("subject,level", LEVELS)
+def test_every_listening_part_has_its_recording(subject, level):
+    """Yozuv nomi matn xeshidan: matn o‘zgarsa, ovozi ham qayta yozilishi kerak."""
+    code = daraja.IMTIHON[subject]["code"]
+    assert not [p["part"] for p in daraja.load(subject, level) if p["section"] == "listening" and not sertifikat.voice_file(code, p["script"])]
+
+
+@pytest.mark.parametrize("subject,level", LEVELS)
 def test_every_level_is_its_own_exam(client, main, S, subject, level):
     a, sp = start(client, S, subject, level), daraja.spec(subject, level)
     assert a["title"] == daraja.titles(subject, level)

@@ -13,7 +13,7 @@
 她送给妈妈一些花儿。
 ~ 7
 第五题。
-我们骑自行车去公园吧。
+我们坐地铁去机场吧。
 ~ 7
 
 ? 第1题
@@ -33,7 +33,7 @@
 - 🎂 onasiga tort berayotgan qiz
 - 👗 onasiga ko‘ylak berayotgan qiz
 ? 第5题
-+ 🚲 velosiped
++ 🚇 metro
 - 🚌 avtobus
 - 🚕 taksi
 
@@ -46,14 +46,14 @@
 ~ 7
 第七题。
 男：这件红色的衣服真漂亮。
-女：那你穿上试试吧。
+女：那就买这件吧。
 ~ 7
 第八题。
 女：你的手机呢？
 男：在桌子上，你帮我拿一下。
 ~ 7
 第九题。
-男：周末我们去唱歌，怎么样？
+男：星期六我们去唱歌，怎么样？
 女：好啊，我最喜欢唱歌了。
 ~ 7
 第十题。
@@ -76,12 +76,12 @@
 
 ^ 女 w, 男 m
 第十一题。
-男：快一点儿，公共汽车来了！
-女：别着急，我来了。
+男：快一点儿，公交车来了！
+女：等等我，我来了。
 ~ 7
 第十二题。
 女：你在看什么呢？
-男：看报纸呢。
+男：看书呢。
 ~ 7
 第十三题。
 男：今天的鱼做得真好吃。
@@ -89,14 +89,14 @@
 ~ 7
 第十四题。
 女：别玩儿电脑了，都十一点了。
-男：好，我马上去睡觉。
+男：好，我现在就去睡觉。
 ~ 7
 第十五题。
 男：你游泳游得怎么样？
 女：我游得很好。
 ~ 7
 
-% 📰 gazeta o‘qiyotgan odam
+% 📖 kitob o‘qiyotgan odam
 % 🏊 suzayotgan odam
 % 🚌 avtobus
 % 💻🕚 kechasi kompyuterda o‘ynayotgan odam
@@ -126,8 +126,8 @@
 女的为什么没去上课？
 ~ 7
 第十九题。
-女：这个西瓜多少钱一斤？
-男：两块钱一斤。
+女：这些苹果多少钱？
+男：十块钱。
 他们最可能在做什么？
 ~ 7
 第二十题。
@@ -138,7 +138,7 @@
 第二十一题。
 女：你学汉语学了多长时间了？
 男：快两年了。
-男的学汉语学了多久了？
+男的学汉语学了多长时间了？
 ~ 7
 第二十二题。
 男：请问，王老师在吗？
@@ -182,7 +182,7 @@
 - 女的 (nǚ de)
 - 男的 (nán de)
 ? 第21题
-+ 差不多两年 (chàbuduō liǎng nián)
++ 不到两年 (bú dào liǎng nián)
 - 两年多 (liǎng nián duō)
 - 两个月 (liǎng ge yuè)
 ? 第22题
@@ -208,8 +208,8 @@
 % 🛌 karavotda uxlayotgan bola
 % 🌙 kechasi ishlayotgan odam
 % 🚶 maktabga piyoda ketayotgan o‘quvchi
-% 🎁 sovg‘a berayotgan odam
-? 这是我送给你的礼物。 (Zhè shì wǒ sòng gěi nǐ de lǐwù.) => E
+% ⌚ qo‘l soati
+? 这是我送给你的手表。 (Zhè shì wǒ sòng gěi nǐ de shǒubiǎo.) => E
 ? 孩子睡觉呢，你们别说话。 (Háizi shuìjiào ne, nǐmen bié shuōhuà.) => B
 ? 今天是我的生日，请来我家吃饭！ (Jīntiān shì wǒ de shēngrì, qǐng lái wǒ jiā chīfàn!) => A
 ? 爸爸晚上十二点还在工作。 (Bàba wǎnshang shí'èr diǎn hái zài gōngzuò.) => C
@@ -224,8 +224,8 @@
 % 第一 (dì-yī)
 ? 我们班他跑得最快，是（　）。 (Wǒmen bān tā pǎo de zuì kuài, shì (　).) => E
 ? 妈妈（　）做饭呢，你等一下。 (Māma (　) zuòfàn ne, nǐ děng yíxià.) => D
-? （　）下雨，所以我们没去公园。 ((　) xià yǔ, suǒyǐ wǒmen méi qù gōngyuán.) => A
-? 这个房间很小，（　）很干净。 (Zhège fángjiān hěn xiǎo, (　) hěn gānjìng.) => C
+? （　）下雨，所以我们没出门。 ((　) xià yǔ, suǒyǐ wǒmen méi chūmén.) => A
+? 这个房间很小，（　）很舒服。 (Zhège fángjiān hěn xiǎo, (　) hěn shūfu.) => C
 ? 别等他了，他（　）走了。 (Bié děng tā le, tā (　) zǒu le.) => B
 
 @R3a | 阅读 第三部分 (36–40)
@@ -243,20 +243,20 @@
 
 @R3b | 阅读 第三部分 (41–45)
 
-% 我下车以后给你打电话。 (Wǒ xià chē yǐhòu gěi nǐ dǎ diànhuà.)
-% 太贵了，我们去别的商店看看吧。 (Tài guì le, wǒmen qù bié de shāngdiàn kànkan ba.)
+% 我下了车给你打电话。 (Wǒ xiàle chē gěi nǐ dǎ diànhuà.)
+% 太贵了，我们去那边的商店看看吧。 (Tài guì le, wǒmen qù nàbiān de shāngdiàn kànkan ba.)
 % 你帮我找一下，好吗？ (Nǐ bāng wǒ zhǎo yíxià, hǎo ma?)
 % 他每天都去打篮球。 (Tā měi tiān dōu qù dǎ lánqiú.)
 % 请大家跟我读。 (Qǐng dàjiā gēn wǒ dú.)
 ? 哥哥很喜欢运动。 (Gēge hěn xǐhuan yùndòng.) => D
 ? 我的本子找不到了。 (Wǒ de běnzi zhǎo bu dào le.) => C
-? 现在我们学习生词。 (Xiànzài wǒmen xuéxí shēngcí.) => E
+? 现在我们学习汉字。 (Xiànzài wǒmen xuéxí Hànzì.) => E
 ? 这件衣服要一千块。 (Zhè jiàn yīfu yào yìqiān kuài.) => B
-? 我现在在公共汽车上。 (Wǒ xiànzài zài gōnggòng qìchē shang.) => A
+? 我现在在公交车上。 (Wǒ xiànzài zài gōngjiāochē shang.) => A
 
 @R4 | 阅读 第四部分 (46–50)
 
-? 我想去游泳，可是天气太冷了，我就在家看电视了。 (Wǒ xiǎng qù yóuyǒng, kěshì tiānqì tài lěng le, wǒ jiù zài jiā kàn diànshì le.) ★ 我做什么了？ (Wǒ zuò shénme le?)
+? 我想去游泳，但是天气太冷了，我就在家看电视了。 (Wǒ xiǎng qù yóuyǒng, dànshì tiānqì tài lěng le, wǒ jiù zài jiā kàn diànshì le.) ★ 我做什么了？ (Wǒ zuò shénme le?)
 + 看电视 (kàn diànshì)
 - 去游泳 (qù yóuyǒng)
 - 去睡觉 (qù shuìjiào)
@@ -272,9 +272,9 @@
 + 家离公司远 (jiā lí gōngsī yuǎn)
 - 七点半上班 (qī diǎn bàn shàngbān)
 - 要去跑步 (yào qù pǎobù)
-? 昨天的考试不难，我都会做，可是有一个字写错了。 (Zuótiān de kǎoshì bù nán, wǒ dōu huì zuò, kěshì yǒu yí ge zì xiěcuò le.) ★ 昨天的考试： (Zuótiān de kǎoshì:)
-+ 很容易 (hěn róngyì)
-- 非常难 (fēicháng nán)
+? 昨天的考试题很多，我都做完了，但是有一个字写错了。 (Zuótiān de kǎoshì tí hěn duō, wǒ dōu zuòwán le, dànshì yǒu yí ge zì xiěcuò le.) ★ 昨天的考试： (Zuótiān de kǎoshì:)
++ 题不少 (tí bù shǎo)
+- 我没去考 (wǒ méi qù kǎo)
 - 我没做完 (wǒ méi zuòwán)
 
 @W1 | 书写 第一部分 (51–55)

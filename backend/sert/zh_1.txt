@@ -85,7 +85,7 @@
 ~ 7
 第十二题。
 男：你的小狗呢？
-女：在椅子下面。
+女：在椅子上。
 ~ 7
 第十三题。
 女：喂，你在哪儿？
@@ -104,7 +104,7 @@
 % 🚗 mashina haydayotgan erkak
 % 🍎 olmalar
 % 🏥 shifoxona
-% 🐶 stul tagidagi kuchukcha
+% 🐶 stul ustidagi kuchukcha
 % 🍜 bir kosa ugra
 ? 第11题 => E
 ? 第12题 => D
@@ -127,11 +127,11 @@
 那个杯子多少钱？
 ~ 7
 第十九题。
-我哥哥喜欢打球，我喜欢唱歌。
+我哥哥喜欢看电视，我喜欢唱歌。
 哥哥喜欢做什么？
 ~ 7
 第二十题。
-桌子上有两本书和一个本子。
+桌子上有两本书和一个杯子。
 桌子上有几本书？
 ~ 7
 
@@ -148,7 +148,7 @@
 - 十块 (shí kuài)
 - 十八块 (shíbā kuài)
 ? 第19题
-+ 打球 (dǎ qiú)
++ 看电视 (kàn diànshì)
 - 唱歌 (chàng gē)
 - 看书 (kàn shū)
 ? 第20题
@@ -177,7 +177,7 @@
 % 是我妹妹。 (Shì wǒ mèimei.)
 % 九月一号。 (Jiǔ yuè yī hào.)
 ? 你会说汉语吗？ (Nǐ huì shuō Hànyǔ ma?) => B
-? 那个女孩儿是谁？ (Nàge nǚháir shì shéi?) => D
+? 那个女学生是谁？ (Nàge nǚ xuésheng shì shéi?) => D
 ? 你们几月几号去学校？ (Nǐmen jǐ yuè jǐ hào qù xuéxiào?) => E
 ? 爸爸在哪儿？ (Bàba zài nǎr?) => A
 ? 今天天气怎么样？ (Jīntiān tiānqì zěnmeyàng?) => C
