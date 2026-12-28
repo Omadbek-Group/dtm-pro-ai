@@ -1,0 +1,315 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Fe’llar: hozirgi zamon",
+ "goal": "Bu darsdan keyin siz har kuni nima qilishingizni aytasiz va fe’lni shaxsga moslaysiz.",
+ "steps": [
+  {
+   "say": "Fe’l lug‘atda en bilan tugaydi: wohnen yashamoq, lernen o‘rganmoq. en ni olib tashlab, shaxs qo‘shimchasini qo‘yamiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘zak + qo‘shimcha",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "wohn**en** → wohn-",
+     "uz": "yashamoq"
+    },
+    {
+     "kind": "example",
+     "text": "lern**en** → lern-",
+     "uz": "o‘rganmoq, o‘qimoq"
+    }
+   ]
+  },
+  {
+   "say": "Qo‘shimchalar: ich e, du st, er t, wir en, ihr t, sie en.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "wohnen",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ich wohn**e**, du wohn**st**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "er / sie / es wohn**t**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "wir wohn**en**, ihr wohn**t**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "sie / Sie wohn**en**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zak t yoki d bilan tugasa, orada e qo‘shiladi, aks holda aytish qiyin: du arbeitest, er arbeitet.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "arbeiten: ishlamoq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "du arbeit**est**",
+     "uz": "sen ishlaysan"
+    },
+    {
+     "kind": "example",
+     "text": "er arbeit**et**",
+     "uz": "u ishlaydi"
+    }
+   ]
+  },
+  {
+   "say": "Ba’zi fe’llarda du va er da unli o‘zgaradi: sprechen, er spricht. lesen, er liest. essen, er isst. fahren, er fährt.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Unli o‘zgaradi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "sprechen → er spr**i**cht",
+     "uz": "gapirmoq → u gapiradi"
+    },
+    {
+     "kind": "example",
+     "text": "lesen → er l**ie**st",
+     "uz": "o‘qimoq → u o‘qiydi"
+    },
+    {
+     "kind": "example",
+     "text": "fahren → er f**ä**hrt",
+     "uz": "(transportda) bormoq → u boradi"
+    },
+    {
+     "kind": "tip",
+     "text": "Faqat du va er/sie/es da",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Eng muhim qoida: darak gapda fe’l doim ikkinchi o‘rinda. Heute lerne ich Deutsch, bugun men nemischa o‘qiyman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Fe’l 2-o‘rinda",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich **lerne** heute Deutsch.",
+     "uz": "Men bugun nemischa o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "Heute **lerne** ich Deutsch.",
+     "uz": "Bugun men nemischa o‘qiyman."
+    }
+   ]
+  },
+  {
+   "say": "Ha-yo‘q savolida fe’l birinchi keladi: Wohnst du in Taschkent? So‘roq so‘z bilan esa ikkinchi: Wo wohnst du?",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Wohnst** du in Taschkent?",
+     "uz": "Toshkentda yashaysanmi?"
+    },
+    {
+     "kind": "example",
+     "text": "Wo **wohnst** du?",
+     "uz": "Qayerda yashaysan?"
+    }
+   ]
+  },
+  {
+   "say": "O‘zingiz haqingizda uch gap ayting: qayerda yashaysiz, nima o‘qiysiz, qaysi tilda gapirasiz.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich **wohne** in Buchara.",
+     "uz": "Men Buxoroda yashayman."
+    },
+    {
+     "kind": "example",
+     "text": "Ich **lerne** Deutsch.",
+     "uz": "Men nemischa o‘qiyman."
+    },
+    {
+     "kind": "example",
+     "text": "Ich **spreche** Usbekisch.",
+     "uz": "Men o‘zbekcha gapiraman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "wohnen",
+   "read": "vonen",
+   "uz": "yashamoq (joyda)"
+  },
+  {
+   "word": "lernen",
+   "read": "lernen",
+   "uz": "o‘rganmoq"
+  },
+  {
+   "word": "arbeiten",
+   "read": "arbayten",
+   "uz": "ishlamoq"
+  },
+  {
+   "word": "sprechen",
+   "read": "shprexen",
+   "uz": "gapirmoq"
+  },
+  {
+   "word": "lesen",
+   "read": "lezen",
+   "uz": "o‘qimoq (matn)"
+  },
+  {
+   "word": "essen",
+   "read": "essen",
+   "uz": "yemoq"
+  },
+  {
+   "word": "fahren",
+   "read": "faren",
+   "uz": "bormoq (transportda)"
+  },
+  {
+   "word": "heute",
+   "read": "hoyte",
+   "uz": "bugun"
+  },
+  {
+   "word": "wo",
+   "read": "vo",
+   "uz": "qayerda"
+  },
+  {
+   "word": "spielen",
+   "read": "shpilen",
+   "uz": "o‘ynamoq"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Ich ___ in Taschkent.»",
+   "options": [
+    "wohne",
+    "wohnst",
+    "wohnt",
+    "wohnen"
+   ],
+   "answer": 0,
+   "why": "ich: -e."
+  },
+  {
+   "q": "«Er ___ in einer Bank.»",
+   "options": [
+    "arbeitt",
+    "arbeitet",
+    "arbeite",
+    "arbeiten"
+   ],
+   "answer": 1,
+   "why": "t dan keyin -et."
+  },
+  {
+   "q": "«Sie (u, ayol) ___ Deutsch.»",
+   "options": [
+    "sprecht",
+    "sprechen",
+    "spricht",
+    "sprichst"
+   ],
+   "answer": 2,
+   "why": "e → i: spricht."
+  },
+  {
+   "q": "Qaysi gap to‘g‘ri?",
+   "options": [
+    "Heute ich lerne Deutsch.",
+    "Heute Deutsch ich lerne.",
+    "Ich heute lerne Deutsch.",
+    "Heute lerne ich Deutsch."
+   ],
+   "answer": 3,
+   "why": "Fe’l ikkinchi o‘rinda."
+  },
+  {
+   "q": "«Qayerda yashaysan?» qaysi?",
+   "options": [
+    "Wo wohnst du?",
+    "Wo du wohnst?",
+    "Wohnst wo du?",
+    "Wer wohnst du?"
+   ],
+   "answer": 0,
+   "why": "So‘roq so‘z, keyin fe’l."
+  },
+  {
+   "q": "«lesen» nima degani?",
+   "options": [
+    "yozmoq",
+    "o‘qimoq",
+    "tinglamoq",
+    "gapirmoq"
+   ],
+   "answer": 1,
+   "why": "lesen: matn o‘qimoq."
+  },
+  {
+   "q": "«Ihr ___ Fußball.» (spielen)",
+   "options": [
+    "spielen",
+    "spielst",
+    "spielt",
+    "spiele"
+   ],
+   "answer": 2,
+   "why": "ihr: -t."
+  },
+  {
+   "q": "«heute» nima degani?",
+   "options": [
+    "ertaga",
+    "kecha",
+    "hozir",
+    "bugun"
+   ],
+   "answer": 3,
+   "why": "heute: bugun."
+  }
+ ]
+}

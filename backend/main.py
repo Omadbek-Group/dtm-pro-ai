@@ -564,7 +564,8 @@ def migrate_spets_bank(c) -> None:
     """Har to‘plam bir marta: rasmiy dastur bo‘limlari bo‘yicha qo‘shimcha savollar (umumiy: DTM ham, sertifikat ham)."""
     for key, bank in (("bank_spets_v1", bank_dtm.SPETS_BY_SUBJECT), ("bank_spets_v2", bank_dtm.YANGI_BY_SUBJECT),
                       ("bank_spets_v3", bank_dtm.RASMIY_BY_SUBJECT), ("bank_fanlar_v1", bank_dtm.FAN_BY_SUBJECT),
-                      ("bank_koreys_v1", bank_dtm.KOREYS_BY_SUBJECT), ("bank_arab_v1", bank_dtm.ARAB_BY_SUBJECT)):
+                      ("bank_koreys_v1", bank_dtm.KOREYS_BY_SUBJECT), ("bank_arab_v1", bank_dtm.ARAB_BY_SUBJECT),
+                      ("bank_turk_v1", bank_dtm.TURK_BY_SUBJECT)):
         if c.execute("SELECT 1 FROM meta WHERE key=?", (key,)).fetchone():
             continue
         have = {(r[0], r[1]) for r in c.execute("SELECT subject, prompt FROM questions")}
@@ -4844,7 +4845,7 @@ def set_student_center(sid: int, x: StudentCenterIn, u: dict = Depends(dev_only)
 
 # ───────────────────────────── O‘quv markazlari (dasturchi) va o‘quvchi tanlovi ─────────────────────────────
 BASE_SUBJECTS = {"Ona tili", "Matematika", "Tarix", "Fizika", "Kimyo", "Biologiya", "Ingliz tili", "Nemis tili", "Xitoy tili",
-                 "Rus tili", "Koreys tili", "Arab tili", "Geografiya", "Huquqshunoslik", *bank_olimp.GENERAL}
+                 "Rus tili", "Koreys tili", "Arab tili", "Turk tili", "Geografiya", "Huquqshunoslik", *bank_olimp.GENERAL}
 
 
 def custom_subjects(c) -> list:

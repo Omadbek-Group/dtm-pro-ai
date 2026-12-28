@@ -37,7 +37,7 @@ import spets
 
 MANDATORY = [("Ona tili", 10, 1.1), ("Matematika", 10, 1.1), ("Tarix", 10, 1.1)]
 SPEC_BLOCKS = [(30, 3.1), (30, 2.1)]
-FOREIGN_LANGS = ("Ingliz tili", "Nemis tili", "Xitoy tili", "Koreys tili", "Arab tili")
+FOREIGN_LANGS = ("Ingliz tili", "Nemis tili", "Xitoy tili", "Koreys tili", "Arab tili", "Turk tili")
 # Oliy ta’lim yo‘nalishlari: (yo‘nalish, 1-mutaxassislik fani, 2-mutaxassislik fani), vazirlikning 2026/2027 fanlar majmuasi.
 # «Chet tili» — abituriyent tanlagan til. Rus tili bu ro‘yxatga kirmaydi: u alohida mutaxassislik fani (filologiya juftligi 2025/2026 majmuasidan).
 _MAJMUA = [

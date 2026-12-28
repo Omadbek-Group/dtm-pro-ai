@@ -25,6 +25,8 @@ Abituriyentlar uchun imtihonga tayyorgarlik platformasi: haqiqiy formatdagi **DT
 - **Darajali til sertifikati** (ichki nomi `daraja`) — nemis tili: Goethe A1–C1, xitoy tili: HSK 3.0 1–6. O‘quvchi avval darajani tanlaydi; bo‘limlar, savollar soni, vaqt, ball va o‘tish chegarasi `backend/daraja.py` da, savollar `backend/sert/de_*.txt`, `zh_*.txt` da, tinglash yozuvlari `backend/sert/audio/` da. Ovozlar kompyuterda yaratilgan (Supertonic 3 — OpenRAIL-M, Kokoro — Apache-2.0). Yozish va gapirishni AI baholaydi. Fan kartochkasi bosilganda ochiladigan sahifa hamma fan uchun bitta: `frontend/src/pages/Daraja.jsx` (`programs`, `CertHub`).
 - **Koreys tili** — DTM savollari (`backend/bank_koreys*.py`), AI ustoz darslari va jonli suhbat; darajalar TOPIK 1–6 deb ko‘rsatiladi. Sertifikat, gapirish va yozish imtihoni hali yo‘q.
 - **Arab tili** — 119 savol (`backend/bank_arab.py`), 6 ta tayyor dars (alifbo, tanishuv), talaffuz mashqi, A1–C2 mavzulari, bot quizi. Gapir arab tilini til kursi sifatida bilmaydi, shuning uchun AI ustozga fan nomi bilan beriladi. Kirish imtihonida arab tili testi borligi rasmiy hujjatdan tasdiqlanmagan; milliy sertifikati (Multilevel) agentlikda bor, saytda bunday imtihon hali yo‘q.
+- **Turk tili** — 123 savol (`backend/bank_turk.py`), 6 ta tayyor dars, talaffuz mashqi, A1–C2 mavzulari, bot quizi. Arab tilidagi kabi: Gapirga fan nomi bilan beriladi, kirish imtihonida testi borligi tasdiqlanmagan, sertifikat imtihoni saytda hali yo‘q.
+- **Nemis tili** — 168 DTM savoli (`backend/bank_tillar.py`, `bank_nemis.py`), 8 ta tayyor dars; sertifikat va gapirish yuqorida.
 - **Fan sertifikati** (Kimyo, Biologiya, Fizika, Matematika, Ona tili, Tarix) — rasmiy tuzilishda: test, moslashtirish, ochiq savollar, Ona tilida esse, Kimyo va Biologiyada yozma masalalar (`backend/sertifikat.py`); 75 ballik natija va daraja (A+ … C). O‘qituvchi yuklagan to‘plamdan yaratilgan mock: 35 savol, 90 daqiqa. Har qismni alohida ishlasa ham bo‘ladi (`sertifikat.bolimlar`; daqiqalar rasmiy emas, umumiy vaqtdan ulush).
 - **Imtihon oynasi**: server bo‘yicha taymer, javoblar avtomatik saqlanadi (sahifa yopilsa ham), savollar to‘ri, “keyinroq qaytish” belgisi, klaviatura (A–D / 1–4, ← →), vaqt tugasa avtomatik topshirish.
 - **Natija tahlili**: blok bo‘yicha ball, har bir savol bo‘yicha to‘g‘ri/xato, chop etish (PDF).
@@ -101,7 +103,7 @@ python -m pytest -q
 Asosiy qamrov: autentifikatsiya va rollar, DTM ball tizimi (189), avtomatik saqlash va davom ettirish, vaqt tugaganda avtomatik yakunlash, CEFR + Writing, mockka yozilish → to‘lov → natija sanasigacha yashirin, reyting, natijani yuklab olish, savollar bazasi, tariflar, hamyon va pul qaytarish, markazlar chegarasi, sertifikat balli, bellashuv.
 
 ## Keyingi qadamlar
-1. Savollar bazasini kengaytirish: yangi bazada 1600 dan ortiq ochiq savol bor (Nemis va Xitoy tilida 80–90 ta, Koreys tilida 245 ta, qolgan fanlarda 95–175 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
+1. Savollar bazasini kengaytirish: yangi bazada 1600 dan ortiq ochiq savol bor (Nemis tilida 168 ta, Xitoy tilida 80–90 ta, Koreys tilida 245 ta, qolgan fanlarda 95–175 ta), maqsad — har fanda 300+; CSV/Excel’dan import.
 2. Onlayn to‘lov integratsiyasi (hozir hamyonni to‘ldirish chekini administrator qo‘lda tasdiqlaydi).
 3. PostgreSQL’ga o‘tish.
 4. Savollar sifati tahlili.

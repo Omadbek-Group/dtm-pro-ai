@@ -1,5 +1,5 @@
 /* Brauzerning o‘z ovozi va nutqni tanishi: bepul va cheklovsiz. Gapir ovozi (server) kuniga bir necha marta yaratiladi, xolos. */
-export const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN', ru: 'ru-RU', ko: 'ko-KR', ar: 'ar-SA' };
+export const SPEECH_LANG = { en: 'en-GB', de: 'de-DE', zh: 'zh-CN', ru: 'ru-RU', ko: 'ko-KR', ar: 'ar-SA', tr: 'tr-TR' };
 
 /* Shu tildagi ovozlar, eng tabiiysi oldin. Boshqa til ovozi hech qachon tanlanmaydi: u so‘zni buzib o‘qiydi. */
 export function rank(voices, lang) {
@@ -39,11 +39,12 @@ export async function speak(text, lang, rate = 0.92) {
 
 /* Xitoy va koreys matni belgilab, boshqalari so‘zlab solishtiriladi */
 export const parts = (text, lang) => (lang === 'zh' || lang === 'ko' ? [...text] : text.split(/\s+/).filter(Boolean));
-const clean = (s) => s.normalize('NFKC').toLowerCase().replace(/ё/g, 'е').replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}]/gu, '');
+const clean = (s, lang) => s.normalize('NFKC').toLocaleLowerCase(lang)      // turkchada I → ı
+  .replace(/ё/g, 'е').replace(/[أإآ]/g, 'ا').replace(/[^\p{L}\p{N}]/gu, '');
 
 /* Qaysi so‘zlar eshitildi: eng uzun umumiy ketma-ketlik. Tinish belgisi va bo‘sh joy xato hisoblanmaydi */
-function heardMarks(target, heard) {
-  const a = target.map(clean); const b = heard.map(clean).filter(Boolean);
+function heardMarks(target, heard, lang) {
+  const a = target.map((w) => clean(w, lang)); const b = heard.map((w) => clean(w, lang)).filter(Boolean);
   const n = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = a.length - 1; i >= 0; i -= 1) for (let j = b.length - 1; j >= 0; j -= 1) n[i][j] = a[i] === b[j] ? n[i + 1][j + 1] + 1 : Math.max(n[i + 1][j], n[i][j + 1]);
   const marks = a.map((w) => !w);
@@ -57,7 +58,7 @@ function heardMarks(target, heard) {
 export function compare(text, guesses, lang) {
   const target = parts(text, lang);
   const good = (m) => m.filter(Boolean).length;
-  return guesses.map((heard) => ({ heard, marks: heardMarks(target, parts(heard, lang)) }))
+  return guesses.map((heard) => ({ heard, marks: heardMarks(target, parts(heard, lang), lang) }))
     .reduce((x, y) => (good(y.marks) > good(x.marks) ? y : x));
 }
 

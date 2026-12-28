@@ -6,7 +6,7 @@ import { useLoad } from './Student';
 export const LEVELS = [[1, 'Boshlang‘ich', 'Mavzularni boshidan o‘rganaman'], [2, 'O‘rta', 'Asosini bilaman, masalada qiynalaman'], [3, 'Kuchli', 'Murakkab masalalar kerak']];
 // tilni nima uchun o‘rganadi (backend: level_topics.PURPOSES)
 export const PURPOSES = [['dtm', 'DTM imtihoni', 'Imtihon mavzulari va testlar'], ['ish', 'Ish', 'Suhbat, topshiriq, mijoz bilan gaplashish'], ['muloqot', 'Kundalik muloqot', 'Tanishuv, bozor, do‘stlar'], ['sayohat', 'Sayohat', 'Aeroport, mehmonxona, yo‘l so‘rash'], ['oqish', 'Shu tilda o‘qish', 'Dars, ma’ruza, matn bilan ishlash']];
-const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili', 'Koreys tili', 'Arab tili'];
+const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili', 'Koreys tili', 'Arab tili', 'Turk tili'];
 const english = (r) => r.name.includes('ingliz tili');   // bunday yo‘nalishga faqat ingliz tilidan topshiriladi (backend: otish.programs)
 const num = (x) => String(x).replace('.', ',');
 const cut = (r) => (r.contract ? `, o‘tgan yili ${num(r.contract)} ball` : '');

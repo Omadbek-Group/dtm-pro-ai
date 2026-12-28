@@ -1,0 +1,315 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Merhaba! Salomlashish va tanishish",
+ "goal": "Bu darsdan keyin siz turkcha salomlashasiz, ismingizni va qayerdanligingizni aytasiz.",
+ "steps": [
+  {
+   "say": "Merhaba, bu salom. Har kimga va istalgan vaqtda aytsa bo‘ladi. Do‘stlar orasida selam ham deyishadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Salom",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Merhaba!**",
+     "uz": "Salom!"
+    },
+    {
+     "kind": "example",
+     "text": "**Selam!**",
+     "uz": "Salom! (do‘stlarga)"
+    }
+   ]
+  },
+  {
+   "say": "Kun vaqtiga qarab: günaydın ertalab, iyi günler kunduzi, iyi akşamlar kechqurun, iyi geceler uxlashdan oldin.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Kun vaqtlari",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Günaydın**",
+     "uz": "Xayrli tong"
+    },
+    {
+     "kind": "example",
+     "text": "**İyi günler**",
+     "uz": "Xayrli kun"
+    },
+    {
+     "kind": "example",
+     "text": "**İyi akşamlar**",
+     "uz": "Xayrli kech"
+    },
+    {
+     "kind": "example",
+     "text": "**İyi geceler**",
+     "uz": "Xayrli tun"
+    }
+   ]
+  },
+  {
+   "say": "Hol so‘raymiz. Do‘stga nasılsın, kattaga yoki notanishga nasılsınız. Javob: iyiyim, teşekkür ederim.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qalaysiz?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Nasılsın?**",
+     "uz": "Qalaysan?"
+    },
+    {
+     "kind": "example",
+     "text": "**Nasılsınız?**",
+     "uz": "Qalaysiz?"
+    },
+    {
+     "kind": "example",
+     "text": "**İyiyim, teşekkür ederim.**",
+     "uz": "Yaxshiman, rahmat."
+    }
+   ]
+  },
+  {
+   "say": "Ismni aytamiz: Benim adım Dilnoza, mening ismim Dilnoza. So‘rash uchun: adın ne, yoki hurmat bilan adınız ne.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ismim…",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Benim adım** Dilnoza.",
+     "uz": "Mening ismim Dilnoza."
+    },
+    {
+     "kind": "example",
+     "text": "**Adın ne?** / **Adınız ne?**",
+     "uz": "Isming nima? / Ismingiz nima?"
+    }
+   ]
+  },
+  {
+   "say": "Qayerdansiz? Nerelisiniz deymiz. Javob: Özbekistanlıyım yoki Özbekistan'danım, men O‘zbekistondanman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qayerdansiz?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Nerelisiniz?**",
+     "uz": "Qayerliksiz?"
+    },
+    {
+     "kind": "example",
+     "text": "**Özbekistan’danım.**",
+     "uz": "O‘zbekistondanman."
+    },
+    {
+     "kind": "example",
+     "text": "**Memnun oldum.**",
+     "uz": "Tanishganimdan xursandman."
+    }
+   ]
+  },
+  {
+   "say": "Turklarda chiroyli odat bor. Hoş geldiniz, xush kelibsiz deyishsa, javobi hoş bulduk. Xayrlashganda ketayotgan odam hoşça kal, qolayotgan odam güle güle deydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hoş geldiniz!",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Hoş geldiniz! — Hoş bulduk!**",
+     "uz": "Xush kelibsiz! — javobi"
+    },
+    {
+     "kind": "example",
+     "text": "**Hoşça kal**",
+     "uz": "Xayr (ketayotgan odam)"
+    },
+    {
+     "kind": "example",
+     "text": "**Güle güle**",
+     "uz": "Xayr (qolayotgan odam)"
+    }
+   ]
+  },
+  {
+   "say": "Endi butun suhbat. O‘z ismingiz bilan ovoz chiqarib ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Merhaba! Benim adım Kemal. Senin adın ne?",
+     "uz": "Salom! Mening ismim Kamol. Sening isming nima?"
+    },
+    {
+     "kind": "example",
+     "text": "Benim adım Aziza. Memnun oldum.",
+     "uz": "Mening ismim Aziza. Tanishganimdan xursandman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "merhaba",
+   "read": "merhaba",
+   "uz": "salom"
+  },
+  {
+   "word": "günaydın",
+   "read": "günaydin",
+   "uz": "xayrli tong"
+  },
+  {
+   "word": "teşekkür ederim",
+   "read": "teshekkür ederim",
+   "uz": "rahmat"
+  },
+  {
+   "word": "evet",
+   "read": "evet",
+   "uz": "ha"
+  },
+  {
+   "word": "hayır",
+   "read": "hayir",
+   "uz": "yo‘q"
+  },
+  {
+   "word": "ad",
+   "read": "ad",
+   "uz": "ism"
+  },
+  {
+   "word": "ben",
+   "read": "ben",
+   "uz": "men"
+  },
+  {
+   "word": "sen",
+   "read": "sen",
+   "uz": "sen"
+  },
+  {
+   "word": "lütfen",
+   "read": "lütfen",
+   "uz": "iltimos"
+  },
+  {
+   "word": "iyi",
+   "read": "iyi",
+   "uz": "yaxshi"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Günaydın» qachon aytiladi?",
+   "options": [
+    "kechqurun",
+    "ertalab",
+    "tunda",
+    "xayrlashganda"
+   ],
+   "answer": 1,
+   "why": "Günaydın: xayrli tong."
+  },
+  {
+   "q": "Notanish odamdan hol so‘rash qaysi?",
+   "options": [
+    "Nasılsın?",
+    "Adın ne?",
+    "Nasılsınız?",
+    "Selam!"
+   ],
+   "answer": 2,
+   "why": "-ınız: hurmat shakli."
+  },
+  {
+   "q": "«Hayır» nima degani?",
+   "options": [
+    "ha",
+    "xayr",
+    "xayrli",
+    "yo‘q"
+   ],
+   "answer": 3,
+   "why": "hayır: yo‘q, evet: ha. «Xayr» emas!"
+  },
+  {
+   "q": "«Mening ismim Ali» qaysi?",
+   "options": [
+    "Benim adım Ali.",
+    "Senin adın Ali.",
+    "Ben ad Ali.",
+    "Adınız Ali mi?"
+   ],
+   "answer": 0,
+   "why": "Benim adım…"
+  },
+  {
+   "q": "«Hoş geldiniz!» ga javob qaysi?",
+   "options": [
+    "Güle güle!",
+    "Hoş bulduk!",
+    "Rica ederim!",
+    "Günaydın!"
+   ],
+   "answer": 1,
+   "why": "Javobi doim hoş bulduk."
+  },
+  {
+   "q": "«Lütfen» nima degani?",
+   "options": [
+    "rahmat",
+    "kechirasiz",
+    "iltimos",
+    "marhamat, arzimaydi"
+   ],
+   "answer": 2,
+   "why": "lütfen: iltimos."
+  },
+  {
+   "q": "Qolayotgan odam nima deydi?",
+   "options": [
+    "Hoşça kal",
+    "Merhaba",
+    "Hoş bulduk",
+    "Güle güle"
+   ],
+   "answer": 3,
+   "why": "Güle güle: ketayotgan odamga aytiladi."
+  },
+  {
+   "q": "«Memnun oldum» qachon aytiladi?",
+   "options": [
+    "tanishganda",
+    "uxlashdan oldin",
+    "ovqatdan keyin",
+    "uzr so‘raganda"
+   ],
+   "answer": 0,
+   "why": "Tanishganimdan xursandman."
+  }
+ ]
+}

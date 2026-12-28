@@ -1,0 +1,310 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Der, die, das",
+ "goal": "Bu darsdan keyin siz otlarni artikli bilan aytasiz va ko‘p so‘zning artiklini oxiridan topasiz.",
+ "steps": [
+  {
+   "say": "Nemis tilida har bir ot uch guruhdan biriga kiradi: der, die yoki das. So‘zni doim artikli bilan yodlang: der Tisch, stol.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uchta artikl",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**der** Tisch",
+     "uz": "stol"
+    },
+    {
+     "kind": "example",
+     "text": "**die** Lampe",
+     "uz": "chiroq"
+    },
+    {
+     "kind": "example",
+     "text": "**das** Buch",
+     "uz": "kitob"
+    },
+    {
+     "kind": "tip",
+     "text": "Otlar doim katta harf bilan yoziladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Odamlarda odatda tushunarli: der Vater ota, die Mutter ona. Lekin das Kind bola, das Mädchen esa qiz bola.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Odamlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**der** Vater, **die** Mutter",
+     "uz": "ota, ona"
+    },
+    {
+     "kind": "example",
+     "text": "**das** Kind, **das** Mädchen",
+     "uz": "bola, qiz bola"
+    }
+   ]
+  },
+  {
+   "say": "So‘z oxiri yordam beradi. ung, heit, keit, schaft bilan tugasa, doim die. chen bilan tugasa, doim das.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Oxiriga qarang",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "die Zeit**ung**, die Frei**heit**",
+     "uz": "gazeta, erkinlik"
+    },
+    {
+     "kind": "example",
+     "text": "das Mäd**chen**, das Bröt**chen**",
+     "uz": "qiz bola, bulochka"
+    },
+    {
+     "kind": "tip",
+     "text": "-e bilan tugasa, ko‘pincha die: die Lampe",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Noaniq artikl: ein yoki eine. der va das otlariga ein, die otlariga eine.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ein / eine",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**ein** Tisch, **ein** Buch",
+     "uz": "bitta stol, bitta kitob"
+    },
+    {
+     "kind": "example",
+     "text": "**eine** Lampe",
+     "uz": "bitta chiroq"
+    }
+   ]
+  },
+  {
+   "say": "Birinchi marta aytganda ein, keyin esa der, die, das deymiz: Das ist ein Buch. Das Buch ist neu.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Avval ein, keyin das",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Das ist **ein** Buch.",
+     "uz": "Bu kitob."
+    },
+    {
+     "kind": "example",
+     "text": "**Das** Buch ist neu.",
+     "uz": "Kitob yangi."
+    }
+   ]
+  },
+  {
+   "say": "Emas yoki yo‘q uchun otdan oldin kein: Das ist kein Tisch, bu stol emas. die otlarda keine.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "kein / keine",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Das ist **kein** Tisch.",
+     "uz": "Bu stol emas."
+    },
+    {
+     "kind": "example",
+     "text": "Das ist **keine** Lampe.",
+     "uz": "Bu chiroq emas."
+    }
+   ]
+  },
+  {
+   "say": "Atrofga qarang va nomlang: der Stuhl stul, die Tür eshik, das Fenster deraza. Har birini ein bilan ham ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**der** Stuhl → ein Stuhl",
+     "uz": "stul"
+    },
+    {
+     "kind": "example",
+     "text": "**die** Tür → eine Tür",
+     "uz": "eshik"
+    },
+    {
+     "kind": "example",
+     "text": "**das** Fenster → ein Fenster",
+     "uz": "deraza"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "der Tisch",
+   "read": "der tish",
+   "uz": "stol"
+  },
+  {
+   "word": "der Stuhl",
+   "read": "der shtul",
+   "uz": "stul"
+  },
+  {
+   "word": "die Lampe",
+   "read": "di lampe",
+   "uz": "chiroq"
+  },
+  {
+   "word": "die Tür",
+   "read": "di tür",
+   "uz": "eshik"
+  },
+  {
+   "word": "das Fenster",
+   "read": "das fenster",
+   "uz": "deraza"
+  },
+  {
+   "word": "das Kind",
+   "read": "das kint",
+   "uz": "bola"
+  },
+  {
+   "word": "die Zeitung",
+   "read": "di saytung (s — ts)",
+   "uz": "gazeta"
+  },
+  {
+   "word": "das Heft",
+   "read": "das heft",
+   "uz": "daftar"
+  },
+  {
+   "word": "neu",
+   "read": "noy",
+   "uz": "yangi"
+  },
+  {
+   "word": "kein",
+   "read": "kayn",
+   "uz": "emas, yo‘q (ot oldida)"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Mädchen» qaysi artikl bilan?",
+   "options": [
+    "der",
+    "die",
+    "das",
+    "den"
+   ],
+   "answer": 2,
+   "why": "-chen: doim das."
+  },
+  {
+   "q": "«Zeitung» qaysi artikl bilan?",
+   "options": [
+    "das",
+    "der",
+    "dem",
+    "die"
+   ],
+   "answer": 3,
+   "why": "-ung: doim die."
+  },
+  {
+   "q": "«___ Lampe»: noaniq artikl qaysi?",
+   "options": [
+    "eine",
+    "ein",
+    "einen",
+    "kein"
+   ],
+   "answer": 0,
+   "why": "die Lampe: eine."
+  },
+  {
+   "q": "«Bu stol emas» qaysi?",
+   "options": [
+    "Das ist nicht Tisch.",
+    "Das ist kein Tisch.",
+    "Das ist keine Tisch.",
+    "Das kein ist Tisch."
+   ],
+   "answer": 1,
+   "why": "der Tisch: kein."
+  },
+  {
+   "q": "«Das Buch ist neu» nima degani?",
+   "options": [
+    "Bu yangi kitob.",
+    "Kitob qani?",
+    "Kitob yangi.",
+    "Bu kitobmi?"
+   ],
+   "answer": 2,
+   "why": "Aniq artikl, to‘liq gap."
+  },
+  {
+   "q": "«Eshik» qaysi?",
+   "options": [
+    "der Stuhl",
+    "das Fenster",
+    "das Heft",
+    "die Tür"
+   ],
+   "answer": 3,
+   "why": "die Tür: eshik."
+  },
+  {
+   "q": "Nemischada otlar qanday yoziladi?",
+   "options": [
+    "doim katta harf bilan",
+    "doim kichik harf bilan",
+    "faqat gap boshida katta",
+    "farqi yo‘q"
+   ],
+   "answer": 0,
+   "why": "Hamma ot katta harf bilan."
+  },
+  {
+   "q": "«ota» qaysi?",
+   "options": [
+    "die Vater",
+    "der Vater",
+    "das Vater",
+    "ein Mutter"
+   ],
+   "answer": 1,
+   "why": "der Vater."
+  }
+ ]
+}

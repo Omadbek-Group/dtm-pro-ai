@@ -106,4 +106,21 @@ export const TALAFFUZ = {
       ['الشمس جميلة', 'Quyosh chiroyli.'], ['أشرب الشاي', 'Choy ichaman.'], ['السيارة جديدة', 'Mashina yangi.'],
       ['مع السلامة', 'Xayr.'], ['النافذة مفتوحة', 'Deraza ochiq.'], ['الدرس سهل', 'Dars oson.']] },
   ] },
+  tr: { name: 'Turk tili', sounds: [
+    { name: 'ı va i', tip: 'Nuqtasiz ı qiz so‘zidagi qattiq tovush, til orqada. Nuqtali i esa aniq, ingichka i.', items: [
+      ['Kapı açık.', 'Eshik ochiq.'], ['Kız kitap okuyor.', 'Qiz kitob o‘qiyapti.'], ['Işık çok güzel.', 'Yorug‘lik juda chiroyli.'],
+      ['Balık yiyoruz.', 'Baliq yeyapmiz.'], ['Kışın kar yağıyor.', 'Qishda qor yog‘adi.'], ['Bugün hava ılık.', 'Bugun havo iliq.']] },
+    { name: 'ö va ü', tip: 'Ü uchun i deb turib, lablarni u dagidek dumaloqlang. Ö uchun e deb turib, lablarni o‘ dagidek qiling.', items: [
+      ['Güle güle!', 'Xayr!'], ['Gözlüğüm nerede?', 'Ko‘zoynagim qayerda?'], ['Bugün günlerden ne?', 'Bugun haftaning qaysi kuni?'],
+      ['Süt içiyorum.', 'Sut ichyapman.'], ['Köyde yaşıyorlar.', 'Ular qishloqda yashaydi.'], ['Öğretmenim çok güler yüzlü.', 'O‘qituvchim juda xushchaqchaq.']] },
+    { name: 'ğ', tip: 'Bu g‘ emas: o‘zi deyarli o‘qilmaydi, oldingi unlini cho‘zadi. Dağ — daa.', items: [
+      ['Yağmur yağıyor.', 'Yomg‘ir yog‘yapti.'], ['Dağ çok yüksek.', 'Tog‘ juda baland.'], ['Ağaç yeşil.', 'Daraxt yashil.'],
+      ['Doğru söylüyorsun.', 'To‘g‘ri aytyapsan.'], ['Oğlum okula gidiyor.', 'O‘g‘lim maktabga ketyapti.'], ['Başım ağrıyor.', 'Boshim og‘riyapti.']] },
+    { name: 'c, ç, ş', tip: 'C o‘zbekcha j, ç — ch, ş — sh.', items: [
+      ['Çay içer misin?', 'Choy ichasanmi?'], ['Çocuklar bahçede.', 'Bolalar hovlida.'], ['Teşekkür ederim.', 'Rahmat.'],
+      ['Gece çok soğuk.', 'Tun juda sovuq.'], ['Hoş geldiniz!', 'Xush kelibsiz!'], ['Cuma akşamı çalışıyorum.', 'Juma oqshomi ishlayman.']] },
+    { name: 'v va h', tip: 'V juda yumshoq, tishlar labga yengil tegadi. H har doim aytiladi, lekin o‘zbekcha x ga aylanmasin.', items: [
+      ['Merhaba, nasılsın?', 'Salom, qalaysan?'], ['Evet, var.', 'Ha, bor.'], ['Hava çok sıcak.', 'Havo juda issiq.'],
+      ['Tavuk çorbası var mı?', 'Tovuq sho‘rva bormi?'], ['Hayır, hasta değilim.', 'Yo‘q, kasal emasman.'], ['Kahve mi, çay mı?', 'Qahvami, choymi?']] },
+  ] },
 };

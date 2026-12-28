@@ -1,0 +1,310 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Bu ne? Var va yok",
+ "goal": "Bu darsdan keyin siz narsalarni nomlaysiz, nima borligini va yo‘qligini aytasiz.",
+ "steps": [
+  {
+   "say": "Bu, şu, o. O‘zbekchadagi bu, shu, u bilan deyarli bir xil. Bu yaqindagi, şu ko‘rsatib turganingiz, o esa uzoqdagi narsa.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Bu, şu, o",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Bu** kitap.",
+     "uz": "Bu kitob."
+    },
+    {
+     "kind": "example",
+     "text": "**Şu** araba.",
+     "uz": "Shu mashina."
+    },
+    {
+     "kind": "example",
+     "text": "**O** ev.",
+     "uz": "U uy."
+    }
+   ]
+  },
+  {
+   "say": "Savol beramiz: Bu ne, bu nima. Bu kim, bu kim. Turkchada ham gap oxirida bo‘lmoq fe’li shart emas.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Bu **ne**? — Bu bir kalem.",
+     "uz": "Bu nima? — Bu ruchka."
+    },
+    {
+     "kind": "example",
+     "text": "Bu **kim**? — Bu Ayşe.",
+     "uz": "Bu kim? — Bu Oysha."
+    }
+   ]
+  },
+  {
+   "say": "Ha-yo‘q savoli uchun mi yuklamasi alohida yoziladi va u ham unliga moslashadi: mı, mi, mu, mü.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "-mi? savoli",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Bu kitap **mı**?",
+     "uz": "Bu kitobmi?"
+    },
+    {
+     "kind": "example",
+     "text": "Bu ev **mi**?",
+     "uz": "Bu uymi?"
+    },
+    {
+     "kind": "example",
+     "text": "Bu okul **mu**?",
+     "uz": "Bu maktabmi?"
+    },
+    {
+     "kind": "tip",
+     "text": "Alohida yoziladi, qo‘shib emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Emas deyish uchun değil: Bu kalem değil. O‘qilishi: deyil.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Emas: değil",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Bu kalem **değil**, kitap.",
+     "uz": "Bu ruchka emas, kitob."
+    }
+   ]
+  },
+  {
+   "say": "Bor va yo‘q: var va yok. Kimda borligini egalik qo‘shimchasi ko‘rsatadi: arabam var, mashinam bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Var va yok",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ekmek **var**.",
+     "uz": "Non bor."
+    },
+    {
+     "kind": "example",
+     "text": "Süt **yok**.",
+     "uz": "Sut yo‘q."
+    },
+    {
+     "kind": "example",
+     "text": "Araba**m** var.",
+     "uz": "Mashinam bor."
+    },
+    {
+     "kind": "example",
+     "text": "Zamanım **yok**.",
+     "uz": "Vaqtim yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Değil va yok ni adashtirmang. Değil emas degani, yok esa yo‘q degani. Bu süt değil, bu sut emas. Süt yok, sut yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Farqi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Bu süt **değil**.",
+     "uz": "Bu sut emas."
+    },
+    {
+     "kind": "example",
+     "text": "Süt **yok**.",
+     "uz": "Sut yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Do‘kondamiz. Ekmek var mı, non bormi. Evet, var, ha bor. Hayır, yok, yo‘q. O‘zingiz ham uchta narsani so‘rang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Do‘konda",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ekmek var **mı**? — Evet, var.",
+     "uz": "Non bormi? — Ha, bor."
+    },
+    {
+     "kind": "example",
+     "text": "Şeker var **mı**? — Hayır, yok.",
+     "uz": "Shakar bormi? — Yo‘q."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "bu",
+   "read": "bu",
+   "uz": "bu"
+  },
+  {
+   "word": "ne",
+   "read": "ne",
+   "uz": "nima"
+  },
+  {
+   "word": "kalem",
+   "read": "kalem",
+   "uz": "qalam, ruchka"
+  },
+  {
+   "word": "araba",
+   "read": "araba",
+   "uz": "mashina"
+  },
+  {
+   "word": "ekmek",
+   "read": "ekmek",
+   "uz": "non"
+  },
+  {
+   "word": "var",
+   "read": "var",
+   "uz": "bor"
+  },
+  {
+   "word": "yok",
+   "read": "yok",
+   "uz": "yo‘q, mavjud emas"
+  },
+  {
+   "word": "değil",
+   "read": "deyil",
+   "uz": "emas"
+  },
+  {
+   "word": "zaman",
+   "read": "zaman",
+   "uz": "vaqt"
+  },
+  {
+   "word": "kapı",
+   "read": "kapi",
+   "uz": "eshik"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Bu nima?» qaysi?",
+   "options": [
+    "Bu kim?",
+    "Bu var mı?",
+    "Bu değil.",
+    "Bu ne?"
+   ],
+   "answer": 3,
+   "why": "ne: nima, kim: kim."
+  },
+  {
+   "q": "«Bu kitobmi?» qaysi?",
+   "options": [
+    "Bu kitap mı?",
+    "Bu kitap mi?",
+    "Bu mı kitap?",
+    "Bu kitap mu?"
+   ],
+   "answer": 0,
+   "why": "Oxirgi unli a: mı."
+  },
+  {
+   "q": "«Bu uy emas» qaysi?",
+   "options": [
+    "Bu ev yok.",
+    "Bu ev değil.",
+    "Bu ev hayır.",
+    "Bu değil ev var."
+   ],
+   "answer": 1,
+   "why": "Emas: değil."
+  },
+  {
+   "q": "«Sut yo‘q» qaysi?",
+   "options": [
+    "Süt değil.",
+    "Süt var.",
+    "Süt yok.",
+    "Süt hayır."
+   ],
+   "answer": 2,
+   "why": "Mavjud emas: yok."
+  },
+  {
+   "q": "«ekmek» nima?",
+   "options": [
+    "ekin",
+    "eshik",
+    "olma",
+    "non"
+   ],
+   "answer": 3,
+   "why": "ekmek: non."
+  },
+  {
+   "q": "«Arabam var» nima degani?",
+   "options": [
+    "Mashinam bor.",
+    "Bu mashina.",
+    "Mashina yo‘q.",
+    "Mashinangiz bormi?"
+   ],
+   "answer": 0,
+   "why": "araba + m: mashinam."
+  },
+  {
+   "q": "«Bu okul ___?»",
+   "options": [
+    "mı",
+    "mu",
+    "mi",
+    "mü"
+   ],
+   "answer": 1,
+   "why": "Oxirgi unli u: mu."
+  },
+  {
+   "q": "Uzoqdagi narsa haqida qaysi olmosh?",
+   "options": [
+    "bu",
+    "ne",
+    "o",
+    "kim"
+   ],
+   "answer": 2,
+   "why": "o: u, uzoqdagi."
+  }
+ ]
+}

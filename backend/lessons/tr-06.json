@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Hozir nima qilyapsiz? -iyor",
+ "goal": "Bu darsdan keyin siz hozir va odatda nima qilishingizni ayta olasiz.",
+ "steps": [
+  {
+   "say": "Fe’lning lug‘atdagi shakli mak yoki mek bilan tugaydi: gelmek kelmoq, okumak o‘qimoq. Uni olib tashlasak, o‘zak qoladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Fe’l o‘zagi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "gel**mek** → gel-",
+     "uz": "kelmoq"
+    },
+    {
+     "kind": "example",
+     "text": "yap**mak** → yap-",
+     "uz": "qilmoq"
+    },
+    {
+     "kind": "example",
+     "text": "oku**mak** → oku-",
+     "uz": "o‘qimoq"
+    }
+   ]
+  },
+  {
+   "say": "Hozirgi zamon uchun o‘zakka iyor qo‘shamiz. Birinchi unli moslashadi: ıyor, iyor, uyor, üyor. Yor qismi hech qachon o‘zgarmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘zak + -iyor",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "gel**iyor**",
+     "uz": "kelyapti"
+    },
+    {
+     "kind": "example",
+     "text": "yap**ıyor**",
+     "uz": "qilyapti"
+    },
+    {
+     "kind": "example",
+     "text": "koş**uyor**",
+     "uz": "yuguryapti"
+    },
+    {
+     "kind": "example",
+     "text": "gül**üyor**",
+     "uz": "kulyapti"
+    }
+   ]
+  },
+  {
+   "say": "Shaxs qo‘shimchalari yor dan keyin keladi: um, sun, hech narsa, uz, sunuz, lar.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Kim qilyapti?",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ben geliyor**um**, sen geliyor**sun**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "o geliyor",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "biz geliyor**uz**, siz geliyor**sunuz**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "onlar geliyor**lar**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zak a yoki e bilan tugasa, u tor unliga aylanadi: başlamak, başlıyor. beklemek, bekliyor. dinlemek, dinliyor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "a, e torayadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "başl**a**mak → başl**ı**yor",
+     "uz": "boshlanyapti"
+    },
+    {
+     "kind": "example",
+     "text": "bekl**e**mek → bekl**i**yor",
+     "uz": "kutyapti"
+    },
+    {
+     "kind": "tip",
+     "text": "okumak → okuyor: u o‘zgarmaydi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Inkor uchun mi yor: gelmiyorum, kelmayapman. bilmiyorum, bilmayman.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Inkor",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "gel**mi**yorum",
+     "uz": "kelmayapman"
+    },
+    {
+     "kind": "example",
+     "text": "Bil**mi**yorum.",
+     "uz": "Bilmayman."
+    },
+    {
+     "kind": "example",
+     "text": "Anla**mı**yorum.",
+     "uz": "Tushunmayapman."
+    }
+   ]
+  },
+  {
+   "say": "Savol: geliyor musun, kelyapsanmi. mu alohida yoziladi, shaxs qo‘shimchasi mu dan keyin keladi. Ne yapıyorsun esa nima qilyapsan degani.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Savol",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Geliyor **musun**?",
+     "uz": "Kelyapsanmi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Ne yapıyorsun?**",
+     "uz": "Nima qilyapsan?"
+    }
+   ]
+  },
+  {
+   "say": "Suhbat tuzamiz. Ne yapıyorsun? Kitap okuyorum. Sen ne yapıyorsun? Çay içiyorum. O‘z javobingizni ham ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ne yapıyorsun? — Kitap okuyorum.",
+     "uz": "Nima qilyapsan? — Kitob o‘qiyapman."
+    },
+    {
+     "kind": "example",
+     "text": "Çay içiyorum, müzik dinliyorum.",
+     "uz": "Choy ichyapman, musiqa tinglayapman."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "gelmek",
+   "read": "gelmek",
+   "uz": "kelmoq"
+  },
+  {
+   "word": "gitmek",
+   "read": "gitmek",
+   "uz": "ketmoq, bormoq"
+  },
+  {
+   "word": "yapmak",
+   "read": "yapmak",
+   "uz": "qilmoq"
+  },
+  {
+   "word": "okumak",
+   "read": "okumak",
+   "uz": "o‘qimoq"
+  },
+  {
+   "word": "içmek",
+   "read": "ichmek",
+   "uz": "ichmoq"
+  },
+  {
+   "word": "beklemek",
+   "read": "beklemek",
+   "uz": "kutmoq"
+  },
+  {
+   "word": "bilmek",
+   "read": "bilmek",
+   "uz": "bilmoq"
+  },
+  {
+   "word": "anlamak",
+   "read": "anlamak",
+   "uz": "tushunmoq"
+  },
+  {
+   "word": "dinlemek",
+   "read": "dinlemek",
+   "uz": "tinglamoq"
+  },
+  {
+   "word": "şimdi",
+   "read": "shimdi",
+   "uz": "hozir"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Kelyapman» qaysi?",
+   "options": [
+    "geliyorsun",
+    "geliyorum",
+    "geliyor",
+    "gelmiyorum"
+   ],
+   "answer": 1,
+   "why": "ben: -um."
+  },
+  {
+   "q": "«yapmak» + hozirgi zamon (o) = ?",
+   "options": [
+    "yapiyor",
+    "yapuyor",
+    "yapıyor",
+    "yapyor"
+   ],
+   "answer": 2,
+   "why": "a dan keyin ı."
+  },
+  {
+   "q": "«Bilmiyorum» nima degani?",
+   "options": [
+    "Bilaman",
+    "Bilasanmi?",
+    "Bilyapti",
+    "Bilmayman"
+   ],
+   "answer": 3,
+   "why": "-mi-: inkor."
+  },
+  {
+   "q": "«beklemek» (o, hozir) = ?",
+   "options": [
+    "bekliyor",
+    "bekleyor",
+    "beklıyor",
+    "bekleiyor"
+   ],
+   "answer": 0,
+   "why": "e torayib i bo‘ladi."
+  },
+  {
+   "q": "«Ne yapıyorsun?» nimani so‘raydi?",
+   "options": [
+    "ismingizni",
+    "nima qilayotganingizni",
+    "yoshingizni",
+    "qayerdaligingizni"
+   ],
+   "answer": 1,
+   "why": "Nima qilyapsan?"
+  },
+  {
+   "q": "«Biz o‘qiyapmiz» qaysi?",
+   "options": [
+    "okuyorum",
+    "okuyorsunuz",
+    "okuyoruz",
+    "okuyorlar"
+   ],
+   "answer": 2,
+   "why": "biz: -uz."
+  },
+  {
+   "q": "«Kelyapsanmi?» qaysi?",
+   "options": [
+    "Geliyorsun mu?",
+    "Geliyor mu sen?",
+    "Gelmi yorsun?",
+    "Geliyor musun?"
+   ],
+   "answer": 3,
+   "why": "mu alohida, shaxs qo‘shimchasi unda."
+  },
+  {
+   "q": "«içmek» nima degani?",
+   "options": [
+    "ichmoq",
+    "kutmoq",
+    "tushunmoq",
+    "ketmoq"
+   ],
+   "answer": 0,
+   "why": "içmek: ichmoq."
+  }
+ ]
+}

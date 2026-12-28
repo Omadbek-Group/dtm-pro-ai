@@ -1,0 +1,325 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Qayerda, qayerga, qayerdan",
+ "goal": "Bu darsdan keyin siz qayerdaligingizni, qayerga borayotganingizni va qayerdan kelganingizni aytasiz.",
+ "steps": [
+  {
+   "say": "O‘zbekchada da, ga, dan. Turkchada da, a, dan. Hammasi unliga moslashadi: da yoki de, a yoki e, dan yoki den.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Uchta kelishik",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qayerda: **-da / -de**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qayerga: **-a / -e**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "qayerdan: **-dan / -den**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qayerda? Nerede deymiz. Evde uyda, okulda maktabda.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nerede?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "ev**de**",
+     "uz": "uyda"
+    },
+    {
+     "kind": "example",
+     "text": "okul**da**",
+     "uz": "maktabda"
+    },
+    {
+     "kind": "example",
+     "text": "Annem ev**de**.",
+     "uz": "Onam uyda."
+    }
+   ]
+  },
+  {
+   "say": "So‘z jarangsiz undosh bilan tugasa, d harfi t ga aylanadi: parkta, sınıfta, otobüste. Jarangsizlar: f, s, t, k, ç, ş, h, p.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "d → t",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "park**ta**",
+     "uz": "bog‘da, parkda"
+    },
+    {
+     "kind": "example",
+     "text": "otobüs**te**",
+     "uz": "avtobusda"
+    },
+    {
+     "kind": "tip",
+     "text": "Jarangsizlar: f s t k ç ş h p",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qayerga? Nereye. Okula maktabga, eve uyga. So‘z unli bilan tugasa, orada y qo‘shiladi: Ankara’ya, bahçeye.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nereye?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "okul**a**",
+     "uz": "maktabga"
+    },
+    {
+     "kind": "example",
+     "text": "ev**e**",
+     "uz": "uyga"
+    },
+    {
+     "kind": "example",
+     "text": "Ankara’**ya**, bahçe**ye**",
+     "uz": "Anqaraga, hovliga"
+    },
+    {
+     "kind": "tip",
+     "text": "Unlidan keyin y qo‘shiladi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qayerdan? Nereden. Okuldan maktabdan, evden uydan, marketten do‘kondan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nereden?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "okul**dan**",
+     "uz": "maktabdan"
+    },
+    {
+     "kind": "example",
+     "text": "ev**den**",
+     "uz": "uydan"
+    },
+    {
+     "kind": "example",
+     "text": "market**ten**",
+     "uz": "do‘kondan"
+    }
+   ]
+  },
+  {
+   "say": "Atoqli otga qo‘shimcha tutuq belgisi bilan ulanadi: İstanbul’da, Türkiye’ye, Semerkant’tan.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Atoqli otlar",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "İstanbul**’da**",
+     "uz": "Istanbulda"
+    },
+    {
+     "kind": "example",
+     "text": "Türkiye**’ye**",
+     "uz": "Turkiyaga"
+    },
+    {
+     "kind": "example",
+     "text": "Semerkant**’tan**",
+     "uz": "Samarqanddan"
+    }
+   ]
+  },
+  {
+   "say": "Hammasini birga aytamiz: Evden okula gidiyorum, uydan maktabga ketyapman. Okulda ders var, maktabda dars bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Birga",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ev**den** okul**a** gidiyorum.",
+     "uz": "Uydan maktabga ketyapman."
+    },
+    {
+     "kind": "example",
+     "text": "Okul**da** ders var.",
+     "uz": "Maktabda dars bor."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "nerede",
+   "read": "nerede",
+   "uz": "qayerda"
+  },
+  {
+   "word": "nereye",
+   "read": "nereye",
+   "uz": "qayerga"
+  },
+  {
+   "word": "nereden",
+   "read": "nereden",
+   "uz": "qayerdan"
+  },
+  {
+   "word": "okul",
+   "read": "okul",
+   "uz": "maktab"
+  },
+  {
+   "word": "bahçe",
+   "read": "bahche",
+   "uz": "hovli, bog‘"
+  },
+  {
+   "word": "otobüs",
+   "read": "otobüs",
+   "uz": "avtobus"
+  },
+  {
+   "word": "market",
+   "read": "market",
+   "uz": "do‘kon"
+  },
+  {
+   "word": "ders",
+   "read": "ders",
+   "uz": "dars"
+  },
+  {
+   "word": "sınıf",
+   "read": "sinif",
+   "uz": "sinf"
+  },
+  {
+   "word": "şehir",
+   "read": "shehir",
+   "uz": "shahar"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Uyda» qaysi?",
+   "options": [
+    "evde",
+    "evda",
+    "eve",
+    "evden"
+   ],
+   "answer": 0,
+   "why": "e ingichka: de."
+  },
+  {
+   "q": "«Maktabga» qaysi?",
+   "options": [
+    "okulda",
+    "okula",
+    "okule",
+    "okuldan"
+   ],
+   "answer": 1,
+   "why": "Qayerga: -a, u qalin."
+  },
+  {
+   "q": "«Parkda» qaysi?",
+   "options": [
+    "parkda",
+    "parkte",
+    "parkta",
+    "parka"
+   ],
+   "answer": 2,
+   "why": "k jarangsiz: t."
+  },
+  {
+   "q": "«Nereden» nimani so‘raydi?",
+   "options": [
+    "qayerda",
+    "qayerga",
+    "qachon",
+    "qayerdan"
+   ],
+   "answer": 3,
+   "why": "-den: dan."
+  },
+  {
+   "q": "«Anqaraga» qaysi?",
+   "options": [
+    "Ankara’ya",
+    "Ankara’a",
+    "Ankara’da",
+    "Ankara’ye"
+   ],
+   "answer": 0,
+   "why": "Unlidan keyin y: ya."
+  },
+  {
+   "q": "«Evden okula gidiyorum» nima degani?",
+   "options": [
+    "Maktabdan uyga ketyapman",
+    "Uydan maktabga ketyapman",
+    "Uyda va maktabdaman",
+    "Uyim maktabga yaqin"
+   ],
+   "answer": 1,
+   "why": "evden: uydan, okula: maktabga."
+  },
+  {
+   "q": "«Do‘kondan» qaysi?",
+   "options": [
+    "marketden",
+    "marketde",
+    "marketten",
+    "markete"
+   ],
+   "answer": 2,
+   "why": "t jarangsiz: ten."
+  },
+  {
+   "q": "«Istanbulda» to‘g‘ri yozilgani qaysi?",
+   "options": [
+    "İstanbulda",
+    "İstanbul-da",
+    "İstanbul’de",
+    "İstanbul’da"
+   ],
+   "answer": 3,
+   "why": "Atoqli otda tutuq belgisi, u qalin: da."
+  }
+ ]
+}

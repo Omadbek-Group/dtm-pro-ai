@@ -1,0 +1,315 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Oilam va «haben» fe’li",
+ "goal": "Bu darsdan keyin siz oilangizni tanishtirasiz va nimangiz borligini aytasiz.",
+ "steps": [
+  {
+   "say": "Oila die Familie. Ota-ona die Eltern, aka-uka der Bruder, opa-singil die Schwester. Hammasi birga: die Geschwister.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Die Familie",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "die **Eltern**",
+     "uz": "ota-ona"
+    },
+    {
+     "kind": "example",
+     "text": "der **Bruder**, die **Schwester**",
+     "uz": "aka-uka, opa-singil"
+    },
+    {
+     "kind": "example",
+     "text": "die **Geschwister**",
+     "uz": "aka-uka va opa-singillar"
+    }
+   ]
+  },
+  {
+   "say": "Bor degan ma’noni haben fe’li beradi. Ich habe, menda bor. Du hast, senda bor. Er hat, unda bor.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "haben",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ich **habe**, du **hast**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "er / sie / es **hat**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "wir **haben**, ihr **habt**, sie **haben**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "du va er da b tushib qoladi: hast, hat",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Haben dan keyin der otining artikli o‘zgaradi: ein emas, einen. Die va das o‘zgarmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nimam bor?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **einen** Bruder.",
+     "uz": "Akam (ukam) bor."
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **eine** Schwester.",
+     "uz": "Opam (singlim) bor."
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **ein** Auto.",
+     "uz": "Mashinam bor."
+    }
+   ]
+  },
+  {
+   "say": "Yo‘q demoqchi bo‘lsak, kein: Ich habe keinen Bruder, akam yo‘q. Ich habe keine Zeit, vaqtim yo‘q.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Yo‘q: kein",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **keinen** Bruder.",
+     "uz": "Akam (ukam) yo‘q."
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **keine** Zeit.",
+     "uz": "Vaqtim yo‘q."
+    }
+   ]
+  },
+  {
+   "say": "Mening mein, sening dein. Muannas va ko‘plikda e qo‘shiladi: meine Mutter, meine Eltern.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "mein / meine",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**mein** Vater",
+     "uz": "otam"
+    },
+    {
+     "kind": "example",
+     "text": "**meine** Mutter",
+     "uz": "onam"
+    },
+    {
+     "kind": "example",
+     "text": "**dein** Bruder, **deine** Schwester",
+     "uz": "akang, singling"
+    }
+   ]
+  },
+  {
+   "say": "Uning degan so‘z egasiga qarab o‘zgaradi: erkakniki sein, ayolniki ihr. Das ist Ali. Sein Vater ist Arzt.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "sein va ihr",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Das ist Ali. **Sein** Vater ist Arzt.",
+     "uz": "Bu Ali. Uning otasi shifokor."
+    },
+    {
+     "kind": "example",
+     "text": "Das ist Lola. **Ihr** Vater ist Lehrer.",
+     "uz": "Bu Lola. Uning otasi o‘qituvchi."
+    }
+   ]
+  },
+  {
+   "say": "Endi oilangizni tanishtiring. Das ist meine Familie. Ich habe zwei Brüder und eine Schwester.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Meine Familie",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Das ist meine Familie.",
+     "uz": "Bu mening oilam."
+    },
+    {
+     "kind": "example",
+     "text": "Ich habe **zwei Brüder** und **eine Schwester**.",
+     "uz": "Ikkita akam va bitta opam bor."
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "die Familie",
+   "read": "di familye",
+   "uz": "oila"
+  },
+  {
+   "word": "die Eltern",
+   "read": "di eltern",
+   "uz": "ota-ona"
+  },
+  {
+   "word": "der Bruder",
+   "read": "der bruder",
+   "uz": "aka, uka"
+  },
+  {
+   "word": "die Schwester",
+   "read": "di shvester",
+   "uz": "opa, singil"
+  },
+  {
+   "word": "der Sohn",
+   "read": "der zon",
+   "uz": "o‘g‘il"
+  },
+  {
+   "word": "die Tochter",
+   "read": "di toxter",
+   "uz": "qiz (farzand)"
+  },
+  {
+   "word": "haben",
+   "read": "haben",
+   "uz": "ega bo‘lmoq"
+  },
+  {
+   "word": "die Zeit",
+   "read": "di tsayt",
+   "uz": "vaqt"
+  },
+  {
+   "word": "mein",
+   "read": "mayn",
+   "uz": "mening"
+  },
+  {
+   "word": "zwei",
+   "read": "tsvay",
+   "uz": "ikki"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Er ___ ein Auto.»",
+   "options": [
+    "habe",
+    "haben",
+    "hast",
+    "hat"
+   ],
+   "answer": 3,
+   "why": "er: hat."
+  },
+  {
+   "q": "«Akam bor» qaysi?",
+   "options": [
+    "Ich habe einen Bruder.",
+    "Ich habe ein Bruder.",
+    "Ich bin einen Bruder.",
+    "Ich habe eine Bruder."
+   ],
+   "answer": 0,
+   "why": "der Bruder: haben dan keyin einen."
+  },
+  {
+   "q": "«Vaqtim yo‘q» qaysi?",
+   "options": [
+    "Ich habe nicht Zeit.",
+    "Ich habe keine Zeit.",
+    "Ich bin keine Zeit.",
+    "Ich habe kein Zeit."
+   ],
+   "answer": 1,
+   "why": "die Zeit: keine."
+  },
+  {
+   "q": "«die Eltern» kim?",
+   "options": [
+    "bobo-buvi",
+    "bolalar",
+    "ota-ona",
+    "qo‘shnilar"
+   ],
+   "answer": 2,
+   "why": "Eltern: ota-ona, faqat ko‘plikda."
+  },
+  {
+   "q": "«onam» qaysi?",
+   "options": [
+    "mein Mutter",
+    "dein Mutter",
+    "sein Mutter",
+    "meine Mutter"
+   ],
+   "answer": 3,
+   "why": "die Mutter: meine."
+  },
+  {
+   "q": "Lola haqida: «___ Vater ist Lehrer.»",
+   "options": [
+    "Ihr",
+    "Sein",
+    "Dein",
+    "Er"
+   ],
+   "answer": 0,
+   "why": "Ayolniki: ihr."
+  },
+  {
+   "q": "«Du ___ Zeit.»",
+   "options": [
+    "hat",
+    "hast",
+    "habst",
+    "haben"
+   ],
+   "answer": 1,
+   "why": "du: hast."
+  },
+  {
+   "q": "«die Tochter» kim?",
+   "options": [
+    "singil",
+    "ona",
+    "qiz farzand",
+    "xola"
+   ],
+   "answer": 2,
+   "why": "Tochter: qiz (farzand)."
+  }
+ ]
+}

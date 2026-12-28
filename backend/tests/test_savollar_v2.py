@@ -43,7 +43,7 @@ def test_new_bank_reaches_existing_site_once(client, main):
         left = n()
         main.migrate_spets_bank(c)
         assert n() == left < total
-        c.execute("DELETE FROM meta WHERE key='bank_spets_v2'")              # yangilanishdan oldingi sayt
+        c.execute("DELETE FROM meta WHERE key IN ('bank_spets_v2', 'bank_turk_v1')")              # yangilanishdan oldingi sayt
         main.migrate_spets_bank(c)
         assert n() == total
 

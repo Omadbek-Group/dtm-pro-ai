@@ -28,6 +28,8 @@ assert.ok(marks('이름이 뭐예요?', ['이름이뭐예요'], 'ko').every(Bool
 assert.ok(marks('그가 와요.', ['그가 봐요'], 'ko').includes(false));
 
 assert.ok(marks('أنا أتعلم العربية', ['انا اتعلم العربية'], 'ar').every(Boolean));   // hamza yozilmasa ham xato emas
+assert.ok(marks('Işık çok güzel.', ['ışık çok güzel'], 'tr').every(Boolean));   // katta I turkchada ı
+assert.ok(marks('İyi günler', ['iyi günler'], 'tr').every(Boolean));
 assert.ok(marks('شكراً يا أستاذ', ['شكرا يا استاذ'], 'ar').every(Boolean));
 
 assert.deepEqual(Object.keys(TALAFFUZ), Object.keys(SPEECH_LANG));

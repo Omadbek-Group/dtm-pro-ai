@@ -1,0 +1,330 @@
+{
+ "level": "A1",
+ "unit": "Gap tuzish",
+ "title": "Unlilar uyg‘unligi va ko‘plik",
+ "goal": "Bu darsdan keyin siz qo‘shimchani to‘g‘ri tanlaysiz: kitaplar, lekin evler.",
+ "steps": [
+  {
+   "say": "O‘zbekchada bitta lar qo‘shimchasi bor. Turkchada esa ikkita: lar va ler. Qaysi birini olish so‘zdagi oxirgi unliga bog‘liq. Bu unlilar uyg‘unligi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "lar yoki ler?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "kitap → kitap**lar**",
+     "uz": "kitoblar"
+    },
+    {
+     "kind": "example",
+     "text": "ev → ev**ler**",
+     "uz": "uylar"
+    }
+   ]
+  },
+  {
+   "say": "Sakkizta unli ikki guruhga bo‘linadi. Qalin unlilar: a, ı, o, u. Ingichka unlilar: e, i, ö, ü.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ikki guruh",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Qalin: **a ı o u**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "Ingichka: **e i ö ü**",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Ingichkalarning ko‘pida nuqta bor",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Qoida oddiy. Oxirgi unli qalin bo‘lsa, lar. Ingichka bo‘lsa, ler. Mashq qilamiz: okul, okullar. göz, gözler.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Qoida",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "okul → okul**lar**",
+     "uz": "maktablar"
+    },
+    {
+     "kind": "example",
+     "text": "göz → göz**ler**",
+     "uz": "ko‘zlar"
+    },
+    {
+     "kind": "example",
+     "text": "çocuk → çocuk**lar**",
+     "uz": "bolalar"
+    },
+    {
+     "kind": "example",
+     "text": "öğretmen → öğretmen**ler**",
+     "uz": "o‘qituvchilar"
+    }
+   ]
+  },
+  {
+   "say": "Ba’zi qo‘shimchalar to‘rt xil bo‘ladi: ı, i, u, ü. Masalan lı qo‘shimchasi: şekerli, tuzlu, sütlü, akıllı.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "To‘rt xil qo‘shimcha",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "a, ı dan keyin: **ı**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "e, i dan keyin: **i**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "o, u dan keyin: **u**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ö, ü dan keyin: **ü**",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "akıl**lı**, şeker**li**, tuz**lu**, süt**lü**",
+     "uz": "aqlli, shakarli, tuzli, sutli"
+    }
+   ]
+  },
+  {
+   "say": "Undosh ham o‘zgaradi. So‘z p, ç, t, k bilan tugasa va unli qo‘shilsa, ko‘pincha b, c, d, ğ ga aylanadi. O‘zbekchada ham shunday: kitob, kitobi, lekin yurak, yuragi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Undosh almashadi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "kita**p** → kita**b**ı",
+     "uz": "kitob → kitobni"
+    },
+    {
+     "kind": "example",
+     "text": "ağa**ç** → ağa**c**ı",
+     "uz": "daraxt → daraxtni"
+    },
+    {
+     "kind": "example",
+     "text": "çocu**k** → çocu**ğ**u",
+     "uz": "bola → bolani"
+    }
+   ]
+  },
+  {
+   "say": "Muhim farq. Sondan keyin ko‘plik qo‘shilmaydi, xuddi o‘zbekchadagidek: üç kitap, uchta kitob.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Sondan keyin",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "üç kitap",
+     "uz": "uchta kitob"
+    },
+    {
+     "kind": "example",
+     "text": "çok kitap",
+     "uz": "ko‘p kitob"
+    },
+    {
+     "kind": "tip",
+     "text": "«üç kitaplar» emas",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "O‘zingiz sinang: masa, kız, gün, kedi, yol. Javoblari: masalar, kızlar, günler, kediler, yollar.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Mashq",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "masa**lar**, kız**lar**, yol**lar**",
+     "uz": "stollar, qizlar, yo‘llar"
+    },
+    {
+     "kind": "example",
+     "text": "gün**ler**, kedi**ler**",
+     "uz": "kunlar, mushuklar"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "ev",
+   "read": "ev",
+   "uz": "uy"
+  },
+  {
+   "word": "masa",
+   "read": "masa",
+   "uz": "stol"
+  },
+  {
+   "word": "kedi",
+   "read": "kedi",
+   "uz": "mushuk"
+  },
+  {
+   "word": "yol",
+   "read": "yol",
+   "uz": "yo‘l"
+  },
+  {
+   "word": "süt",
+   "read": "süt",
+   "uz": "sut"
+  },
+  {
+   "word": "tuz",
+   "read": "tuz",
+   "uz": "tuz"
+  },
+  {
+   "word": "akıllı",
+   "read": "akilli",
+   "uz": "aqlli"
+  },
+  {
+   "word": "öğretmen",
+   "read": "ö-retmen",
+   "uz": "o‘qituvchi"
+  },
+  {
+   "word": "çok",
+   "read": "chok",
+   "uz": "ko‘p, juda"
+  },
+  {
+   "word": "üç",
+   "read": "üch",
+   "uz": "uch"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«Uylar» qaysi?",
+   "options": [
+    "evlar",
+    "evlür",
+    "evler",
+    "evlır"
+   ],
+   "answer": 2,
+   "why": "e ingichka: ler."
+  },
+  {
+   "q": "«Maktablar» qaysi?",
+   "options": [
+    "okuller",
+    "okullur",
+    "okulları",
+    "okullar"
+   ],
+   "answer": 3,
+   "why": "u qalin: lar."
+  },
+  {
+   "q": "Qaysi qatorda faqat qalin unlilar?",
+   "options": [
+    "a ı o u",
+    "e i ö ü",
+    "a e o ö",
+    "ı i u ü"
+   ],
+   "answer": 0,
+   "why": "a ı o u: qalin."
+  },
+  {
+   "q": "«tuz» so‘ziga qaysi qo‘shimcha mos?",
+   "options": [
+    "-lı",
+    "-lu",
+    "-li",
+    "-lü"
+   ],
+   "answer": 1,
+   "why": "u dan keyin u: tuzlu."
+  },
+  {
+   "q": "«kitap» + ı = ?",
+   "options": [
+    "kitapı",
+    "kitapi",
+    "kitabı",
+    "kitabu"
+   ],
+   "answer": 2,
+   "why": "p unli oldida b bo‘ladi."
+  },
+  {
+   "q": "«Uchta kitob» qaysi?",
+   "options": [
+    "üç kitaplar",
+    "kitaplar üç",
+    "üçler kitap",
+    "üç kitap"
+   ],
+   "answer": 3,
+   "why": "Sondan keyin ko‘plik yo‘q."
+  },
+  {
+   "q": "«süt» + lı/li/lu/lü = ?",
+   "options": [
+    "sütlü",
+    "sütlu",
+    "sütli",
+    "sütlı"
+   ],
+   "answer": 0,
+   "why": "ü dan keyin ü."
+  },
+  {
+   "q": "«çocuk» + u = ?",
+   "options": [
+    "çocuku",
+    "çocuğu",
+    "çocugu",
+    "çocucu"
+   ],
+   "answer": 1,
+   "why": "k unli oldida ğ bo‘ladi."
+  }
+ ]
+}

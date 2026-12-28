@@ -1,0 +1,330 @@
+{
+ "level": "A1",
+ "unit": "Tanishuv",
+ "title": "Harflar va tovushlar",
+ "goal": "Bu darsdan keyin siz turkcha so‘zni ko‘rib, to‘g‘ri o‘qiy olasiz.",
+ "steps": [
+  {
+   "say": "Turk tili o‘zbek tiliga qarindosh, shuning uchun sizga oson bo‘ladi. Alifboda yigirma to‘qqizta harf bor va so‘z yozilganidek o‘qiladi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Turk alifbosi",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "29 ta harf, yozilganidek o‘qiladi",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Türkçe**",
+     "uz": "turk tili"
+    },
+    {
+     "kind": "tip",
+     "text": "q, w, x harflari yo‘q",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Eng muhimi: c harfi j deb o‘qiladi, ç esa ch. ş harfi sh. Ostidagi kichik ilmoqqa qarang.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "c, ç, ş",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**c** = j",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ç** = ch",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ş** = sh",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**cam**, **çay**, **şeker**",
+     "uz": "oyna (jam), choy (chay), shakar (sheker)"
+    }
+   ]
+  },
+  {
+   "say": "Turkchada ikkita i bor. Nuqtali i oddiy i. Nuqtasiz ı esa qiz so‘zidagi qattiqroq tovush: til orqada turadi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ı va i",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**i** nuqtali: bir (bitta)",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "**ı** nuqtasiz: kız (qiz bola)",
+     "uz": ""
+    },
+    {
+     "kind": "tip",
+     "text": "Katta harfda ham farq bor: İ va I",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "ö va ü tovushlarida lablar dumaloq, til esa oldinda turadi. ö o‘zbekcha o‘ ga yaqin: göz, ko‘z. ü da i deb turib, lablarni u dagidek qiling: gün, kun.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ö va ü",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**göz**",
+     "uz": "ko‘z"
+    },
+    {
+     "kind": "example",
+     "text": "**gün**",
+     "uz": "kun"
+    },
+    {
+     "kind": "text",
+     "text": "**o** va **u** esa orqada: okul, su",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "ğ harfi g‘ emas. U deyarli o‘qilmaydi, oldingi unlini cho‘zadi. Dağ so‘zini daa deymiz. So‘z hech qachon ğ bilan boshlanmaydi.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "ğ, yumshoq g",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**dağ** (daa)",
+     "uz": "tog‘"
+    },
+    {
+     "kind": "example",
+     "text": "**öğretmen** (ö-retmen)",
+     "uz": "o‘qituvchi"
+    },
+    {
+     "kind": "tip",
+     "text": "ğ oldidagi unlini cho‘zadi",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "j harfi kam uchraydi, u jurnal so‘zidagi yumshoq tovush. Yana bir qoida: urg‘u ko‘pincha oxirgi bo‘g‘inda.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "j va urg‘u",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**jandarma**",
+     "uz": "jandarm (j jurnaldagidek)"
+    },
+    {
+     "kind": "example",
+     "text": "ki**tap**, o**kul**",
+     "uz": "kitob, maktab: urg‘u oxirida"
+    }
+   ]
+  },
+  {
+   "say": "Endi o‘qib ko‘ramiz: çocuk, bola. ağaç, daraxt. ışık, chiroq. güneş, quyosh. Har birini ikki martadan ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "O‘qiymiz",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**çocuk** (chojuk)",
+     "uz": "bola"
+    },
+    {
+     "kind": "example",
+     "text": "**ağaç** (aach)",
+     "uz": "daraxt"
+    },
+    {
+     "kind": "example",
+     "text": "**ışık** (ishik, i qattiq)",
+     "uz": "yorug‘lik, chiroq"
+    },
+    {
+     "kind": "example",
+     "text": "**güneş** (gunesh, u yumshoq)",
+     "uz": "quyosh"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "çay",
+   "read": "chay",
+   "uz": "choy"
+  },
+  {
+   "word": "şeker",
+   "read": "sheker",
+   "uz": "shakar"
+  },
+  {
+   "word": "çocuk",
+   "read": "chojuk",
+   "uz": "bola"
+  },
+  {
+   "word": "göz",
+   "read": "göz",
+   "uz": "ko‘z"
+  },
+  {
+   "word": "gün",
+   "read": "gün",
+   "uz": "kun"
+  },
+  {
+   "word": "kız",
+   "read": "kiz (i qattiq)",
+   "uz": "qiz bola"
+  },
+  {
+   "word": "dağ",
+   "read": "daa",
+   "uz": "tog‘"
+  },
+  {
+   "word": "ağaç",
+   "read": "aach",
+   "uz": "daraxt"
+  },
+  {
+   "word": "okul",
+   "read": "okul",
+   "uz": "maktab"
+  },
+  {
+   "word": "su",
+   "read": "su",
+   "uz": "suv"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "«c» harfi qanday o‘qiladi?",
+   "options": [
+    "j",
+    "s",
+    "k",
+    "ch"
+   ],
+   "answer": 0,
+   "why": "cam: jam, oyna."
+  },
+  {
+   "q": "«ch» tovushi qaysi harf?",
+   "options": [
+    "c",
+    "ç",
+    "ş",
+    "ğ"
+   ],
+   "answer": 1,
+   "why": "ç: ch, çay."
+  },
+  {
+   "q": "«ğ» nima qiladi?",
+   "options": [
+    "g‘ deb o‘qiladi",
+    "h deb o‘qiladi",
+    "oldingi unlini cho‘zadi",
+    "undoshni ikkilaydi"
+   ],
+   "answer": 2,
+   "why": "dağ: daa."
+  },
+  {
+   "q": "Turk alifbosida nechta harf bor?",
+   "options": [
+    "26",
+    "33",
+    "28",
+    "29"
+   ],
+   "answer": 3,
+   "why": "29 ta harf."
+  },
+  {
+   "q": "Qaysi so‘z «qiz bola»?",
+   "options": [
+    "kız",
+    "göz",
+    "gün",
+    "kaz"
+   ],
+   "answer": 0,
+   "why": "kız: nuqtasiz ı."
+  },
+  {
+   "q": "«şeker» nima degani?",
+   "options": [
+    "choy",
+    "shakar",
+    "tuz",
+    "suv"
+   ],
+   "answer": 1,
+   "why": "şeker: shakar."
+  },
+  {
+   "q": "Qaysi harf turk alifbosida yo‘q?",
+   "options": [
+    "ö",
+    "ü",
+    "w",
+    "ı"
+   ],
+   "answer": 2,
+   "why": "q, w, x yo‘q."
+  },
+  {
+   "q": "«ağaç» nima degani?",
+   "options": [
+    "tog‘",
+    "bola",
+    "og‘iz",
+    "daraxt"
+   ],
+   "answer": 3,
+   "why": "ağaç: daraxt."
+  }
+ ]
+}

@@ -23,12 +23,14 @@ import bank_huquq
 import bank_koreys
 import bank_it
 import bank_maktab
+import bank_nemis
 import bank_olimp
 import bank_qoshimcha
 import bank_rasmiy
 import bank_rus
 import bank_spets
 import bank_tillar
+import bank_turk
 
 SOURCE = "DTM PRO: davlat imtihoni savollari"
 CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
@@ -76,8 +78,9 @@ RASMIY_BY_SUBJECT = {"Tarix": bank_rasmiy.TARIX, "Kimyo": bank_rasmiy.KIMYO, "In
 FAN_BY_SUBJECT = {"Rus tili": bank_rus.RUS_TILI, "Geografiya": bank_geografiya.GEOGRAFIYA, "Huquqshunoslik": bank_huquq.HUQUQSHUNOSLIK}
 KOREYS_BY_SUBJECT = {"Koreys tili": bank_koreys.KOREYS_TILI}      # 5-to‘ldirish
 ARAB_BY_SUBJECT = {"Arab tili": bank_arab.ARAB_TILI}      # 6-to‘ldirish
+TURK_BY_SUBJECT = {"Turk tili": bank_turk.TURK_TILI, "Nemis tili": bank_nemis.NEMIS_TILI}      # 7-to‘ldirish
 # nemis va xitoy tilining sertifikati boshqa formatda, yangi fanlarga esa sertifikat savollari hali yozilmagan
-DTM_ONLY = {"Nemis tili", "Xitoy tili", *FAN_BY_SUBJECT, *KOREYS_BY_SUBJECT, *ARAB_BY_SUBJECT}
+DTM_ONLY = {"Xitoy tili", *FAN_BY_SUBJECT, *KOREYS_BY_SUBJECT, *ARAB_BY_SUBJECT, *TURK_BY_SUBJECT}
 
 
 def cert_rows() -> list[tuple]:

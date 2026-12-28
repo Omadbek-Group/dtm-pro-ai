@@ -23,7 +23,7 @@ SOURCES = {
                  "url": "https://yep.uz/ru/2021/10/p448/",
                  "note": "Bo‘limlardagi savollar soni Davlat test markazi hujjatidan (2021). Chet tillarida 14 grammatika, 4 leksika, "
                          "12 o‘qib tushunish; tinglash, gapirish va yozish yo‘q (uzbmb.uz/post/view/chet-tili-test). "
-                         "Xitoy, koreys va arab tili uchun alohida hujjat topilmadi, ularda ham shu ulush olingan."},
+                         "Xitoy, koreys, arab va turk tili uchun alohida hujjat topilmadi, ularda ham shu ulush olingan."},
     "platforma": {"title": "Huquqshunoslik: bo‘limlar ulushi platforma taqsimoti", "short": "DTM PRO taqsimoti",
                   "url": "https://www.uzbmb.uz/page/tafsilot",
                   "note": "Bu fanning rasmiy test tafsiloti topilmadi, bo‘limlar va ulushini o‘zimiz belgiladik. Rasmiy hujjatlar agentlik sahifasida chiqadi."},
@@ -124,6 +124,10 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
         ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
     ("dtm", "Arab tili"): [
         ("Grammatika", 14, {"Artikl va jins", "Olmoshlar", "Fe’l", "Izofa va kelishik", "Predloglar", "Sonlar va ko‘plik"}),
+        ("Leksika", 4, {"Leksika"}),
+        ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
+    ("dtm", "Turk tili"): [
+        ("Grammatika", 14, {"Qo‘shimchalar", "Kelishiklar", "Olmoshlar", "Fe’l", "Gap qurilishi", "Sifatdosh va ravishdosh"}),
         ("Leksika", 4, {"Leksika"}),
         ("O‘qib tushunish", 12, {"O‘qib tushunish"})],
     ("dtm", "Rus tili"): [
@@ -255,7 +259,7 @@ def pick(rows: list[tuple[int, str]], n: int, profile: str | None, subject: str)
 
 
 # bo‘lim ulushi foiz emas, rasmiy tafsilotdagi savollar soni bo‘lgan bloklar
-_TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Geografiya", "Rus tili", "Ingliz tili", "Nemis tili", "Xitoy tili", "Koreys tili", "Arab tili"))}
+_TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Geografiya", "Rus tili", "Ingliz tili", "Nemis tili", "Xitoy tili", "Koreys tili", "Arab tili", "Turk tili"))}
 
 
 def source_key(profile: str, subject: str) -> str:

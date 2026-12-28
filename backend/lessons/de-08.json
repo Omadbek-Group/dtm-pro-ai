@@ -1,0 +1,310 @@
+{
+ "level": "A1",
+ "unit": "Kundalik hayot",
+ "title": "Kafeda: ich möchte…",
+ "goal": "Bu darsdan keyin siz kafeda buyurtma berasiz, narxini so‘raysiz va hisobni to‘laysiz.",
+ "steps": [
+  {
+   "say": "Muloyim so‘rash uchun möchte ishlatiladi: Ich möchte einen Kaffee, men qahva istardim. Will dan ancha yumshoq.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ich möchte…",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich **möchte** einen Kaffee, bitte.",
+     "uz": "Men qahva istardim, iltimos."
+    },
+    {
+     "kind": "tip",
+     "text": "möchte: muloyim, will: xohlayman (qattiqroq)",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Shaxslar: ich möchte, du möchtest, er möchte, wir möchten. Er da t qo‘shilmaydi!",
+   "board": [
+    {
+     "kind": "title",
+     "text": "möchten",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "ich **möchte**, du **möchtest**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "er / sie **möchte**",
+     "uz": ""
+    },
+    {
+     "kind": "text",
+     "text": "wir / Sie **möchten**",
+     "uz": ""
+    }
+   ]
+  },
+  {
+   "say": "Buyurtma tushum kelishigida: der einen ga aylanadi. einen Kaffee, eine Suppe, ein Wasser.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Nima istaysiz?",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**einen** Kaffee (der)",
+     "uz": "qahva"
+    },
+    {
+     "kind": "example",
+     "text": "**eine** Suppe (die)",
+     "uz": "sho‘rva"
+    },
+    {
+     "kind": "example",
+     "text": "**ein** Wasser (das)",
+     "uz": "suv"
+    }
+   ]
+  },
+  {
+   "say": "Ofitsiant so‘raydi: Was möchten Sie? Yoki Bitte schön? Javobda Ich nehme ham desa bo‘ladi: Ich nehme die Suppe.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Ofitsiant",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Was **möchten** Sie?",
+     "uz": "Nima istaysiz?"
+    },
+    {
+     "kind": "example",
+     "text": "Ich **nehme** die Suppe.",
+     "uz": "Men sho‘rva olaman."
+    }
+   ]
+  },
+  {
+   "say": "Yoqtirish gern bilan: Ich trinke gern Tee, choyni yaxshi ko‘rib ichaman. Yoqtirmasa: nicht gern.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "gern",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Ich trinke **gern** Tee.",
+     "uz": "Men choy ichishni yaxshi ko‘raman."
+    },
+    {
+     "kind": "example",
+     "text": "Ich esse **nicht gern** Fisch.",
+     "uz": "Men baliq yeyishni yoqtirmayman."
+    }
+   ]
+  },
+  {
+   "say": "Narx: Was kostet das? Hisob: Zahlen, bitte! Javob: Das macht acht Euro fünfzig.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Hisob",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "**Was kostet** das?",
+     "uz": "Bu qancha turadi?"
+    },
+    {
+     "kind": "example",
+     "text": "**Zahlen**, bitte!",
+     "uz": "Hisobni bering!"
+    },
+    {
+     "kind": "example",
+     "text": "Das macht 8,50 Euro.",
+     "uz": "8,50 yevro bo‘ldi. (acht Euro fünfzig)"
+    }
+   ]
+  },
+  {
+   "say": "Butun suhbatni ovoz chiqarib o‘qing, keyin o‘z buyurtmangizni ayting.",
+   "board": [
+    {
+     "kind": "title",
+     "text": "Suhbat",
+     "uz": ""
+    },
+    {
+     "kind": "example",
+     "text": "Guten Tag! Was möchten Sie?",
+     "uz": "Xayrli kun! Nima istaysiz?"
+    },
+    {
+     "kind": "example",
+     "text": "Ich möchte einen Tee und ein Brötchen, bitte.",
+     "uz": "Choy va bulochka istardim, iltimos."
+    },
+    {
+     "kind": "example",
+     "text": "Zahlen, bitte!",
+     "uz": "Hisobni bering!"
+    }
+   ]
+  }
+ ],
+ "words": [
+  {
+   "word": "der Kaffee",
+   "read": "der kafe",
+   "uz": "qahva"
+  },
+  {
+   "word": "der Tee",
+   "read": "der te",
+   "uz": "choy"
+  },
+  {
+   "word": "das Wasser",
+   "read": "das vasser",
+   "uz": "suv"
+  },
+  {
+   "word": "die Suppe",
+   "read": "di zuppe",
+   "uz": "sho‘rva"
+  },
+  {
+   "word": "das Brot",
+   "read": "das brot",
+   "uz": "non"
+  },
+  {
+   "word": "der Fisch",
+   "read": "der fish",
+   "uz": "baliq"
+  },
+  {
+   "word": "trinken",
+   "read": "trinken",
+   "uz": "ichmoq"
+  },
+  {
+   "word": "kosten",
+   "read": "kosten",
+   "uz": "(narxi) turmoq"
+  },
+  {
+   "word": "zahlen",
+   "read": "tsalen",
+   "uz": "to‘lamoq"
+  },
+  {
+   "word": "bitte",
+   "read": "bitte",
+   "uz": "iltimos, marhamat"
+  }
+ ],
+ "quiz": [
+  {
+   "q": "Muloyim buyurtma qaysi?",
+   "options": [
+    "Ich will Kaffee!",
+    "Ich möchte einen Kaffee, bitte.",
+    "Kaffee ich!",
+    "Du möchtest Kaffee."
+   ],
+   "answer": 1,
+   "why": "möchte + bitte."
+  },
+  {
+   "q": "«Er ___ Tee.»",
+   "options": [
+    "möchtet",
+    "möchten",
+    "möchte",
+    "möchtest"
+   ],
+   "answer": 2,
+   "why": "er da ham möchte."
+  },
+  {
+   "q": "«Ich nehme ___ Suppe.» (bitta)",
+   "options": [
+    "einen",
+    "ein",
+    "einer",
+    "eine"
+   ],
+   "answer": 3,
+   "why": "die Suppe: eine."
+  },
+  {
+   "q": "«Bu qancha turadi?» qaysi?",
+   "options": [
+    "Was kostet das?",
+    "Was möchten Sie?",
+    "Wo ist das?",
+    "Wie heißt das?"
+   ],
+   "answer": 0,
+   "why": "kosten: narxi turmoq."
+  },
+  {
+   "q": "«Zahlen, bitte!» qachon aytiladi?",
+   "options": [
+    "kafega kirganda",
+    "hisob so‘raganda",
+    "buyurtma berganda",
+    "salomlashganda"
+   ],
+   "answer": 1,
+   "why": "zahlen: to‘lamoq."
+  },
+  {
+   "q": "«Ich trinke gern Tee» nima degani?",
+   "options": [
+    "Choy ichmayman",
+    "Choy bormi?",
+    "Choy ichishni yaxshi ko‘raman",
+    "Choy keltiring"
+   ],
+   "answer": 2,
+   "why": "gern: yoqtirib."
+  },
+  {
+   "q": "«___ Kaffee, bitte!» (bitta)",
+   "options": [
+    "Ein",
+    "Eine",
+    "Einer",
+    "Einen"
+   ],
+   "answer": 3,
+   "why": "der Kaffee, buyurtmada: einen."
+  },
+  {
+   "q": "«der Fisch» nima?",
+   "options": [
+    "baliq",
+    "go‘sht",
+    "non",
+    "sho‘rva"
+   ],
+   "answer": 0,
+   "why": "Fisch: baliq."
+  }
+ ]
+}
