@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, School, Lightbulb,
+  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, Lightbulb,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -13,10 +13,8 @@ const SUBJECT_ICON = {
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
-import { Maktab } from './Maktab';
 import { Dastur } from './Dastur';
 import { Owl } from './Board';
-import { NewsBlock } from './Yangilik';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { call, del, post, put } from '../api';
@@ -252,7 +250,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         <button className="tile tiletest" onClick={() => nav('exams')}>
           <small><ClipboardList size={17} /> {subj}</small>
           <b>Imtihonlar</b>
-          <span>Sertifikat va DTM. Natija darrov chiqadi</span>
+          <span>Test yeching, natija darrov chiqadi</span>
           <i className="go"><Play size={18} /></i>
         </button>
         <button className="tile tileai" onClick={() => nav('speaking')}>
@@ -282,7 +280,6 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
       )}
 
       <GoalCard user={user} nav={nav} onChoose={onChoose} />
-      <NewsBlock nav={nav} />
 
       {tutor?.enabled && tutor.weak.length > 0 && (
         <div className="panel">
@@ -332,6 +329,9 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
   );
 }
 
+const IT = 'IT va dasturlash';
+
+/* Har fanga faqat o‘ziga mos imtihonlar chiqadi */
 export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }) {
   const subj = user.study_subject;
   const subjs = mySubjects(user);
@@ -361,7 +361,6 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
   if (open === 'dastur') return <Dastur f={f.dastur} go={go} busy={busy} onLearn={onLearn} onBack={() => { window.history.replaceState(null, '', window.location.pathname); show(setOpen, null); }} />;
-  if (open === 'maktab') return <Maktab list={f.maktab} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
   const isEng = subjs.includes('Ingliz tili');
   const part = (v) => f.dtm.parts.find((x) => x.value === v);
@@ -381,6 +380,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   const others = Object.fromEntries(Object.entries(certs).filter((e) => !inPair(e)));
   const look = (s) => (SUBJECT_ICON[s] || [ClipboardList])[0];
   const single = (s) => f.dtm.single_subjects.some((x) => x.value === s);
+  const inDtm = (s) => single(s) || !f.olimp.subjects.includes(s);      // mantiq, tanqidiy fikrlash va IT DTM fanlari ro‘yxatida yo‘q
   const tone = (s) => (s === subjs[0] ? 'reading' : s === subjs[1] ? 'listening' : 'test');      // fan rangi kartochkada va vaqt chizig‘ida bir xil
   const fullCost = cost('dtm', 'full');
   const dtmTile = (key, body, rest) => {
@@ -398,7 +398,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
         </div>
       )}
       <div className="examgrid">
-        {[...subjs, 'SAT'].map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
+        {[...subjs, ...(isEng ? ['SAT'] : [])].map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
           <div className="ticket lead opens" key={s}>
             <div>
               <h3>{s}</h3>
@@ -409,16 +409,16 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
             <div className="tear"><b>{list[0].range}</b><button className="primary" onClick={() => show(setOpen, s)}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
           </div>
         ); })}
-        <div className="ticket lead opens">
+        {subjs.some((s) => !inDtm(s) && s !== IT) && <div className="ticket lead opens">
           <div>
             <h3>Olimpiada</h3>
-            <p className="certnames">Fanlar, mantiq, tanqidiy fikrlash, IT</p>
+            <p className="certnames">Mantiq va tanqidiy fikrlash</p>
             <p className="small">{f.olimp.questions} savol · {f.olimp.duration} daqiqa · oylik reyting</p>
             <Medal className="ghosticon" size={88} />
           </div>
           <div className="tear"><b>{f.olimp.max_score} ball</b><button className="primary" onClick={() => show(setOpen, 'olimp')}>Qatnashish <ArrowUpRight size={17} /></button></div>
-        </div>
-        <div className="ticket lead opens">
+        </div>}
+        {subjs.includes(IT) && <div className="ticket lead opens">
           <div>
             <h3>Dasturlash tillari</h3>
             <p className="certnames">Python, JavaScript, C++ va yana {f.dastur.langs.length - 3} ta til</p>
@@ -426,25 +426,16 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
             <Code className="ghosticon" size={88} />
           </div>
           <div className="tear"><b>{f.dastur.questions} savol</b><button className="primary" onClick={() => show(setOpen, 'dastur')}>Boshlash <ArrowUpRight size={17} /></button></div>
-        </div>
-        <div className="ticket lead opens">
-          <div>
-            <h3>Maktabga tayyorlov</h3>
-            <p className="certnames">Prezident va al-Xorazmiy maktablari</p>
-            <p className="small">Matematika · mantiq · ingliz tili</p>
-            <School className="ghosticon" size={88} />
-          </div>
-          <div className="tear"><b>5-sinfga</b><button className="primary" onClick={() => show(setOpen, 'maktab')}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
-        </div>
+        </div>}
       </div>
 
       {subjs.some((s) => isLang(s) && programs(s, f).length > 0) && (
         <p className="muted small">Sertifikatlarning rasmiy namunalari: {subjs.includes('Nemis tili') && <><a href="https://www.goethe.de/de/spr/prf/ueb.html" target="_blank" rel="noreferrer">Goethe-Institut</a>{', '}</>}{subjs.includes('Xitoy tili') && <><a href="https://www.chinesetest.cn" target="_blank" rel="noreferrer">HSK</a>{', '}</>}<a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi</a>. Savollarni o‘zimiz tuzganmiz, ular rasmiy variant emas.</p>
       )}
 
+      {subjs.some(inDtm) && <>
       <h3 className="secthead">DTM testlari</h3>
-      {subjs.filter((s) => !single(s)).map((s) => (
-        f.olimp.subjects.includes(s) ? <div className="info slim" key={s}><div><b>{s} DTM fanlari ro‘yxatida yo‘q</b><p>Bu fandan yuqoridagi «Olimpiada»da va botdagi quizda mashq qiling.</p></div></div> :
+      {subjs.filter((s) => inDtm(s) && !single(s)).map((s) => (
         <div className="info slim" key={s}><div><b>{s} bo‘yicha DTM savollari hali yuklanmagan</b><p>O‘qituvchingiz savollarni qo‘shishi bilan test shu yerda ochiladi. Hozircha AI ustoz bilan o‘rganing.</p></div></div>
       ))}
       <div className="certhub">
@@ -474,6 +465,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
           <SkillTile tone="essay" icon={PenLine} kicker="Alohida mashq" title="Yozma ish" facts={isEng ? ['Writing, insho,', 'esse'] : ['Insho, esse,', 'masala yechimi']} disabled={!!busy} onClick={() => nav('writing')} />
         </div>
       </div>
+      </>}
       <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
   );
@@ -527,11 +519,11 @@ function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
   };
   if (!mocks) return null;
   const shown = mocks.filter((m) => mockMatches(m, user));
+  if (!shown.length) return null;
   return (
     <section className="mocksec">
       <h3>Rejalashtirilgan mocklar</h3>
       <p className="muted">Rejalashtirilgan mocklar bir marta topshiriladi. Natija va reyting “Natija e’lon qilinadi” sanasida ochiladi.</p>
-      {!shown.length && <Empty>{mySubjects(user).join(' va ')} bo‘yicha rejalashtirilgan mock hozircha yo‘q.</Empty>}
       <div className="mocklist">
         {shown.map((m) => {
           const done = m.attempt?.status === 'submitted';
