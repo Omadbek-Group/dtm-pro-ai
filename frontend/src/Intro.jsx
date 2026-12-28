@@ -7,12 +7,12 @@ import { calm } from './motion';
 /* Yangi yil videosi (15-dekabr – 14-yanvar): bitta qurilmada bir marta o‘ynaydi, keyingi kirishlarni kutdirmaydi. */
 const now = new Date();
 const season = (now.getMonth() === 11 && now.getDate() >= 15) || (now.getMonth() === 0 && now.getDate() <= 14);
-const KEY = 'dtm_film2';      // yangi video: eskisini ko‘rganlarga ham bir marta chiqadi
+const KEY = 'dtm_film3';      // yangi video: eskisini ko‘rganlarga ham bir marta chiqadi
 let seen = !!localStorage.getItem(KEY);
 export const introDue = () => season && !seen && !calm();
 
 /* Yozuvli sahnalar videoda 1 soniya ham turmaydi: o‘shanda sekinlashadi (soniya, tezlik), oxirgi kadr esa biroz ushlab turiladi */
-const PACE = [[9.3, 0.5], [7.85, 1], [7.2, 0.22], [6.95, 1], [6.7, 0.2], [6.2, 1], [5.75, 0.25], [3.3, 1], [2.5, 0.25], [1.4, 1], [0.6, 0.4], [0, 1]];
+const PACE = [[6.2, 0.6], [4.4, 1], [3.83, 0.45], [3.48, 1], [3.1, 0.3], [2.55, 1], [1.95, 0.2], [1.5, 1], [1, 0.3], [0.9, 1], [0.55, 0.2], [0, 1]];
 const HOLD = 2500;
 
 export default function Intro({ onDone }) {
@@ -56,7 +56,7 @@ export default function Intro({ onDone }) {
     <dialog ref={box} className={`film${titles ? ' titles' : ''}${bye ? ' bye' : ''}`} tabIndex={-1} style={{ backgroundImage: `url(${first})` }} aria-label="Yangi yil videosi"
       onCancel={(e) => { e.preventDefault(); finish(); }}>
       <video ref={video} src={film} poster={first} muted playsInline preload="auto" onEnded={() => setTimeout(finish, HOLD)} onError={finish}
-        aria-label="Yangi yil — yangi imkoniyatlar! Saminov School: bizga yordam bergan barcha ustozlarga minnatdorchilik. G‘oya muallifi: Abduvohid Maxmudjonov. Rasmiy hamkor: Omadbek Groups. DTM PRO AI: bilim — kelajak poydevori! Yangi yilingiz muborak!" />
+        aria-label="Yangi yil — yangi imkoniyatlar! DTM PRO AI — sun’iy intellekt asosidagi ta’lim platformasi. G‘oya muallifi: Abduvohid Maxmudjonov. Dasturchilar: Valiyev Omadbek, Mirzamitov Ahadjon, Musayibxonov Oyatilloxon, Ahmadjonova Shodiyona. Rasmiy hamkor: Omadbek Group. Minnatdorchilik! Bilim — kelajak poydevori! Yangi yilingiz muborak!" />
       <div>
         {blocked
           ? <button onClick={play}><Play size={18} />Ko‘rish</button>

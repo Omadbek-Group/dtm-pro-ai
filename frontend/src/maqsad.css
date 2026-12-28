@@ -80,6 +80,6 @@ html:has(.film) { overflow: hidden; }
 @media (min-aspect-ratio: 2/1) { .film video { object-fit: contain; } }      /* juda keng ekran: tepa va pastdagi yozuv kesilmasin */
 @media (max-aspect-ratio: 27/20) {
   .film video { width: 178svh; height: auto; max-width: none; aspect-ratio: 16 / 9; transition: width .9s cubic-bezier(.5, 0, .2, 1); }
-  .film.titles video { width: 118vw; -webkit-mask: linear-gradient(transparent, #000 5%, #000 96%, transparent); mask: linear-gradient(transparent, #000 5%, #000 96%, transparent); }
+  .film.titles video { width: 115vw; -webkit-mask: linear-gradient(transparent, #000 5%, #000 96%, transparent); mask: linear-gradient(transparent, #000 5%, #000 96%, transparent); }
   .film div { justify-content: center; }
 }
