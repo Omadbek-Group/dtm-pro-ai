@@ -5419,6 +5419,8 @@ def telegram_update(upd: dict) -> None:
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
         text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
+    elif (msg.get("reply_to_message") or {}).get("text") in (ALL_ASK, alifbo.to_new(ALL_ASK)) and not text.startswith("/") and not cb:
+        return bot_announce_ask(frm["id"], msg["message_id"])      # matn, rasm yoki fayl: test deb o‘qilmasin
     if not text.startswith("/") and key_test_message(msg):
         return
     missing = [] if text.startswith("/eslatma") else bot_missing_channels(frm["id"])      # eslatmani obunasiz ham o‘chira oladi
@@ -5466,6 +5468,8 @@ def telegram_update(upd: dict) -> None:
             else:
                 out = odam.bot_text(odam.stats(c, ts(now())[:10])) + ("\n\n" + odam.dev_text(odam.bot_stats(c, ts(now())[:10])) if dev else "")
         return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
+    if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
+        return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
     if text == "/ota":
         return bot_parent_link(frm["id"])
     if text == "/help":
@@ -5510,6 +5514,69 @@ def telegram_update(upd: dict) -> None:
                                  "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
                                  "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
                                  "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345", kb)
+
+
+ALL_ASK = "📣 Hammaga yuboriladigan xabarni shu xabarga javob qilib yuboring: matn, rasm, video yoki fayl"
+
+
+def announce_people(c) -> list[int]:
+    return [r[0] for r in c.execute(f"SELECT tg_id FROM ({odam.KNOWN}) WHERE tg_id NOT IN ({odam.GONE})")]
+
+
+def is_dev_chat(c, chat: int) -> bool:
+    t = bot_account(c, chat, "teacher")
+    return bool(t and t["is_dev"])
+
+
+def bot_announce_ask(chat: int, message_id: int) -> None:
+    """Dasturchi xabarni yozdi: yuborishdan oldin nechta odamga borishi ko‘rsatilib, tasdiq so‘raladi."""
+    with db() as c:
+        n = len(announce_people(c)) if is_dev_chat(c, chat) else 0
+    if n:
+        telegram.send(chat, f"Yuqoridagi xabar {n} kishiga yuborilsinmi? Yuborilgan xabarni qaytarib bo‘lmaydi.", {"inline_keyboard": [
+            [{"text": f"✅ Ha, {n} kishiga yuborish", "callback_data": f"/hammaga {message_id}"}], [{"text": "✏️ Boshqa xabar yozish", "callback_data": "/hammaga"}]]})
+
+
+def bot_announce(chat: int, message_id: int, asked: int) -> None:
+    """asked — tasdiq so‘ralgan vaqt. Tugma bir kun ishlaydi: kimga ketgani haqidagi yozuv keyinroq tozalanadi, eski tugma hammaga qayta yubormasin."""
+    with db() as c:
+        dev = is_dev_chat(c, chat)
+        if dev and message_id and time.time() - asked < 86400:
+            audit(c, bot_account(c, chat, "teacher"), "bot.announce", message_id, "Botdagi hammaga xabar")
+    if not dev:
+        return telegram.send(chat, "Hammaga xabarni faqat bosh admin yuboradi.", telegram.app_menu(public_url()))
+    if not message_id:
+        return telegram.send(chat, ALL_ASK, {"force_reply": True})
+    if time.time() - asked >= 86400:
+        return telegram.send(chat, "Bu tugma eskirgan. Xabarni qaytadan yuboring: /hammaga")
+    telegram.send(chat, "⏳ Yuborilyapti. Tugagach natijasini yozaman.")
+    later(0, announce, chat, message_id)
+
+
+def announce(chat: int, message_id: int) -> None:
+    """Har kimga bir marta: tugma ikki marta bosilsa ham takrorlanmaydi, yuborish uzilib qolsa qayta bosganda qolganlarga boradi."""
+    with db() as c:
+        ids = announce_people(c)
+    done = gone = failed = 0
+    for tg_id in ids:
+        key = f"hamma:{chat}:{message_id}:{tg_id}"
+        with db() as c:
+            if not c.execute("INSERT OR IGNORE INTO sent(key,at) VALUES(?,?)", (key, ts(now()))).rowcount:
+                continue
+        err = telegram.copy(tg_id, chat, message_id)
+        if not err:
+            done += 1
+        else:
+            with db() as c:
+                if telegram.blocked(err):
+                    gone += 1
+                    odam.bot_left(c, tg_id, ts(now())[:10])
+                else:
+                    failed += 1
+                    c.execute("DELETE FROM sent WHERE key=?", (key,))
+        time.sleep(0.05)         # Telegram soniyasiga 30 tagacha xabar qabul qiladi
+    telegram.send(chat, f"✅ Xabar {done} kishiga yetdi." + (f"\n🚪 Botni bloklagan: {gone}" if gone else "")
+                  + (f"\n⚠️ Yuborilmadi: {failed}. Ularga qayta yuborish uchun o‘sha tugmani yana bosing." if failed else ""))
 
 
 def bot_feedback(chat: int, kind: str, text: str) -> None:

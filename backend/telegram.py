@@ -99,13 +99,31 @@ def is_member(channel: str, tg_id: int) -> bool:
     return st in ("creator", "administrator", "member") or (st == "restricted" and m.get("is_member"))
 
 
+def copy(tg_id: int, chat: int, message_id: int) -> str:
+    """Xabarning nusxasi (matn, rasm, video, fayl). Qaytaradi: '' — yetdi, aks holda sababi."""
+    for last in (False, True):
+        try:
+            api("copyMessage", chat_id=tg_id, from_chat_id=chat, message_id=message_id)
+            return ""
+        except TgError as e:
+            wait = re.search(r"retry after (\d+)", str(e))
+            if last or not wait:
+                return str(e)
+            time.sleep(int(wait[1]) + 1)      # Telegram «sekinroq yuboring» dedi
+    return ""
+
+
 def is_gone(tg_id: int) -> bool:
     """Odam botni bloklaganmi. Xabar yuborilmaydi: «yozmoqda» belgisi so‘raladi, bloklagan bo‘lsa Telegram rad etadi."""
     try:
         api("sendChatAction", chat_id=tg_id, action="typing")
         return False
     except TgError as e:
-        return any(w in str(e) for w in ("blocked by the user", "user is deactivated"))
+        return blocked(str(e))
+
+
+def blocked(error: str) -> bool:
+    return any(w in error for w in ("blocked by the user", "user is deactivated"))
 
 
 def channel_status(channel: str) -> dict:

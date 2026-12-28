@@ -112,7 +112,7 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     assert "Hozir botda: 3 kishi" in write(804) and "obuna emas: 1" in write(804)
     # ro‘yxat: ismi bilan, faqat dasturchiga
     kb = [b["callback_data"] for row in sent[-1][1]["reply_markup"]["inline_keyboard"] for b in row]
-    assert kb == ["/odamlar " + k for k in odam.LISTS]
+    assert kb == [*("/odamlar " + k for k in odam.LISTS), "/hammaga"]
 
     def people(who, kind):
         main.telegram_update({"message": {"text": "/odamlar " + kind, "chat": {"type": "private", "id": who}, "from": {"id": who, "first_name": "Bosh"}}})
@@ -134,3 +134,61 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     assert "Yana 9 kishi" in full and len(full) < 4096         # Telegram xabari 4096 belgigacha
     assert "bot_people" not in client.get("/api/public/overview").text and client.get("/api/admin/system", headers=S).status_code == 403
     telegram._me.clear()
+
+
+def test_message_to_everyone(client, main, T, monkeypatch):
+    calls, fail, jobs = [], {902: "Forbidden: bot was blocked by the user", 903: "Bad Gateway"}, []
+
+    def api(method, **p):
+        calls.append((method, p))
+        if method == "copyMessage" and p["chat_id"] in fail:
+            raise telegram.TgError(fail[p["chat_id"]])
+        return {}
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", api)
+    monkeypatch.setattr(main, "bot_missing_channels", lambda tg_id: [])
+    waits = []
+    monkeypatch.setattr(main.time, "sleep", waits.append)
+    monkeypatch.setattr(main, "later", lambda s, fn, *a: jobs.append((fn, a)))
+    with main.db() as c:
+        c.execute("DELETE FROM bot_odam"), c.execute("DELETE FROM bot_holat"), c.execute("DELETE FROM parents"), c.execute("UPDATE users SET tg_id=NULL")
+        c.execute("UPDATE users SET tg_id=901 WHERE username='teacher'")
+        for who in (901, 902, 903, 904, 905):
+            odam.bot_seen(c, who, "2026-01-01")
+        odam.bot_left(c, 905, "2026-01-02")                   # chiqib ketganga yuborilmaydi
+    copies = lambda: [p["chat_id"] for m, p in calls if m == "copyMessage"]      # noqa: E731
+    said = lambda: [p["text"] for m, p in calls if m == "sendMessage"][-1]       # noqa: E731
+
+    def write(who, **m):
+        main.telegram_update({"message": {"message_id": 55, "chat": {"type": "private", "id": who}, "from": {"id": who}, **m}})
+
+    def press(who, data, age=0):
+        main.telegram_update({"callback_query": {"id": "q", "from": {"id": who}, "data": data, "message": {
+            "message_id": 60, "date": int(main.time.time()) - age, "chat": {"type": "private", "id": who}, "text": "?"}}})
+
+    write(904, text="/hammaga")                                # begona odam yubora olmaydi
+    assert "faqat bosh admin" in said()
+    write(904, reply_to_message={"text": main.ALL_ASK}, text="Reklama")
+    press(904, "/hammaga 55")
+    write(901, text="/hammaga 55")                             # tasdiqlash faqat tugma bilan
+    assert not jobs and "eskirgan" in said()
+    write(901, text="/hammaga")
+    assert said() == main.ALL_ASK
+    write(901, reply_to_message={"text": main.ALL_ASK}, photo=[{"file_id": "x"}], caption="Yangi test 1a2b")
+    assert "4 kishiga" in said() and not jobs and not copies()      # tasdiqsiz hech kimga ketmaydi
+    press(901, "/hammaga 55", age=90000)
+    assert not jobs and "eskirgan" in said()
+
+    press(901, "/hammaga 55")
+    fn, args = jobs.pop()
+    fn(*args)
+    assert sorted(copies()) == [901, 902, 903, 904] and calls[-2][1]["message_id"] == 55 and calls[-2][1]["from_chat_id"] == 901
+    assert "2 kishiga yetdi" in said() and "bloklagan: 1" in said() and "Yuborilmadi: 1" in said()
+    calls.clear(), fail.clear()
+    main.announce(901, 55)                                     # qayta bosilsa faqat yetmay qolganga boradi
+    assert copies() == [903] and "1 kishiga yetdi" in said()
+
+    fail[904] = "Too Many Requests: retry after 7"
+    waits.clear(), calls.clear()
+    main.announce(901, 56)
+    assert 8 in waits and copies().count(904) == 2             # Telegram so‘ragan vaqt kutib, yana bir marta uriniladi
