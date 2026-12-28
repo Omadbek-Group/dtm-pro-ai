@@ -61,7 +61,7 @@ export function KeyTestsAdmin({ notify }) {
     <>
       <form className="form panel" onSubmit={create}>
         <h3>Yangi kalitli test</h3>
-        <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
+        <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar Word, PDF yoki matnda to‘liq yozilgan bo‘lsa, bot ularni kod yozilganda vaqt bilan birma-bir beradi, guruhda ham. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
         <label>Test nomi<input required minLength={2} maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Kimyo, 5-mavzu" /></label>
         <label>Savollar matni (ixtiyoriy)<textarea rows={4} maxLength={50000} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder={'1. Savol matni\nA) … B) … C) … D) …'} /></label>
         <KeyField required value={f.key} onChange={(key) => setF((x) => ({ ...x, key }))} notify={notify} />

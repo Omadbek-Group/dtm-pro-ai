@@ -5409,6 +5409,16 @@ def telegram_update(upd: dict) -> None:
         kb = telegram.app_buttons(public_url(), [("📝 To‘liq test: ilovada", "page=exams")]) or {"inline_keyboard": []}
         return telegram.send(frm["id"], sanalar.maktab_text(), {"inline_keyboard": [
             *([{"text": "🧩 " + s, "callback_data": f"/quiz {botquiz.MAKTAB}{s}"}] for s in bank_maktab.BY_SUBJECT), *kb["inline_keyboard"]]})
+    if m := re.fullmatch(r"t_(\d{5})", code) or re.fullmatch(r"/kod\s+(\d{5})", text):
+        key_test_message({"from": frm, "text": m[1]})
+        return
+    if re.match(r"/kod\b", text):
+        return telegram.send(frm["id"], CODE_ASK, {"force_reply": True, "input_field_placeholder": "12345"})
+    if m := re.fullmatch(r"/vaqt (\d{5}) (\d{2,3})", text):
+        return bot_code_seconds(frm["id"], m[1], int(m[2]))
+    if text == "/stop":
+        note = group_quiz_stop(frm["id"], frm["id"], True)
+        return telegram.send(frm["id"], note) if note else None
     if text == "/statistika":
         with db() as c:
             s = odam.stats(c, ts(now())[:10])
@@ -5519,7 +5529,8 @@ def bot_teacher_menu(chat: int, hello: str) -> None:
                   {"inline_keyboard": [
                       [{"text": "➕ Guruh ochish", "callback_data": "/guruh"}, {"text": "👥 Guruhlarim", "callback_data": "/guruhlar"}],
                       [{"text": "🏆 Reyting", "callback_data": "/reyting"}, {"text": "📝 Test yaratish", "callback_data": "/test"}],
-                      [{"text": "🧩 Guruhda quiz", "url": telegram.add_to_group(name)}, {"text": "📢 Kanalim", "callback_data": "/kanal"}],
+                      [{"text": "🔑 Test kodi", "callback_data": "/kod"}, {"text": "🧩 Guruhda quiz", "url": telegram.add_to_group(name)}],
+                      [{"text": "📢 Kanalim", "callback_data": "/kanal"}],
                       *(app_kb["inline_keyboard"] if app_kb else [])]})
 
 
@@ -5878,9 +5889,15 @@ def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int]
 
 # ───────────────────────────── Guruhdagi quiz ─────────────────────────────
 def group_message(msg: dict, text: str, cb: Optional[dict]) -> None:
-    """Guruhda bot faqat /quiz va /stop ga javob beradi, qolgan yozishmaga aralashmaydi.
+    """Guruhda bot faqat /quiz, /kod (yoki mavjud test kodi) va /stop ga javob beradi, qolgan yozishmaga aralashmaydi.
     shortcut: mavzuli (forum) guruhda savollar «General»ga tushadi, kerak bo‘lsa message_thread_id saqlansin."""
-    m = re.fullmatch(r"/(quiz|start|stop)(?:@(\w+))?(?:\s+(.+))?", text)
+    if not cb and re.fullmatch(r"\d{5}", text):      # oddiy raqamga aralashmaydi: faqat bor test kodi yoki «kodni yozing» savoliga javob
+        with db() as c:
+            if not kalit.find(c, text) and (msg.get("reply_to_message") or {}).get("text") not in (CODE_ASK, alifbo.to_new(CODE_ASK)):
+                return
+        text = "/kod " + text
+    text = re.sub(r"^/start(@\w+)?\s+t_(?=\d{5}$)", lambda s: f"/kod{s[1] or ''} ", text)      # «Guruhda boshlash» tugmasi
+    m = re.fullmatch(r"/(quiz|start|stop|kod)(?:@(\w+))?(?:\s+(.+))?", text)
     if not m or (m[2] and m[2].lower() != telegram.bot().get("username", "").lower()) or (m[1] == "start" and m[3] != "quiz"):
         return
     chat, who, subject = msg["chat"]["id"], msg["from"]["id"], (m[3] or "").strip() if m[1] == "quiz" else ""
@@ -5894,9 +5911,11 @@ def group_message(msg: dict, text: str, cb: Optional[dict]) -> None:
     if cb:
         answer_button(cb, note, bool(note))
     if missing:
-        return ask_channels(chat, missing, ("/quiz " + subject).strip(), cb)
+        return ask_channels(chat, missing, f"/kod {m[3] or ''}".strip() if m[1] == "kod" else ("/quiz " + subject).strip(), cb)
     if telegram.is_ask_subscribe(cb):
         close_ask(chat, cb)
+    if m[1] == "kod":
+        return group_code_start(chat, who, m[3] or "")
     if m[1] != "stop":
         note = group_quiz_start(chat, who, subject)
     if note:
@@ -5915,7 +5934,7 @@ def group_quiz_start(chat: int, who: int, subject: str) -> str:
             pool = botquiz.pool(c)
         gid = None
         if subject in pool:
-            seen = c.execute("SELECT id, blocks FROM group_quiz WHERE chat=? ORDER BY id DESC LIMIT 100", (chat,)).fetchall()
+            seen = c.execute("SELECT id, blocks FROM group_quiz WHERE chat=? AND subject NOT LIKE '#%' ORDER BY id DESC LIMIT 100", (chat,)).fetchall()
             spets.SEEN.set({q: r["id"] for r in reversed(seen) for q in json.loads(r["blocks"])[0]["question_ids"]})
             blocks = quiz_blocks(pool, subject)
             gid = c.execute("INSERT INTO group_quiz(chat,starter,subject,blocks,variant,created_at) VALUES(?,?,?,?,?,?)",
@@ -5928,19 +5947,39 @@ def group_quiz_start(chat: int, who: int, subject: str) -> str:
     return ""
 
 
+def group_questions(c, g) -> tuple[list[dict], int]:
+    """Guruh quizi yoki kodli test savollari va bitta savolga beriladigan vaqt. Kodli testda subject = «#12345»."""
+    if g["subject"].startswith("#"):
+        t = kalit.find(c, g["subject"][1:])       # ustoz o‘chirib yuborgan bo‘lsa savol qolmaydi
+        return (t["quiz"], t["seconds"]) if t else ([], 0)
+    return (load_questions(c, json.loads(g["blocks"]), with_answers=True, perm=json.loads(g["variant"])["perm"])[0]["questions"],
+            botquiz.group_seconds(g["subject"]))
+
+
 def group_quiz_ask(gid: int) -> None:
     with db() as c:
         g = c.execute("SELECT * FROM group_quiz WHERE id=? AND done=0", (gid,)).fetchone()
         if not g:
             return
-        qs = load_questions(c, json.loads(g["blocks"]), with_answers=True, perm=json.loads(g["variant"])["perm"])[0]["questions"]
+        qs, seconds = group_questions(c, g)
     if g["n"] >= len(qs):
         return group_quiz_finish(gid)
-    seconds = botquiz.group_seconds(g["subject"])
     try:
-        sent = telegram.api("sendPoll", chat_id=g["chat"], **botquiz.poll(qs[g["n"]], g["n"] + 1, len(qs), g["subject"], seconds))
+        if g["subject"].startswith("#"):
+            before, images, poll = botquiz.code_poll(qs[g["n"]], g["n"] + 1, len(qs), seconds, reveal=g["chat"] < 0)
+            for i in range(0, len(before), 4000):      # Telegram xabari chegarasi 4096 belgi
+                telegram.api("sendMessage", chat_id=g["chat"], text=before[i:i + 4000], _asis=True)
+            for f in images:
+                telegram.send_file(g["chat"], f"{public_url()}/api/media/{f}")
+        else:
+            poll = botquiz.poll(qs[g["n"]], g["n"] + 1, len(qs), g["subject"], seconds)
+        sent = telegram.api("sendPoll", chat_id=g["chat"], **poll)
     except telegram.TgError as e:
         print("Guruh quizi savoli yuborilmadi:", gid, e)
+        if g["chat"] > 0:
+            with db() as c:
+                c.execute("UPDATE group_quiz SET poll_id='' WHERE id=?", (gid,))
+            return telegram.send(g["chat"], "⚠️ Savol yuborilmadi. Birozdan so‘ng davom eting.", code_resume(g["subject"][1:]))
         telegram.send(g["chat"], "⚠️ Savolni yuborib bo‘lmadi. Guruhda botga so‘rovnoma (poll) yuborishga ruxsat bering, so‘ng /quiz yozing.")
         return group_quiz_finish(gid)
     with db() as c:
@@ -5954,10 +5993,15 @@ def group_quiz_vote(poll_id: str, who: dict, option: int) -> bool:
         g = c.execute("SELECT * FROM group_quiz WHERE poll_id=? AND done=0", (poll_id,)).fetchone()
         if not g:
             return False
-        q = load_questions(c, json.loads(g["blocks"]), with_answers=True, perm=json.loads(g["variant"])["perm"])[0]["questions"][g["n"]]
+        qs = group_questions(c, g)[0]
+        if g["n"] >= len(qs) or (g["chat"] > 0 and g["chat"] != who["id"]):      # test o‘chirilgan yoki savol boshqaga uzatilgan
+            return True
+        q = qs[g["n"]]
         name = f"{who.get('first_name') or ''} {who.get('last_name') or ''}".strip() or who.get("username") or "Ishtirokchi"
         c.execute("INSERT OR IGNORE INTO group_votes(quiz_id,qid,tg_id,name,option,ok,secs) VALUES(?,?,?,?,?,?,?)",
                   (g["id"], q["id"], who["id"], name[:40], chr(65 + option), chr(65 + option) == q["answer"], max(0, time.time() - g["asked_at"])))
+    if g["chat"] > 0:
+        group_quiz_next(poll_id)      # shaxsan ishlaganda vaqt tugashi kutilmaydi
     return True
 
 
@@ -5970,6 +6014,12 @@ def group_quiz_next(poll_id: str) -> None:
         qid = json.loads(g["blocks"])[0]["question_ids"][g["n"]]
         misses = 0 if c.execute("SELECT 1 FROM group_votes WHERE quiz_id=? AND qid=?", (g["id"], qid)).fetchone() else g["misses"] + 1
         c.execute("UPDATE group_quiz SET poll_id='', n=n+1, misses=? WHERE id=?", (misses, g["id"]))
+    if g["chat"] > 0 and g["n"] + 1 < len(json.loads(g["blocks"])[0]["question_ids"]):
+        if misses >= botquiz.PAUSE_AFTER:
+            return telegram.send(g["chat"], "⏸ Test to‘xtab turibdi. Tayyor bo‘lsangiz, davom eting.", code_resume(g["subject"][1:]))
+        if missing := bot_missing_channels(g["chat"]):
+            return ask_channels(g["chat"], missing, "/kod " + g["subject"][1:])
+        return group_quiz_ask(g["id"])
     (group_quiz_finish if misses >= botquiz.PAUSE_AFTER else group_quiz_ask)(g["id"])
 
 
@@ -5997,22 +6047,136 @@ def group_quiz_finish(gid: int) -> None:
             return
         g = c.execute("SELECT * FROM group_quiz WHERE id=?", (gid,)).fetchone()
         blocks, rows = json.loads(g["blocks"]), botquiz.board(c, gid)
+        test, result = kalit.find(c, g["subject"][1:]) if g["subject"].startswith("#") else None, None
         blocks[0]["question_ids"] = blocks[0]["question_ids"][:g["n"] + bool(g["poll_id"])]       # /stop: faqat berilgan savollar
         for r in rows:
-            if u := bot_account(c, r["tg_id"], "student"):
+            u = bot_account(c, r["tg_id"], "student")
+            if u and test:
+                got = {v["qid"]: v["option"] for v in c.execute("SELECT qid, option FROM group_votes WHERE quiz_id=? AND tg_id=?", (gid, r["tg_id"]))}
+                res, _ = kalit.save(c, test, u["id"], "".join(got.get(i, "-") for i in range(1, len(test["key"]) + 1)), ts(now()))
+                result = kalit.result_text(res, u["name"])
+            elif u and not g["subject"].startswith("#"):
                 aid = quiz_attempt(c, u["id"], g["subject"], "Guruh quizi", blocks, json.loads(g["variant"]), g["created_at"])
                 votes = c.execute("SELECT qid, option FROM group_votes WHERE quiz_id=? AND tg_id=?", (gid, r["tg_id"]))
                 _finish(c, c.execute("SELECT * FROM attempts WHERE id=?", (aid,)).fetchone(), {str(v["qid"]): v["option"] for v in votes})
         c.execute("DELETE FROM group_votes WHERE quiz_id=?", (gid,))       # begona odamlarning ismi bazada qolmasin
+    if g["chat"] > 0:
+        return telegram.send(g["chat"], f"🏁 Test tugadi!\n\n{result}" if result else "Javob berilmadi, natija yozilmadi.")
+    if g["subject"].startswith("#"):
+        return telegram.send(g["chat"], botquiz.board_text(rows, test["title"] if test else "Test", len(blocks[0]["question_ids"])))
     telegram.send(g["chat"], botquiz.board_text(rows, exams.label(g["subject"]), len(blocks[0]["question_ids"])), {"inline_keyboard": [
         [{"text": "🔁 Yana 10 ta", "callback_data": "/quiz " + g["subject"]}, {"text": "📚 Boshqa fan", "callback_data": "/quiz"}],
         [{"text": "🧩 Shaxsiy quiz", "url": telegram.link(telegram.bot().get("username", "")) + "?start=quiz"}]]})
 
 
+# ───────────────────────────── Kodli test: botda va guruhda savolma-savol ─────────────────────────────
+CODE_ASK = "🔑 Ustoz bergan 5 xonali test kodini shu xabarga javob qilib yozing. Masalan: 12345"
+
+
+def code_resume(code: str) -> dict:
+    return {"inline_keyboard": [[{"text": "▶️ Davom etish", "callback_data": "/kod " + code}, {"text": "⏹ Tugatish", "callback_data": "/stop"}]]}
+
+
+def code_link(t: dict) -> dict:
+    """O‘quvchiga uzatiladigan xabardagi tugma: bot ochiladi va test boshlanadi."""
+    return {"inline_keyboard": [[{"text": "▶️ Testni boshlash", "url": f"{telegram.link(telegram.bot().get('username', ''))}?start=t_{t['code']}"}]]}
+
+
+def code_tools(t: dict) -> Optional[dict]:
+    """Ustozga: guruhda boshlash va savol vaqti."""
+    if not t["quiz"] or t["closed"]:
+        return None
+    return {"inline_keyboard": [
+        [{"text": "👥 Guruhda boshlash", "url": telegram.add_to_group(telegram.bot().get("username", ""), "t_" + t["code"])}],
+        [{"text": f"{'✅' if s == t['seconds'] else '⏱'} {s} s", "callback_data": f"/vaqt {t['code']} {s}"} for s in kalit.SECONDS]]}
+
+
+def bot_code_seconds(chat: int, code: str, seconds: int) -> None:
+    with db() as c:
+        teacher, t = bot_account(c, chat, "teacher"), kalit.find(c, code)
+        if not (teacher and t and t["quiz"] and manages_key_test(teacher, t) and seconds in kalit.SECONDS):
+            return
+        c.execute("UPDATE key_quiz SET seconds=? WHERE test_id=?", (seconds, t["id"]))
+        t = kalit.find(c, code)
+    telegram.send(chat, f"⏱ {t['title']}: endi har savolga {seconds} soniya beriladi.", code_tools(t))
+
+
+def code_run(c, chat: int, who: int, t: dict) -> int:
+    ids = [{"question_ids": [q["id"] for q in t["quiz"]]}]
+    return c.execute("INSERT INTO group_quiz(chat,starter,subject,blocks,variant,created_at) VALUES(?,?,?,?,'{}',?)",
+                     (chat, who, "#" + t["code"], json.dumps(ids), ts(now()))).lastrowid
+
+
+def code_intro(t: dict) -> str:
+    return f"📝 {t['title']}\n{len(t['quiz'])} ta savol, har biriga {t['seconds']} soniya. To‘xtatish: /stop"
+
+
+def bot_code_start(chat: int, t: dict) -> None:
+    """O‘quvchi kodni yozdi: savollar shu chatda birma-bir keladi. Tugamagan test o‘sha joyidan davom etadi."""
+    with db() as c:
+        u = bot_account(c, chat, "student")
+    if not u:
+        return telegram.send(chat, "Natijangiz ustozga yetib borishi uchun ilovani bir marta oching, so‘ng test kodini qayta yozing.", telegram.app_menu(public_url()))
+    if missing := bot_missing_channels(chat):
+        return ask_channels(chat, missing, "/kod " + t["code"])
+    gid, note, kb = None, "", None
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")          # kod ikki marta yuborilsa ham bitta test ochiladi
+        run = c.execute("SELECT id, subject, poll_id FROM group_quiz WHERE chat=? AND done=0", (chat,)).fetchone()
+        a = c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], u["id"])).fetchone()
+        if a:
+            note = "Siz bu testni topshirgansiz. Javob bir marta qabul qilinadi.\n\n" + kalit.result_text(kalit.mine(t, a), u["name"])
+            c.execute("UPDATE group_quiz SET done=1 WHERE chat=? AND subject=? AND done=0", (chat, "#" + t["code"]))
+        elif run and run["subject"] != "#" + t["code"]:
+            note, kb = "Sizda tugamagan test bor. Avval uni tugating, so‘ng yangi kodni yozing.", code_resume(run["subject"][1:])
+        elif run and run["poll_id"]:
+            note = "⏳ Test ketyapti: yuqoridagi savolga javob bering."
+        elif run:
+            gid = run["id"]
+            c.execute("UPDATE group_quiz SET misses=0, poll_id='kutish'||id WHERE id=?", (gid,))      # tugma ikki marta bosilsa savol takrorlanmasin
+        elif t["closed"]:
+            note = bot_invite(t)
+        else:
+            gid, note = code_run(c, chat, chat, t), code_intro(t)
+    if note:
+        telegram.send(chat, note, kb)
+    if gid:
+        group_quiz_ask(gid)
+
+
+def group_code_start(chat: int, who: int, code: str) -> None:
+    """Guruhda testni faqat uni tuzgan ustoz (yoki markaz admini) boshlaydi: guruhda to‘g‘ri javoblar ko‘rinadi."""
+    if not re.fullmatch(r"\d{5}", code):
+        return telegram.send(chat, CODE_ASK, {"force_reply": True, "input_field_placeholder": "12345"})
+    gid, files = None, []
+    with db() as c:
+        t, teacher = kalit.find(c, code), bot_account(c, who, "teacher")
+        if not t:
+            note, kb = "Bunday kodli test topilmadi. Kodni tekshiring", None
+        elif not (teacher and manages_key_test(teacher, t)):
+            note, kb = "Bu testni guruhda faqat uni tuzgan ustoz boshlaydi. Siz uni botda shaxsan ishlashingiz mumkin 👇", code_link(t)
+        elif t["closed"]:
+            note, kb = bot_invite(t), None
+        elif not t["quiz"]:                    # savollari rasm yoki qog‘ozda: fayl guruhga, javob botga shaxsan
+            note, kb, files = bot_invite(t), code_link(t), t["files"]
+        else:
+            c.execute("BEGIN IMMEDIATE")
+            if c.execute("SELECT 1 FROM group_quiz WHERE chat=? AND done=0", (chat,)).fetchone():
+                note, kb = "Quiz ketyapti. To‘xtatish uchun /stop (boshlagan odam yoki guruh admini).", None
+            else:
+                gid, note, kb = code_run(c, chat, who, t), code_intro(t), None
+    for f in files:
+        telegram.send_file(chat, f"{public_url()}/api/media/{f}")
+    telegram.send(chat, note, kb)
+    if gid:
+        group_quiz_ask(gid)
+
+
 # ───────────────────────────── Kalitli test (bot va sayt) ─────────────────────────────
 KEY_HELP = ("Test yaratish: savollar rasmi, PDF yoki Word faylini yuboring va izohiga test nomi bilan kalitni yozing:\n\n"
             "Kimyo, 5-mavzu\n1a2b3c4d\n\n"
-            "Kalit Word yoki PDF faylda bo‘lsa, izohga faqat test nomini yozing: kalitni bot o‘zi o‘qiydi. "
+            "To‘g‘ri javoblari belgilangan Word yoki PDF faylni shunchaki yuborsangiz ham bo‘ladi (izohga test nomini yozing): "
+            "savollar va kalitni bot o‘zi o‘qiydi. O‘quvchi test kodini yozsa, savollar botda vaqt bilan birma-bir chiqadi, guruhda ham.\n\n"
             "Savollar qog‘ozda bo‘lsa, faylsiz shu ikki qatorni yozing. Yana bet qo‘shish: rasm izohiga test kodini yozing. "
             "Natijalarni ko‘rish: test kodini yuboring.\n\nUstoz menyusi: /ustoz")
 
@@ -6047,10 +6211,7 @@ def submit_key_answers(c, u: dict, code: str, text: str) -> dict:
         answers = kalit.parse(text, len(t["key"]))
     except ValueError as e:
         raise HTTPException(422, str(e))
-    new = c.execute("INSERT OR IGNORE INTO key_answers(test_id,user_id,answers,created_at) VALUES(?,?,?,?)",
-                    (t["id"], u["id"], answers, ts(now()))).rowcount
-    row = c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], u["id"])).fetchone()
-    res = kalit.mine(t, row)
+    res, new = kalit.save(c, t, u["id"], answers, ts(now()))
     if not new:
         raise HTTPException(409, f"Siz bu testni topshirgansiz: {res['correct']}/{res['total']}. Javob bir marta qabul qilinadi")
     return res
@@ -6100,7 +6261,9 @@ def key_test_message(msg: dict) -> bool:
                     if photo or "\n" in text:      # izohda kalit yozilgan, lekin xato
                         raise
                     return bot_key_file(chat, teacher, text, doc) or True
-                bot_new_test(chat, teacher, title, key, [bot_file(photo, doc)])
+                raw = telegram.download((photo or doc)["file_id"])
+                name = "rasm.jpg" if photo else doc.get("file_name") or ""
+                bot_new_test(chat, teacher, title, key, [save_test_file(name, raw)], file_quiz(name, raw, key))
         elif code and answers:
             if not student:
                 telegram.send(chat, "Javobni o‘quvchi akkaunti yuboradi. Ilovani bir marta oching, so‘ng javobni qayta yuboring.",
@@ -6108,9 +6271,7 @@ def key_test_message(msg: dict) -> bool:
                 return True
             with db() as c:
                 r = submit_key_answers(c, student, code, answers)
-            telegram.send(chat, f"✅ {r['title']}\n{student['name']}: {r['correct']}/{r['total']} ({r['percent']}%)"
-                          + (f"\n❌ Xato: {', '.join(map(str, r['wrong']))}" if r["wrong"] else "")
-                          + (f"\n➖ Javobsiz: {', '.join(map(str, r['empty']))}" if r["empty"] else ""))
+            telegram.send(chat, kalit.result_text(r, student["name"]))
         elif code:
             with db() as c:
                 t = kalit.find(c, code)
@@ -6120,7 +6281,9 @@ def key_test_message(msg: dict) -> bool:
             elif rows is not None:
                 telegram.send(chat, f"📊 {t['title']} ({code}): {len(rows)} ta javob\n" + "\n".join(
                     f"{i}. {r['name']}: {r['correct']}/{r['total']}" for i, r in enumerate(rows[:50], 1))
-                    + ("\nQolganlari saytda" if len(rows) > 50 else ""))
+                    + ("\nQolganlari saytda" if len(rows) > 50 else ""), code_tools(t))
+            elif t["quiz"]:
+                bot_code_start(chat, t)
             else:
                 for f in t["files"]:
                     telegram.send_file(chat, f"{public_url()}/api/media/{f}")
@@ -6136,6 +6299,17 @@ def key_test_message(msg: dict) -> bool:
     return True
 
 
+def file_quiz(name: str, raw: bytes, key: str) -> Optional[list[dict]]:
+    """Word, PDF yoki TXT ichidagi savollar. O‘qib bo‘lmasa None: test faylning o‘zi bilan ishlayveradi."""
+    if not name.lower().endswith((".docx", ".pdf", ".txt")):
+        return None
+    try:
+        return kalit.quiz(importer.extract_text(name, raw, save_media, least=1), key)
+    except Exception as e:  # noqa: BLE001 — skaner PDF, buzuq yoki boshqa formatdagi fayl
+        print("Test faylidan savollar o‘qilmadi:", e.__class__.__name__)
+        return None
+
+
 def bot_file(photo: Optional[dict], doc: Optional[dict]) -> str:
     return save_test_file("rasm.jpg" if photo else doc.get("file_name") or "", telegram.download((photo or doc)["file_id"]))
 
@@ -6144,30 +6318,38 @@ def bot_key_file(chat: int, teacher: dict, title: str, doc: dict) -> None:
     """Izohida kaliti yo‘q Word, PDF yoki TXT: kalit faylning o‘zidan o‘qiladi. Fayl o‘quvchilarga berilmaydi, unda javoblar bor."""
     name = doc.get("file_name") or ""
     try:
-        key = importer.read_key(importer.extract_text(name, telegram.download(doc["file_id"]), least=1))
+        text = importer.extract_text(name, telegram.download(doc["file_id"]), save_media, least=1)
+        key = importer.read_key(text)
     except (ValueError, telegram.TgError):
         raise
     except Exception:  # noqa: BLE001 — buzuq fayl
         raise ValueError("Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
     title = (title or os.path.splitext(name)[0]).split("\n")[0].strip()[:120]
-    t = bot_new_test(chat, teacher, title, kalit.parse(kalit.pretty_pairs(key)), [])
-    telegram.send(chat, "ℹ️ Kalit fayldan o‘qildi. Faylda javoblar bo‘lgani uchun u o‘quvchilarga yuborilmaydi.\n"
+    key = kalit.parse(kalit.pretty_pairs(key))
+    t = bot_new_test(chat, teacher, title, key, [], kalit.quiz(text, key))
+    if not t["quiz"]:
+        telegram.send(chat, "ℹ️ Kalit fayldan o‘qildi. Faylda javoblar bo‘lgani uchun u o‘quvchilarga yuborilmaydi.\n"
                         f"Savollar varag‘ini qo‘shish: javobsiz faylni izohiga {t['code']} deb yozib yuboring.")
 
 
 def bot_invite(t: dict) -> str:
     if t["closed"]:
         return f"📝 {t['title']}\nBu test yopilgan, javob qabul qilinmaydi."
+    if t["quiz"]:
+        return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol\n\n"
+                "Botga shu kodni yozing yoki tugmani bosing: test darhol boshlanadi. Bir marta topshiriladi.")
     return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol\n\n"
             f"Javobni shu botga bitta xabar qilib yuboring:\n{t['code']} 1a2b3c…\n\nJavob bir marta qabul qilinadi.")
 
 
-def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str]) -> dict:
+def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str], questions: Optional[list[dict]] = None) -> dict:
     with db() as c:
-        t = kalit.create(c, u, title, key, files, ts(now()))
+        t = kalit.create(c, u, title, key, files, ts(now()), questions)
     telegram.send(chat, f"✅ Test yaratildi. Kalitni tekshirib oling ({len(key)} ta savol):\n{kalit.pretty(key)}\n\n"
-                        "Xato bo‘lsa, saytda «Kalitli testlar» bo‘limida tuzating. Keyingi xabarni o‘quvchilarga yuboring 👇")
-    telegram.send(chat, bot_invite(t))
+                        "Xato bo‘lsa, saytda «Kalitli testlar» bo‘limida tuzating. "
+                        + ("Har savolga 60 soniya beriladi, vaqtni pastdagi tugma bilan o‘zgartiring. " if t["quiz"] else "")
+                        + "Keyingi xabarni o‘quvchilarga yuboring 👇", code_tools(t))
+    telegram.send(chat, bot_invite(t), code_link(t) if t["quiz"] else None)
     return t
 
 
@@ -6216,14 +6398,16 @@ def list_key_tests(u: dict = Depends(teacher_only)):
 
 @app.post("/api/teacher/keytests")
 def add_key_test(x: KeyTestIn, u: dict = Depends(teacher_only)):
-    key, names = read_key(x.key), []
+    key, names, questions = read_key(x.key), [], None
     for f in x.files:
         try:
-            names.append(save_test_file(f.filename, base64.b64decode(f.data.split(",", 1)[-1])))
+            raw = base64.b64decode(f.data.split(",", 1)[-1])
+            names.append(save_test_file(f.filename, raw))
+            questions = questions or file_quiz(f.filename, raw, key)
         except (ValueError, TypeError):
             raise HTTPException(422, f"«{f.filename}» fayli buzilgan")
     with db() as c:
-        t = kalit.create(c, u, x.title, key, names, ts(now()))
+        t = kalit.create(c, u, x.title, key, names, ts(now()), questions)
     return {"code": t["code"], "message": f"Test yaratildi. Kodi: {t['code']}"}
 
 
@@ -6238,6 +6422,8 @@ def edit_key_test(code: str, x: KeyTestEditIn, u: dict = Depends(teacher_only)):
     key = read_key(x.key)
     with db() as c:
         t = staff_key_test(c, u, code)
+        if t["quiz"] and (len(key) != len(t["key"]) or any(ord(a) - 65 >= len(q["options"]) for q, a in zip(t["quiz"], key))):
+            raise HTTPException(422, f"Bu testda {len(t['key'])} ta savol bor. Kalit har savolning o‘z variantlaridan bo‘lsin")
         c.execute("UPDATE key_tests SET title=?, key=?, closed=? WHERE id=?", (x.title.strip(), key, x.closed, t["id"]))
     return {"message": "Saqlandi. Natijalar yangi kalit bilan qayta hisoblandi" if key != t["key"] else "Saqlandi"}
 

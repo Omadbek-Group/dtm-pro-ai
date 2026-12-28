@@ -7,7 +7,7 @@ import json
 import re
 import secrets
 
-from importer import CYR
+from importer import CYR, parse_questions
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS key_tests(
@@ -17,7 +17,10 @@ CREATE TABLE IF NOT EXISTS key_answers(
     test_id INTEGER NOT NULL REFERENCES key_tests(id) ON DELETE CASCADE,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     answers TEXT NOT NULL, created_at TEXT, PRIMARY KEY(test_id, user_id));
+CREATE TABLE IF NOT EXISTS key_quiz(
+    test_id INTEGER PRIMARY KEY REFERENCES key_tests(id) ON DELETE CASCADE, questions TEXT NOT NULL, seconds INTEGER NOT NULL DEFAULT 60);
 """
+SECONDS = (30, 60, 90, 120)      # botda bitta savolga beriladigan vaqt: ustoz tanlaydi
 MAX_QUESTIONS = 200
 MAX_FILES = 10
 
@@ -74,20 +77,44 @@ def pretty_pairs(key: dict[int, str]) -> str:
     return " ".join(f"{i}{a}" for i, a in sorted(key.items()))
 
 
-def create(c, u: dict, title: str, key: str, files: list[str], at: str) -> dict:
+def quiz(text: str, key: str) -> list[dict] | None:
+    """Fayl matnidagi savollar: botda savolma-savol berish uchun. Bittasi ham chala bo‘lsa None, test faylli bo‘lib qoladi."""
+    qs = [q for q in parse_questions(text)["questions"] if len(q["options"]) > 1]
+    whole = [q["num"] for q in qs] == list(range(1, len(key) + 1)) and all(
+        set(q["warnings"]) <= {"to‘g‘ri javob belgilanmagan"} and ord(a) - 65 < len(q["options"]) for q, a in zip(qs, key))
+    return [{"prompt": q["prompt"], "options": q["options"]} for q in qs] if whole else None
+
+
+def create(c, u: dict, title: str, key: str, files: list[str], at: str, questions: list[dict] | None = None) -> dict:
     while True:
         code = str(10000 + secrets.randbelow(90000))
         if not find(c, code):
             break
     c.execute("INSERT INTO key_tests(code,title,key,files,owner_id,center_id,created_at) VALUES(?,?,?,?,?,?,?)",
               (code, title.strip() or "Kalitli test", key, json.dumps(files), u["id"], u.get("center_id"), at))
+    if questions:
+        c.execute("INSERT INTO key_quiz(test_id,questions) SELECT id, ? FROM key_tests WHERE code=?", (json.dumps(questions, ensure_ascii=False), code))
     return find(c, code)
 
 
 def find(c, code: str) -> dict | None:
-    r = c.execute("SELECT k.*, (SELECT name FROM users WHERE id=k.owner_id) AS owner FROM key_tests k WHERE k.code=?",
-                  (code,)).fetchone()
-    return {**dict(r), "files": json.loads(r["files"])} if r else None
+    r = c.execute("SELECT k.*, (SELECT name FROM users WHERE id=k.owner_id) AS owner, q.questions, q.seconds "
+                  "FROM key_tests k LEFT JOIN key_quiz q ON q.test_id=k.id WHERE k.code=?", (code,)).fetchone()
+    # quiz — botda savolma-savol beriladigan savollar; javobi kalitdan olinadi, ustoz kalitni tuzatsa bu ham to‘g‘rilanadi
+    return {**dict(r), "files": json.loads(r["files"]), "quiz": [
+        {**q, "id": i, "answer": a} for i, (q, a) in enumerate(zip(json.loads(r["questions"] or "[]"), r["key"]), 1)]} if r else None
+
+
+def save(c, t: dict, uid: int, answers: str, at: str) -> tuple[dict, bool]:
+    """Javobni bir marta yozadi. Qaytaradi: natija va hozir yozilganmi."""
+    new = c.execute("INSERT OR IGNORE INTO key_answers(test_id,user_id,answers,created_at) VALUES(?,?,?,?)", (t["id"], uid, answers, at)).rowcount
+    return mine(t, c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], uid)).fetchone()), bool(new)
+
+
+def result_text(r: dict, name: str) -> str:
+    return (f"✅ {r['title']}\n{name}: {r['correct']}/{r['total']} ({r['percent']}%)"
+            + (f"\n❌ Xato: {', '.join(map(str, r['wrong']))}" if r["wrong"] else "")
+            + (f"\n➖ Javobsiz: {', '.join(map(str, r['empty']))}" if r["empty"] else ""))
 
 
 def grade(key: str, answers: str) -> dict:

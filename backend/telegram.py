@@ -88,9 +88,9 @@ def add_to_channel(username: str) -> str:
     return f"{link(username)}?startchannel&admin=invite_users"
 
 
-def add_to_group(username: str) -> str:
+def add_to_group(username: str, start: str = "quiz") -> str:
     """Bosilganda Telegram guruhni tanlatadi, botni qo‘shadi va u yerda «/start quiz» yuboradi."""
-    return f"{link(username)}?startgroup=quiz"
+    return f"{link(username)}?startgroup={start}"
 
 
 def is_member(channel: str, tg_id: int) -> bool:
@@ -136,6 +136,7 @@ COMMANDS = {
     "start": "Ustozlar, testlar va natijalar",
     "sanalar": "DTM va sertifikat sanalari: necha kun qoldi",
     "quiz": "Fan bo‘yicha 10 savollik quiz",
+    "kod": "Ustoz bergan test kodi bilan test boshlash",
     "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
     "statistika": "Saytda va botda nechta odam bor",
@@ -156,6 +157,7 @@ def set_webhook(public_url: str) -> Optional[str]:
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
+                                                                      {"command": "kod", "description": "Test kodi bilan test boshlash"},
                                                                       {"command": "stop", "description": "Quizni to‘xtatish"}])
     api("setMyCommands", commands=[{"command": k, "description": v} for k, v in COMMANDS.items()])
     api("setMyDescription", description=ABOUT)
@@ -210,6 +212,7 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
     if kb:
         kb["inline_keyboard"].insert(0, [{"text": "📅 Imtihon sanalari: necha kun qoldi", "callback_data": "/sanalar"}])
         kb["inline_keyboard"] += [[{"text": "🏫 Prezident va al-Xorazmiy maktabiga", "callback_data": "/maktab"}], [{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
+                                  [{"text": "🔑 Test kodi: ustoz bergan test", "callback_data": "/kod"}],
                                   [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}],
                                   [{"text": "👪 Ota-onamga hisobot", "callback_data": "/ota"}]]
     return kb

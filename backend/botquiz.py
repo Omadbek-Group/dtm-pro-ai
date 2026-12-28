@@ -8,6 +8,7 @@ import json
 import alifbo
 import bank_olimp
 import exams
+import importer
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS bot_quiz(
@@ -90,3 +91,16 @@ def poll(q: dict, no: int, total: int, subject: str, seconds: int = SECONDS) -> 
     say = alifbo.to_new if alifbo.convertible(subject, " ".join([q["prompt"], *q["options"]])) else str
     return {"question": f"{no}/{total}. {say(q['prompt'])}", "options": [{"text": say(o)} for o in q["options"]], "type": "quiz",
             "correct_option_ids": [ord(q["answer"]) - 65], "is_anonymous": False, "open_period": seconds}
+
+
+def code_poll(q: dict, no: int, total: int, seconds: int, reveal: bool) -> tuple[str, list[str], dict]:
+    """Ustoz testining savoli: (oldindan yuboriladigan matn, rasmlar, sendPoll maydonlari). So‘rovnomaga sig‘magan savolning
+    matni alohida xabar bo‘ladi, so‘rovnomada faqat harflar qoladi. reveal=False — to‘g‘ri javob ko‘rsatilmaydi: kalit tarqalmasin."""
+    prompt, options, before, images = q["prompt"], q["options"], "", []
+    if not fits(prompt, options) or len({o.lower() for o in options}) < len(options):
+        images = importer.IMG_RE.findall("\n".join([prompt, *options]))
+        clean = lambda s: importer.IMG_RE.sub("🖼", s)      # noqa: E731
+        before = f"{no}/{total}. {clean(prompt)}\n\n" + "\n".join(f"{chr(65 + i)}) {clean(o)}" for i, o in enumerate(options))
+        prompt, options = "Savol yuqorida. Javobni tanlang", [chr(65 + i) for i in range(len(options))]
+    return before, images, {"question": f"{no}/{total}. {prompt}", "options": [{"text": o} for o in options], "is_anonymous": False,
+                            "open_period": seconds, **({"type": "quiz", "correct_option_ids": [ord(q["answer"]) - 65]} if reveal else {"type": "regular"})}
