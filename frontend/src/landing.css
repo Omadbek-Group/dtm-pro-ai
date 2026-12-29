@@ -133,6 +133,11 @@
 .xfoot .bfield { height: clamp(130px, 16vw, 240px); }
 .xfoot > p { padding: 24px var(--gut) 32px; font-size: 15px; color: #c5cdf0; }
 .xfoot > p b { color: #fff; margin-right: 12px; }
+.jamoa { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px 32px; margin: 0 var(--gut) 32px; padding-top: 28px; border-top: 1px solid rgb(255 255 255 / .2); }
+.jamoa dt { margin-bottom: 8px; font-size: 14.5px; color: #c5cdf0; }
+.jamoa dd { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.75; }
+.jamoa small { margin-left: 6px; font-size: 14px; font-weight: 400; color: #c5cdf0; }
+.jamoa .rahmat { font-weight: 400; line-height: 1.55; }
 
 /* Scroll sahnalari: --e ni motion.js yozadi */
 @media (prefers-reduced-motion: no-preference) {

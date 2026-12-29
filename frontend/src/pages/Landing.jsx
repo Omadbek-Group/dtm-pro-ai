@@ -439,7 +439,13 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
         </div>
         <BubbleField text="DTM" line="#8ea0ff" fill="#ffffff" />
         <p><b>DTM PRO AI</b> Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</p>
-        <Credit />
+        <dl className="jamoa">
+          <div><dt>G‘oya muallifi</dt><dd>Abduvohid Maxmudjonov</dd></div>
+          <div><dt>Dasturchilar</dt><dd>Valiyev Omadbek</dd><dd>Mirzamitov Ahadjon</dd><dd>Musayibxonov Oyatilloxon</dd><dd>Ahmadjonova Shodiyona</dd></div>
+          <div><dt>Hamkorlar</dt><dd>Omadbek Group <small>rasmiy hamkor</small></dd><dd>Saminov school <small>o‘quv markazi</small></dd></div>
+          <div><dt>Minnatdorchilik</dt><dd className="rahmat">Bilimi va tajribasi bilan yordam bergan barcha ustozlarga samimiy rahmat. Ishonchingiz biz uchun juda qadrli!</dd></div>
+        </dl>
+        <Credit names={false} />
       </footer>
 
       {auth && <AuthModal teacher={teacher} demo={!!data?.demo} onClose={() => setAuth(false)} onAuth={onAuth} onTelegram={onTelegram} />}

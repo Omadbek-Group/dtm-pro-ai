@@ -148,11 +148,11 @@ export function PartPick({ value, onChange, prices, disabled = [], skills }) {
 
 /* Logo: javoblar varaqasidagi bo‘yalgan doiracha */
 /* Mualliflar qatori va alifbo tanlovi: bosh sahifada ham, ichkarida ham */
-export function Credit() {
+export function Credit({ names = true }) {
   const night = useNight();
   return (
     <div className="credit">
-      <span><b>Saminov school</b><b>Omadbek Group</b><span>G‘oya muallifi: Abduvohid Maxmudjonov</span></span>
+      {names && <span><b>Saminov school</b><b>Omadbek Group</b><span>G‘oya muallifi: Abduvohid Maxmudjonov</span></span>}
       <span className="creditbtns">
       <button onClick={switchNight}>{night ? 'Kunduzgi rejim' : 'Tungi rejim'}</button>
       <button translate="no" onClick={switchLetters}>{newLetters ? 'Eski alifbo (o‘, g‘, sh, ch)' : 'Yangi alifbo (ö, ğ, ş, ç)'}</button>
