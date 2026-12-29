@@ -37,6 +37,7 @@ import importer
 import botquiz
 import kalit
 import kanal
+import kirish
 import rasch
 import lessons
 import level_topics
@@ -413,6 +414,7 @@ MIGRATIONS = [
     ("users", "tg_channel", "TEXT DEFAULT ''"),        # o‘qituvchining majburiy Telegram kanali
     ("users", "tg_id", "INTEGER"),                     # o‘quvchining ulangan Telegram akkaunti
     ("users", "tg_username", "TEXT DEFAULT ''"),
+    ("users", "tg_kirish", "INTEGER"),                 # ustoz: 0 — bot orqali kirish o‘chirilgan (parol almashgan), qayta ulasa yoqiladi
     ("users", "tg_login", "INTEGER"),                  # shu Telegram akkaunt bot ilovasidan parolsiz kira oladi
     ("users", "teachers", "TEXT DEFAULT '{}'"),         # {fan: o‘qituvchi id} — fan almashganda o‘sha fan o‘qituvchisi qaytadi
     ("users", "tg_code", "TEXT"),                      # bot orqali ulash kodi
@@ -444,7 +446,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -1219,6 +1221,8 @@ LOGIN_FAIL_NAME = security.RateLimiter(limit=40, window=15 * 60)    # bitta logi
 # butun sinf bitta Wi-Fi (bitta IP) dan kiradi — IP chegaralari shunga yetarli qilib olingan
 LOGIN_FAIL_IP = security.RateLimiter(limit=120, window=15 * 60)
 REGISTER_IP = security.RateLimiter(limit=120, window=60 * 60)
+BOT_LOGIN_IP = security.RateLimiter(limit=30, window=10 * 60)     # sinfdagi hamma bitta Wi-Fi’dan kiradi
+BOT_LOGIN_TG = security.RateLimiter(limit=4, window=10 * 60)      # nom yozib begonaga ketma-ket so‘rov yuborilmasin
 GROUP_MESSAGE = security.RateLimiter(limit=20, window=60 * 60)   # bitta ustozning guruhlarga xabarlari
 GROUP_CODE = security.RateLimiter(limit=10, window=10 * 60)      # bitta o‘quvchining noto‘g‘ri guruh parollari
 
@@ -1481,6 +1485,84 @@ def telegram_login(x: TelegramIn):
     return {"token": tok, "user": user_out(user)}
 
 
+class BotLoginIn(BaseModel):
+    name: str = Field(default="", max_length=64)        # @telegram nomi yoki saytdagi login; bo‘sh — odam botni havoladan o‘zi ochadi
+    source: str = Field(default="", max_length=40)
+
+
+class BotLoginCheck(BaseModel):
+    id: str = Field(max_length=32)
+    key: str = Field(max_length=64)
+
+
+@app.post("/api/auth/bot")
+def bot_login_start(x: BotLoginIn, request: Request):
+    """Bot orqali kirishni boshlaydi. Javob nom topilgan-topilmaganini aytmaydi: kim borligini shu yerdan bilib bo‘lmasin."""
+    if not telegram.enabled():
+        raise HTTPException(503, "Telegram orqali kirish hali sozlanmagan")
+    ip = client_ip(request)
+    if (wait := BOT_LOGIN_IP.blocked(ip)):
+        too_many(wait)
+    BOT_LOGIN_IP.hit(ip)
+    with db() as c:
+        tg_id = kirish.person(c, x.name) if x.name.strip() else None
+        if tg_id and BOT_LOGIN_TG.blocked(str(tg_id)):
+            tg_id = None
+        r = kirish.start(c, tg_id, request.headers.get("user-agent", ""), source_tag(x.source), now())
+        ask = kirish.question(kirish.find(c, r["id"], now())) if tg_id else None
+    if ask:
+        BOT_LOGIN_TG.hit(str(tg_id))
+        later(0, telegram.send, tg_id, *ask)
+    return {**r, "url": f"{telegram.link(telegram.bot().get('username', ''))}?start=k_{r['id']}", "minutes": kirish.MINUTES}
+
+
+@app.post("/api/auth/bot/check")
+def bot_login_check(x: BotLoginCheck, request: Request):
+    """Sayt har ikki soniyada so‘raydi: wait, no, old yoki ok (token bilan, faqat bir marta)."""
+    with db() as c:
+        status, uid = kirish.take(c, x.id, x.key, now())
+        row = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (uid,)).fetchone() if uid else None
+        if not row:
+            return {"status": "old" if status == "ok" else status}
+        c.execute("INSERT INTO login_log(username,user_id,ip,ok,reason,created_at) VALUES(?,?,?,1,'telegram',?)",
+                  (row["username"][:64], uid, client_ip(request), ts(now())))
+        tok = issue_token(c, uid)
+    return {"status": "ok", "token": tok, "user": user_out(row)}
+
+
+def bot_login(frm: dict, rid: str, act: str = "") -> None:
+    """Botdagi tasdiq. act: '' — savol, «yoq» — men emas, raqam — saytdagi raqam, raqam va akkaunt — qaysi akkaunt."""
+    chat, old, kb = frm["id"], "Bu kirish so‘rovi eskirgan. Saytda qaytadan boshlang.", None
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        r = kirish.find(c, rid, now())
+        num, _, uid = act.partition(" ")
+        if not r or r["tg_id"] not in (None, chat):
+            text = old
+        elif not act:
+            c.execute("UPDATE bot_kirish SET tg_id=? WHERE id=?", (chat, rid))      # havolani birinchi ochgan odam tasdiqlaydi
+            text, kb = kirish.question(r)
+        elif num != str(r["number"]):
+            kirish.finish(c, rid, "no")
+            if num == "yoq":
+                for _ in range(BOT_LOGIN_TG.limit):
+                    BOT_LOGIN_TG.hit(str(chat))       # begona yana bezovta qilmasin
+            text = "🚫 Kirish rad etildi." if num == "yoq" else "❌ Raqam mos kelmadi, kirish bekor qilindi. Saytda qaytadan boshlang."
+        else:
+            staff = kirish.staff(c, chat)
+            pick = next((s["id"] for s in staff if str(s["id"]) == uid), None)
+            if staff and not uid:
+                text = "Qaysi akkaunt bilan kirasiz?"
+                kb = {"inline_keyboard": [[{"text": f"👨‍🏫 {s['name']} ({s['subject'] or 'admin'})", "callback_data": f"/kirish {rid} {num} {s['id']}"}] for s in staff]
+                      + [[{"text": "🎓 O‘quvchi sifatida", "callback_data": f"/kirish {rid} {num} oq"}]]}
+            elif uid and uid != "oq" and not pick:
+                text = old
+            else:
+                kirish.finish(c, rid, "ok", pick or telegram_student(c, frm, r["source"]))
+                text = f"✅ Tasdiqlandi. Sayt o‘zi ochiladi.\nQurilma: {r['agent']}"
+    telegram.send(chat, text, kb)
+
+
 @app.get("/api/auth/me")
 def me(u: dict = Depends(current_user)):
     return u
@@ -1518,7 +1600,7 @@ def change_password(x: PasswordIn, authorization: Optional[str] = Header(default
         row = c.execute("SELECT password_hash FROM users WHERE id=?", (u["id"],)).fetchone()
         if not check_pw(x.old_password, row["password_hash"]):
             raise HTTPException(400, "Joriy parol noto‘g‘ri")
-        c.execute("UPDATE users SET password_hash=?, issued_password='', tg_login=NULL WHERE id=?",
+        c.execute("UPDATE users SET password_hash=?, issued_password='', tg_login=NULL, tg_kirish=0 WHERE id=?",
                   (hash_pw(x.new_password), u["id"]))
         # bot orqali parolsiz kirish ham bekor bo‘ladi; boshqa qurilmalardagi sessiyalar yopiladi, joriy sessiya qoladi
         c.execute("DELETE FROM tokens WHERE user_id=? AND token<>?",
@@ -4839,7 +4921,7 @@ def reset_teacher_password(tid: int, x: ResetIn, u: dict = Depends(admin_only)):
         pw = x.password or gen_password()
         if (bad := security.password_problem(pw)):
             raise HTTPException(422, bad)
-        c.execute("UPDATE users SET password_hash=?, issued_password='1' WHERE id=?", (hash_pw(pw), tid))
+        c.execute("UPDATE users SET password_hash=?, issued_password='1', tg_kirish=0 WHERE id=?", (hash_pw(pw), tid))
         c.execute("DELETE FROM tokens WHERE user_id=?", (tid,))
         audit(c, u, "staff.password_reset", tid)
     return {"ok": True, "password": pw, "message": f"Yangi parol: {pw}"}
@@ -5486,6 +5568,13 @@ def telegram_update(upd: dict) -> None:
         return bot_announce_ask(frm["id"], msg["message_id"])      # matn, rasm yoki fayl: test deb o‘qilmasin
     if not text.startswith("/") and key_test_message(msg):
         return
+    # saytga kirish obunadan oldin: kirgandan keyin obunani sayt ham so‘raydi
+    if m := re.fullmatch(r"/start k_([0-9a-f]{16})", text) or re.fullmatch(r"/kirish ([0-9a-f]{16}) (\w{1,4}(?: \w{1,12})?)", text):
+        if cb:
+            answer_button(cb, "", False)
+            if mid := (cb.get("message") or {}).get("message_id"):
+                telegram.delete(frm["id"], mid)
+        return bot_login(frm, m[1], m[2] if m.re.groups > 1 else "")
     missing = [] if text.startswith("/eslatma") else bot_missing_channels(frm["id"])      # eslatmani obunasiz ham o‘chira oladi
     if cb:
         answer_button(cb, "Avval obuna bo‘ling: " + ", ".join(missing) if missing else "Rahmat! Obuna tasdiqlandi" if telegram.is_ask_subscribe(cb) else "", bool(missing))
@@ -5721,7 +5810,7 @@ def link_telegram(c, row, tg: dict) -> None:
     """row — botga ulanadigan akkaunt (o‘quvchi yoki ustoz)."""
     if row["role"] == "teacher":               # botda ustoz bitta akkaunt nomidan ishlaydi
         c.execute("UPDATE users SET tg_id=NULL, tg_username='' WHERE tg_id=? AND role='teacher'", (tg["id"],))
-    c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='' WHERE id=?", (tg["id"], tg.get("username") or "", row["id"]))
+    c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='', tg_kirish=1 WHERE id=?", (tg["id"], tg.get("username") or "", row["id"]))
 
 
 # ───────────────────────────── Botda ustoz: kirish, guruh, reyting ─────────────────────────────

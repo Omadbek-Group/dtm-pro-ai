@@ -94,6 +94,60 @@ function GoogleButton({ cid, onAuth, onError }) {
 // Google bunday ichki brauzerlarda kirishga ruxsat bermaydi
 const IN_APP = /Instagram|FBAN|FBAV/.test(navigator.userAgent);
 
+/* Bot orqali kirish: saytda raqam chiqadi, odam botda shu raqamni bosadi, sayt o‘zi ochiladi */
+function BotLogin({ onAuth, teacher, onBack }) {
+  const [name, setName] = useState('');
+  const [req, setReq] = useState(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const begin = async (who) => {
+    setErr('');
+    setBusy(true);
+    try { setReq({ ...await post('/auth/bot', { name: who, source: duelToken ? 'duel' : source || 'sayt' }), who }); } catch (e) { setErr(e.message); }
+    setBusy(false);
+  };
+  useEffect(() => {
+    if (!req) return undefined;
+    let live = true;
+    const t = setInterval(async () => {
+      try {
+        const r = await post('/auth/bot/check', { id: req.id, key: req.key });
+        if (!live || r.status === 'wait') return;
+        live = false;
+        clearInterval(t);
+        if (r.status === 'ok') { setToken(r.token); onAuth(r.user); return; }
+        setReq(null);
+        setErr(r.status === 'no' ? 'Botda boshqa raqam bosildi yoki kirish rad etildi. Qaytadan urinib ko‘ring.' : `Vaqt tugadi: ${req.minutes} daqiqa ichida tasdiqlanmadi.`);
+      } catch { /* internet uzildi: keyingi urinishda davom etadi */ }
+    }, 2000);
+    return () => { live = false; clearInterval(t); };
+  }, [req]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (req) {
+    return (
+      <div className="botwait">
+        <p>{req.who ? 'Botdan kelgan xabarda shu raqamni bosing:' : 'Botni oching va shu raqamni bosing:'}</p>
+        <b aria-label={`Tasdiqlash raqami ${req.number}`}>{req.number}</b>
+        <a className="tgbtn" href={req.url} target="_blank" rel="noopener noreferrer"><Send size={18} /> Botni ochish</a>
+        <p className="muted small">{req.who && 'Xabar kelmasa, «Botni ochish»ni bosing. '}Tasdiqlaganingizdan keyin bu oyna o‘zi yopiladi.</p>
+        <button className="authlink" onClick={() => setReq(null)}>Bekor qilish</button>
+      </div>
+    );
+  }
+  return (
+    <div className="authquick">
+      <button className="tgbtn" disabled={busy} onClick={() => begin('')}><Send size={18} /> {busy ? 'Kuting…' : 'Botni ochib kirish'}</button>
+      <form className="form" onSubmit={(e) => { e.preventDefault(); begin(name); }}>
+        <label>Yoki Telegram nomingizni yozing<input required minLength={3} maxLength={64} value={name} onChange={(e) => setName(e.target.value)} autoCapitalize="none" autoComplete="off" spellCheck={false} placeholder="@nomingiz" /></label>
+        <button className="primary wide" disabled={busy}>Botga xabar yuborish</button>
+      </form>
+      <p className="muted small">{teacher ? 'Avval bot akkauntingizga ulangan bo‘lsin: botda /ustoz deb yozib, bir marta parol bilan kiring.' : 'Parol kerak emas. Botga bir marta yozgan bo‘lsangiz, xabar o‘sha yerga boradi.'}</p>
+      {err && <p className="error" role="alert">{err}</p>}
+      <button className="authlink" onClick={onBack}>Orqaga</button>
+    </div>
+  );
+}
+
 /* onTelegram — sayt bot ichida ochilgan: Telegram akkaunti bilan darhol kiriladi */
 function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false }) {
   const [mode, setMode] = useState(teacher ? 'login' : '');      // '' — Google/Telegram, 'login' yoki 'register' — parol bilan
@@ -116,7 +170,8 @@ function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false 
   const google = !IN_APP && !onTelegram && cfg?.google_client_id;
   const bot = cfg?.telegram_bot;
   const quick = !teacher && (google || bot || onTelegram);
-  const form = mode || (cfg && !quick ? 'login' : '');
+  const byBot = mode === 'bot';
+  const form = byBot ? '' : mode || (cfg && !quick ? 'login' : '');
   const register = form === 'register';
 
   const run = async (job) => {
@@ -146,13 +201,13 @@ function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false 
         <button className="iconbtn close" onClick={close} aria-label="Yopish"><X size={18} /></button>
         <h2 id="auth-title">{teacher ? 'O‘qituvchi bo‘lib kirish' : register ? 'Yangi akkaunt' : 'Kirish'}</h2>
         {teacher && <p className="muted authhint">Login-parolni o‘quv markazingiz administratori beradi.</p>}
-        {!form && (
+        {byBot && <BotLogin teacher={teacher} onAuth={onAuth} onBack={() => go(teacher ? 'login' : '')} />}
+        {!form && !byBot && (
           <div className="authquick">
             <p className="muted">Birini bosing. Yangi bo‘lsangiz, akkaunt o‘zi ochiladi.</p>
             {google && <GoogleButton cid={google} onAuth={onAuth} onError={setErr} />}
             {onTelegram ? <button className="tgbtn" disabled={busy} onClick={() => run(onTelegram)}><Send size={18} /> Telegram bilan kirish</button>
-              : bot && <a className="tgbtn" target="_blank" rel="noopener noreferrer"
-                href={`https://t.me/${bot}?start=${duelToken ? 'duel_' + duelToken : 's_' + encodeURIComponent(source || 'sayt')}`}><Send size={18} /> Telegram bilan kirish</a>}
+              : bot && <button className="tgbtn" onClick={() => go('bot')}><Send size={18} /> Telegram bilan kirish</button>}
             {err && <p className="error" role="alert">{err}</p>}
             {cfg && <button className="authlink" onClick={() => go('login')}>Login va parol bilan kirish</button>}
           </div>
@@ -167,6 +222,7 @@ function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false 
           {err && <p className="error" role="alert">{err}</p>}
           <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : register ? 'Akkaunt ochish' : 'Kirish'}</button>
         </form>}
+        {form === 'login' && teacher && bot && !onTelegram && <div className="authmore"><button className="authlink" onClick={() => go('bot')}>Telegram bilan kirish</button></div>}
         {form && !teacher && (
           <div className="authmore">
             <button className="authlink" onClick={() => go(register ? 'login' : 'register')}>{register ? 'Akkauntim bor' : 'Akkauntim yo‘q'}</button>
