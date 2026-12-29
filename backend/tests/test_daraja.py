@@ -48,6 +48,17 @@ def test_every_listening_part_has_its_recording(subject, level):
     assert not [p["part"] for p in daraja.load(subject, level) if p["section"] == "listening" and not sertifikat.voice_file(code, p["script"])]
 
 
+def test_recordings_made_later_reach_loaded_questions(client, main):
+    """Savollar saytga ovozsiz chiqib, yozuvi keyin qo‘shilsa ham, har qism aynan o‘z yozuvini oladi, savollar qayta yuklanmaydi."""
+    sql = "SELECT id, audio FROM passages WHERE source=? AND section='listening' AND archived=0 ORDER BY id"
+    with main.db() as c:
+        before = [tuple(r) for r in c.execute(sql, (daraja.SOURCE,))]
+        assert before and all(a for _, a in before)
+        c.execute("UPDATE passages SET audio='' WHERE source=? AND section='listening' AND archived=0", (daraja.SOURCE,))
+        main.migrate_daraja_bank(c)
+        assert [tuple(r) for r in c.execute(sql, (daraja.SOURCE,))] == before
+
+
 @pytest.mark.parametrize("subject,level", LEVELS)
 def test_every_level_is_its_own_exam(client, main, S, subject, level):
     a, sp = start(client, S, subject, level), daraja.spec(subject, level)

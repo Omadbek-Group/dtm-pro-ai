@@ -635,6 +635,17 @@ def migrate_topic_lessons(c) -> None:
                           (x["subject"], lessons.topic_key(x["topic"]), json.dumps(x["lesson"], ensure_ascii=False), ts(now())))
 
 
+def attach_recordings(c, subject: str, level: str, code: str) -> None:
+    """Savollar yuklangandan keyin yozilgan ovozlar: matn o‘zgarmagan, faqat yozuvi yo‘q tinglash qismlariga qo‘shiladi."""
+    where = "subject=? AND level=? AND source=? AND section='listening' AND archived=0 AND audio=''"
+    if not c.execute(f"SELECT 1 FROM passages WHERE {where}", (subject, level, daraja.SOURCE)).fetchone():
+        return
+    for p in daraja.load(subject, level):
+        if p["section"] == "listening" and (audio := sertifikat.voice_file(code, p["script"])):
+            c.execute(f"UPDATE passages SET audio=? WHERE {where} AND part=? AND title=? AND body=?",
+                      (audio, subject, level, daraja.SOURCE, p["part"], p["title"].strip(), p["body"].strip()))
+
+
 def migrate_daraja_bank(c) -> None:
     """Darajali til sertifikatlari savollari (sert/de_*.txt …). Fayl o‘zgarsa, yangisi yuklanadi, eskisi arxivda qoladi."""
     for subject, im in daraja.IMTIHON.items():
@@ -644,6 +655,7 @@ def migrate_daraja_bank(c) -> None:
                 sha = hashlib.sha1(f.read().encode()).hexdigest()
             old = c.execute("SELECT value FROM meta WHERE key=?", ("bank_" + name,)).fetchone()
             if old and old["value"] == sha:
+                attach_recordings(c, subject, level, im["code"])
                 continue
             c.execute("UPDATE passages SET archived=1 WHERE subject=? AND level=? AND source=?", (subject, level, daraja.SOURCE))
             for p in (p for p in daraja.load(subject, level) if p["questions"]):
