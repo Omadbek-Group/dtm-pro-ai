@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { BookOpen, Headphones, Mic, PenLine } from 'lucide-react';
 import { API } from './api';
 import BubbleField from './BubbleField';
 import { switchNight, useNight } from './tema';
@@ -69,6 +70,15 @@ export function Stat({ label, value, hint, icon: Icon, tone = 'indigo' }) {
 
 /* Bo‘lim rangi (app.css, .sk-*): Listening, Reading, Writing, Speaking va boshqalar */
 export const sk = (section) => (section ? ' sk-' + section : '');
+
+/* Til imtihoni bo‘limining sarlavhasi: har bo‘lim o‘z rangi va belgisida */
+const BOLIM = { listening: [Headphones, 'Listening', 'Avval savolni o‘qing, keyin yozuvni tinglang'], reading: [BookOpen, 'Reading', 'Javob matnning ichida, uni topib belgilang'],
+  writing: [PenLine, 'Writing', 'Reja tuzing, yozing, oxirida o‘qib chiqing'], speaking: [Mic, 'Speaking', 'Baland va aniq gapiring, to‘xtab qolmang'] };
+export function SecBand({ section, name, about, children }) {
+  if (!BOLIM[section]) return null;
+  const [Ic, title, tip] = BOLIM[section];
+  return <div className={'secband sk-' + section}><i><Ic size={24} /></i><div><b>{name || title}</b><small>{about || tip}</small></div>{children}</div>;
+}
 
 export function Bar({ value, max = 100, tone }) {
   const p = max ? Math.max(0, Math.min(100, (value / max) * 100)) : 0;

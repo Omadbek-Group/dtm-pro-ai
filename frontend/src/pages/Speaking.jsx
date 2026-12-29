@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, SkipForward, X, Volume2, Hourglass } from 'lucide-react';
 import { API, call, post } from '../api';
-import { Badge, Empty, fmtDate, levelTone, ml75, RichText } from '../ui';
+import { Badge, Empty, fmtDate, levelTone, ml75, RichText, SecBand } from '../ui';
 import { num, readFile } from './English';
 import { Fixes } from './Daraja';
 import { useLoad } from './Student';
@@ -182,12 +182,11 @@ function Runner({ exam, media, onDone, onExit }) {
 
   return (
     <dialog className="spk sk-speaking" ref={box} aria-label="Speaking imtihoni" onCancel={(e) => { e.preventDefault(); exit(); }}>
-      <div className="spkhead">
-        <div><b>{partName(exam, task)}</b><small className="muted">{exam.exam ? exam.title : PART_NAME[task.part]} · {i + 1} / {exam.tasks.length}</small></div>
+      <SecBand section="speaking" name={partName(exam, task)} about={`${exam.exam ? exam.title : PART_NAME[task.part]} · ${i + 1} / ${exam.tasks.length}`}>
         {(phase === 'prep' || phase === 'record') && <div className={'timer' + (left <= 5 ? ' danger' : '')} role="timer">{clock(left)}</div>}
         <button className="iconbtn" onClick={exit} aria-label="Imtihondan chiqish"><X size={18} /></button>
-      </div>
-      <div className="panel spkbody">
+      </SecBand>
+      <div className={'panel spkbody ' + phase}>
         {status ? (
           <>
             <TaskView task={task} />

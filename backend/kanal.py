@@ -27,6 +27,7 @@ YANGILANISH = [
     ("dasturlash", "Dasturlash tillari: Python, JavaScript, C++ va boshqa tillar bo‘yicha savollar. Botda: /dasturlash"),
     ("ustoz-test", "Ustozlar uchun: test faylini yoki rasmini yuklang, sayt savollarni o‘zi o‘qiydi, javobi yo‘q bo‘lsa taklif qiladi. "
                    "Siz tasdiqlaysiz, o‘quvchilar esa botda kod bilan ishlaydi."),
+    ("imtihon-korinishi", "Til imtihonlari yangi ko‘rinishda: Listening, Reading, Writing va Speaking endi har biri o‘z rangida va o‘z oynasida."),
 ]
 # Sayt va bot haqida navbatma-navbat chiqadigan postlar
 SAYT = [

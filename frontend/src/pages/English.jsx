@@ -45,6 +45,8 @@ function speakers(text) {
   });
 }
 
+const WAVE = Array.from({ length: 56 }, (_, i) => 24 + Math.round(76 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.31))));      // to‘lqin chizig‘i: bezak, tovushning o‘zi emas
+
 export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
   const key = `plays_${storeKey}_${passage.id}`;
   const [plays, setPlays] = useState(() => Number(localStorage.getItem(key) || 0));
@@ -111,8 +113,8 @@ export function ListenPlayer({ passage, storeKey, maxPlays = 2 }) {
   };
 
   return (
-    <div className="listen">
-      <Headphones size={20} />
+    <div className={'listen' + (playing ? ' on' : '')}>
+      <span className="wave" aria-hidden="true">{WAVE.map((h, i) => <i key={i} style={{ '--h': h + '%', '--d': (i % 7) * -0.13 + 's' }} />)}</span>
       <div>
         <b>{passage.title}</b>
         <small className="muted">

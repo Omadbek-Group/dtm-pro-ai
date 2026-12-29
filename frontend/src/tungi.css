@@ -1,2 +1,3 @@
 /* Tungi rejim istisnolari. Qolgan ranglarni tungi.js o‘zi o‘giradi. */
 html.tungi { color-scheme: dark; }
+html.tungi .secband { background: #1c2340; }

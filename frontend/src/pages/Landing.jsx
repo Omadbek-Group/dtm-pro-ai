@@ -440,8 +440,8 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
         <BubbleField text="DTM" line="#8ea0ff" fill="#ffffff" />
         <p><b>DTM PRO AI</b> Imtihonga tayyorgarlik platformasi. Natijalar taxminiy, rasmiy sertifikat emas.</p>
         <dl className="jamoa">
-          <div><dt>G‘oya muallifi</dt><dd>Abduvohid Maxmudjonov</dd></div>
-          <div><dt>Dasturchilar</dt><dd>Valiyev Omadbek</dd><dd>Mirzamitov Ahadjon</dd><dd>Musayibxonov Oyatilloxon</dd><dd>Ahmadjonova Shodiyona</dd></div>
+          <div><dt>G‘oya muallifi</dt><dd translate="no">Abduvohid Maxmudjonov</dd></div>
+          <div><dt>Dasturchilar</dt><dd translate="no">Valiyev Omadbek</dd><dd translate="no">Mirzamitov Ahadjon</dd><dd translate="no">Musayibxonov Oyatilloxon</dd><dd translate="no">Ahmadjonova Shodiyona</dd></div>
           <div><dt>Hamkorlar</dt><dd>Omadbek Group <small>rasmiy hamkor</small></dd><dd>Saminov school <small>o‘quv markazi</small></dd></div>
           <div><dt>Aloqa</dt>
             <dd><a href="https://t.me/dtm_pro_ai_bot?start=s_sayt" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai_bot</span></a> <small>bot</small></dd>

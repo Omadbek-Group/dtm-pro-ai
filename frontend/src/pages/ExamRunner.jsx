@@ -1,4 +1,4 @@
-import { FOREIGN_EXAMS, RichText, sk } from '../ui';
+import { FOREIGN_EXAMS, RichText, SecBand, sk } from '../ui';
 import { speller } from '../alifbo';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check, Lock } from 'lucide-react';
@@ -282,9 +282,12 @@ export default function ExamRunner({ attempt, onFinish }) {
   const passage = q?.passage_id ? passages[q.passage_id] : null;
   const say = (x) => speller(attempt.blocks[x.block].subject, x);
   const danger = left < 5 * 60 * 1000;
+  const section = task ? 'writing' : q && attempt.blocks[q.block].section;
+  const lang = FOREIGN_EXAMS.includes(attempt.kind) && attempt.kind !== 'sat' && ['listening', 'reading', 'writing'].includes(section);      // tinglash, o‘qish va yozish — har biri o‘z ko‘rinishida
+  const enough = task?.min_words > 0 ? Math.min(100, (wc(writings[task.key]) / task.min_words) * 100) : 0;
 
   return (
-    <div className="runner noselect" translate={FOREIGN_EXAMS.includes(attempt.kind) ? 'no' : undefined}>
+    <div className={'runner noselect' + (lang ? ' at-' + section : '')} translate={FOREIGN_EXAMS.includes(attempt.kind) ? 'no' : undefined}>
       {alert && <div className="examalert"><ShieldAlert size={16} /> {alert}</div>}
       {(away || (!fullscreen && document.fullscreenEnabled && !fsDenied)) && !submitted.current && (
         <div className="lockscreen">
@@ -339,6 +342,7 @@ export default function ExamRunner({ attempt, onFinish }) {
 
       <div className="runbody">
         <div className="qpanel">
+          {lang && <SecBand section={section} name={task ? undefined : attempt.blocks[q.block].name}>{!task && <span>{attempt.blocks[q.block].questions.filter((x) => answers[x.id]).length} / {attempt.blocks[q.block].questions.length}</span>}</SecBand>}
           {task ? (
             <div className="question big sk-writing">
               <div className="qmeta">
@@ -348,6 +352,7 @@ export default function ExamRunner({ attempt, onFinish }) {
               <RichText as="div" className="taskprompt" text={task.prompt} />
               <textarea rows={16} dir="auto" value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder={task.max && !task.min_words ? 'Har bir band yechimini ketma-ket yozing: a) … b) …' : 'Javobingizni shu yerga yozing…'}
                 spellCheck={false} autoCorrect="off" autoCapitalize="off" onPaste={(e) => { e.preventDefault(); setAlert('Yozma qismga tashqaridan matn qo‘yib bo‘lmaydi — o‘zingiz yozing.'); }} onDrop={(e) => e.preventDefault()} />
+              {task.min_words > 0 && <div className="wordbar" aria-hidden="true"><i className={enough === 100 ? 'full' : ''} style={{ width: enough + '%' }} /></div>}
               <div className="formfoot">
                 <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])}{task.min_words > 0 && ` / ${task.min_words}`} {unit}</small>
                 {tasks.indexOf(task) < tasks.length - 1
