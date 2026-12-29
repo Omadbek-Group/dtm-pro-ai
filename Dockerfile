@@ -8,6 +8,8 @@ RUN npm run build
 
 # 2) Backend + tayyor sayt bitta serverda
 FROM python:3.11-slim
+# Test rasmini o‘qish uchun til fayllari (dvigatelning o‘zi pymupdf ichida)
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr-uzb tesseract-ocr-eng tesseract-ocr-rus && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DTM_DB=/data/dtm_pro.db
 WORKDIR /app
 COPY backend/requirements.txt backend/requirements.txt

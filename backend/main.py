@@ -41,6 +41,7 @@ import rasch
 import lessons
 import level_topics
 import mashq
+import qoralama
 import odam
 import otish
 import sanalar
@@ -443,7 +444,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -5479,6 +5480,8 @@ def telegram_update(upd: dict) -> None:
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
         text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
+    elif (m := re.search(r"Qoralama №(\d{1,9}),", (msg.get("reply_to_message") or {}).get("text") or "")) and text and not text.startswith("/"):
+        text = f"/qoralama {m[1]} {text}"      # javoblarni tuzatish: «3c 7a»
     elif (msg.get("reply_to_message") or {}).get("text") in (ALL_ASK, alifbo.to_new(ALL_ASK)) and not text.startswith("/") and not cb:
         return bot_announce_ask(frm["id"], msg["message_id"])      # matn, rasm yoki fayl: test deb o‘qilmasin
     if not text.startswith("/") and key_test_message(msg):
@@ -5547,7 +5550,7 @@ def telegram_update(upd: dict) -> None:
                              else "🔕 Eslatmalar o‘chirildi. Qayta yoqish: /eslatma")
     if text in ("/farzandim", "/farzandim uzish"):
         return bot_children(frm["id"], stop=text.endswith("uzish"))
-    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar)(?:\s+(.+))?", text, re.S):
+    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar|qoralama|tayyor)(?:\s+(.+))?", text, re.S):
         return bot_command(frm["id"], m[1], (m[2] or "").strip())
     with db() as c:
         row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
@@ -5762,11 +5765,19 @@ def bot_command(chat: int, cmd: str, arg: str) -> None:
         elif cmd == "kanal":
             bot_channel(chat, t, arg)
         elif cmd == "test":
-            telegram.send(chat, KEY_HELP)
+            telegram.send(chat, KEY_HELP + ("\n\n⚡️ Yoki bazamizdan faningiz bo‘yicha tayyor test oling 👇" if t["subject"] else ""),
+                          {"inline_keyboard": [[{"text": f"⚡️ {n} ta savol", "callback_data": f"/tayyor {n}"} for n in qoralama.COUNTS]]} if t["subject"] else None)
+        elif cmd == "tayyor":
+            bot_bank_test(chat, t, int(arg) if arg in map(str, qoralama.COUNTS) else 10)
+        elif cmd == "qoralama":
+            did, _, act = arg.partition(" ")
+            bot_draft(chat, t, int(did) if re.fullmatch(r"\d{1,9}", did) else 0, act.strip())
         else:
             bot_teacher_menu(chat, f"👨‍🏫 {t['name']}")
     except HTTPException as e:
         telegram.send(chat, f"⚠️ {e.detail}")
+    except ValueError as e:
+        telegram.send(chat, f"⚠️ {e}")
 
 
 def bot_channel(chat: int, t: dict, arg: str) -> None:
@@ -6381,10 +6392,10 @@ def group_code_start(chat: int, who: int, code: str) -> None:
 
 
 # ───────────────────────────── Kalitli test (bot va sayt) ─────────────────────────────
-KEY_HELP = ("Test yaratish: savollar rasmi, PDF yoki Word faylini yuboring va izohiga test nomi bilan kalitni yozing:\n\n"
-            "Kimyo, 5-mavzu\n1a2b3c4d\n\n"
-            "To‘g‘ri javoblari belgilangan Word yoki PDF faylni shunchaki yuborsangiz ham bo‘ladi (izohga test nomini yozing): "
-            "savollar va kalitni bot o‘zi o‘qiydi. O‘quvchi test kodini yozsa, savollar botda vaqt bilan birma-bir chiqadi, guruhda ham.\n\n"
+KEY_HELP = ("Test yaratish: savollarning Word, PDF faylini yoki rasmini yuboring, izohiga test nomini yozing. Bot savollarni o‘zi o‘qiydi. "
+            "Javoblari belgilanmagan bo‘lsa, ularni AI topadi va sizdan tasdiq so‘raydi. "
+            "O‘quvchi test kodini yozsa, savollar botda vaqt bilan birma-bir chiqadi, guruhda ham.\n\n"
+            "Kalitni o‘zingiz bermoqchi bo‘lsangiz, izohga ikki qator yozing:\n\nKimyo, 5-mavzu\n1a2b3c4d\n\n"
             "Savollar qog‘ozda bo‘lsa, faylsiz shu ikki qatorni yozing. Yana bet qo‘shish: rasm izohiga test kodini yozing. "
             "Natijalarni ko‘rish: test kodini yuboring.\n\nUstoz menyusi: /ustoz")
 
@@ -6466,9 +6477,9 @@ def key_test_message(msg: dict) -> bool:
                 try:
                     title, key = kalit.title_and_key(text)
                 except ValueError:
-                    if photo or "\n" in text:      # izohda kalit yozilgan, lekin xato
+                    if "\n" in text:      # izohda kalit yozilgan, lekin xato
                         raise
-                    return bot_key_file(chat, teacher, text, doc) or True
+                    return bot_key_file(chat, teacher, text, photo, doc) or True
                 raw = telegram.download((photo or doc)["file_id"])
                 name = "rasm.jpg" if photo else doc.get("file_name") or ""
                 bot_new_test(chat, teacher, title, key, [save_test_file(name, raw)], file_quiz(name, raw, key))
@@ -6522,17 +6533,20 @@ def bot_file(photo: Optional[dict], doc: Optional[dict]) -> str:
     return save_test_file("rasm.jpg" if photo else doc.get("file_name") or "", telegram.download((photo or doc)["file_id"]))
 
 
-def bot_key_file(chat: int, teacher: dict, title: str, doc: dict) -> None:
-    """Izohida kaliti yo‘q Word, PDF yoki TXT: kalit faylning o‘zidan o‘qiladi. Fayl o‘quvchilarga berilmaydi, unda javoblar bor."""
-    name = doc.get("file_name") or ""
-    try:
-        text = importer.extract_text(name, telegram.download(doc["file_id"]), save_media, least=1)
-        key = importer.read_key(text)
-    except (ValueError, telegram.TgError):
-        raise
-    except Exception:  # noqa: BLE001 — buzuq fayl
-        raise ValueError("Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
-    title = (title or os.path.splitext(name)[0]).split("\n")[0].strip()[:120]
+def bot_key_file(chat: int, teacher: dict, title: str, photo: Optional[dict], doc: Optional[dict]) -> None:
+    """Izohida kaliti yo‘q fayl yoki rasm. Kalit faylning o‘zida bo‘lsa test darhol tuziladi (fayl o‘quvchilarga berilmaydi, unda
+    javoblar bor), bo‘lmasa qoralama ochiladi: javobni AI topadi, ustoz tasdiqlaydi."""
+    name = "rasm.jpg" if photo else doc.get("file_name") or ""
+    raw = telegram.download((photo or doc)["file_id"])
+    title = (title or ("Rasmdan test" if photo else os.path.splitext(name)[0])).split("\n")[0].strip()[:120]
+    if importer.is_image(name):
+        telegram.send(chat, "🔎 Rasm o‘qilyapti. Bu bir daqiqagacha vaqt oladi…")
+        return later(0, bot_draft_image, chat, teacher, title, name, raw)
+    text = test_text(name, raw)
+    qs, _ = qoralama.read(text)
+    if qs and qoralama.missing(qs):
+        return bot_draft_new(chat, teacher, title, qs)
+    key = importer.read_key(text)
     key = kalit.parse(kalit.pretty_pairs(key))
     t = bot_new_test(chat, teacher, title, key, [], kalit.quiz(text, key))
     if not t["quiz"]:
@@ -6550,15 +6564,225 @@ def bot_invite(t: dict) -> str:
             f"Javobni shu botga bitta xabar qilib yuboring:\n{t['code']} 1a2b3c…\n\nJavob bir marta qabul qilinadi.")
 
 
+def test_text(name: str, raw: bytes) -> str:
+    """Fayl yoki rasmdagi matn. Skanerlangan PDF ham rasmdek o‘qiladi. O‘qilmasa ValueError."""
+    if importer.is_image(name):
+        return importer.ocr(name, raw)
+    try:
+        return importer.extract_text(name, raw, save_media, least=20 if importer.ocr_dir() else 1)
+    except ValueError:
+        if name.lower().endswith(".pdf") and importer.ocr_dir():
+            return importer.ocr(name, raw)
+        raise
+    except Exception:  # noqa: BLE001 — buzuq fayl
+        raise ValueError("Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
+
+
+NO_QUESTIONS = "Savol topilmadi. Savollar «1. Savol matni», variantlar «A) …» ko‘rinishida yozilganini tekshiring"
+
+
+def solve_draft(u: dict, qs: list[dict]) -> str:
+    """Yo‘q javoblarga AI taklifi. Qaytaradi: ustozga aytiladigan izoh yoki ''. AI ishlamasa ham qoralama yo‘qolmaydi."""
+    if not qoralama.missing(qs):
+        return ""
+    if not speaking.enabled():
+        return "AI ulanmagan, yetishmagan javoblarni o‘zingiz belgilang"
+    try:
+        with db() as c:
+            use_daily(c, u["id"], "qoralama:", qoralama.DAILY, f"Bugun AI {qoralama.DAILY} ta test yechdi. Yetishmagan javoblarni o‘zingiz belgilang yoki ertaga davom eting")
+        with ai_slot():
+            return "" if qoralama.solve(u["subject"], qs) else "AI ba’zi savollarga javob bera olmadi, ularni o‘zingiz belgilang"
+    except HTTPException as e:
+        return str(e.detail)
+
+
+def new_draft(c, u: dict, title: str, qs: list[dict]) -> dict:
+    return qoralama.create(c, u["id"], title, qs, ts(now()), ts(now() - timedelta(days=qoralama.KEEP_DAYS)))
+
+
+def bot_draft_image(chat: int, u: dict, title: str, name: str, raw: bytes) -> None:
+    try:
+        qs, _ = qoralama.read(test_text(name, raw))
+        if not qs:
+            raise ValueError(NO_QUESTIONS + ". Bir nechta sahifa bo‘lsa, saytda birga yuklang")
+    except ValueError as e:
+        return telegram.send(chat, f"⚠️ {e}")
+    bot_draft_new(chat, u, title, qs)
+
+
+def bot_draft_new(chat: int, u: dict, title: str, qs: list[dict]) -> None:
+    """Savol ko‘p bo‘lsa avval nechtasidan test tuzish so‘raladi: AI keraksiz savollarni yechib o‘tirmasin."""
+    with db() as c:
+        d = new_draft(c, u, title, qs)
+    if len(qs) > min(qoralama.COUNTS):
+        return telegram.send(chat, f"📄 {len(qs)} ta savol o‘qildi. Nechta savollik test tuzamiz? Fayl boshidan olinadi.", qoralama.count_keys(d))
+    bot_draft_solve(chat, u, d["id"])
+
+
+def bot_draft_solve(chat: int, u: dict, did: int) -> None:
+    with db() as c:
+        d = qoralama.find(c, did, u["id"])
+    if d and qoralama.missing(d["questions"]) and speaking.enabled():
+        telegram.send(chat, "🤖 Javoblar aniqlanyapti…")
+    later(0, bot_draft_show, chat, u, did, True)
+
+
+def bot_draft_show(chat: int, u: dict, did: int, solve: bool = False) -> None:
+    with db() as c:
+        d = qoralama.find(c, did, u["id"])
+    if not d:
+        return
+    note = solve_draft(u, d["questions"]) if solve else ""
+    with db() as c:
+        qoralama.update(c, d)
+    app = telegram.app_buttons(public_url(), [("🖥 Saytda ko‘rish va tahrirlash", "kirish=ustoz&page=t_keys")])
+    telegram.send(chat, qoralama.bot_text(d) + (f"\n\nℹ️ {note}" if note else ""), qoralama.bot_keys(d, app), asis=(u["subject"] or "").endswith(" tili"))
+
+
+def bot_draft(chat: int, u: dict, did: int, act: str) -> None:
+    """Qoralama tugmalari: nechta savol, tasdiqlash, bekor qilish; matn — javoblarni tuzatish («3c 7a»)."""
+    t = None
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")          # tasdiq ikki marta bosilsa ham bitta test ochiladi
+        d = qoralama.find(c, did, u["id"])
+        if not d:
+            raise ValueError("Bu qoralama topilmadi: tasdiqlangan, bekor qilingan yoki eskirgan")
+        if act == "ok":
+            t = qoralama.confirm(c, u, d, ts(now()))
+        elif act == "yoq":
+            c.execute("DELETE FROM key_drafts WHERE id=?", (did,))
+        elif cut := re.fullmatch(r"\d{1,2}", act):
+            d["questions"] = d["questions"][:max(1, int(cut[0]))]
+            qoralama.update(c, d)
+        else:
+            qoralama.fix(d["questions"], act)
+            qoralama.update(c, d)
+    if t:
+        bot_test_ready(chat, t)
+    elif act == "yoq":
+        telegram.send(chat, "🗑 Qoralama bekor qilindi")
+    elif cut:
+        bot_draft_solve(chat, u, did)
+    else:
+        bot_draft_show(chat, u, did)
+
+
+def bot_bank_test(chat: int, u: dict, count: int) -> None:
+    """Savollar bazasidan tayyor test: faqat ustozning fanidan."""
+    with db() as c:
+        qs = qoralama.bank(c, u["subject"], u.get("center_id"), count) if u["subject"] else []
+        d = new_draft(c, u, f"{exams.label(u['subject'])}, {len(qs)} ta savol", qs) if qs else None
+    if not d:
+        raise ValueError("Bazada faningizdan savol topilmadi. Savollar faylini yoki rasmini yuboring")
+    bot_draft_show(chat, u, d["id"])
+
+
 def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str], questions: Optional[list[dict]] = None) -> dict:
     with db() as c:
         t = kalit.create(c, u, title, key, files, ts(now()), questions)
+    return bot_test_ready(chat, t)
+
+
+def bot_test_ready(chat: int, t: dict) -> dict:
+    key = t["key"]
     telegram.send(chat, f"✅ Test yaratildi. Kalitni tekshirib oling ({len(key)} ta savol):\n{kalit.pretty(key)}\n\n"
                         "Xato bo‘lsa, saytda «Kalitli testlar» bo‘limida tuzating. "
                         + ("Har savolga 60 soniya beriladi, vaqtni pastdagi tugma bilan o‘zgartiring. " if t["quiz"] else "")
                         + "Keyingi xabarni o‘quvchilarga yuboring 👇", code_tools(t))
     telegram.send(chat, bot_invite(t), code_link(t) if t["quiz"] else None)
     return t
+
+
+class DraftIn(BaseModel):
+    title: str = Field(default="", max_length=120)
+    text: str = Field(default="", max_length=50_000)
+    files: list[FileIn] = Field(default=[], max_length=5)
+    count: int = Field(default=qoralama.MOST, ge=1, le=qoralama.MOST)
+
+
+class BankDraftIn(BaseModel):
+    topic: str = Field(default="", max_length=80)
+    count: int = Field(default=10, ge=1, le=qoralama.MOST)
+
+
+class DraftConfirm(BaseModel):
+    title: str = Field(min_length=2, max_length=120)
+    questions: list[BulkQuestion] = Field(min_length=1, max_length=qoralama.MOST)
+
+
+def own_draft(c, u: dict, did: int) -> dict:
+    if not (d := qoralama.find(c, did, u["id"])):
+        raise HTTPException(404, "Qoralama topilmadi: tasdiqlangan yoki o‘chirilgan")
+    return d
+
+
+@app.get("/api/teacher/drafts")
+def list_drafts(u: dict = Depends(teacher_only)):
+    """Tasdiqlanmagan qoralamalar (botda ochilganlari ham) va bazadan test tuzish uchun mavzular."""
+    with db() as c:
+        ids = [r[0] for r in c.execute("SELECT id FROM key_drafts WHERE owner_id=? ORDER BY id DESC", (u["id"],))]
+        drafts = [qoralama.find(c, i, u["id"]) for i in ids]
+        topics = []
+        if u["subject"]:
+            with exams.center_scope(u.get("center_id")):
+                pool = botquiz.pool(c).get(u["subject"], [])
+            topics = [r[0] for r in c.execute(f"SELECT topic FROM questions WHERE id IN ({','.join('?' * len(pool))}) AND IFNULL(topic,'')<>'' "
+                                              "GROUP BY topic HAVING COUNT(*)>=10 ORDER BY topic", pool)] if pool else []
+    return {"drafts": drafts, "topics": topics, "subject": u["subject"] or "", "ocr": bool(importer.ocr_dir()), "ai": speaking.enabled(), "most": qoralama.MOST}
+
+
+@app.post("/api/teacher/drafts")
+def add_draft(x: DraftIn, u: dict = Depends(teacher_only)):
+    """Fayl, rasm yoki matndan qoralama. Javobi yo‘q savollarni AI yechadi, test hali yaratilmaydi."""
+    texts = [x.text] if x.text.strip() else []
+    for f in x.files:
+        try:
+            texts.append(test_text(f.filename, base64.b64decode(f.data.split(",", 1)[-1])))
+        except (ValueError, TypeError) as e:
+            raise HTTPException(422, f"«{f.filename}»: {e}")
+    if not texts:
+        raise HTTPException(422, "Fayl, rasm yoki savollar matnini bering")
+    whole, bad = qoralama.read("\n".join(texts))
+    each = [q for t in texts for q in qoralama.read(t)[0]][:qoralama.MOST]      # har faylda raqam 1 dan boshlansa
+    qs = (each if len(each) > len(whole) else whole)[:x.count]
+    if not qs:
+        raise HTTPException(422, NO_QUESTIONS)
+    note = solve_draft(u, qs)
+    title = x.title.strip() or (os.path.splitext(x.files[0].filename)[0] if x.files else "") or "Yangi test"
+    with db() as c:
+        return {**new_draft(c, u, title, qs), "note": note, "bad": bad}
+
+
+@app.post("/api/teacher/drafts/bank")
+def add_bank_draft(x: BankDraftIn, u: dict = Depends(teacher_only)):
+    with db() as c:
+        qs = qoralama.bank(c, u["subject"], u.get("center_id"), x.count, x.topic) if u["subject"] else []
+        if not qs:
+            raise HTTPException(422, "Bazada bu mavzudan mos savol topilmadi")
+        return {**new_draft(c, u, f"{x.topic or exams.label(u['subject'])}, {len(qs)} ta savol", qs), "note": "", "bad": []}
+
+
+@app.post("/api/teacher/drafts/{did}/confirm")
+def confirm_draft(did: int, x: DraftConfirm, u: dict = Depends(teacher_only)):
+    """Ustoz tekshirib tasdiqladi: test ochiladi, kodi botda ishlaydi. Telegram’i ulangan ustozga tayyor xabar botdan ham boradi."""
+    for n, q in enumerate(x.questions, 1):
+        if ord(q.answer) - 65 >= len(q.options) or not all(o.strip() for o in q.options):
+            raise HTTPException(422, f"{n}-savolning variantlari yoki javobini tekshiring")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        d = own_draft(c, u, did)
+        t = qoralama.confirm(c, u, {**d, "title": x.title, "questions": [q.model_dump() for q in x.questions]}, ts(now()))
+        chat = c.execute("SELECT tg_id FROM users WHERE id=?", (u["id"],)).fetchone()["tg_id"]
+    if chat and telegram.enabled():
+        later(0, bot_test_ready, chat, t)
+    return {"code": t["code"], "message": f"Test yaratildi. Kodi: {t['code']}" + (". O‘quvchilarga yuboriladigan xabar botingizga ham bordi" if chat else "")}
+
+
+@app.delete("/api/teacher/drafts/{did}")
+def delete_draft(did: int, u: dict = Depends(teacher_only)):
+    with db() as c:
+        c.execute("DELETE FROM key_drafts WHERE id=?", (own_draft(c, u, did)["id"],))
+    return {"message": "Qoralama o‘chirildi"}
 
 
 class KeyTestIn(BaseModel):

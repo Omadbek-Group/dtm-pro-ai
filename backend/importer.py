@@ -14,7 +14,9 @@ MathType (WMF/EMF) formulalari brauzerda ko‘rinmaydi — ular haqida ogohlanti
 """
 from __future__ import annotations
 
+import glob
 import io
+import os
 import re
 
 MAX_BYTES = 8 * 1024 * 1024
@@ -255,6 +257,46 @@ def extract_text(filename: str, data: bytes, save=None, least: int = 20) -> str:
                 continue
         raise ValueError("Matn faylining kodlashi aniqlanmadi")
     raise ValueError("Faqat PDF, Word (.docx) yoki .txt fayl yuklang")
+
+
+# ───────────────────────────── Rasmdan o‘qish (OCR) ─────────────────────────────
+OCR_LANGS = ("uzb", "eng", "rus")
+OCR_PAGES = 10
+
+
+def ocr_dir() -> str:
+    """Tesseract til fayllari turgan papka (Dockerfile o‘rnatadi); yo‘q bo‘lsa ''. Dvigatelning o‘zi pymupdf ichida."""
+    for d in filter(None, (os.environ.get("TESSDATA_PREFIX"), *sorted(glob.glob("/usr/share/tesseract-ocr/*/tessdata")))):
+        if os.path.isfile(os.path.join(d, "uzb.traineddata")):
+            return d
+    return ""
+
+
+def is_image(filename: str) -> bool:
+    return os.path.splitext((filename or "").lower())[1].lstrip(".") in WEB_EXT
+
+
+def ocr(filename: str, data: bytes) -> str:
+    """Rasm yoki skanerlangan PDF dagi matn. Formulali va qo‘lyozma sahifa yomon o‘qiladi: natijani ustoz tekshiradi."""
+    if len(data) > MAX_BYTES:
+        raise ValueError("Fayl juda katta (maksimum 8 MB)")
+    folder = ocr_dir()
+    if not folder:
+        raise ValueError("Rasmdan o‘qish bu serverda yoqilmagan. Savollarni Word yoki PDF qilib yuklang")
+    import pymupdf
+    langs = "+".join(x for x in OCR_LANGS if os.path.isfile(os.path.join(folder, x + ".traineddata")))
+    try:
+        doc, out = pymupdf.open(stream=data, filetype=os.path.splitext(filename.lower())[1].lstrip(".") or "jpg"), []
+        for page in list(doc)[:OCR_PAGES]:
+            zoom = min(max(2200 / max(page.rect.width, 1), 0.5), 6)      # Telegram rasmi 1280 nuqtagacha: mayda harf kattalashtiriladi
+            pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+            out.append(_pdf_text(pix.pdfocr_tobytes(language=langs, tessdata=folder)))
+    except ValueError:
+        raise
+    except Exception as e:  # noqa: BLE001 — buzuq rasm yoki OCR xatosi
+        print("Rasmdan o‘qilmadi:", repr(e)[:200])
+        raise ValueError("Rasmni o‘qib bo‘lmadi. Yorug‘ joyda, tik va yaqindan qayta suratga oling")
+    return "\n".join(out)
 
 
 # ───────────────────────────── Ajratish ─────────────────────────────
