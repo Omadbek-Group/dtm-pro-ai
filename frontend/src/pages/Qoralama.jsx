@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Copy, FileUp, Info, Database, Sparkles, Trash2, X } from 'lucide-react';
-import { del, post } from '../api';
+import { ArrowDown, ArrowUp, Copy, FileUp, Info, Database, RefreshCw, Shuffle, Sparkles, Trash2, X } from 'lucide-react';
+import { call, del, post } from '../api';
 import { Badge, RichText } from '../ui';
 import { readFile, shrinkPhoto } from './English';
 
@@ -8,7 +8,7 @@ const COUNTS = [10, 20, 30];
 const TAG = { ai: ['amber', 'AI taklifi, tekshiring'], file: ['green', 'Fayldan olindi'], bank: ['green', 'Bazadan'], ustoz: ['green', 'Siz tanladingiz'], '': ['red', 'Javobni tanlang'] };
 
 /* Ustoz uchun tez test: fayl, rasm, matn yoki bazadan. Javobi yo‘q savolga AI taklif beradi, test faqat tasdiqdan keyin ochiladi */
-export function TezTest({ info, bot, notify, onChange }) {
+export function TezTest({ info, bot, notify, onChange, open }) {
   const [from, setFrom] = useState('file');
   const [count, setCount] = useState(10);
   const [title, setTitle] = useState('');
@@ -16,7 +16,10 @@ export function TezTest({ info, bot, notify, onChange }) {
   const [topic, setTopic] = useState('');
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [draft, setDraft] = useState(null);
+  const [draft, setDraft] = useState(open || null);
+  const [subject, setSubject] = useState(info.subject || info.subjects[0] || '');
+  const [topics, setTopics] = useState(info.topics);
+  const pickSubject = (s) => { setSubject(s); setTopic(''); call('/teacher/drafts?subject=' + encodeURIComponent(s)).then((d) => setTopics(d.topics)).catch((e) => notify(e.message, true)); };
   const [ready, setReady] = useState(null);      // yaratilgan test: kodi va nomi
   const add = (list) => {
     const ok = [...list].filter((x) => x.type.startsWith('image/') || x.size <= 8 * 1024 * 1024);
@@ -29,7 +32,7 @@ export function TezTest({ info, bot, notify, onChange }) {
     setReady(null);
     try {
       const d = from === 'bank'
-        ? await post('/teacher/drafts/bank', { topic, count })
+        ? await post('/teacher/drafts/bank', { subject, topic, count })
         : await post('/teacher/drafts', { title, text, count: count || info.most, files: await Promise.all(files.map(async (f) => (f.type.startsWith('image/') ? shrinkPhoto(f, 2200) : { filename: f.name, data: await readFile(f) }))) });
       setDraft(d);
       setFiles([]);
@@ -40,7 +43,7 @@ export function TezTest({ info, bot, notify, onChange }) {
     setBusy(false);
   };
   const close = () => { setDraft(null); onChange(); };
-  if (draft) return <Tekshiruv key={draft.id} draft={draft} notify={notify} onClose={close} onReady={(r) => { setReady(r); close(); }} />;
+  if (draft) return <Tekshiruv key={draft.id} draft={draft} subject={subject} notify={notify} onClose={close} onReady={(r) => { setReady(r); close(); }} />;
   return (
     <>
       {ready && <Tayyor {...ready} bot={bot} notify={notify} onClose={() => setReady(null)} />}
@@ -49,7 +52,7 @@ export function TezTest({ info, bot, notify, onChange }) {
         <p className="muted">Savollar faylini{info.ocr ? ' yoki rasmini' : ''} yuklang. Sayt savollarni o‘zi o‘qiydi, javobi yo‘q bo‘lsa {info.ai ? 'AI taklif qiladi' : 'siz belgilaysiz'}, siz tasdiqlaysiz. Test botda kod bilan ishlaydi.</p>
         <div className="partpick">
           <button type="button" className={from === 'file' ? 'on' : ''} onClick={() => setFrom('file')}><span><FileUp size={15} /> {info.ocr ? 'Fayl, rasm yoki matn' : 'Fayl yoki matn'}</span></button>
-          {info.subject && <button type="button" className={from === 'bank' ? 'on' : ''} onClick={() => setFrom('bank')}><span><Database size={15} /> Bazadan tayyor savollar</span></button>}
+          {subject && <button type="button" className={from === 'bank' ? 'on' : ''} onClick={() => { setFrom('bank'); if (!info.subject) pickSubject(subject); }}><span><Database size={15} /> Bazadan tayyor savollar</span></button>}
         </div>
         {from === 'file' ? (
           <>
@@ -64,7 +67,10 @@ export function TezTest({ info, bot, notify, onChange }) {
             <label>Test nomi (ixtiyoriy)<input maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Masalan: Kimyo, 5-mavzu" /></label>
           </>
         ) : (
-          <label>Mavzu<select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">{info.subject}: hamma mavzulardan</option>{info.topics.map((t) => <option key={t}>{t}</option>)}</select></label>
+          <>
+          {info.subjects.length > 0 && <label>Fan<select value={subject} onChange={(e) => pickSubject(e.target.value)}>{info.subjects.map((s) => <option key={s}>{s}</option>)}</select></label>}
+          <label>Mavzu<select value={topic} onChange={(e) => setTopic(e.target.value)}><option value="">{subject}: hamma mavzulardan</option>{topics.map((t) => <option key={t}>{t}</option>)}</select></label>
+          </>
         )}
         <div className="tezcount" role="group" aria-label="Savollar soni">
           <b>Savollar soni</b>
@@ -95,11 +101,14 @@ export function TezTest({ info, bot, notify, onChange }) {
 const gaps = (qs) => qs.filter((q) => !q.answer).length;
 
 /* Savollarni tekshirish: javobni tanlash, noto‘g‘ri o‘qilgan matnni tuzatish, keraksiz savolni olib tashlash */
-function Tekshiruv({ draft, notify, onClose, onReady }) {
+function Tekshiruv({ draft, subject, notify, onClose, onReady }) {
   const [title, setTitle] = useState(draft.title);
   const [qs, setQs] = useState(draft.questions);
   const [busy, setBusy] = useState(false);
   const edit = (i, patch) => setQs((cur) => cur.map((q, j) => (j === i ? { ...q, ...patch } : q)));
+  const move = (i, to) => setQs((cur) => { const a = [...cur]; [a[i], a[to]] = [a[to], a[i]]; return a; });
+  const mix = () => setQs((cur) => cur.map((q) => [Math.random(), q]).sort((a, b) => a[0] - b[0]).map(([, q]) => q));
+  const other = async (i) => { try { const q = await post('/teacher/drafts/other', { subject, prompts: qs.map((x) => x.prompt) }); setQs((cur) => cur.map((x, j) => (j === i ? q : x))); } catch (e) { notify(e.message, true); } };
   const left = gaps(qs);
   const ai = qs.filter((q) => q.by === 'ai').length;
   const confirm = async () => {
@@ -121,11 +130,16 @@ function Tekshiruv({ draft, notify, onClose, onReady }) {
       {draft.note && <div className="tekinfo"><Info size={18} /><div>{draft.note}.</div></div>}
       {draft.bad?.length > 0 && <p className="muted">O‘qilmay qolgan savollar: {draft.bad.join(', ')}. Ularni faylda to‘g‘rilab, qayta yuklashingiz mumkin.</p>}
       <label>Test nomi<input required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
+      <div className="tekmix"><small className="muted">O‘qlar savol o‘rnini almashtiradi{subject && ', aylana belgi uni bazadagi boshqa savolga almashtiradi'}.</small><button type="button" className="ghost sm" onClick={mix}><Shuffle size={15} /> Aralashtirish</button></div>
       <ol className="tekshir">
         {qs.map((q, i) => { const [tone, tag] = TAG[q.by] || TAG['']; return (
           <li key={i} className={q.answer ? '' : 'gap'}>
             <div className="tekhead"><b>{i + 1}</b><Badge color={q.answer ? tone : 'red'}>{q.answer ? tag : 'Javobni tanlang'}</Badge>
-              <button type="button" className="iconbtn" aria-label={`${i + 1}-savolni olib tashlash`} onClick={() => setQs(qs.filter((_, j) => j !== i))} disabled={qs.length < 2}><X size={15} /></button></div>
+              <span className="tekmove">
+              <button type="button" className="iconbtn" aria-label={`${i + 1}-savolni yuqoriga surish`} disabled={!i} onClick={() => move(i, i - 1)}><ArrowUp size={16} /></button>
+              <button type="button" className="iconbtn" aria-label={`${i + 1}-savolni pastga surish`} disabled={i === qs.length - 1} onClick={() => move(i, i + 1)}><ArrowDown size={16} /></button>
+              {subject && <button type="button" className="iconbtn" aria-label={`${i + 1}-savolni bazadagi boshqasiga almashtirish`} title="Boshqa savol" onClick={() => other(i)}><RefreshCw size={15} /></button>}
+              <button type="button" className="iconbtn" aria-label={`${i + 1}-savolni olib tashlash`} onClick={() => setQs(qs.filter((_, j) => j !== i))} disabled={qs.length < 2}><X size={15} /></button></span></div>
             {q.prompt.includes('[[img:') && <RichText as="div" text={q.prompt} />}
             <textarea aria-label={`${i + 1}-savol matni`} rows={q.prompt.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / (window.innerWidth < 640 ? 30 : 75))), 0)} value={q.prompt} onChange={(e) => edit(i, { prompt: e.target.value })} />
             {q.options.map((o, k) => { const a = String.fromCharCode(65 + k); return (

@@ -169,3 +169,31 @@ def test_photo_is_really_read():
     page.insert_htmlbox(pymupdf.Rect(40, 30, 560, 280), "<div style='font-family:serif;font-size:13px'>" + TEXT.replace("\n", "<br>").split("4. ")[0] + "</div>")
     qs, _ = qoralama.read(importer.ocr("rasm.png", page.get_pixmap(dpi=200).tobytes("png")))
     assert [q["options"] for q in qs] == [["bir", "ikki", "uch"]] * 3
+
+
+def test_reorder_replace_and_second_variant(client, main, bot, ustoz, T):
+    K, B = ustoz
+    d = client.post("/api/teacher/drafts/bank", headers=K, json={"count": 10}).json()
+    have = [q["prompt"] for q in d["questions"]]
+    new = client.post("/api/teacher/drafts/other", headers=K, json={"prompts": have}).json()
+    assert new["prompt"] not in have and new["answer"]
+    bot.say("/start " + client.post("/api/me/telegram/link", headers=K).json()["url"].split("start=")[1], USTOZ)
+    now = lambda: [q["prompt"] for q in client.get("/api/teacher/drafts", headers=K).json()["drafts"][0]["questions"]]      # noqa: E731
+    say = lambda act: bot.say(f"/qoralama {d['id']} {act}", USTOZ)      # noqa: E731
+    say("2=5")
+    assert now()[1] == have[4] and now()[4] == have[1]
+    say("4?")
+    assert now()[3] not in have and len(set(now())) == 10
+    kept = set(now())
+    say("aralash")
+    assert set(now()) == kept
+    say("2=99")
+    assert "1 dan 10 gacha" in texts(bot)[-1] and set(now()) == kept
+    say("ok")
+    code = client.get("/api/teacher/keytests", headers=K).json()["tests"][0]["code"]
+    copy = client.post(f"/api/teacher/keytests/{code}/copy", headers=K).json()
+    assert "2-variant" in copy["title"] and {q["prompt"] for q in copy["questions"]} == kept and not qoralama.missing(copy["questions"])
+    assert client.post(f"/api/teacher/keytests/{code}/copy", headers=B).status_code == 404
+    admin = client.get("/api/teacher/drafts?subject=Kimyo", headers=T).json()      # admin fanni o‘zi tanlaydi
+    assert "Kimyo" in admin["subjects"] and admin["topics"]
+    assert len(client.post("/api/teacher/drafts/bank", headers=T, json={"subject": "Kimyo", "count": 20}).json()["questions"]) == 20

@@ -39,6 +39,7 @@ export function KeyTestsAdmin({ notify }) {
   const [f, setF] = useState(empty);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [copy, setCopy] = useState(null);      // tayyor testdan olingan qoralama
   const [open, setOpen] = useState(null);      // natijalari ochilgan test
   const [edit, setEdit] = useState(null);
   const run = async (fn) => { try { const r = await fn(); if (r?.message) notify(r.message); reload(); return r || true; } catch (e) { notify(e.message, true); return null; } };
@@ -61,7 +62,7 @@ export function KeyTestsAdmin({ notify }) {
   if (!d || !info) return <p className="muted">Yuklanmoqda…</p>;
   return (
     <>
-      <TezTest info={info} bot={d.bot} notify={notify} onChange={() => { reload(); reloadInfo(); }} />
+      <TezTest key={copy?.id || 0} open={copy} info={info} bot={d.bot} notify={notify} onChange={() => { setCopy(null); reload(); reloadInfo(); }} />
       <details className="panel kalitli"><summary>Kaliti tayyor test</summary>
       <form className="form" onSubmit={create}>
         <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar Word, PDF yoki matnda to‘liq yozilgan bo‘lsa, bot ularni kod yozilganda vaqt bilan birma-bir beradi, guruhda ham. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
@@ -99,6 +100,7 @@ export function KeyTestsAdmin({ notify }) {
               </div>
               <div className="qactions">
                 <button className="ghost sm" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? 'Yopish' : 'Natijalar'}</button>
+                {t.quiz && <button className="ghost sm" onClick={async () => { try { setCopy(await post(`/teacher/keytests/${t.code}/copy`)); window.scrollTo(0, 0); } catch (e) { notify(e.message, true); } }}>Boshqa variant</button>}
                 <button className="iconbtn" title="Nomi va kalitini tahrirlash" onClick={() => setEdit({ code: t.code, title: t.title, key: pretty(t.key), closed: t.closed })}><Pencil size={15} /></button>
                 <button className="iconbtn" title="O‘chirish" onClick={() => window.confirm(`«${t.title}» va uning ${t.n} ta natijasi o‘chirilsinmi?`) && run(() => del('/teacher/keytests/' + t.code))}><Trash2 size={15} /></button>
               </div>

@@ -6860,7 +6860,18 @@ def bot_draft(chat: int, u: dict, did: int, act: str) -> None:
             d["questions"] = d["questions"][:max(1, int(cut[0]))]
             qoralama.update(c, d)
         else:
-            qoralama.fix(d["questions"], act)
+            if act == "aralash":
+                random.shuffle(d["questions"])
+            elif m := re.fullmatch(r"(\d{1,2})\s*=\s*(\d{1,2})", act):
+                qoralama.swap(d["questions"], int(m[1]), int(m[2]))
+            elif m := re.fullmatch(r"(\d{1,2})\s*\?", act):
+                qoralama.swap(d["questions"], int(m[1]), int(m[1]))      # raqam to‘g‘riligini tekshiradi
+                new = qoralama.bank(c, u["subject"], u.get("center_id"), 1, skip={q["prompt"] for q in d["questions"]}) if u["subject"] else []
+                if not new:
+                    raise ValueError("Bazada boshqa mos savol topilmadi")
+                d["questions"][int(m[1]) - 1] = new[0]
+            else:
+                qoralama.fix(d["questions"], act)
             qoralama.update(c, d)
     if t:
         bot_test_ready(chat, t)
@@ -6906,8 +6917,15 @@ class DraftIn(BaseModel):
 
 
 class BankDraftIn(BaseModel):
+    subject: str = Field(default="", max_length=60)      # faqat admin tanlaydi, ustozniki o‘z fani
     topic: str = Field(default="", max_length=80)
     count: int = Field(default=10, ge=1, le=qoralama.MOST)
+
+
+class OtherIn(BaseModel):
+    subject: str = Field(default="", max_length=60)
+    topic: str = Field(default="", max_length=80)
+    prompts: list[str] = Field(default=[], max_length=qoralama.MOST)
 
 
 class DraftConfirm(BaseModel):
@@ -6922,18 +6940,18 @@ def own_draft(c, u: dict, did: int) -> dict:
 
 
 @app.get("/api/teacher/drafts")
-def list_drafts(u: dict = Depends(teacher_only)):
+def list_drafts(subject: str = "", u: dict = Depends(teacher_only)):
     """Tasdiqlanmagan qoralamalar (botda ochilganlari ham) va bazadan test tuzish uchun mavzular."""
     with db() as c:
         ids = [r[0] for r in c.execute("SELECT id FROM key_drafts WHERE owner_id=? ORDER BY id DESC", (u["id"],))]
         drafts = [qoralama.find(c, i, u["id"]) for i in ids]
-        topics = []
-        if u["subject"]:
-            with exams.center_scope(u.get("center_id")):
-                pool = botquiz.pool(c).get(u["subject"], [])
+        topics, subject = [], u["subject"] or subject
+        with exams.center_scope(u.get("center_id")):
+            every = botquiz.pool(c)
+        if pool := every.get(subject, []):
             topics = [r[0] for r in c.execute(f"SELECT topic FROM questions WHERE id IN ({','.join('?' * len(pool))}) AND IFNULL(topic,'')<>'' "
-                                              "GROUP BY topic HAVING COUNT(*)>=10 ORDER BY topic", pool)] if pool else []
-    return {"drafts": drafts, "topics": topics, "subject": u["subject"] or "", "ocr": bool(importer.ocr_dir()), "ai": speaking.enabled(), "most": qoralama.MOST}
+                                              "GROUP BY topic HAVING COUNT(*)>=10 ORDER BY topic", pool)]
+    return {"drafts": drafts, "topics": topics, "subject": u["subject"] or "", "subjects": [] if u["subject"] else [s for s in every if s == botquiz.base(s)], "ocr": bool(importer.ocr_dir()), "ai": speaking.enabled(), "most": qoralama.MOST}
 
 
 @app.post("/api/teacher/drafts")
@@ -6960,11 +6978,33 @@ def add_draft(x: DraftIn, u: dict = Depends(teacher_only)):
 
 @app.post("/api/teacher/drafts/bank")
 def add_bank_draft(x: BankDraftIn, u: dict = Depends(teacher_only)):
+    subject = u["subject"] or x.subject
     with db() as c:
-        qs = qoralama.bank(c, u["subject"], u.get("center_id"), x.count, x.topic) if u["subject"] else []
+        qs = qoralama.bank(c, subject, u.get("center_id"), x.count, x.topic)
         if not qs:
             raise HTTPException(422, "Bazada bu mavzudan mos savol topilmadi")
-        return {**new_draft(c, u, f"{x.topic or exams.label(u['subject'])}, {len(qs)} ta savol", qs), "note": "", "bad": []}
+        return {**new_draft(c, u, f"{x.topic or exams.label(subject)}, {len(qs)} ta savol", qs), "note": "", "bad": []}
+
+
+@app.post("/api/teacher/drafts/other")
+def other_question(x: OtherIn, u: dict = Depends(teacher_only)):
+    """Testdagi savol o‘rniga bazadan boshqasi: testda bor savollar takrorlanmaydi."""
+    with db() as c:
+        qs = qoralama.bank(c, u["subject"] or x.subject, u.get("center_id"), 1, x.topic, set(x.prompts))
+    if not qs:
+        raise HTTPException(422, "Bazada boshqa mos savol topilmadi")
+    return qs[0]
+
+
+@app.post("/api/teacher/keytests/{code}/copy")
+def copy_key_test(code: str, u: dict = Depends(teacher_only)):
+    """Tayyor testdan yangi qoralama: savollar o‘rnini almashtirib, boshqa variant tuzish uchun. Eski test va natijalari o‘zgarmaydi."""
+    with db() as c:
+        t = staff_key_test(c, u, code)
+        if not t["quiz"]:
+            raise HTTPException(422, "Bu testning savollari faylda, ularni sayt o‘qiy olmaydi. Faylni «Bir daqiqada test»ga yuklang")
+        qs = [{"prompt": q["prompt"], "options": q["options"], "answer": q["answer"], "by": "bank", "why": ""} for q in t["quiz"]][:qoralama.MOST]
+        return {**new_draft(c, u, f"{t['title']} (2-variant)", qs), "note": "", "bad": []}
 
 
 @app.post("/api/teacher/drafts/{did}/confirm")
@@ -7027,7 +7067,7 @@ def list_key_tests(u: dict = Depends(teacher_only)):
         me = c.execute("SELECT tg_id, tg_username FROM users WHERE id=?", (u["id"],)).fetchone()
         rows = c.execute(
             "SELECT k.*, (SELECT name FROM users WHERE id=k.owner_id) AS owner, "
-            "(SELECT COUNT(*) FROM key_answers WHERE test_id=k.id) AS n FROM key_tests k WHERE owner_id=? OR (? AND (? OR center_id=?)) "
+            "(SELECT COUNT(*) FROM key_answers WHERE test_id=k.id) AS n, EXISTS(SELECT 1 FROM key_quiz WHERE test_id=k.id) AS quiz FROM key_tests k WHERE owner_id=? OR (? AND (? OR center_id=?)) "
             "ORDER BY k.id DESC", (u["id"], u["is_admin"], u["is_dev"], u["center_id"])).fetchall()
     return {"bot": bot, "linked": bool(me["tg_id"]), "tg_username": me["tg_username"] or "",
             "tests": [{**dict(r), "files": json.loads(r["files"]), "closed": bool(r["closed"])} for r in rows]}

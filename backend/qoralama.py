@@ -83,15 +83,19 @@ def solve(subject: str, qs: list[dict]) -> bool:
     return None not in res
 
 
-def bank(c, subject: str, center_id, count: int, topic: str = "") -> list[dict]:
-    """Savollar bazasidan tasodifiy test: javoblari ma’lum. Botda so‘rovnoma bo‘lib chiqadigan savollar olinadi."""
+def bank(c, subject: str, center_id, count: int, topic: str = "", skip=()) -> list[dict]:
+    """Savollar bazasidan tasodifiy test: javoblari ma’lum. Botda so‘rovnoma bo‘lib chiqadigan savollar olinadi. skip — testda bor savollar."""
     with exams.center_scope(center_id):
         ids = botquiz.pool(c).get(subject, [])
     if topic:
         ids = [i for i in ids if c.execute("SELECT 1 FROM questions WHERE id=? AND topic=?", (i, topic)).fetchone()]
     out = []
-    for i in random.sample(ids, min(count, len(ids))):
+    for i in random.sample(ids, len(ids)):
+        if len(out) == count:
+            break
         r = c.execute("SELECT prompt, options, answer FROM questions WHERE id=?", (i,)).fetchone()
+        if r["prompt"] in skip:
+            continue
         out.append({"prompt": r["prompt"], "options": json.loads(r["options"]), "answer": r["answer"], "by": "bank", "why": ""})
     return out
 
@@ -124,6 +128,13 @@ def fix(qs: list[dict], text: str) -> None:
             q.update(answer=a, by="ustoz", why="")
 
 
+def swap(qs: list[dict], a: int, b: int) -> None:
+    """a va b — savol raqamlari (1 dan)."""
+    if not (1 <= a <= len(qs) and 1 <= b <= len(qs)):
+        raise ValueError(f"Savol raqami 1 dan {len(qs)} gacha bo‘lsin")
+    qs[a - 1], qs[b - 1] = qs[b - 1], qs[a - 1]
+
+
 def confirm(c, u: dict, d: dict, at: str) -> dict:
     """Tasdiqlangan qoralama kalitli testga aylanadi va o‘zi o‘chadi."""
     if gaps := missing(d["questions"]):
@@ -149,11 +160,12 @@ def bot_text(d: dict) -> str:
         out += "\n\n🤖 — javobni AI topdi, xato bo‘lishi mumkin. Tekshirib chiqing."
     if gaps := missing(qs):
         out += f"\n❓ Javobi topilmadi: {', '.join(map(str, gaps))}"
-    return out + "\n\n✍️ Tuzatish: shu xabarga javob qilib yozing, masalan 3c 7a\nHammasi to‘g‘ri bo‘lsa, tasdiqlang 👇"
+    return out + "\n\n✍️ Shu xabarga javob qilib yozing:\n3c 7a — javobni tuzatish\n2=5 — savollar o‘rnini almashtirish\n4? — bazadan boshqa savol qo‘yish\n\nHammasi to‘g‘ri bo‘lsa, tasdiqlang 👇"
 
 
 def bot_keys(d: dict, app: dict | None) -> dict:
     rows = [] if missing(d["questions"]) else [[{"text": "✅ Tasdiqlash va test yaratish", "callback_data": f"/qoralama {d['id']} ok"}]]
+    rows.append([{"text": "🔀 Savollarni aralashtirish", "callback_data": f"/qoralama {d['id']} aralash"}])
     return {"inline_keyboard": rows + (app["inline_keyboard"] if app else []) + [[{"text": "🗑 Bekor qilish", "callback_data": f"/qoralama {d['id']} yoq"}]]}
 
 
