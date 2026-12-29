@@ -443,6 +443,9 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <div><dt>G‘oya muallifi</dt><dd>Abduvohid Maxmudjonov</dd></div>
           <div><dt>Dasturchilar</dt><dd>Valiyev Omadbek</dd><dd>Mirzamitov Ahadjon</dd><dd>Musayibxonov Oyatilloxon</dd><dd>Ahmadjonova Shodiyona</dd></div>
           <div><dt>Hamkorlar</dt><dd>Omadbek Group <small>rasmiy hamkor</small></dd><dd>Saminov school <small>o‘quv markazi</small></dd></div>
+          <div><dt>Aloqa</dt>
+            <dd><a href="https://t.me/dtm_pro_ai_bot?start=s_sayt" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai_bot</span></a> <small>bot</small></dd>
+            <dd><a href="https://t.me/dtm_pro_ai" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai</span></a> <small>kanal</small></dd></div>
           <div><dt>Minnatdorchilik</dt><dd className="rahmat">Bilimi va tajribasi bilan yordam bergan barcha ustozlarga samimiy rahmat. Ishonchingiz biz uchun juda qadrli!</dd></div>
         </dl>
         <Credit names={false} />
