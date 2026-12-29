@@ -112,7 +112,7 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     assert "Hozir botda: 3 kishi" in write(804) and "obuna emas: 1" in write(804)
     # ro‘yxat: ismi bilan, faqat dasturchiga
     kb = [b["callback_data"] for row in sent[-1][1]["reply_markup"]["inline_keyboard"] for b in row]
-    assert kb == [*("/odamlar " + k for k in odam.LISTS), "/hammaga"]
+    assert kb == [*("/odamlar " + k for k in odam.LISTS), "/hammaga", "/nazorat"]
 
     def people(who, kind):
         main.telegram_update({"message": {"text": "/odamlar " + kind, "chat": {"type": "private", "id": who}, "from": {"id": who, "first_name": "Bosh"}}})

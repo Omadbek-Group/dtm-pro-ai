@@ -6540,7 +6540,7 @@ def bot_key_file(chat: int, teacher: dict, title: str, photo: Optional[dict], do
     raw = telegram.download((photo or doc)["file_id"])
     title = (title or ("Rasmdan test" if photo else os.path.splitext(name)[0])).split("\n")[0].strip()[:120]
     if importer.is_image(name):
-        telegram.send(chat, "🔎 Rasm o‘qilyapti. Bu bir daqiqagacha vaqt oladi…")
+        telegram.send(chat, "🔎 Rasm o‘qilyapti. " + PHOTO_NOTE.removeprefix("Rasmdan o‘qildi: ").capitalize())
         return later(0, bot_draft_image, chat, teacher, title, name, raw)
     text = test_text(name, raw)
     qs, _ = qoralama.read(text)
@@ -6578,6 +6578,7 @@ def test_text(name: str, raw: bytes) -> str:
         raise ValueError("Faylni o‘qib bo‘lmadi. U buzilgan yoki boshqa formatda bo‘lishi mumkin")
 
 
+PHOTO_NOTE = "Rasmdan o‘qildi: «O» harfi va 0, «%» belgisi, formulalar adashgan bo‘lishi mumkin, matnini ham tekshiring"
 NO_QUESTIONS = "Savol topilmadi. Savollar «1. Savol matni», variantlar «A) …» ko‘rinishida yozilganini tekshiring"
 
 
@@ -6747,7 +6748,7 @@ def add_draft(x: DraftIn, u: dict = Depends(teacher_only)):
     qs = (each if len(each) > len(whole) else whole)[:x.count]
     if not qs:
         raise HTTPException(422, NO_QUESTIONS)
-    note = solve_draft(u, qs)
+    note = ". ".join(filter(None, (PHOTO_NOTE if any(importer.is_image(f.filename) for f in x.files) else "", solve_draft(u, qs))))
     title = x.title.strip() or (os.path.splitext(x.files[0].filename)[0] if x.files else "") or "Yangi test"
     with db() as c:
         return {**new_draft(c, u, title, qs), "note": note, "bad": bad}

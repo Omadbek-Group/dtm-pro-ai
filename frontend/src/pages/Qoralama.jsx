@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Copy, FileUp, Database, Sparkles, Trash2, X } from 'lucide-react';
+import { Copy, FileUp, Info, Database, Sparkles, Trash2, X } from 'lucide-react';
 import { del, post } from '../api';
 import { Badge, RichText } from '../ui';
 import { readFile, shrinkPhoto } from './English';
@@ -35,7 +35,6 @@ export function TezTest({ info, bot, notify, onChange }) {
       setFiles([]);
       setText('');
       setTitle('');
-      if (d.note) notify(d.note, true);
       onChange();
     } catch (er) { notify(er.message, true); }
     setBusy(false);
@@ -119,6 +118,7 @@ function Tekshiruv({ draft, notify, onClose, onReady }) {
     <div className="panel form tekshiruv">
       <h3>Javoblarni tekshiring</h3>
       {ai > 0 && <div className="tekinfo"><Sparkles size={18} /><div>{ai} ta javobni AI taklif qildi. U xato qilishi mumkin, sariq belgili savollarga qarab chiqing.</div></div>}
+      {draft.note && <div className="tekinfo"><Info size={18} /><div>{draft.note}.</div></div>}
       {draft.bad?.length > 0 && <p className="muted">O‘qilmay qolgan savollar: {draft.bad.join(', ')}. Ularni faylda to‘g‘rilab, qayta yuklashingiz mumkin.</p>}
       <label>Test nomi<input required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} /></label>
       <ol className="tekshir">

@@ -264,6 +264,16 @@ OCR_LANGS = ("uzb", "eng", "rus")
 OCR_PAGES = 10
 
 
+_LOOK = str.maketrans("АВСЕНКМОРТХасеорхуЅІі", "ABCEHKMOPTXaceopxySIi")
+
+
+def one_script(text: str) -> str:
+    """OCR lotincha matnga bir xil ko‘rinishli kirill harf aralashtiradi («С)» varianti yo‘qolib qoladi). Ruscha matn tegilmaydi."""
+    latin, cyr = len(re.findall("[A-Za-z]", text)), len(re.findall("[А-яЁё]", text))
+    text = re.sub("[ʻʼ`´]", "‘", text)
+    return text.translate(_LOOK) if latin > cyr else text
+
+
 def ocr_dir() -> str:
     """Tesseract til fayllari turgan papka (Dockerfile o‘rnatadi); yo‘q bo‘lsa ''. Dvigatelning o‘zi pymupdf ichida."""
     for d in filter(None, (os.environ.get("TESSDATA_PREFIX"), *sorted(glob.glob("/usr/share/tesseract-ocr/*/tessdata")))):
@@ -296,7 +306,7 @@ def ocr(filename: str, data: bytes) -> str:
     except Exception as e:  # noqa: BLE001 — buzuq rasm yoki OCR xatosi
         print("Rasmdan o‘qilmadi:", repr(e)[:200])
         raise ValueError("Rasmni o‘qib bo‘lmadi. Yorug‘ joyda, tik va yaqindan qayta suratga oling")
-    return "\n".join(out)
+    return one_script("\n".join(out))
 
 
 # ───────────────────────────── Ajratish ─────────────────────────────

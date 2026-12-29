@@ -154,3 +154,18 @@ def test_photo_without_language_files_is_explained(client, ustoz, monkeypatch):
 def test_long_draft_fits_telegram():
     qs = [{"prompt": "Uzun savol matni " * 30, "options": ["a", "b"], "answer": "A", "by": "ai", "why": ""} for _ in range(qoralama.MOST)]
     assert len(qoralama.bot_text({"id": 1, "title": "T" * 120, "questions": qs})) <= 4096
+
+
+def test_ocr_text_uses_one_script():
+    text = importer.one_script("1. Suv formulasi?\nA) СО2 B) H2O С) NaCl D) тuz")      # OCR kirill «С)» va «СО» qaytargan
+    assert qoralama.read(text)[0][0]["options"] == ["CO2", "H2O", "NaCl", "тuz"]
+    assert importer.one_script("1. Столица России? А) Москва") == "1. Столица России? А) Москва"
+
+
+@pytest.mark.skipif(not importer.ocr_dir(), reason="Tesseract til fayllari o‘rnatilmagan")
+def test_photo_is_really_read():
+    import pymupdf
+    page = pymupdf.open().new_page(width=595, height=300)
+    page.insert_htmlbox(pymupdf.Rect(40, 30, 560, 280), "<div style='font-family:serif;font-size:13px'>" + TEXT.replace("\n", "<br>").split("4. ")[0] + "</div>")
+    qs, _ = qoralama.read(importer.ocr("rasm.png", page.get_pixmap(dpi=200).tobytes("png")))
+    assert [q["options"] for q in qs] == [["bir", "ikki", "uch"]] * 3
