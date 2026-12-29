@@ -34,6 +34,7 @@ import english
 import eslatma
 import exams
 import importer
+import bot_admin
 import botquiz
 import kalit
 import kanal
@@ -5562,6 +5563,9 @@ def telegram_update(upd: dict) -> None:
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
         text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
+    elif text and not text.startswith("/") and (ask := next((k for k, q in (("yangi", bot_admin.ASK_NEW), ("top", bot_admin.ASK_FIND))
+                                                             if ((msg.get("reply_to_message") or {}).get("text") or "").startswith(q)), "")):
+        text = f"/admin {ask} {text}"
     elif (m := re.search(r"Qoralama №(\d{1,9}),", (msg.get("reply_to_message") or {}).get("text") or "")) and text and not text.startswith("/"):
         text = f"/qoralama {m[1]} {text}"      # javoblarni tuzatish: «3c 7a»
     elif (msg.get("reply_to_message") or {}).get("text") in (ALL_ASK, alifbo.to_new(ALL_ASK)) and not text.startswith("/") and not cb:
@@ -5622,6 +5626,8 @@ def telegram_update(upd: dict) -> None:
                 day = ts(now())[:10]
                 out = odam.dev_text(odam.bot_stats(c, day)) + "\n\n" + odam.site_text(c, day) if dev else odam.bot_text(odam.stats(c, day))
         return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
+    if m := re.fullmatch(r"/admin(?:\s+(.+))?", text, re.S):
+        return bot_panel(frm["id"], (m[1] or "").strip())
     if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq))?", text):
         return bot_watch(frm["id"], m[1] or "")
     if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
@@ -5711,6 +5717,112 @@ def bot_watch(chat: int, act: str) -> None:
         kanal.note(c, now(), info)
         st = kanal.load(c)
     telegram.send(chat, kanal.holat(ch, st, info, now()), kanal.tugmalar(st))
+
+
+def admin_chats(c, center_id) -> list[int]:
+    """To‘lov kabi ishlarni hal qiladigan adminlar: shu markazniki va dasturchilar."""
+    return [r[0] for r in c.execute("SELECT DISTINCT tg_id FROM users WHERE role='teacher' AND IFNULL(subject,'')='' AND tg_id IS NOT NULL "
+                                    "AND IFNULL(tg_kirish,1)=1 AND (center_id IS NULL OR center_id=?)", (center_id,))]
+
+
+def bot_panel(chat: int, text: str) -> None:
+    """/admin: saytdagi admin ishlari botda. Huquq ulangan sayt akkauntidan olinadi, @nom yoki eski ulanishning o‘zi yetarli emas."""
+    act, _, arg = text.partition(" ")
+    with db() as c:
+        t = bot_account(c, chat, "teacher")
+        u = t if t and t["is_admin"] and any(s["id"] == t["id"] for s in kirish.staff(c, chat)) else None
+        dev = is_dev_chat(c, chat)
+    if not u and not dev:
+        return telegram.send(chat, "Bu bo‘lim adminlar uchun. Admin bo‘lsangiz, parol almashgandan keyin botni qayta ulang: /ustoz", telegram.app_menu(public_url()))
+    try:
+        out, kb = _panel(chat, u, act if u else "", arg.strip())
+    except HTTPException as e:
+        out, kb = f"⚠️ {e.detail}", {"inline_keyboard": [bot_admin.BACK]}
+    if out:
+        telegram.send(chat, out, kb, asis=True)      # ichida ism, login va parol bor: alifbosi o‘girilmaydi
+
+
+def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optional[dict]]:
+    cid = center_of(u) if u else None
+    back = {"inline_keyboard": [bot_admin.BACK]}
+    if act in ("yangi", "top") and not arg:
+        ask = bot_admin.ASK_FIND
+        if act == "yangi":
+            with db() as c:
+                ask = f"{bot_admin.ASK_NEW}" + (f", markaz raqami\n\n{', '.join(f'{x[0]} — {x[1]}' for x in c.execute('SELECT id, name FROM centers ORDER BY id'))}" if u["is_dev"] else "")
+                ask += f"\n\nMasalan: Aziza Karimova, Kimyo{', 1' if u['is_dev'] else ''}\nFanlar: {', '.join(all_subjects(c))}"
+        return ask, {"force_reply": True}
+    if act == "yangi":
+        name, subject, center = ([x.strip() for x in arg.split(",")] + ["", ""])[:3]
+        plain = lambda s: re.sub(r"[‘’ʻʼ'`]", "", s).lower()      # noqa: E731
+        with db() as c:
+            subject = next((s for s in all_subjects(c) if plain(s) == plain(subject)), subject)
+        if len(name) < 2 or len(subject) < 2 or (center and not center.isdigit()):
+            raise HTTPException(422, "Mana bunday yozing: Aziza Karimova, Kimyo")
+        r = create_teacher(TeacherIn(name=name[:80], subject=subject[:60], center_id=int(center) if center else None), u)
+        return (f"✅ {name}, {exams.label(subject)}\n\nLogin: {r['username']}\nParol: {r['password']}\n\n"
+                "Shu ikkisini o‘qituvchiga yuboring, so‘ng bu xabarni o‘chiring. Parolni u birinchi kirganda almashtiradi."), back
+    if act == "nusxa" and u["is_dev"]:
+        path = backup_db("manual")
+        with db() as c:
+            audit(c, u, "db.backup", os.path.basename(path), "bot orqali")
+        return f"💾 Zaxira nusxa serverda saqlandi: {os.path.basename(path)}\nYuklab olish: saytda «Tizim holati».", back
+    if act == "ai" and u["is_dev"]:
+        r = ai_usage(u)
+        return (bot_admin.ai(r["rows"]) if r["enabled"] else "AI ulanmagan"), back
+    if act == "tolov":
+        return bot_admin.topups(list_topups("pending", u)["rows"])
+    m = re.fullmatch(r"([optf])(\d{1,12})", act)
+    kind, num = (m[1], int(m[2])) if m else ("", 0)
+    if kind == "t":
+        if arg == "ha" or re.fullmatch(r"r[0-2]", arg):
+            r = decide_topup(num, DecideIn(approve=arg == "ha", reason="" if arg == "ha" else bot_admin.REASONS[int(arg[1])]), u)
+            return ("✅ " if arg == "ha" else "❌ ") + r["message"], {"inline_keyboard": [[bot_admin.key("💳 Qolgan to‘lovlar", "tolov")], bot_admin.BACK]}
+        r = next((x for x in list_topups("pending", u)["rows"] if x["id"] == num), None)
+        if not r:
+            raise HTTPException(404, "Bu to‘lov allaqachon ko‘rib chiqilgan")
+        if r["receipt_url"]:
+            try:
+                telegram.api("sendPhoto", chat_id=chat, photo=public_url() + r["receipt_url"])
+            except telegram.TgError as e:
+                print("Chek rasmi yuborilmadi:", e)
+                telegram.send(chat, "⚠️ Chek rasmi botda ochilmadi, uni saytdagi «To‘lovlar» sahifasida ko‘ring.")
+        return bot_admin.topup(r)
+    if kind == "p":
+        with db() as c:
+            who = c.execute("SELECT id, name, username, role FROM users WHERE id=?", (num,)).fetchone()
+            if who and who["role"] == "student":
+                _student_in_scope(c, u, num)
+            else:
+                _managed_staff(c, u, num)
+        if arg != "ha":
+            return (f"{who['name']} ({who['username']}) uchun yangi parol berilsinmi? Eski paroli ishlamay qoladi va u hamma qurilmadan chiqariladi.",
+                    {"inline_keyboard": [[bot_admin.key("✅ Ha, yangi parol", f"p{num} ha")], [bot_admin.key("Bekor qilish", f"o{num}")]]})
+        pw = reset_student_password(num, u) if who["role"] == "student" else reset_teacher_password(num, ResetIn(), u)["password"]
+        return f"🔑 {who['name']}\n\nLogin: {who['username']}\nYangi parol: {pw}\n\nEgasiga yuboring, so‘ng bu xabarni o‘chiring.", back
+    with db() as c:
+        if act == "top":
+            rows = bot_admin.find(c, cid, arg)
+            return bot_admin.people(rows[:10], ("🔎 Topildi" + (", birinchi 10 tasi. Aniqroq yozsangiz, ro‘yxat qisqaradi" if len(rows) > 10 else f": {len(rows)}")) if rows else "Hech kim topilmadi")
+        if act == "ustoz":
+            return bot_admin.teachers(c, cid)
+        if kind == "o" and (found := bot_admin.card(c, cid, num)):
+            return found
+        if (act == "taklif" or kind == "f") and u["is_dev"]:
+            if kind == "f":
+                c.execute("UPDATE takliflar SET done=1 WHERE id=?", (num,))
+            return bot_admin.feedback(taklif.rows(c, None))
+        return bot_admin.menu(c, u, cid, ts(now())[:10])
+
+
+def reset_student_password(sid: int, u: dict) -> str:
+    with db() as c:
+        _student_in_scope(c, u, sid)
+        pw = gen_password()
+        c.execute("UPDATE users SET password_hash=?, issued_password='1', tg_kirish=0 WHERE id=?", (hash_pw(pw), sid))
+        c.execute("DELETE FROM tokens WHERE user_id=?", (sid,))
+        audit(c, u, "student.password_reset", sid)
+    return pw
 
 
 def bot_announce_ask(chat: int, message_id: int) -> None:
@@ -5818,10 +5930,13 @@ GROUP_ASK = "Yangi guruh nomini shu xabarga javob qilib yozing. Masalan: 11-A"
 
 
 def bot_teacher_menu(chat: int, hello: str) -> None:
+    with db() as c:
+        admin = (bot_account(c, chat, "teacher") or {}).get("is_admin")
     name, app_kb = telegram.bot().get("username", ""), telegram.app_buttons(public_url(), [("🖥 Ustoz kabineti", "kirish=ustoz")])
     telegram.send(chat, f"{hello}\n\n➕ Guruh oching va havolasini o‘quvchilarga yuboring: ular bir bosishda guruhingizga qo‘shiladi.\n"
                         "🏆 Reytingda kim yuqorida, kim pastda ekani ko‘rinadi.\n📢 Kanalim: o‘quvchilaringiz kanalingizga obuna bo‘lgach ishlaydi.",
                   {"inline_keyboard": [
+                      *([[{"text": "🛠 Admin paneli", "callback_data": "/admin"}]] if admin else []),
                       [{"text": "➕ Guruh ochish", "callback_data": "/guruh"}, {"text": "👥 Guruhlarim", "callback_data": "/guruhlar"}],
                       [{"text": "🏆 Reyting", "callback_data": "/reyting"}, {"text": "📝 Test yaratish", "callback_data": "/test"}],
                       [{"text": "🔑 Test kodi", "callback_data": "/kod"}, {"text": "🧩 Guruhda quiz", "url": telegram.add_to_group(name)}],
@@ -7138,6 +7253,9 @@ def request_topup(x: TopupIn, u: dict = Depends(student_only)):
         cur = c.execute("INSERT INTO topups(user_id,amount,receipt,note,created_at) VALUES(?,?,?,?,?)",
                         (u["id"], x.amount, name, x.note.strip(), ts(now())))
         r = c.execute("SELECT * FROM topups WHERE id=?", (cur.lastrowid,)).fetchone()
+        chats = admin_chats(c, u.get("center_id")) if telegram.enabled() else []
+    for chat in chats:
+        later(0, telegram.send, chat, f"💳 Yangi to‘lov: {u['name']}, {fmt_som(x.amount)}", {"inline_keyboard": [[bot_admin.key("Chekni ko‘rish", f"t{r['id']}")]]})
     return {"topup": topup_out(r), "message": "Chek yuborildi. Administrator tasdiqlashi bilan hamyoningizga tushadi"}
 
 
