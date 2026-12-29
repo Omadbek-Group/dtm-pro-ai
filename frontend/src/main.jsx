@@ -147,6 +147,7 @@ function App() {
     if (!getToken() && (!tgInitData || asTeacher)) return;
     (getToken() ? call('/auth/me') : telegramAuth())
       .catch((e) => {
+        if (!e.status) throw e;       // internet uzildi: akkauntdan chiqarilmaydi
         setToken(null);
         if (!tgInitData || asTeacher) throw e;
         return telegramAuth(); // eski sessiya tugagan bo‘lsa
@@ -156,8 +157,7 @@ function App() {
         if (asTeacher && tgInitData) attachTelegram().catch(() => {});
         setUser(u); setPage(startPage(u)); resumeOpen(u);
       })
-      .catch(() => {})
-      .finally(() => setBooting(false));
+      .then(() => setBooting(false), (e) => setBooting(e.status ? false : 'uzildi'));
   }, []);
 
   useEffect(() => {
@@ -235,6 +235,7 @@ function App() {
     }
   };
 
+  if (booting === 'uzildi') return <div className="boot"><div className="nonet"><p>Internet uzilib qoldi, server bilan ulanib bo‘lmadi.</p><button className="primary" onClick={() => window.location.reload()}>Qayta urinish</button></div></div>;
   if (booting) return <div className="boot"><svg viewBox="0 0 36 36" width="36" height="36" aria-label="Yuklanmoqda"><circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeWidth="2.5" /><circle cx="18" cy="18" r="9" fill="currentColor" /></svg></div>;
   if (!user) return <Landing onAuth={onAuth} onTelegram={tgInitData && telegramAuth} teacher={asTeacher} />;
 

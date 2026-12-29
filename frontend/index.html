@@ -7,4 +7,13 @@
 <meta name="twitter:card" content="summary"/>
 <link rel="icon" type="image/png" href="/belgi-192.png"/><link rel="apple-touch-icon" href="/belgi-192.png"/>
 <link rel="manifest" href="/manifest.json"/>
+<script>
+/* Yomon internetda dastur fayli yuklanmay qolsa, oq sahifa o‘rniga qayta ochiladi (ko‘pi bilan 6 marta) */
+addEventListener('error', function (e) {
+  if (!/^(SCRIPT|LINK)$/.test(e.target.tagName) || !/assets/.test(e.target.src || e.target.href)) return;
+  var n = +sessionStorage.qayta || 0;
+  if (n < 6) { sessionStorage.qayta = n + 1; setTimeout(function () { location.reload(); }, 700); }
+}, true);
+addEventListener('load', function () { setTimeout(function () { if (document.getElementById('root').childElementCount) sessionStorage.removeItem('qayta'); }, 2000); });
+</script>
 </head><body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body></html>

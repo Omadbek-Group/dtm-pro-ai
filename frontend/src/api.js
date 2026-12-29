@@ -10,13 +10,24 @@ const TOKEN_KEY = 'dtm_token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
 
+/* Yomon internetda ulanish ba’zan birinchi urinishda uziladi. Takrorlansa zarari yo‘q so‘rovlar yana ikki marta yuboriladi */
+const RETRY_MS = [400, 1200];
+const SAFE = new Set(['/auth/telegram']);      // POST, lekin ikki marta borsa ham bitta akkauntni ochadi
+async function send(path, opts) {
+  const again = ['GET', 'PUT'].includes(opts.method || 'GET') || SAFE.has(path);
+  for (const ms of again ? RETRY_MS : []) {
+    try { return await fetch(API + path, opts); } catch { await new Promise((r) => setTimeout(r, ms)); }
+  }
+  return fetch(API + path, opts);
+}
+
 export async function call(path, opts = {}) {
   const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
   const tok = getToken();
   if (tok) headers.Authorization = 'Bearer ' + tok;
   let res;
   try {
-    res = await fetch(API + path, { ...opts, headers });
+    res = await send(path, { ...opts, headers });
   } catch {
     throw new Error('Server bilan aloqa yo‘q. Internetni tekshirib, sahifani yangilang.');
   }

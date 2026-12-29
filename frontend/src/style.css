@@ -31,6 +31,8 @@ h1, h2, h3 { font-family: 'Onest', Arabcha, sans-serif; letter-spacing: -.01em; 
 .eyebrow { font-size: 13px; font-weight: 500; color: var(--mute); }
 .eyebrow.light { color: #aeb8e6; }
 .boot { min-height: 100vh; display: grid; place-items: center; color: var(--brand); }
+.nonet { max-width: 300px; padding: 20px; text-align: center; display: grid; gap: 16px; justify-items: center; }
+.nonet p { margin: 0; color: var(--ink, inherit); }
 
 /* ── buttons ── */
 .primary { background: var(--brand); color: #fff; border-radius: 8px; padding: 12px 18px; font-weight: 700; font-size: 13px;
