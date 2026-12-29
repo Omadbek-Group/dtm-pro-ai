@@ -6461,7 +6461,7 @@ def key_test_message(msg: dict) -> bool:
         if photo or doc:
             if not teacher:
                 telegram.send(chat, "Javobni rasm emas, matn qilib yuboring: test kodi va javoblar. Masalan: 12345 1a2b3c\n\n"
-                                    "Ustoz bo‘lsangiz, avval saytda «Kalitli testlar» bo‘limidan Telegram’ni ulang.")
+                                    "Ustoz bo‘lsangiz, avval saytda «Test yaratish» bo‘limidan Telegram’ni ulang.")
             elif code and not answers:
                 with db() as c:
                     staff_key_test(c, teacher, code)       # begona test uchun fayl olinmaydi
@@ -6686,7 +6686,7 @@ def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str], que
 def bot_test_ready(chat: int, t: dict) -> dict:
     key = t["key"]
     telegram.send(chat, f"✅ Test yaratildi. Kalitni tekshirib oling ({len(key)} ta savol):\n{kalit.pretty(key)}\n\n"
-                        "Xato bo‘lsa, saytda «Kalitli testlar» bo‘limida tuzating. "
+                        "Xato bo‘lsa, saytda «Test yaratish» bo‘limida tuzating. "
                         + ("Har savolga 60 soniya beriladi, vaqtni pastdagi tugma bilan o‘zgartiring. " if t["quiz"] else "")
                         + "Keyingi xabarni o‘quvchilarga yuboring 👇", code_tools(t))
     telegram.send(chat, bot_invite(t), code_link(t) if t["quiz"] else None)

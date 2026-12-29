@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AiUsage } from './AiUsage';
 import {
-  Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check,
+  Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check, FileUp, ArrowUpRight,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
 import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, langLevel, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
@@ -36,6 +36,9 @@ export function TeacherHome({ nav, user, notify }) {
           ? <Stat icon={Wallet} tone="amber" label="To‘lovi tasdiqlanmagan" value={s.unpaid} />
           : <Stat icon={Database} tone="amber" label={`${user.subject} savollari`} value={s.questions} />}
       </div>
+      <button className="tezcall" onClick={() => nav('t_keys')}>
+        <FileUp size={26} /><span><b>Bir daqiqada test tuzing</b><small>Fayl yoki rasm tashlang, 10, 20 yoki 30 savol tanlang. Javoblarini sayt topadi, siz tasdiqlaysiz.</small></span><ArrowUpRight size={20} />
+      </button>
       {user.is_dev && <AiUsage notify={notify} />}
       <NewsBlock nav={nav} />
       <div className="twocol">

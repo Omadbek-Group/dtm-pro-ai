@@ -4,6 +4,7 @@ import { API, call, del, post, put } from '../api';
 import { Badge, Empty, Table, fmtDate } from '../ui';
 import { readFile, textFile } from './English';
 import { useLoad } from './Student';
+import { TezTest } from './Qoralama';
 
 const pretty = (key) => [...key].map((a, i) => `${i + 1}${a}`).join(' ');
 const isImage = (f) => /\.(png|jpg|gif|webp)$/.test(f);
@@ -33,6 +34,7 @@ export function KeyField({ value, onChange, notify, required = false }) {
 /* Ustoz: savollar fayli va javoblar kaliti; o‘quvchilar kod bilan botda topshiradi */
 export function KeyTestsAdmin({ notify }) {
   const [d, reload] = useLoad(() => call('/teacher/keytests'));
+  const [info, reloadInfo] = useLoad(() => call('/teacher/drafts'));
   const empty = { title: '', key: '', text: '' };
   const [f, setF] = useState(empty);
   const [files, setFiles] = useState([]);
@@ -56,11 +58,12 @@ export function KeyTestsAdmin({ notify }) {
   const link = async () => {
     try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); notify('Telegram’da «Start» bosing, so‘ng sahifani yangilang.'); } catch (e) { notify(e.message, true); }
   };
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d || !info) return <p className="muted">Yuklanmoqda…</p>;
   return (
     <>
-      <form className="form panel" onSubmit={create}>
-        <h3>Yangi kalitli test</h3>
+      <TezTest info={info} bot={d.bot} notify={notify} onChange={() => { reload(); reloadInfo(); }} />
+      <details className="panel kalitli"><summary>Kaliti tayyor test</summary>
+      <form className="form" onSubmit={create}>
         <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar Word, PDF yoki matnda to‘liq yozilgan bo‘lsa, bot ularni kod yozilganda vaqt bilan birma-bir beradi, guruhda ham. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
         <label>Test nomi<input required minLength={2} maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Masalan: Kimyo, 5-mavzu" /></label>
         <label>Savollar matni (ixtiyoriy)<textarea rows={4} maxLength={50000} value={f.text} onChange={(e) => setF({ ...f, text: e.target.value })} placeholder={'1. Savol matni\nA) … B) … C) … D) …'} /></label>
@@ -74,10 +77,11 @@ export function KeyTestsAdmin({ notify }) {
         {files.length > 0 && <div className="filechips">{files.map((x, i) => <span key={i}>{x.name}<button type="button" aria-label={`${x.name} faylini olib tashlash`} onClick={() => setFiles(files.filter((_, j) => j !== i))}><X size={12} /></button></span>)}</div>}
         <div className="formfoot"><small>Javob variantlari: A dan F gacha.</small><button className="primary" disabled={busy}>{busy ? 'Yuklanmoqda…' : 'Test yaratish'}</button></div>
       </form>
+      </details>
       {d.bot && (
         <div className="info slim block">
           {d.linked
-            ? <>Bot akkauntingizga ulangan{d.tg_username && <> (<b>@{d.tg_username}</b>)</>}. Testni to‘g‘ridan-to‘g‘ri <b>@{d.bot}</b> botiga ham yuborishingiz mumkin: savollar rasmi yoki fayli, izohiga birinchi qatorda test nomi, ikkinchi qatorda kalit.</>
+            ? <>Bot akkauntingizga ulangan{d.tg_username && <> (<b>@{d.tg_username}</b>)</>}. Testni to‘g‘ridan-to‘g‘ri <b>@{d.bot}</b> botiga ham yuborishingiz mumkin: savollar fayli yoki rasmini tashlang, javoblarni bot aniqlab, sizdan tasdiq so‘raydi.</>
             : <>Testni Telegram’dan ham yaratish uchun <b>@{d.bot}</b> botini akkauntingizga ulang.</>}
           <div><button type="button" className="ghost sm" onClick={link}><Send size={14} /> {d.linked ? 'Boshqa Telegram’ni ulash' : 'Telegram’ni ulash'}</button></div>
         </div>

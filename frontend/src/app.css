@@ -415,3 +415,17 @@ button.pick { width: 100%; margin-bottom: 10px; border: 0; font: inherit; text-a
 .form .seg + label { margin-top: 14px; }
 .taklif { padding: 16px 0; border-bottom: 1px solid var(--line); } .taklif:last-child { border-bottom: 0; padding-bottom: 0; } .taklif .chips { margin: 0; } .taklif .chips small { color: var(--mute); }
 .taklifmatn { margin: 8px 0 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; } .taklif > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
+
+/* Ustoz: bir daqiqada test va javoblarni tekshirish */
+.tezcall { width: 100%; display: flex; align-items: center; gap: 16px; margin: 0 0 16px; padding: 18px 20px; border-radius: 20px; background: var(--brand); color: #fff; text-align: left; transition: background .2s; } .tezcall:hover { background: var(--ink); }
+.tezcall span { flex: 1; min-width: 0; } .tezcall b { display: block; font: 600 clamp(18px, 2vw, 23px)/1.2 var(--display); letter-spacing: -.02em; } .tezcall small { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.4; } .tezcall svg { flex: none; }
+.tez > .partpick { margin-bottom: 16px; } .partpick button span { display: inline-flex; align-items: center; gap: 7px; } .tezcount { margin: 4px 0 18px; } .tezcount b { font-size: 14.5px; } .tez .dropzone { margin-bottom: 14px; } .tez .dropzone .primary { margin: 0; color: #fff; } .tez .filechips { margin-bottom: 14px; }
+.tekinfo { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; padding: 14px 16px; border-radius: 14px; background: #fff0c7; color: #131d4b; font-size: 15px; line-height: 1.45; } .tekinfo svg { flex: none; margin-top: 2px; }
+.kalitli > summary { cursor: pointer; font-size: 17px; font-weight: 600; } .kalitli[open] > summary { margin-bottom: 14px; }
+.tayyor { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: #d3f3e4; color: var(--ink); } .tayyor > div:first-child { display: grid; gap: 4px; } .tayyor .keycode { font-size: 38px; color: var(--ink); }
+.tekshir { list-style: none; margin: 0; padding: 0; } .tekshir li { padding: 18px 0; border-top: 1.5px solid var(--line); }
+.tekhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .tekhead > b { font: 600 20px/1 var(--display); } .tekhead .iconbtn { margin-left: auto; }
+.tekshir textarea { margin: 0 0 8px; min-height: 0; } .tekopt { display: flex; align-items: center; gap: 8px; margin-top: 6px; } .tekopt input { flex: 1; min-width: 0; margin: 0; min-height: 44px; }
+.tekopt > button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1.5px solid var(--line); border-radius: 50%; background: none; color: inherit; font-size: 15px; font-weight: 700; } .tekopt > button:hover { border-color: var(--brand); } .tekopt.on > button { border-color: #14794f; background: #14794f; color: #fff; } .tekopt.on input { border-color: #14794f; font-weight: 600; }
+.tekfoot { position: sticky; bottom: 0; padding: 12px 0; background: var(--card, #fff); border-top: 1.5px solid var(--line); } .tekfoot > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .tekfoot .iconbtn { width: 44px; height: 44px; }
+@media (max-width: 860px) { .form .tekfoot { bottom: 84px; gap: 6px; padding: 10px 0; } .tekfoot > div { flex-wrap: nowrap; } .tekfoot .primary { flex: 1; } }

@@ -50,7 +50,7 @@ const TEACHER_NAV = [
   ['t_writings', 'Yozma ishlar', PenLine],
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
-  ['t_keys', 'Kalitli testlar', ListChecks],
+  ['t_keys', 'Test yaratish', ListChecks],
   ['t_teachers', 'O‘qituvchilar', UserCog],
   ['news', 'Yangiliklar', Newspaper],
   ['fikr', 'Taklif va xatolar', MessageSquareText],
@@ -78,7 +78,7 @@ const askedPage = query.get('page');
 // Telegram ilovasi to‘liq balandlikda ochiladi; sahifani pastga sudrash uni yopib qo‘ymaydi
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
-const startPage = (u) => (u.role === 'teacher' ? 't_home' : ['writing', 'mistakes'].includes(askedPage) || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const startPage = (u) => (u.role === 'teacher' ? (askedPage === 't_keys' ? 't_keys' : 't_home') : ['writing', 'mistakes'].includes(askedPage) || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
 // botdagi «O‘qituvchi bo‘lib kirish» tugmasi: o‘quvchi akkaunti o‘zi ochilib ketmasin, login oynasi chiqsin
 const asTeacher = query.get('kirish') === 'ustoz';
 const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
