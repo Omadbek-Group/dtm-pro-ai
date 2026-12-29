@@ -53,6 +53,7 @@ import sertifikat
 import spets
 import taklif
 import telegram
+import varaqa
 import xabar
 import xato
 import yangilik
@@ -447,7 +448,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
 
@@ -5645,7 +5646,7 @@ def telegram_update(upd: dict) -> None:
                              else "🔕 Eslatmalar o‘chirildi. Qayta yoqish: /eslatma")
     if text in ("/farzandim", "/farzandim uzish"):
         return bot_children(frm["id"], stop=text.endswith("uzish"))
-    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar|qoralama|tayyor)(?:\s+(.+))?", text, re.S):
+    if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar|qoralama|tayyor|varaqa)(?:\s+(.+))?", text, re.S):
         return bot_command(frm["id"], m[1], (m[2] or "").strip())
     with db() as c:
         row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
@@ -5971,6 +5972,8 @@ def bot_command(chat: int, cmd: str, arg: str) -> None:
         elif cmd == "test":
             telegram.send(chat, KEY_HELP + ("\n\n⚡️ Yoki bazamizdan faningiz bo‘yicha tayyor test oling 👇" if t["subject"] else ""),
                           {"inline_keyboard": [[{"text": f"⚡️ {n} ta savol", "callback_data": f"/tayyor {n}"} for n in qoralama.COUNTS]]} if t["subject"] else None)
+        elif cmd == "varaqa":
+            bot_sheet_save(chat, t, int(arg) if re.fullmatch(r"\d{1,12}", arg) else 0)
         elif cmd == "tayyor":
             bot_bank_test(chat, t, int(arg) if arg in map(str, qoralama.COUNTS) else 10)
         elif cmd == "qoralama":
@@ -6599,6 +6602,7 @@ def group_code_start(chat: int, who: int, code: str) -> None:
 KEY_HELP = ("Test yaratish: savollarning Word, PDF faylini yoki rasmini yuboring, izohiga test nomini yozing. Bot savollarni o‘zi o‘qiydi. "
             "Javoblari belgilanmagan bo‘lsa, ularni AI topadi va sizdan tasdiq so‘raydi. "
             "O‘quvchi test kodini yozsa, savollar botda vaqt bilan birma-bir chiqadi, guruhda ham.\n\n"
+            "📄 Qog‘oz javob varaqasi: uni saytda «Test yaratish» bo‘limidan yuklab chop eting, bo‘yalganini suratga olib shu yerga tashlang.\n\n"
             "Kalitni o‘zingiz bermoqchi bo‘lsangiz, izohga ikki qator yozing:\n\nKimyo, 5-mavzu\n1a2b3c4d\n\n"
             "Savollar qog‘ozda bo‘lsa, faylsiz shu ikki qatorni yozing. Yana bet qo‘shish: rasm izohiga test kodini yozing. "
             "Natijalarni ko‘rish: test kodini yuboring.\n\nUstoz menyusi: /ustoz")
@@ -6806,6 +6810,8 @@ def new_draft(c, u: dict, title: str, qs: list[dict]) -> dict:
 
 
 def bot_draft_image(chat: int, u: dict, title: str, name: str, raw: bytes) -> None:
+    if bot_sheet(chat, u, name, raw):
+        return
     try:
         qs, _ = qoralama.read(test_text(name, raw))
         if not qs:
@@ -7110,6 +7116,157 @@ def delete_key_test(code: str, u: dict = Depends(teacher_only)):
     with db() as c:
         c.execute("DELETE FROM key_tests WHERE id=?", (staff_key_test(c, u, code)["id"],))
     return {"message": "Test va uning natijalari o‘chirildi"}
+
+
+def key_letters(t: dict) -> int:
+    """Testdagi variantlar soni: savollari bo‘lsa eng ko‘pi, bo‘lmasa kalitdagi eng katta harf (kamida 4)."""
+    return max((len(q["options"]) for q in t["quiz"]), default=max(4, ord(max(t["key"])) - 64))
+
+
+@app.get("/api/teacher/keytests/{code}/sheet")
+def answer_sheet(code: str, who: str = "", u: dict = Depends(teacher_only)):
+    """Chop etiladigan javob varaqasi. who: bo‘sh — ismsiz bitta varaqa, «*» — hamma o‘quvchim, aks holda guruh nomi."""
+    with db() as c:
+        t = staff_key_test(c, u, code)
+        people = [(None, "")]
+        if who:
+            sql, args = student_center_sql(u, "id")
+            if not u["is_admin"]:
+                sql, args = sql + " AND ? IN (teacher_id, teacher2_id)", args + [u["id"]]
+            if who != "*":
+                sql, args = sql + " AND group_name=?", args + [who]
+            people = [(r["id"], r["name"]) for r in c.execute("SELECT id, name FROM users WHERE role='student'" + sql + " ORDER BY group_name, name LIMIT 300", args)]
+    if len(t["key"]) > varaqa.MOST:
+        raise HTTPException(422, f"Varaqaga {varaqa.MOST} tagacha savol sig‘adi, bu testda {len(t['key'])} ta")
+    if not people:
+        raise HTTPException(422, "Bu ro‘yxatda o‘quvchi yo‘q. Ismsiz varaqani yuklab oling")
+    return Response(varaqa.pdf(t["title"], code, len(t["key"]), key_letters(t), people), media_type="application/pdf",
+                    headers={"Content-Disposition": f'attachment; filename="varaqa_{code}.pdf"'})
+
+
+def read_sheets(u: dict, name: str, raw: bytes) -> list[dict]:
+    """Suratdagi varaqalar. Begona test varaqasi o‘qilmaydi, natija hali saqlanmaydi."""
+    tests: dict = {}
+
+    def test(code: str):
+        with db() as c:
+            t = kalit.find(c, code)
+        if not t or not manages_key_test(u, t) or len(t["key"]) > varaqa.MOST:
+            return None
+        tests[code] = t
+        return len(t["key"]), key_letters(t)
+    try:
+        pages = varaqa.read(name, raw, test)
+    except Exception as e:  # noqa: BLE001 — buzuq rasm
+        print("Varaqa o‘qilmadi:", repr(e)[:200])
+        raise ValueError("Rasm ochilmadi. JPG, PNG yoki PDF yuboring")
+    out = []
+    for p in pages:
+        t = tests.get(p.get("code") or "")
+        if not t:
+            out.append({"error": "Varaqa topilmadi. To‘rt burchagidagi qora kvadratlar suratga to‘liq tushsin" if not p else
+                        "Test kodi o‘qilmadi yoki bu sizning testingiz emas. Yorug‘roq joyda, yaqinroqdan qayta oling"})
+            continue
+        with db() as c:
+            st = c.execute("SELECT id, name, center_id FROM users WHERE id=? AND role='student'", (p["student"],)).fetchone() if p["student"] else None
+            st = st if st and (u["is_dev"] or st["center_id"] == u["center_id"]) else None
+            done = bool(st and c.execute("SELECT 1 FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], st["id"])).fetchone())
+        out.append({"code": t["code"], "title": t["title"], "test_id": t["id"], "letters": "ABCDEF"[:key_letters(t)], "answers": p["answers"], "key": t["key"],
+                    "student": {"id": st["id"], "name": st["name"]} if st else None, "done": done, **kalit.grade(t["key"], p["answers"].replace(varaqa.TWO, "-"))})
+    return out
+
+
+def save_sheet(c, u: dict, code: str, sid: int, answers: str) -> tuple[dict, bool]:
+    t = staff_key_test(c, u, code)
+    st = _student_in_scope(c, u, sid)
+    answers = answers.replace(varaqa.TWO, "-")
+    if len(answers) != len(t["key"]) or not re.fullmatch(r"[A-F-]+", answers):
+        raise HTTPException(422, f"{st['name']}: javoblar soni testga mos emas")
+    res, new = kalit.save(c, t, sid, answers, ts(now()))
+    return {**res, "name": st["name"]}, new
+
+
+class SheetsIn(BaseModel):
+    files: list[FileIn] = Field(min_length=1, max_length=20)
+
+
+class SheetRow(BaseModel):
+    code: str = Field(pattern=r"^\d{5}$")
+    student_id: int
+    answers: str = Field(min_length=1, max_length=varaqa.MOST)
+
+
+class SheetsSave(BaseModel):
+    rows: list[SheetRow] = Field(min_length=1, max_length=300)
+
+
+@app.post("/api/teacher/sheets/read")
+def scan_sheets(x: SheetsIn, u: dict = Depends(teacher_only)):
+    """Bo‘yalgan varaqalar suratini o‘qiydi. Hech narsa saqlanmaydi: ustoz avval ko‘rib chiqadi."""
+    out = []
+    for f in x.files:
+        try:
+            out += [{"file": f.filename, **r} for r in read_sheets(u, f.filename, base64.b64decode(f.data.split(",", 1)[-1]))]
+        except (ValueError, TypeError) as e:
+            out.append({"file": f.filename, "error": str(e)})
+    return out
+
+
+@app.post("/api/teacher/sheets/save")
+def save_sheets(x: SheetsSave, u: dict = Depends(teacher_only)):
+    saved, old = [], []
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        for r in x.rows:
+            res, new = save_sheet(c, u, r.code, r.student_id, r.answers)
+            (saved if new else old).append((r.student_id, res))
+    for sid, res in saved:
+        tell(sid, "📄 Qog‘oz varaqangiz tekshirildi\n" + kalit.result_text(res, res["name"]), "home")
+    return {"saved": len(saved), "message": f"{len(saved)} ta natija saqlandi" + (f". Oldin topshirgan: {', '.join(r['name'] for _, r in old)}" if old else "")}
+
+
+def bot_sheet(chat: int, u: dict, name: str, raw: bytes) -> bool:
+    """Ustoz suratga olgan javob varaqasi. False — bu varaqa emas, savollar rasmi bo‘lishi mumkin."""
+    try:
+        pages = read_sheets(u, name, raw)
+    except ValueError:
+        return False
+    if not any("code" in p for p in pages):
+        if any(p["error"].startswith("Test kodi") for p in pages):
+            telegram.send(chat, f"⚠️ {pages[0]['error']}")
+            return True
+        return False
+    for p in pages:
+        if "code" not in p:
+            telegram.send(chat, f"⚠️ {p['error']}")
+            continue
+        two = [i for i, a in enumerate(p["answers"], 1) if a == varaqa.TWO]
+        text = (f"📄 {p['title']} ({p['code']})\n👤 {p['student']['name'] if p['student'] else 'O‘quvchi aniqlanmadi'}\n\n✅ {p['correct']}/{p['total']} ({p['percent']}%)"
+                + (f"\n❌ Xato: {', '.join(map(str, p['wrong']))}" if p["wrong"] else "") + (f"\n➖ Javobsiz: {', '.join(map(str, p['empty']))}" if p["empty"] else "")
+                + (f"\n⚠️ Ikki belgi qo‘yilgan: {', '.join(map(str, two))}" if two else ""))
+        if not p["student"] or p["done"]:
+            telegram.send(chat, text + ("\n\nBu o‘quvchi testni oldin topshirgan, natijasi o‘zgarmaydi." if p["done"] else
+                                       "\n\nVaraqada o‘quvchi raqami yo‘q. Saytda «Test yaratish» bo‘limidagi skanerda ismini tanlab saqlang."))
+            continue
+        with db() as c:
+            c.execute("DELETE FROM sheet_scans WHERE created_at<?", (ts(now() - timedelta(days=7)),))
+            sid = c.execute("INSERT INTO sheet_scans(owner_id,test_id,user_id,answers,created_at) VALUES(?,?,?,?,?)",
+                            (u["id"], p["test_id"], p["student"]["id"], p["answers"], ts(now()))).lastrowid
+        telegram.send(chat, text, {"inline_keyboard": [[{"text": "✅ Natijani saqlash", "callback_data": f"/varaqa {sid}"}]]})
+    return True
+
+
+def bot_sheet_save(chat: int, u: dict, scan: int) -> None:
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        r = c.execute("SELECT s.*, k.code FROM sheet_scans s JOIN key_tests k ON k.id=s.test_id WHERE s.id=? AND s.owner_id=?", (scan, u["id"])).fetchone()
+        if not r:
+            raise ValueError("Bu varaqa allaqachon saqlangan yoki eskirgan")
+        res, new = save_sheet(c, u, r["code"], r["user_id"], r["answers"])
+        c.execute("DELETE FROM sheet_scans WHERE id=?", (scan,))
+    if new:
+        tell(r["user_id"], "📄 Qog‘oz varaqangiz tekshirildi\n" + kalit.result_text(res, res["name"]), "home")
+    telegram.send(chat, f"✅ Saqlandi: {res['name']}, {res['correct']}/{res['total']}" if new else f"{res['name']} bu testni oldin topshirgan, natijasi o‘zgarmadi")
 
 
 @app.get("/api/keytests")

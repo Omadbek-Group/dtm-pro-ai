@@ -5,6 +5,7 @@ import { Badge, Empty, Table, fmtDate } from '../ui';
 import { readFile, textFile } from './English';
 import { useLoad } from './Student';
 import { TezTest } from './Qoralama';
+import { Skaner, VaraqaYukla } from './Skaner';
 
 const pretty = (key) => [...key].map((a, i) => `${i + 1}${a}`).join(' ');
 const isImage = (f) => /\.(png|jpg|gif|webp)$/.test(f);
@@ -39,6 +40,8 @@ export function KeyTestsAdmin({ notify }) {
   const [f, setF] = useState(empty);
   const [files, setFiles] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [paper, setPaper] = useState(null);      // qog‘oz varaqasi so‘ralgan test
+  const [saved, setSaved] = useState(0);      // skanerdan natija tushsa jadval yangilanadi
   const [copy, setCopy] = useState(null);      // tayyor testdan olingan qoralama
   const [open, setOpen] = useState(null);      // natijalari ochilgan test
   const [edit, setEdit] = useState(null);
@@ -63,6 +66,7 @@ export function KeyTestsAdmin({ notify }) {
   return (
     <>
       <TezTest key={copy?.id || 0} open={copy} info={info} bot={d.bot} notify={notify} onChange={() => { setCopy(null); reload(); reloadInfo(); }} />
+      {d.tests.length > 0 && <Skaner notify={notify} onSaved={() => { setSaved((n) => n + 1); reload(); }} />}
       <details className="panel kalitli"><summary>Kaliti tayyor test</summary>
       <form className="form" onSubmit={create}>
         <p className="muted">Savollarni rasm, PDF yoki Word qilib yuklang yoki shu yerda yozing, so‘ng javoblar kalitini kiriting. O‘quvchi test kodi bilan javobini Telegram botda yuboradi, natija darhol chiqadi. Savollar Word, PDF yoki matnda to‘liq yozilgan bo‘lsa, bot ularni kod yozilganda vaqt bilan birma-bir beradi, guruhda ham. Savollar qog‘ozda bo‘lsa, fayl shart emas.</p>
@@ -100,11 +104,13 @@ export function KeyTestsAdmin({ notify }) {
               </div>
               <div className="qactions">
                 <button className="ghost sm" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? 'Yopish' : 'Natijalar'}</button>
+                {t.key.length <= 90 && <button className="ghost sm" onClick={() => setPaper(paper === t.code ? null : t.code)}>Varaqa</button>}
                 {t.quiz && <button className="ghost sm" onClick={async () => { try { setCopy(await post(`/teacher/keytests/${t.code}/copy`)); window.scrollTo(0, 0); } catch (e) { notify(e.message, true); } }}>Boshqa variant</button>}
                 <button className="iconbtn" title="Nomi va kalitini tahrirlash" onClick={() => setEdit({ code: t.code, title: t.title, key: pretty(t.key), closed: t.closed })}><Pencil size={15} /></button>
                 <button className="iconbtn" title="O‘chirish" onClick={() => window.confirm(`«${t.title}» va uning ${t.n} ta natijasi o‘chirilsinmi?`) && run(() => del('/teacher/keytests/' + t.code))}><Trash2 size={15} /></button>
               </div>
             </div>
+            {paper === t.code && <VaraqaYukla test={t} notify={notify} onClose={() => setPaper(null)} />}
             {edit?.code === t.code && (
               <form className="form" onSubmit={saveEdit}>
                 <label>Test nomi<input required minLength={2} maxLength={120} value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></label>
@@ -113,7 +119,7 @@ export function KeyTestsAdmin({ notify }) {
                 <div className="formfoot"><button type="button" className="ghost" onClick={() => setEdit(null)}>Bekor qilish</button><button className="primary">Saqlash</button></div>
               </form>
             )}
-            {open === t.code && <><Files files={t.files} /><p className="muted small">Kalit: {pretty(t.key)}</p><Results code={t.code} /></>}
+            {open === t.code && <><Files files={t.files} /><p className="muted small">Kalit: {pretty(t.key)}</p><Results key={saved} code={t.code} /></>}
           </div>
         ))}
       </div>
