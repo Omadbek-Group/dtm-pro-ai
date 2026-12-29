@@ -1,0 +1,530 @@
+@L1 | 1. Bölüm: uygun cevap | A2
+Bir numara. Affedersiniz, burası boş mu?
+İki numara. Ne zamandan beri Türkçe öğreniyorsun?
+Üç numara. Şu kutuyu taşımama yardım eder misin?
+Dört numara. Maalesef sınavı geçemedim.
+Beş numara. Saat altıda sinemanın önünde buluşalım mı?
+? 1. cümle. Hangi cevap uygundur?
++ Evet, buyurun, oturabilirsiniz.
+- Evet, bugün boş günüm.
+- Hayır, burası İstanbul değil.
+? 2. cümle. Hangi cevap uygundur?
++ İki yıldır.
+- İki yıl sonra.
+- Haftada iki kez.
+? 3. cümle. Hangi cevap uygundur?
++ Tabii, bir ucundan ben tutayım.
+- Evet, kutu mavi.
+- Hayır, bana yardım etti.
+? 4. cümle. Hangi cevap uygundur?
++ Üzülme, bir dahaki sefere geçersin.
+- Tebrik ederim!
+- Evet, sınav pazartesi günü.
+? 5. cümle. Hangi cevap uygundur?
++ Altı buçuk olsun, işten geç çıkıyorum.
+- Evet, film çok sıkıcıydı.
+- Onu sinemanın önünde gördüm.
+
+@L1 | 1. Bölüm: uygun cevap | A2
+Bir numara. Otogara nasıl gidebilirim?
+İki numara. Daha önce yurt dışında bulundun mu?
+Üç numara. Dün derse neden gelmedin?
+Dört numara. Kredi kartıyla ödeyebilir miyim?
+Beş numara. Cumartesi günü yüzmeye gidelim mi?
+? 1. cümle. Hangi cevap uygundur?
++ Dört numaralı otobüse binin.
+- Otobüs saat sekizde geldi.
+- Yarın Ankara’ya gidiyorum.
+? 2. cümle. Hangi cevap uygundur?
++ Evet, geçen yıl Almanya’ya gittim.
+- Evet, yarın dışarı çıkacağım.
+- Hayır, ben evdeyim.
+? 3. cümle. Hangi cevap uygundur?
++ Hastaydım, ateşim vardı.
+- Saat onda.
+- Bisikletle.
+? 4. cümle. Hangi cevap uygundur?
++ Maalesef sadece nakit alıyoruz.
+- Kart masanın üstünde.
+- Evet, bu çok pahalı.
+? 5. cümle. Hangi cevap uygundur?
++ Harika fikir! Kaçta buluşalım?
+- Evet, cumartesi günü oradaydım.
+- Hayır, su mavi renkte.
+
+@L2 | 2. Bölüm: kısa duyurular, doğru mu yanlış mı | A2
+Birinci duyuru. Sayın yolcularımız, Ankara’ya gidecek hızlı tren bugün yaklaşık yirmi dakika gecikmeyle kalkacaktır. Anlayışınız için teşekkür ederiz.
+İkinci duyuru. Değerli müşterilerimiz, mağazamız on dakika sonra kapanacaktır. Lütfen kasalara geçiniz. Yarın sabah saat dokuzda yeniden hizmetinizdeyiz.
+Üçüncü duyuru. İyi günler, Doktor Yılmaz’ın muayenehanesinden arıyorum. Salı günkü randevunuzu maalesef iptal etmek zorundayız. Yeni bir gün belirlemek için lütfen bizi arayın.
+Dördüncü duyuru. Şimdi de hava durumu. Karadeniz’de bütün gün yağmur bekleniyor. Akdeniz’de ise hava güneşli, sıcaklık yirmi altı derece.
+Beşinci duyuru. Selam Elif, ben Can. Konser biletlerini aldım. Düşündüğümden ucuzdu, tanesi yüz elli lira. Sen de içecek bir şeyler getir.
+? 1. duyuru: Ankara treni zamanında kalkacak. => F
+? 2. duyuru: Mağaza yarın saat dokuzda açılacak. => T
+? 3. duyuru: Doktor hastayı salı günü bekliyor. => F
+? 4. duyuru: Akdeniz’de hava güzel olacak. => T
+? 5. duyuru: Biletler Can’ın düşündüğünden pahalıydı. => F
+
+@L2 | 2. Bölüm: kısa duyurular, doğru mu yanlış mı | A2
+Birinci duyuru. Sayın yolcular, yol çalışması nedeniyle tramvay bugün Belediye durağında durmayacaktır. Lütfen Çarşı durağında ininiz.
+İkinci duyuru. İyi günler, şehir kütüphanesinden arıyorum. İstediğiniz kitap geldi. Cuma gününe kadar gelip alabilirsiniz.
+Üçüncü duyuru. Anne, ben Emre. Antrenman uzadı, eve geç geleceğim. Beni beklemeyin, siz yemeğinizi yiyin.
+Dördüncü duyuru. Sayın yolcularımız, Bakü uçağının çıkış kapısı değişmiştir. Uçağa üç numaralı kapıdan değil, on iki numaralı kapıdan bineceksiniz.
+Beşinci duyuru. Bugüne özel indirim! Elmanın kilosu yalnızca on beş lira. İndirim akşam saat altıda bitiyor.
+? 1. duyuru: Tramvay bugün Belediye durağında duracak. => F
+? 2. duyuru: Kitap cuma gününe kadar alınabilir. => T
+? 3. duyuru: Emre ailesinin onu yemeğe beklemesini istiyor. => F
+? 4. duyuru: Bakü uçağına on iki numaralı kapıdan binilecek. => T
+? 5. duyuru: İndirim bütün hafta sürecek. => F
+
+@L3 | 3. Bölüm: kim ne söylüyor? Altı kişi | B1
+Birinci kişi. İşe her gün bisikletle giderim, kışın bile. Doğrusunu isterseniz çevre için değil. Böylece formda kalıyorum, spor salonuna para vermiyorum.
+İkinci kişi. Bizim orada arabasız olmaz. Köyde oturuyoruz, otobüs günde sadece iki kez geçiyor.
+Üçüncü kişi. Ben hep trene binerim. Yolda rahatça kitap okuyor, e-postalarıma cevap yazıyorum. Arabada olsam o zaman boşa giderdi.
+Dördüncü kişi. Eskiden arabam vardı ama sattım. Sigorta, benzin, otopark derken masraflar beni aştı.
+Beşinci kişi. Ben yürüyerek gidiyorum. İş yerim iki sokak ötede. Bu ev için daha çok kira ödüyorum ama değer.
+Altıncı kişi. Dört arkadaş aynı arabayla gidiyoruz. Her hafta başka birimiz sürüyor. Yolda çok da eğleniyoruz.
+% Arabayı başkalarıyla paylaşıyor.
+% İşine çok yakın oturuyor.
+% Sağlığı için hareket ediyor.
+% Masraflı olduğu için arabasından vazgeçti.
+% Yolculuk zamanını okuyup yazarak geçiriyor.
+% Otobüs seyrek geçtiği için arabaya ihtiyacı var.
+% Uçağa binmekten korkuyor.
+% Evden çalışıyor.
+? 1. kişi => C
+? 2. kişi => F
+? 3. kişi => E
+? 4. kişi => D
+? 5. kişi => B
+? 6. kişi => A
+
+@L3 | 3. Bölüm: kim ne söylüyor? Altı kişi | B1
+Birinci kişi. Piyano çalmaya kırk yaşında başladım. Çocuklarım önce güldü, şimdi ise birlikte çalıyoruz.
+İkinci kişi. Boş zamanlarımda hayvan barınağına gidiyorum. Köpekleri besliyor, gezdiriyorum. Bunun için para almıyorum.
+Üçüncü kişi. Eskiden çok okurdum. Şimdi yemek yaparken, evi toplarken kitap dinliyorum. Böylece ayda iki kitap bitiriyorum.
+Dördüncü kişi. Benim hobim bahçem. Yazın neredeyse yalnızca kendi sebzemizi yiyoruz.
+Beşinci kişi. Eski kartpostallar topluyorum. En güzeli 1905 yılından kalma. Onu bit pazarında bulmuştum.
+Altıncı kişi. Hobi mi? Ona vaktim yok. Gündüz çalışıyorum, akşam üniversite derslerime hazırlanıyorum.
+% Hayvanlar için gönüllü olarak çalışıyor.
+% Eski eşyalara ilgi duyuyor.
+% Şu sıralar hiçbir hobisi yok.
+% Müzik aleti çalmayı yetişkinken öğrendi.
+% Ev işi yaparken kitap dinliyor.
+% Kendi yiyeceğini yetiştiriyor.
+% Her gün spor yapıyor.
+% Hobisinden çok para kazanıyor.
+? 1. kişi => D
+? 2. kişi => A
+? 3. kişi => E
+? 4. kişi => F
+? 5. kişi => B
+? 6. kişi => C
+
+@L4 | 4. Bölüm: söyleşi, doğru mu yanlış mı | B1
+Sunucu: Ayşe Hanım, otuz yıldır ekmek pişiriyorsunuz. Hep fırıncı mı olmak istiyordunuz?
+Ayşe Hanım: Hayır, hiç aklımda yoktu. Öğretmen olmak istiyordum. Ama babam hastalandı, fırını birinin devralması gerekti. Bir yıl çalışıp bırakırım sanıyordum.
+Sunucu: Sabah kaçta kalkıyorsunuz?
+Ayşe Hanım: İki buçukta. İnsan buna tam alışamıyor. Ama öğleden sonralarım torunlarıma kalıyor.
+Sunucu: Birçok küçük fırın kapanıyor. Siz nasıl ayakta kaldınız?
+Ayşe Hanım: Değişmeyi bildik. Eskiden kırk çeşit ekmeğimiz vardı, şimdi sekiz çeşit yapıyoruz ama hepsi çok iyi. Bir de artık internetten satıyoruz, en çok lokantalar sipariş veriyor.
+Sunucu: Çalışan bulmakta zorlanıyor musunuz?
+Ayşe Hanım: En büyük derdimiz o. Gençler o kadar erken kalkmak istemiyor. Biz de ekibin bir kısmını saat yedide başlattık. O günden beri iki çırağımız var.
+Sunucu: Fırını ileride kim yönetecek?
+Ayşe Hanım: Kızım doktor, o olmaz. Ama ustalarımızdan biri istiyor. Buna çok seviniyorum.
+? Ayşe Hanım çocukluğundan beri fırıncı olmak istiyordu. => F
+? Fırını, babası hastalandığı için devraldı. => T
+? Öğleden sonraları torunlarıyla vakit geçiriyor. => T
+? Fırında bugün eskisinden daha çok çeşit ekmek var. => F
+? Lokantalar internet üzerinden ekmek sipariş ediyor. => T
+? Bütün çalışanlar gece iki buçukta işe başlıyor. => F
+? Fırını ileride kızı yönetecek. => F
+
+@L4 | 4. Bölüm: söyleşi, doğru mu yanlış mı | B1
+Sunucu: Murat Bey, İzmir’den Semerkant’a bisikletle gittiniz. Yolculuk ne kadar sürdü?
+Murat Bey: Yaklaşık yedi ay. Planım beş aydı ama Gürcistan’da ayağımı incittim, altı hafta beklemek zorunda kaldım.
+Sunucu: Tek başınıza mıydınız?
+Murat Bey: İlk yarısında bir arkadaşım vardı. Sonra işine dönmesi gerekti. Ondan sonra tektim ama yalnızlık çekmedim. Gittiğim her yerde beni çaya davet ettiler.
+Sunucu: En zor olan neydi?
+Murat Bey: Herkes dağlar sanıyor. Hayır, bozkırdaki rüzgârdı. Bazı günler ancak yirmi kilometre gidebildim.
+Sunucu: İnsanlarla nasıl anlaştınız?
+Murat Bey: Türkçe birçok yerde işime yaradı. Biraz da Rusça öğrenmiştim. Kelime bulamayınca elimle anlattım.
+Sunucu: Yanınızda çok eşya var mıydı?
+Murat Bey: Başta kırk kilo. İlk ayda yarısını eve geri gönderdim. İnsanın ne kadar az şeye ihtiyacı olduğunu öğrendim.
+Sunucu: Şimdi ne yapıyorsunuz?
+Murat Bey: Yolculuğumu anlatan bir kitap yazıyorum. Yeni bir yolculuk da var ama bu kez eşimle, trenle.
+? Yolculuk planlanandan uzun sürdü. => T
+? Murat Bey bütün yolu tek başına gitti. => F
+? Onu en çok dağlar zorladı. => F
+? İnsanlar onu sık sık çaya çağırdı. => T
+? Türkçe bilmesi yolda hiç işine yaramadı. => F
+? Eşyalarının bir kısmını eve yolladı. => T
+? Bir sonraki yolculuğunu da bisikletle yapacak. => F
+
+@L5 | 5. Bölüm: tartışma. Bunu kim söylüyor? | B2
+Sunucu: Okullarda telefon yasaklanmalı mı? Bu konuyu öğretmen Aylin Demir, veli Burak Şahin ve lise öğrencisi Ceren Kaya ile konuşuyoruz. Aylin Hanım, siz ne düşünüyorsunuz?
+Aylin Demir: Derste kesinlikle yasak olmalı. Telefonları sabah toplamaya başladığımızdan beri çocuklar teneffüste yeniden birbirleriyle konuşuyor.
+Sunucu: Burak Bey?
+Burak Şahin: Haklı olabilirsiniz ama ben oğluma ulaşabilmek istiyorum. Okul yolu uzun, kışın hava erken kararıyor. Telefon benim için güvenlik demek.
+Sunucu: Ceren, sen ne dersin?
+Ceren Kaya: Yasak sorunu çözmez. Telefonu doğru kullanmayı öğrenmemiz gerek. Bunu okulda öğrenmeyeceksek nerede öğreneceğiz?
+Sunucu: Aylin Hanım, Ceren haklı mı?
+Aylin Demir: Kısmen. Ama bunun için okulda bilgisayarlarımız var. Kimsenin kendi telefonuna ihtiyacı yok.
+Sunucu: Burak Bey, evde durum nasıl?
+Burak Şahin: İtiraf edeyim, zor. Ben bile yemekte telefona bakıyorum. Pek iyi örnek olduğum söylenemez.
+Sunucu: Ceren, senin önerin ne?
+Ceren Kaya: Kuralları öğrencilerle birlikte koyun. İnsan kendi koyduğu kurala daha kolay uyar.
+% Aylin Demir
+% Burak Şahin
+% Ceren Kaya
+? Telefon, okul yolunu daha güvenli yapar. => B
+? Telefon olmayınca çocuklar birbirleriyle daha çok konuşuyor. => A
+? Okul, telefonun doğru kullanımını öğretmelidir. => C
+? Ders için okulun bilgisayarları yeterlidir. => A
+? Yetişkinler de telefona fazla bakıyor. => B
+? Kurallar belirlenirken öğrencilere de söz verilmelidir. => C
+
+@L5 | 5. Bölüm: tartışma. Bunu kim söylüyor? | B2
+Sunucu: Evden çalışmak hayal mi, dert mi? Konuklarım yazılımcı Aslı Güneş, küçük bir şirketin müdürü Bora Tekin ve psikolog Cemre Arslan. Aslı Hanım, üç yıldır evden çalışıyorsunuz. Memnun musunuz?
+Aslı Güneş: Çok. Artık geri dönmek istemem. Her gün yolda geçen iki saat bana kaldı. O zamanı çocuklarıma ayırıyorum.
+Sunucu: Bora Bey, siz de aynı fikirde misiniz?
+Bora Tekin: Yarı yarıya. İnsanlar iyi çalışıyor, ona sözüm yok. Ama yeni gelenler şirketi tanıyamıyor. İyi fikirler çoğu zaman çay molasında doğar.
+Sunucu: Cemre Hanım, psikolog gözüyle ne dersiniz?
+Cemre Arslan: Bana gelenlerin çoğu aynı şeyden yakınıyor. İş hiç bitmiyor. Bilgisayar mutfak masasında durduğu sürece kafa dinlenmiyor.
+Sunucu: Aslı Hanım, siz bunu nasıl çözdünüz?
+Aslı Güneş: Ayrı bir odam var. Saat beşte kapısını kapatırım, sabaha kadar açmam.
+Sunucu: Bora Bey, şirketinizde bir kural var mı?
+Bora Tekin: Var. Salı ve perşembe günleri herkes ofise gelir. Öteki günleri çalışanlar kendileri seçer.
+Sunucu: Cemre Hanım, bu iyi bir yol mu?
+Cemre Arslan: Bence evet. Ama tek bir çözüm herkese uymaz. Yalnız yaşayan birinin ihtiyacı, üç çocuklu bir ailenin ihtiyacından farklıdır.
+% Aslı Güneş
+% Bora Tekin
+% Cemre Arslan
+? Yeni çalışanlar için evden çalışmak zordur. => B
+? Yolda harcamadığım zamanı ailemle geçiriyorum. => A
+? Birçok kişi işi kafasından atamıyor. => C
+? İşimi ayrı bir odada, belli saatte bitiriyorum. => A
+? Haftanın iki günü herkesin gelmesi zorunlu. => B
+? Herkes için geçerli tek bir çözüm yoktur. => C
+
+@L6 | 6. Bölüm: konferans | C1
+Değerli konuklar, bugün hepimizi ilgilendiren bir konudan, unutmaktan söz etmek istiyorum. Çoğumuz unutmayı beynin bir kusuru sayarız. Oysa yeni araştırmalar, beynin gereksiz bilgiyi bilerek sildiğini gösteriyor. Her ayrıntıyı hatırlayan biri, önemli olanı önemsizden ayırmakta zorlanır.
+Alman bilim insanı Hermann Ebbinghaus daha 1885 yılında ne kadar hızlı unuttuğumuzu inceledi. Anlamsız heceler ezberledi ve kendini sınadı. Bir saat sonra öğrendiklerinin yarısından çoğu silinmişti. Sonraki günlerde ise unutma yavaşladı.
+Peki bu, öğrenmek için ne anlama geliyor? Bir metni art arda beş kez okumanın pek yararı yoktur. Aralıkları gittikçe açarak tekrar etmek çok daha etkilidir. Örneğin bir gün, üç gün ve on gün sonra. Kendinize soru sormak da yeniden okumaktan daha çok işe yarar.
+Duyguların da payı var. Okulun ilk gününü çoğumuz hatırlarız, ikinci gününü ise neredeyse hiç kimse. Bu yüzden derste hikâye anlatan öğretmen, yalnızca bilgi sıralayan öğretmenden daha başarılıdır.
+Son olarak bir uyarı. Belleğimiz bir film değildir. Bir olayı her hatırladığımızda onu biraz değiştiririz. İki dürüst tanığın aynı kazayı bambaşka anlatması bundandır.
+? Konuşmacıya göre unutmak nedir?
++ beynin yararlı bir işi
+- bir hastalık belirtisi
+- dikkatsizliğin sonucu
+? Ebbinghaus’un deneyi neyi gösterdi?
++ En çok bilgi ilk saatte unutulur.
+- Unutma her gün aynı hızda sürer.
+- Anlamsız heceler hiç öğrenilemez.
+? Konuşmacı hangi tekrar yöntemini öneriyor?
++ aralıkları açarak tekrar etmeyi
+- metni art arda beş kez okumayı
+- her gün aynı saatte okumayı
+? Okulun ilk günü neden örnek verildi?
++ duyguların belleği güçlendirdiğini göstermek için
+- çocukların okulu sevmediğini göstermek için
+- ilk derslerin kolay olduğunu göstermek için
+? Hangi öğretmen daha başarılıdır?
++ konuyu hikâyeyle anlatan
+- en çok bilgiyi veren
+- sık sık sınav yapan
+? İki tanık aynı kazayı neden farklı anlatabilir?
++ Hatırlarken anıyı değiştirdikleri için.
+- Biri yalan söylediği için.
+- Kazayı görmedikleri için.
+
+@L6 | 6. Bölüm: konferans | C1
+İyi akşamlar, şehirdeki ağaçlar üzerine bir konuşmaya hoş geldiniz. Eskiden şehir plancıları ağaç dikerken en çok güzelliği düşünürdü. Bugün ise ağaçların bir şehir için su boruları kadar gerekli olduğunu biliyoruz.
+Büyük bir ağaç sıcak bir günde yüzlerce litre suyu havaya verir. Böylece çevresini birkaç klima gibi serinletir, hem de elektrik harcamadan. Yaşlı ağaçların bulunduğu sokaklar yazın birkaç derece daha serindir.
+Ne var ki şehir ağacının hayatı zordur. Kökleri asfaltın altında yer ve su bulamaz. Ormanda yüzlerce yıl yaşayabilen bir ıhlamur, işlek bir caddede çoğu zaman altmış yaşını göremez. Kışın yollara dökülen tuz da ona zarar verir.
+Birçok şehir bu yüzden yeni türler arıyor. Güneyden getirilen ağaçlar sıcağa dayanıklıdır ama bazıları soğuk kışa dayanamaz. Bir projede otuz tür yan yana deneniyor. Araştırmacılar tek bir türe güvenmek istemiyor, çünkü bir hastalık çıkarsa bütün ağaçlar birden yok olabilir.
+Peki biz ne yapabiliriz? Bir şehirde basit bir yol bulundu. İnternetteki haritada evinizin önündeki ağacın suya ihtiyacı olup olmadığını görüyorsunuz. Binlerce kişi o günden beri gönüllü olarak ağaç suluyor. Bu yalnız ağaçları kurtarmıyor, komşuları da birbirine tanıtıyor.
+? Eskiden şehirlere daha çok ne için ağaç dikilirdi?
++ güzel görünsün diye
+- hava serinlesin diye
+- odun elde edilsin diye
+? Ağaçlar neden klimaya benzetiliyor?
++ su vererek havayı serinlettikleri için
+- çok elektrik harcadıkları için
+- ses çıkardıkları için
+? Şehirdeki ıhlamur neden daha az yaşıyor?
++ kökleri yer ve su bulamadığı için
+- sık sık kesildiği için
+- güneş görmediği için
+? Güneyden gelen ağaçların sorunu nedir?
++ Bazıları soğuğa dayanamıyor.
+- Sıcakta kuruyorlar.
+- Çok pahalılar.
+? Neden otuz tür birden deneniyor?
++ Bir hastalık bütün ağaçları yok etmesin diye.
+- Sokaklar daha renkli olsun diye.
+- En ucuz türü bulmak için.
+? İnternetteki haritanın ikinci yararı nedir?
++ Komşuların tanışmasını sağlıyor.
+- Yeni ağaçların satışını artırıyor.
+- Trafiği azaltıyor.
+
+@R1 | 1. Bölüm: metni sıralama | A2
+Metnin parçalarını doğru sıraya koyunuz.
+A. Görevli kadın, birinin çantamı bulup getirdiğini söyledi.
+B. Dün trenle Eskişehir’deki teyzeme gittim.
+C. Sonunda çantamı getiren kişiye bir mektup yazıp teşekkür ettim.
+D. Trenden indikten sonra çantamı içeride unuttuğumu fark ettim.
+E. Hemen istasyondaki danışma bürosuna koştum ve durumu anlattım.
+% A
+% B
+% C
+% D
+% E
+? 1. parça => B
+? 2. parça => D
+? 3. parça => E
+? 4. parça => A
+? 5. parça => C
+
+@R1 | 1. Bölüm: metni sıralama | A2
+Metnin parçalarını doğru sıraya koyunuz.
+A. Sonra hamuru fırına koyduk ve bir saat bekledik.
+B. Akşam olduğunda pastadan geriye küçücük bir dilim kalmıştı.
+C. Pazar günü kız kardeşimin doğum günüydü, ona pasta yapmak istedim.
+D. Pasta pişince bütün misafirler tadına baktı.
+E. Önce ağabeyimle markete gidip un, yumurta ve şeker aldık.
+% A
+% B
+% C
+% D
+% E
+? 1. parça => C
+? 2. parça => E
+? 3. parça => A
+? 4. parça => D
+? 5. parça => B
+
+@R2 | 2. Bölüm: bir e-posta | B1
+Değerli üyelerimiz,
+Bildiğiniz gibi spor kulübümüz eylül ayında ellinci yılını kutlayacak. Kutlamayı şehir parkında yapmayı planlamıştık. Ancak park ekim ayına kadar onarımda olduğu için Cumhuriyet Lisesinin bahçesini seçtik. Tarih değişmedi: 14 Eylül Cumartesi, saat 15.00.
+Müziği okulun grubu ücretsiz yapacak. İçecekleri kulüp alıyor. Yemek konusunda ise yardımınıza ihtiyacımız var: Lütfen yanınızda bir salata ya da tatlı getirin. Yirmi tatlımız olup da hiç salatamız olmasın istemiyoruz, bu yüzden ne getireceğinizi bürodaki listeye yazın.
+Giriş ücretsizdir. Yine de bağışlarınıza seviniriz, çünkü genç takımımızın yeni formalara ihtiyacı var.
+Hazırlıklara yardım etmek isteyenler saat 12.00’de gelsin.
+Sevgilerle,
+Selin Korkmaz
+? Kutlama neden parkta yapılmıyor?
++ Parkta onarım var.
+- Park çok küçük.
+- Hava kötü olacak.
+? Üyeler yanlarında ne getirecek?
++ yiyecek
+- içecek
+- müzik aleti
+? Bürodaki liste ne işe yarıyor?
++ yemekleri planlamaya
+- bilet ayırtmaya
+- konukları saymaya
+? Bağışlar ne için kullanılacak?
++ gençlerin spor kıyafeti için
+- okulun müzik grubu için
+- parkın onarımı için
+? Kimler saat 12.00’de gelmeli?
++ hazırlığa yardım edecekler
+- bütün konuklar
+- yalnızca müzisyenler
+
+@R2 | 2. Bölüm: bir e-posta | B1
+Sayın Rahimova,
+“Türkçe ve Tiyatro” yaz kursuna başvurunuz için teşekkür ederiz. 5–23 Ağustos tarihleri arasında İzmir’de aramızda olacağınız için mutluyuz.
+Dersler hafta içi her gün 9.00–12.30 saatleri arasındadır. Öğleden sonraları küçük gruplar hâlinde bir oyuna hazırlanacaksınız. Oyun, son akşam seyirci önünde sahnelenecek. Tiyatro deneyimi gerekmez, biraz cesaret yeter.
+Okula yürüyerek on dakika uzaklıktaki öğrenci yurdunda kalacaksınız. Kahvaltı fiyata dâhildir, öğle ve akşam yemekleri size aittir. Ortak mutfağı herkes kullanabilir.
+Lütfen 1 Temmuz’a kadar 2.000 lira ön ödeme yapınız. Kalanını geldiğinizde ödeyebilirsiniz. 1 Temmuz’dan sonra vazgeçerseniz ön ödemeyi geri veremiyoruz.
+Vize için gereken belgeleri size postayla göndereceğiz.
+Saygılarımızla,
+Tolga Aksoy
+? Katılımcılar öğleden sonra ne yapacak?
++ bir oyuna çalışacak
+- dil bilgisi dersi görecek
+- şehri gezecek
+? Kursa katılmak için ne gerekli değil?
++ tiyatro deneyimi
+- ön ödeme
+- vize belgeleri
+? Hangi öğün fiyata dâhil?
++ kahvaltı
+- öğle yemeği
+- akşam yemeği
+? 1 Temmuz’dan sonra vazgeçen kişi ne kaybeder?
++ ön ödemesini
+- bütün kurs ücretini
+- pasaportunu
+? Vize belgeleri nasıl gelecek?
++ postayla
+- e-postayla
+- yurtta elden verilerek
+
+@R3 | 3. Bölüm: başlık ve metin eşleştirme | B1
+1. metin. Dünden beri şehir merkezine araba giremiyor. Esnaf, müşterinin azalmasından endişeli.
+2. metin. On iki yaşındaki bir çocuk nehir kıyısında 300 yıllık bir para buldu. Para pazartesiden itibaren şehir müzesinde görülebilecek.
+3. metin. Bir araştırmaya göre her gün 7.000 adım atanlar daha uzun yaşıyor. Daha fazlası zarar vermiyor ama yararı da pek artırmıyor.
+4. metin. Belediye acilen otobüs şoförü arıyor. Şimdi başvuranların ehliyet masrafını belediye karşılıyor.
+5. metin. Hayvanat bahçesinde üç aslan yavrusu doğdu. Ziyaretçiler onları en erken sekiz hafta sonra görebilecek.
+6. metin. Şiddetli yağıştan sonra birçok bodrumu su bastı. İtfaiye bütün gece çalıştı.
+7. metin. Yüzme havuzlarının giriş ücreti ocak ayında artıyor. Nedeni, yükselen enerji fiyatları.
+% Yırtıcıların yeni bebekleri
+% Yüzmek pahalanıyor
+% Küçük kâşifin değerli buluntusu
+% Trafiğe kapalı merkez
+% Direksiyon başında yeni iş
+% Yürümek ömrü uzatıyor
+% Yağmurun ardından su baskını
+% Müze kapılarını kapatıyor
+% Hayvanat bahçesine bakıcı aranıyor
+% Çocuklara yüzme kursu
+? 1. metin => D
+? 2. metin => C
+? 3. metin => F
+? 4. metin => E
+? 5. metin => A
+? 6. metin => G
+? 7. metin => B
+
+@R3 | 3. Bölüm: başlık ve metin eşleştirme | B1
+1. metin. Giderek daha çok aile oyuncak satın almak yerine kiralıyor. Yalnızca İzmir’de bu işi yapan dört dükkân açıldı.
+2. metin. Cuma günü grev nedeniyle trenler çalışmayacak. Yolcular biletlerini ücretsiz geri verebilir.
+3. metin. 82 yaşındaki bir kadın üniversiteyi bitirdi. Torunu ise henüz ikinci sınıfta.
+4. metin. Şehir kütüphanesi artık pazar günleri de açık. Deneme altı ay sürecek.
+5. metin. Bilim insanları, sınavdan önceki gece uyuyan öğrencilerin sabaha kadar çalışanlardan daha iyi not aldığını saptadı.
+6. metin. Ünlü lokanta, artan yemekleri akşam dokuzdan sonra yarı fiyatına satıyor. Böylece çöpe giden yemek azaldı.
+7. metin. Kayıp kedi Pamuk üç ay sonra 80 kilometre ötede bulundu. Kedi, bir kamyonun kasasına girip uyumuş.
+% Yolculuk yapacaklara kötü haber
+% Dört ayaklının uzun yolculuğu
+% Okumanın yaşı yok
+% Oyuncakta yeni alışkanlık
+% İyi uyku, iyi sonuç
+% Kitapseverler için hafta sonu müjdesi
+% İsrafa karşı akşam indirimi
+% Yeni tren hattı açılıyor
+% Kütüphane taşınıyor
+% Öğrencilere bedava yemek
+? 1. metin => D
+? 2. metin => A
+? 3. metin => C
+? 4. metin => F
+? 5. metin => E
+? 6. metin => G
+? 7. metin => B
+
+@R4 | 4. Bölüm: doğru, yanlış ya da metinde yok | B2
+KÖYLÜLER BAKKALLARINI SATIN ALDI
+Sekiz yıl önce Yeşilova’nın son bakkalı kapandığında 620 köylü, bir ekmek için bile on iki kilometre ötedeki ilçeye gitmek zorunda kaldı. Bu durum en çok arabası olmayan yaşlıları zorladı. Muhtar iki yıl boyunca dükkâna yeni bir sahip aradı ama bulamadı. Büyük market zincirlerine göre köy fazla küçüktü.
+Sonunda emekli Hatice Yıldız’ın aklına bir fikir geldi: Her ev bin lira verirse köylüler dükkânı kendileri alabilirdi. Çoğu kişi buna güldü. Oysa üç ayda gereken para toplandı. Bazı aileler istenenden fazlasını verdi, başka şehirlere taşınmış köylüler de para gönderdi.
+Bugün dükkânın 260 ortağı var. İki satıcı maaşla çalışıyor, geri kalan işleri gönüllüler yapıyor: Rafları diziyor, temizlik yapıyor, hasta komşuların alışverişini evlerine götürüyorlar. Sebze, çevredeki çiftçilerden geliyor. Marketteki kadar ucuz değil ama daha taze.
+Dükkân pek kâr etmiyor. İlk yıl zarar bile etti. Bir köşeye üç masa ile bir çay ocağı konulunca durum değişti. Artık insanlar alacakları bir şey olmasa da uğruyor. Hatice Hanım “Dükkân istedik, buluşma yerimiz oldu” diyor.
+Şimdiye kadar otuzdan fazla köy, bu işin nasıl yürüdüğünü sordu. Hatice Hanım her birine kendisi cevap yazıyor.
+? Köyün son bakkalı sekiz yıl önce kapandı. => T
+? Büyük bir market zinciri dükkânı almak istedi. => F
+? Hatice Hanım eskiden satıcı olarak çalışıyordu. => N
+? Bütün aileler tam bin lira verdi. => F
+? Köyden taşınmış olanlar da para yardımı yaptı. => T
+? Dükkânda yalnızca gönüllüler çalışıyor. => F
+? Dükkândaki sebze marketteki sebzeden ucuz. => F
+? Dükkân ilk yıl para kaybetti. => T
+? Dükkân pazar günleri de açık. => N
+? Başka köyler de bu projeyle ilgileniyor. => T
+
+@R4 | 4. Bölüm: doğru, yanlış ya da metinde yok | B2
+GENÇ SAAT USTASI
+Zeynep Aydın 26 yaşında ve çoğu kişinin artık kalmadığını sandığı bir işi yapıyor: Saat ustası. Liseden sonra tıp fakültesine başladı ama bir süre sonra elleriyle çalışmayı özlediğini anladı. İkinci sınıfta okulu bıraktı. Ailesi önce çok karşı çıktı, şimdi ise onunla gurur duyuyor.
+Ustalık eğitimi üç yıl sürdü. İlk aylarda tek bir saatin bile kapağını açmasına izin verilmedi. Metal parçaları milimetrenin yüzde biri kadar doğru olana dek eğeledi. Başlangıçta on iki çırak vardı, sonuna kadar yalnızca beşi dayandı.
+Zeynep bugün İstanbul’da küçük bir atölyede eski saatleri onarıyor. En uzun süren işi, 1780 yılından kalma bir masa saatiydi. Yedek parçası bulunmadığı için on dört parçayı kendisi yaptı. İş dokuz ay sürdü. Saatin sahibi, onu yeniden çalışırken duyunca ağladı.
+Akıllı saatler onu korkutmuyor. “Onlar iki üç yılda eskiyor. Bana gelen saatler iki yüz yaşında” diyor. Asıl derdi başka: Ustalar yaşlanıyor, yerlerine gelen genç az. Bu yüzden ayda bir kez liselere gidip mesleğini anlatıyor. Yanında hep sökülmüş bir saat götürüyor, öğrenciler de onu yeniden kurmaya çalışıyor.
+? Zeynep tıp fakültesini bitirdi. => F
+? Ailesi başta onun kararını destekledi. => F
+? Eğitimin ilk aylarında saat açması yasaktı. => T
+? On iki çırağın yarısından azı eğitimi tamamladı. => T
+? Zeynep’in atölyesinde iki kişi daha çalışıyor. => N
+? 1780’den kalma saat için bazı parçaları kendisi yaptı. => T
+? Saatin onarımı bir yıldan uzun sürdü. => F
+? Zeynep akıllı saat de satıyor. => N
+? Akıllı saatlerin mesleğini bitireceğinden korkuyor. => F
+? Lise öğrencilerine mesleğini tanıtıyor. => T
+
+@R5 | 5. Bölüm: bilgilendirici metin | C1
+İŞLERİ NEDEN ERTELERİZ?
+Vergi beyannamesi, dişçi randevusu, bitirme ödevi… Hoşumuza gitmeyen işleri neredeyse hepimiz erteleriz. Uzun süre bunun kötü zaman planlamasından kaynaklandığı düşünüldü. Yeni araştırmalar ise başka bir açıklama getiriyor. Ertelediğimiz şey işin kendisi değil, onun uyandırdığı duygudur: Can sıkıntısı, güvensizlik ya da başaramama korkusu. Ödev yerine mutfağı temizleyen kişi kendini hemen iyi hisseder. Tuzak da buradadır: Beyin, ertelemenin ödüllendirildiğini öğrenir.
+İnsanın kendini sertçe eleştirmesinin işe yaradığı düşüncesi de yaygın bir yanılgıdır. Bir araştırmada, ilk sınava geç çalışmaya başlayan öğrenciler izlendi. Kendilerini bağışlayanlar ikinci sınava, kendilerini suçlayanlardan çok daha erken hazırlandı. Çünkü suçluluk duyan kişi, o işe bir kötü duygu daha eklemiş olur.
+Peki ne yapmalı? Psikologlar ilk adımı gülünç denecek kadar küçültmeyi öneriyor. Ödevi yazmaya değil, yalnızca dosyayı açıp bir cümle yazmaya karar verin. Şaşırtıcıdır, çoğu zaman gerisi gelir, çünkü başlamak çalışmaktan daha zordur. Yeri ve saati kesin olarak belirlemek de yardımcı olur. “Yarın dokuzda, mutfak masasında” demek, “yakında” demekten daha etkilidir.
+Her erteleme kötü değildir elbette. Bir kararı ertesi güne bırakan kişi bazen önemli bilgiler toplar. Aradaki fark basittir: Bilerek bekleyen insan huzurludur, erteleyen insanın ise içi rahat etmez.
+? Yeni araştırmalara göre ertelemenin nedeni nedir?
++ hoş olmayan duygular
+- kötü zaman planlaması
+- işlerin çokluğu
+? Mutfağı temizlemek neden bir “tuzak”tır?
++ Kısa süre iyi hissettirdiği için ertelemeyi alışkanlık yapar.
+- İnsanı çalışamayacak kadar yorar.
+- Çok fazla zaman alır.
+? Hangi öğrenciler ikinci sınava daha erken çalıştı?
++ kendini bağışlayanlar
+- kendini suçlayanlar
+- en yüksek notu alanlar
+? Metne göre suçluluk duygusu ne yapar?
++ İşi daha da itici hâle getirir.
+- İşe başlamayı kolaylaştırır.
+- Sınavdan sonra kaybolur.
+? Psikologların önerisi nedir?
++ çok küçük bir adımla başlamak
+- bütün işi bir günde bitirmek
+- birinden yardım istemek
+? Metne göre en zor olan nedir?
++ başlamak
+- devam etmek
+- bitirmek
+? Hangi plan daha etkilidir?
++ yeri ve saati belli olan plan
+- saati belli olmayan plan
+- bütün yılı kapsayan plan
+? Beklemek ne zaman yararlı olabilir?
++ bilerek ve huzurla yapıldığında
+- insan suçluluk duyduğunda
+- iş sıkıcı olduğunda
+
+@R5 | 5. Bölüm: bilgilendirici metin | C1
+CAN SIKINTISININ DEĞERİ
+Asansör gecikse ya da otobüs iki dakika geç kalsa elimiz hemen telefona gider. Can sıkıntısı, anında yenilmesi gereken bir düşman sayılıyor. Oysa ona katlanmak için iyi nedenler var.
+Bir deneyde bir grup insandan önce on beş dakika boyunca telefon rehberinden numara yazması istendi. Ardından bütün katılımcılardan, iki plastik bardağın olabildiğince çok kullanım yolunu bulması beklendi. Sıkıcı işi yapanlar, doğrudan başlayanlardan belirgin biçimde daha çok fikir üretti. Araştırmacıların açıklaması şu: Dışarıdan uyarı gelmediğinde beyin kendi içine döner, anılarla düşünceleri beklenmedik biçimde birleştirir.
+Bu, her sıkıntının yaratıcı olduğu anlamına gelmez. Aylarca anlamsız bir iş yapan kişi parlak fikirler bulmaz, hastalanır. Yararlı olan, kısa ve gönüllü sıkıntıdır; insanın istediği an sona erdirebildiği türden.
+Çocuklar için de durum benzerdir. Birçok anne baba, haftanın her gününü bir etkinlikle doldurmayı görev bilir. Oysa hep eğlendirilen çocuk, kendi oyununu kurmayı öğrenemez. “Canım sıkılıyor” cümlesi yardım çağrısı değil, çoğu zaman bir oyunun başlangıcından önceki son cümledir. Eğitimciler böyle anlarda hemen öneri sunmak yerine on dakika beklemeyi öğütlüyor.
+Yetişkinler içinse küçük bir deney yeter: Bir hafta boyunca sırada beklerken telefonu cepte bırakmak. İlk günler uzun gelir. Sonra insan, çevresindeki yüzleri, sesleri ve en sonunda kendi düşüncelerini fark etmeye başlar.
+? Yazara göre bugün can sıkıntısına nasıl bakılıyor?
++ hemen kurtulunması gereken bir şey olarak
+- yararlı bir alışkanlık olarak
+- yalnızca çocuklara özgü bir şey olarak
+? Deneyde en çok fikri kim buldu?
++ önce sıkıcı bir iş yapanlar
+- doğrudan başlayanlar
+- telefonunu kullananlar
+? Araştırmacılar sonucu nasıl açıklıyor?
++ Uyarı olmayınca beyin düşünceleri yeni biçimde birleştirir.
+- Numara yazmak belleği güçlendirir.
+- Yorulan insan daha hızlı düşünür.
+? Hangi sıkıntı zararlıdır?
++ uzun süren, anlamsız iş
+- kısa bekleyiş
+- insanın kendi seçtiği sessizlik
+? Metne göre sürekli eğlendirilen çocuk neyi öğrenemez?
++ kendi oyununu kurmayı
+- arkadaş edinmeyi
+- ders çalışmayı
+? “Canım sıkılıyor” cümlesi metinde nasıl yorumlanıyor?
++ yeni bir oyunun habercisi olarak
+- hastalık belirtisi olarak
+- anne babaya bir eleştiri olarak
+? Eğitimciler ne öneriyor?
++ hemen karışmayıp biraz beklemeyi
+- çocuğa telefon vermeyi
+- yeni bir kursa yazdırmayı
+? Yetişkinlere önerilen deney nedir?
++ beklerken telefona bakmamak
+- bir hafta telefonsuz yaşamak
+- her gün yeni biriyle konuşmak

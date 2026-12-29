@@ -98,7 +98,7 @@ export function TeacherResults({ openAttempt, notify }) {
     <>
       <div className="filters">
         <select value={kind} onChange={(e) => setKind(e.target.value)}>
-          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK</option><option value="sat">SAT</option><option value="subject">Fan mock</option>
+          <option value="">Barcha turlar</option><option value="dtm">DTM mock</option><option value="ielts">IELTS</option><option value="cefr">Multilevel</option><option value="daraja">Goethe / HSK / TOPIK</option><option value="sat">SAT</option><option value="subject">Fan mock</option>
         </select>
         <select value={mockId} onChange={(e) => setMockId(e.target.value)}>
           <option value="">Barcha (amaliy + mock)</option>
@@ -168,7 +168,7 @@ const toLocal = (d) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 };
 
-const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili'];
+const LANGS = ['Ingliz tili', 'Nemis tili', 'Xitoy tili', 'Turk tili', 'Arab tili', 'Koreys tili'];
 const DTM_KINDS = [['full', 'To‘liq DTM (90 savol)'], ['majburiy', 'Faqat majburiy fanlar (30 savol)'], ['fan', 'Bitta fan (30 savol)'], ['ikki', 'Ikki fan (60 savol)']];
 
 /* mock berilsa — tahrirlash: turi va fani o‘zgarmaydi */
@@ -184,7 +184,7 @@ function MockForm({ mock, onSaved, notify, pairs, dtmSubjects, subjects, darajas
   const priceOf = (kind, part) => sp?.[kind]?.[['ielts', 'cefr', 'daraja'].includes(kind) ? part : 'full'] ?? '';
   const price = f.price ?? priceOf(f.kind, f.part);   // null — hali tegilmagan: «Narxlar»dagi tavsiya
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const own = darajas.filter((l) => l.levels.length && (user.is_admin || l.value === user.subject));      // Goethe, HSK
+  const own = darajas.filter((l) => l.levels.length && (user.is_admin || l.value === user.subject));      // Goethe, HSK, TOPIK
   const dl = own.find((l) => l.value === f.lang) || own[0];
   const lv = dl?.levels.find((l) => l.value === f.level) || dl?.levels[0];
   // tur yoki bo‘lim o‘zgarsa — tavsiya etilgan narx qo‘yiladi (admin o‘zgartirishi mumkin)
@@ -584,7 +584,7 @@ function SectionPricesEditor({ notify }) {
   const [v, setV] = useState(null);
   const cur = v || sp;
   if (!cur) return null;
-  const rows = [['sat', 'SAT', ['', 'verbal', 'math', 'full']], ['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']], ['daraja', 'Goethe / HSK', ['listening', 'reading', 'writing', 'full']],
+  const rows = [['sat', 'SAT', ['', 'verbal', 'math', 'full']], ['ielts', 'IELTS', ['listening', 'reading', 'writing', 'full']], ['cefr', 'Multilevel', ['listening', 'reading', 'writing', 'full']], ['daraja', 'Goethe / HSK / TOPIK', ['listening', 'reading', 'writing', 'full']],
     ['dtm', 'DTM mock', ['', '', '', 'full']], ['subject', 'Fan mock', ['', '', '', 'full']]];
   const setP = (k, p, val) => setV({ ...cur, [k]: { ...cur[k], [p]: val } });
   const save = async () => {

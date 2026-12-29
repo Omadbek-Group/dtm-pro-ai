@@ -37,7 +37,7 @@ export async function uploadPhoto(file) {
 const VOICE_WAIT = 60000;      // AI ovozi shuncha kutiladi, keyin brauzer ovozi
 function speakers(text) {
   return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((l) => {
-    const m = l.match(/^(\p{Lu}[\p{L}\p{N} .'-]{0,24}(?=:)|\p{Script=Han}{1,5}(?=：))[:：]\s*(.+)$/u);
+    const m = l.match(/^([\p{Lu}\p{Lo}][\p{L}\p{N} .'-]{0,24}(?=:)|\p{Script=Han}{1,5}(?=：))[:：]\s*(.+)$/u);
     return m ? { who: m[1], say: m[2] } : { who: '', say: l };
   });
 }
@@ -145,7 +145,7 @@ export function AutoEstimate({ auto, kind, max }) {
       </div>
     );
   }
-  if (kind === 'daraja') return <p className="muted small">Hozircha taxmin: {num(Math.round(auto.score * max) / 100)} / {max}. Matnda {auto.stats.words} {auto.lang === 'zh' ? 'belgi' : 'so‘z'}.</p>;
+  if (kind === 'daraja') return <p className="muted small">Hozircha taxmin: {num(Math.round(auto.score * max) / 100)} / {max}. Matnda {auto.stats.words} {['zh', 'ko'].includes(auto.lang) ? 'belgi' : 'so‘z'}.</p>;
   return (
     <div className="autoest">
       <div className="autohead">

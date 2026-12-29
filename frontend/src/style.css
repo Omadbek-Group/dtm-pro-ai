@@ -407,7 +407,7 @@ small.warn { color: var(--amber); font-weight: 700; }
 .pqopts label.right input:not([type=radio]) { border-color: var(--green); }
 @media (max-width: 900px) {
   .question.withpassage { grid-template-columns: 1fr; }
-  .passage { border-right: 0; padding-right: 0; max-height: 45vh; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .passage { border-right: 0; padding-right: 10px; max-height: 45vh; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
   .bands { grid-template-columns: repeat(2, 1fr); }
 }
 .pqopts label input[type=radio] { width: auto; flex: none; margin: 0; }

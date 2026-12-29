@@ -50,7 +50,7 @@ def test_existing_site_gets_the_questions_once(client, main):
 @pytest.mark.parametrize("subject,code", TILLAR)
 def test_lessons_and_levels(client, S, gapir, subject, code):
     home = _study(client, S, subject)
-    assert (home["code"], home["exam"], len(home["lessons"])) == (code, False, 6) and home["purposes"]
+    assert (home["code"], home["exam"], len(home["lessons"])) == (code, True, 6) and home["purposes"]
     assert [v["name"] for v in home["levels"]] == ["A1", "A2", "B1", "B2", "C1", "C2"]
     assert all(len(set(v["topics"])) == 8 for v in home["levels"])
     assert client.get(f"/api/lessons/{code}/1", headers=S).status_code == 200
@@ -67,13 +67,14 @@ def test_german_course_grew():
 
 
 @pytest.mark.parametrize("subject,code", TILLAR)
-def test_dtm_and_dates_work_but_no_certificate_exam_is_offered(client, main, S, subject, code):
+def test_dtm_dates_and_multilevel_are_offered(client, main, S, subject, code):
     r = client.post("/api/attempts/start", json={"kind": "dtm", "part": "fan", "subject": subject}, headers=S)
     assert r.status_code == 200, r.text
     with main.db() as c:
         f = exams.formats(c)
         assert subject not in exams.subject_mock_subjects(c)
-    assert subject not in {x["value"] for k in ("daraja", "cefr") for x in f[k]["langs"]}
+    assert subject not in {x["value"] for x in f["daraja"]["langs"]}
+    assert next(x["available"] for x in f["cefr"]["langs"] if x["value"] == subject)      # o‘z sertifikat imtihoni: Multilevel
     assert sum(subject in row[1] for row in sanalar.JADVAL) == 3
     for body in ({"kind": "daraja", "subject": subject, "pair": "A1"}, {"kind": "subject", "subject": subject}):
         assert client.post("/api/attempts/start", json=body, headers=S).status_code in (400, 404, 409, 422), body

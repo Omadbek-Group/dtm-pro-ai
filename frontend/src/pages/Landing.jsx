@@ -35,13 +35,13 @@ const FAQ = [
   ['AI ustoz nima qiladi?', 'Tanlagan faningizni o‘rgatadi: Biologiya, Kimyo, Fizika, Matematika, Tarix, Ona tili yoki til. Mavzuni aytasiz, ustoz doskaga yozib, ovoz bilan tushuntiradi va savolingizga javob beradi. DTM testda xato qilgan mavzularingizni ham o‘zi taklif qiladi. Ingliz, nemis, xitoy, koreys, rus, arab va turk tilida jonli suhbat, ingliz, nemis va xitoy tilida sertifikat imtihonidagidek og‘zaki qism ham bor.'],
   ['Natijalar qachon chiqadi?', 'Amaliy (bepul) testlarda natija darhol ko‘rinadi. Rejalashtirilgan mocklarda natija jadvalda ko‘rsatilgan “Natija e’lon qilinadi” sanasida ochiladi — shu vaqtgacha hamma bir xil sharoitda topshiradi.'],
   ['DTM mock ball qanday hisoblanadi?', 'Majburiy fanlar (Ona tili, Matematika, O‘zbekiston tarixi) — 10 tadan savol, har biri 1,1 ball. 1-mutaxassislik fani — 30 savol × 3,1 ball, 2-mutaxassislik fani — 30 savol × 2,1 ball. Jami 90 savol, maksimal 189 ball, vaqt 3 soat.'],
-  ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Multilevel ingliz tili uchun; nemis tilida Goethe, xitoy tilida HSK darajasini o‘zingiz tanlaysiz.'],
+  ['Multilevel darajasi qanday aniqlanadi?', 'Tinglash, o‘qish, yozish va gapirish har biri 75 ballda baholanadi, yakuniy ball ularning o‘rtachasi: B1 ≥ 38, B2 ≥ 51, C1 ≥ 65. Yozma ish darhol avtomatik taxminiy baholanadi, so‘ng o‘qituvchi tekshiradi. Gapirishni AI baholaydi. Multilevel ingliz, turk va arab tili uchun; nemis tilida Goethe, xitoy tilida HSK, koreys tilida TOPIK darajasini o‘zingiz tanlaysiz.'],
   ['IELTS band qanday hisoblanadi?', 'Listening va Reading — to‘g‘ri javoblar soni rasmiy 40 savollik jadval bo‘yicha bandga o‘tkaziladi. Writing — Task 1 va Task 2 (Task 2 ikki barobar). Overall — uchala bo‘lim o‘rtachasi, 0,5 gacha yaxlitlangan. Speaking onlayn baholanmaydi.'],
   ['SAT qanday o‘tadi?', 'Raqamli SAT tuzilishida: Reading and Writing 54 savol, 64 daqiqa, Math 44 savol, 70 daqiqa. Har bo‘lim 200–800 ball, jami 1600. Bo‘limlarni alohida ham topshirsa bo‘ladi. Savollarni o‘zimiz tuzganmiz, ball taxminiy.'],
   ['Writing’ni kim tekshiradi?', 'Avval tizim matnni avtomatik tahlil qilib taxminiy baho va maslahatlar beradi (hajm, paragraflar, bog‘lovchi so‘zlar, so‘z boyligi, gap tuzilishi). Yakuniy bahoni o‘qituvchi qo‘yadi. Qo‘lda yozilgan ish suratini ham yuklash mumkin.'],
   ['Saytga qanday kiraman?', '«Kirish»ni bosib, Google yoki Telegram’ni tanlang: akkaunt o‘zi ochiladi, parol kerak emas. Telefon raqam va parol bilan ham kirsa bo‘ladi.'],
   ['Qaysi fanlar bor?', 'Ona tili, Matematika, Tarix, Kimyo, Biologiya, Fizika, Geografiya, Huquqshunoslik, Rus, Ingliz, Nemis, Xitoy, Koreys, Arab va Turk tili hamda o‘qituvchilar qo‘shgan boshqa fanlar. Har bir fan bo‘yicha alohida mock yoki DTM uchun juftlik tanlanadi.'],
-  ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
+  ['Fan sertifikati imtihoni qanday?', 'Har fan o‘zining rasmiy tuzilishida: test, moslashtirish va ochiq savollar. Ona tili va rus tilida esse, kimyo va biologiyada yozma masalalar ham bor. Vaqti fanga qarab 90 dan 180 daqiqagacha. Natija 75 ballik shkalaga o‘tkaziladi va A+, A, B+, B, C+, C darajalari taxminiy beriladi.'],
   ['Bu rasmiy natijami?', 'Yo‘q. Platforma imtihonga tayyorlanish uchun. Ball va darajalar rasmiy DTM, Multilevel yoki Milliy sertifikat natijasi o‘rnini bosmaydi.'],
   ['Imtihon qoidalari qanday?', [
     ['Javob', 'Har bir savolda faqat bitta to‘g‘ri javob bor (IELTS’da bo‘sh joyga so‘z yoziladigan savollar ham bor). Noto‘g‘ri javob uchun ball ayirilmaydi.'],
@@ -352,9 +352,9 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <Split parts={[['Listening', 30, '30 daqiqa', 'listening'], ['Reading', 60, '60 daqiqa', 'reading'], ['Writing Task 1 va 2', 60, '60 daqiqa', 'writing']]} />
         </section>
         <section className="xpanel ink" data-scrub>
-          <div><h2>Til sertifikati</h2><p>Ingliz tilida Multilevel, nemis tilida Goethe, xitoy tilida HSK. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
+          <div><h2>Til sertifikati</h2><p>Ingliz, turk va arab tilida Multilevel, nemis tilida Goethe, xitoy tilida HSK, koreys tilida TOPIK. Tinglash, o‘qish, yozish va gapirish, xuddi sertifikat imtihonidagidek.</p></div>
           <strong>3 <small>til sertifikati</small></strong>
-          <Split parts={[['Ingliz tili · Multilevel', 1, 'B1–C1'], ['Nemis tili · Goethe', 1, 'A1–C1'], ['Xitoy tili · HSK', 1, 'HSK 1–6']]} />
+          <Split parts={[['Ingliz, turk, arab · Multilevel', 1, 'B1–C1'], ['Nemis tili · Goethe', 1, 'A1–C1'], ['Xitoy tili · HSK', 1, 'HSK 1–6'], ['Koreys tili · TOPIK', 1, '1–6-bosqich']]} />
         </section>
         <section className="xpanel pink" data-scrub>
           <div><h2>Fan sertifikati</h2><p>Test, moslashtirish, ochiq savollar va yozma qism: har fan o‘z rasmiy tuzilishida. {subjects}.</p></div>

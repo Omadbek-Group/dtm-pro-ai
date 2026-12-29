@@ -61,6 +61,7 @@ import bank_it
 import bank_maktab
 import bank_olimp
 import bank_sat
+import bank_sert_yangi
 import bank_tuzatish
 import guruh
 
@@ -603,13 +604,19 @@ def migrate_pool_bank(c, key: str, bank) -> None:
 
 def migrate_sert_bank(c) -> None:
     """Bir martalik: sertifikat imtihonlarining matn va topshiriqlari (sert/*.txt)."""
-    if c.execute("SELECT 1 FROM meta WHERE key='bank_sert_v1'").fetchone():
-        return
-    for p in (p for name in sertifikat.FILES for p in sertifikat.load(name)):
+    yangi = ("tr", "ar", "geo", "huquq", "rus")      # v2: birinchi to‘plam bazada bor, faqat keyin qo‘shilganlari kiradi
+    names = [n for key, part in (("bank_sert_v1", [n for n in sertifikat.FILES if n not in yangi]), ("bank_sert_v2", yangi))
+             if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES(?,'1')", (key,)).rowcount for n in part]
+    for p in (p for name in names for p in sertifikat.load(name)):
         # ochiq savolda taxmin qilib bo‘lmaydi, shuning uchun boshlang‘ich qiyinligi yuqoriroq
         add_passage(c, p["subject"], p["section"], p["title"], p["body"], "", p["level"], sertifikat.SOURCE, p["questions"],
                     p["part"], p["topic"], "cert", 0.5 if p["section"] == "ochiq" else 0.0)
-    c.execute("INSERT INTO meta(key,value) VALUES('bank_sert_v1','1')")
+
+
+def migrate_sert_pool(c) -> None:
+    """Bir martalik: Geografiya va Rus tili banki faqat DTM uchun edi, endi sertifikat testiga ham tushadi."""
+    if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES('sert_pool_v1','1')").rowcount:
+        c.execute("UPDATE questions SET pool='' WHERE pool='dtm' AND subject IN ('Geografiya','Rus tili') AND center_id IS NULL")
 
 
 def migrate_rus_lessons(c) -> None:
@@ -796,6 +803,8 @@ def init_db() -> None:
         migrate_pool_bank(c, "bank_olimp_v2", bank_olimp)
         migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
         migrate_pool_bank(c, "bank_dastur_v1", bank_it)
+        migrate_pool_bank(c, "bank_sert_yangi_v1", bank_sert_yangi)
+        migrate_sert_pool(c)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)
         migrate_daraja_bank(c)
@@ -1504,7 +1513,11 @@ def mock_public(m: sqlite3.Row) -> dict:
     return d
 
 
-HSK_ONLY = "Xitoy tilida imtihon HSK bo‘yicha topshiriladi. HSK darajasini tanlang"
+def own_exam_only(kind: str, subject: Optional[str]) -> None:
+    """Xitoy va koreys tilida Multilevel yo‘q: faqat HSK va TOPIK."""
+    if kind == "cefr" and subject in daraja.FAQAT:
+        name = daraja.IMTIHON[subject]["name"]
+        raise HTTPException(422, f"{subject}da imtihon {name} bo‘yicha topshiriladi. {name} darajasini tanlang")
 
 
 def language_of(x) -> str:
@@ -1728,6 +1741,8 @@ def recompute_daraja(c, a) -> None:
     subject, level = a["subject"], a["pair"]
     names = dict(zip(daraja.MODULES, sertifikat.SKILLS[subject]))
     right = {b["section"]: b for b in json.loads(a["breakdown"] or "[]") if b.get("total")}
+    detail = json.loads(a["detail"] or "{}")
+    javob = {b["section"]: [bool(detail.get(str(q), {}).get("is_correct")) for q in b["question_ids"]] for b in json.loads(a["blocks"])}
     ws = {w["task"]: w for w in attempt_writings(c, a)}
     sp = c.execute("SELECT percent FROM speakings WHERE attempt_id=? AND status='done'", (a["id"],)).fetchone()
     out = []
@@ -1742,13 +1757,13 @@ def recompute_daraja(c, a) -> None:
         else:
             points = [(ws[t["key"]]["score"] if ws[t["key"]]["status"] == "checked" else ws[t["key"]]["auto_score"]) or 0
                       if t["key"] in ws else 0 for t in tasks]
-            entry["ball"] = daraja.module_ball(subject, level, m, (b["correct"] if b else 0) + sum(x / 100 * t["max"] for x, t in zip(points, tasks)))
+            entry["ball"] = daraja.module_ball(subject, level, m, (daraja.vaznli(subject, level, m, javob[m]) if b else 0) + sum(x / 100 * t["max"] for x, t in zip(points, tasks)))
             if tasks:
                 entry["auto"] = not all(t["key"] in ws and ws[t["key"]]["status"] == "checked" for t in tasks)
         out.append(entry)
     rep = daraja.report(subject, level, {b["section"]: b["ball"] for b in out})
     c.execute("UPDATE attempts SET score=?, max_score=?, percent=?, level=?, breakdown=? WHERE id=?",
-              (rep["total"], rep["max"], round(rep["total"] / rep["max"] * 100, 1) if rep["max"] else 0, "O‘tdi" if rep["passed"] else "O‘tmadi",
+              (rep["total"], rep["max"], round(rep["total"] / rep["max"] * 100, 1) if rep["max"] else 0, rep["daraja"],
                json.dumps(out, ensure_ascii=False), a["id"]))
 
 
@@ -2201,8 +2216,8 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
             raise HTTPException(422, "Bo‘limni tanlang")
         if kind == "ielts":
             subject = subject if subject in exams.IELTS_MODULES else "academic"
-        if kind == "cefr" and subject == "Xitoy tili" and not mock_id:
-            raise HTTPException(422, HSK_ONLY)
+        if not mock_id:
+            own_exam_only(kind, subject)
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
@@ -2701,8 +2716,7 @@ def create_mock(x: MockIn, u: dict = Depends(teacher_only)):
             raise HTTPException(422, "SAT uchun bazada savollar yetarli emas")
         if x.kind == "daraja" and not daraja.bor(x.subject, x.pair):
             raise HTTPException(422, "Til va darajani tanlang")
-        if x.kind == "cefr" and x.subject == "Xitoy tili":
-            raise HTTPException(422, HSK_ONLY)
+        own_exam_only(x.kind, x.subject)
         lang = x.subject if x.kind in ("cefr", "daraja") and x.subject in sertifikat.LANG_CODE else exams.CEFR_SUBJECT
         if x.kind != "daraja" and part in ("listening", "reading") and not exams.passage_counts(c, lang).get(part):
             raise HTTPException(422, f"{exams.PART_LABEL[part]} uchun bazada matnlar hali yo‘q")
@@ -4118,7 +4132,7 @@ def _warm_voices() -> None:
 
 
 class SpeakingStart(BaseModel):
-    lang: Literal["en", "de", "zh"] = "en"
+    lang: Literal["en", "de", "zh", "tr", "ar"] = "en"
     attempt_id: Optional[int] = None        # imtihonning Speaking qismi
     level: str = Field(default="", max_length=3)      # Goethe va boshqa darajali imtihon; bo‘sh — Multilevel
 
@@ -4192,8 +4206,8 @@ def speaking_start(x: SpeakingStart, u: dict = Depends(student_only)):
             if part["done"]:
                 raise HTTPException(409, "Bu imtihonning Speaking qismi topshirilgan")
         subject = speaking.LANGS[x.lang]
-        if x.lang == "zh" and not x.level and not x.attempt_id:
-            raise HTTPException(422, HSK_ONLY)
+        if not x.level and not x.attempt_id:
+            own_exam_only("cefr", subject)
         if x.level and not (daraja.bor(subject, x.level) and "speaking" in daraja.modules(subject, x.level)):
             raise HTTPException(422, "Bu daraja uchun gapirish topshiriqlari yo‘q")
         spets.SEEN.set(seen_before(c, u["id"]))

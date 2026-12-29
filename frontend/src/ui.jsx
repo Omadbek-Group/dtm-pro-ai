@@ -101,7 +101,7 @@ export function levelTone(kind, level) {
   if (!level) return 'gray';
   if (kind === 'ielts') { const b = Number(level); return b >= 7 ? 'green' : b >= 6 ? 'teal' : b >= 5 ? 'amber' : 'red'; }
   if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', 'B1 dan past': 'amber', A2: 'amber', A1: 'red' }[level] || 'gray';
-  if (kind === 'daraja') return level === 'O‘tdi' ? 'green' : 'amber';
+  if (kind === 'daraja') return level === 'O‘tdi' || level.endsWith('bosqich') ? 'green' : 'amber';
   if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
   return { Oltin: 'amber', Kumush: 'indigo', Bronza: 'orange', 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
 }
@@ -112,7 +112,7 @@ const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
 export function RichText({ text, as: Tag = 'span', className, translate = 'no' }) {
   const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
   return (
-    <Tag className={'rich ' + (className || '')} translate={translate}>
+    <Tag className={'rich ' + (className || '')} translate={translate} dir="auto">
       {parts.map((p, i) => {
         if (p.startsWith('[[img:')) return <img key={i} className="qimg" alt="rasm" loading="lazy" src={`${API}/media/${p.slice(6, -2)}`} />;
         if (p.startsWith('^{')) return <sup key={i}>{p.slice(2, -1)}</sup>;

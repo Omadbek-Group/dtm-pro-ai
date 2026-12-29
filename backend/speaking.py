@@ -20,8 +20,8 @@ TICKET_SECONDS = 2 * 3600
 DAILY_LIMIT = 3                      # bitta o‘quvchi bir kunda baholatadigan imtihonlar (AI xarajati)
 MAX_EXAM_AUDIO = 13 * 1024 * 1024    # base64 da ~17,5 MB — Gapir chegarasi 19 MB
 AUDIO_MIMES = ("audio/webm", "audio/mp4", "audio/ogg")
-LANGS = {"en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}   # gapirish imtihoni borlar
-TALK = (*LANGS, "ru", "ko")            # Gapir til sifatida (A1–C2) o‘rgatadiganlar
+LANGS = {"en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili", "tr": "Turk tili", "ar": "Arab tili"}   # gapirish imtihoni borlar
+TALK = ("en", "de", "zh", "ru", "ko")   # Gapir til sifatida (A1–C2) o‘rgatadiganlar
 # Jonli suhbatda til ustoziga qo‘shimcha ko‘rsatma. Ovozning o‘zi va modeli Gapir serverida
 SPEAK_RULE = ("Teacher: speak the target language with clear, standard native pronunciation and natural rhythm, never with an Uzbek accent. "
               "When the student mispronounces a word, say it slowly, then at normal speed, explain the tongue and lip position in one short "

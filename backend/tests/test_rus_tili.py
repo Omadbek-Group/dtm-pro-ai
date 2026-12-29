@@ -11,6 +11,7 @@ import bank_dtm  # noqa: E402
 import exams  # noqa: E402
 import level_topics  # noqa: E402
 import otish  # noqa: E402
+import sertifikat  # noqa: E402
 import speaking  # noqa: E402
 import spets  # noqa: E402
 
@@ -32,7 +33,7 @@ def test_new_subjects_reach_an_existing_site_once(client, main):
     with main.db() as c:
         n = lambda: c.execute("SELECT COUNT(*) FROM questions").fetchone()[0]
         total = n()
-        c.execute("DELETE FROM questions WHERE subject='Geografiya'")
+        c.execute("DELETE FROM questions WHERE subject='Geografiya' AND source=?", (bank_dtm.SPETS_SOURCE,))
         c.execute("INSERT INTO questions(subject,topic,level,prompt,options,answer,center_id) VALUES('Geografiya','Test','','Markaz savoli','[\"a\",\"b\"]','A',1)")
         c.execute("DELETE FROM meta WHERE key='bank_fanlar_v1'")          # yangilanishdan oldingi sayt: fanni markaz o‘zi qo‘shgan
         c.execute("INSERT INTO meta(key,value) VALUES('custom_subjects',?)", (json.dumps(["Geografiya", "Informatika"]),))
@@ -41,8 +42,7 @@ def test_new_subjects_reach_an_existing_site_once(client, main):
         assert n() == total + 1
         assert main.custom_subjects(c) == ["Informatika"]                 # endi asosiy fan, o‘chirib bo‘lmaydi
         assert main.all_subjects(c).count("Geografiya") == 1
-        for s in bank_dtm.FAN_BY_SUBJECT:                                 # sertifikat imtihoni bor deb ko‘rsatilmaydi
-            assert s not in exams.subject_mock_subjects(c)
+        assert set(bank_dtm.FAN_BY_SUBJECT) & set(sertifikat.FANLAR) <= set(exams.subject_mock_subjects(c))      # milliy sertifikati bor
 
 
 def test_russian_is_not_a_foreign_language_choice(client, S):
@@ -51,7 +51,7 @@ def test_russian_is_not_a_foreign_language_choice(client, S):
     client.post(f"/api/attempts/{r['id']}/submit", json={"answers": {}}, headers=S)
     a = client.post(f"/api/attempts/{r['id']}/admission", json={}, headers=S).json()
     assert a["max"] == 189 and a["parts"][-2]["max"] == 93 and a["programs"] and not a["lang_first"]
-    assert spets.sources(["Huquqshunoslik"]) == [spets.SOURCES["platforma"]]                      # rasmiy taqsimot deb aytilmaydi
+    assert spets.sources(["Huquqshunoslik"]) == [spets.SOURCES["platforma"], spets.SOURCES["bmba"]]      # DTM taqsimoti rasmiy deb aytilmaydi, sertifikatniki BMBA dan
 
 
 def test_purpose_and_level(client, main, S, T, gapir):

@@ -5,7 +5,7 @@ import { Badge, Bar, ml75, sk, Table } from '../ui';
 import { num } from './English';
 import { SpeakingExam } from './Speaking';
 
-const CODE = { 'Ingliz tili': 'en', 'Nemis tili': 'de', 'Xitoy tili': 'zh' };
+const CODE = { 'Ingliz tili': 'en', 'Nemis tili': 'de', 'Xitoy tili': 'zh', 'Turk tili': 'tr', 'Arab tili': 'ar', 'Koreys tili': 'ko' };
 /* bo‘lim: [ikonka, o‘zbekcha nomi] */
 const SKILL = { listening: [Headphones, 'Tinglash'], reading: [BookOpen, 'O‘qish'], writing: [PenLine, 'Yozish'], speaking: [Mic, 'Gapirish'], test: [ListChecks, 'Variantli'], ochiq: [Keyboard, 'Variantsiz'], verbal: [BookOpen, 'O‘qish va yozish'], math: [Calculator, 'Matematika'] };
 const facts = (m) => [m.questions > 0 && `${m.questions} savol`, m.tasks > 0 && `${m.tasks} topshiriq`, `${m.minutes} daqiqa`].filter(Boolean);
@@ -31,15 +31,17 @@ export function programs(subject, f) {
   const out = [];
   if (daraja) {
     const [first, last] = [daraja.levels[0], daraja.levels.at(-1)];
-    out.push({ id: 'daraja', name: first.name.replace(/ \S+$/, ''), range: first === last ? first.name : `${first.value}–${last.value}`, skills: last.modules.map((m) => short(m.name)), ask: 'Qaysi darajaga tayyorlanyapsiz?', options: daraja.levels.map((lv) => {
+    out.push({ id: 'daraja', name: first.name.replace(/ \S+$/, ''), range: subject === 'Koreys tili' ? '1–6-bosqich' : first === last ? first.name : `${first.value}–${last.value}`, skills: last.modules.map((m) => short(m.name)), ask: `Qaysi ${daraja.levels[0].bosqich ? 'bosqichga' : 'darajaga'} tayyorlanyapsiz?`, options: daraja.levels.flatMap((lv) => {
       const body = { kind: 'daraja', subject, pair: lv.value };
       const about = (m) => `${m.name}: ${m.parts} qism, ${facts(m).join(', ')}, ${m.max} ball.`;
       const plays = 'Har bir audio rasmiy imtihondagidek 1 yoki 2 marta tinglanadi, necha marta ekani yozib qo‘yilgan.';
       const written = lv.modules.filter((m) => m.value !== 'speaking');
-      return { value: lv.value, title: lv.name, minutes: lv.minutes, rule: lv.rule, level: lv,
+      const option = { value: lv.value, title: lv.name, minutes: lv.minutes, rule: lv.rule, level: lv,
         full: { ...body, part: 'full', rules: [...written.map(about), plays, ...(lv.modules.length > written.length ? ['Gapirish qismi imtihon topshirilgach, natija sahifasidan boshlanadi.'] : []), lv.rule] },
         modules: lv.modules.map((m) => ({ ...m, tasks: m.value === 'speaking' ? 0 : m.tasks, note: `${m.max} ball`,
           body: m.value !== 'speaking' && { ...body, part: m.value, rules: [about(m), ...(m.value === 'listening' ? [plays] : []), lv.rule] } })) };
+      /* TOPIKda bitta imtihon bir nechta bosqich beradi: o‘quvchi bosqichni tanlaydi, shu imtihon ochiladi */
+      return lv.bosqich ? lv.bosqich.map(([need, b]) => ({ ...option, value: String(b), title: `${b}-bosqich`, about: `${lv.name} imtihonidan kamida ${need} ball kerak` })) : option;
     }) });
   }
   if (cefr) {
@@ -116,6 +118,7 @@ export function CertHub({ subject, list, cost, go, busy, onSpeak, onBack }) {
           {opt && <>
             <div className="certline" aria-hidden="true">{opt.modules.map((m) => <i key={m.value} className={'sk-' + m.value} style={{ flexGrow: m.minutes }} />)}</div>
             <p>{opt.minutes} daqiqa{speaking && `, keyin ${speaking.minutes} daqiqa gapirish`}</p>
+            {opt.about && <p>{opt.about}</p>}
             <button className="certstart" disabled={!!busy || opt.off} onClick={() => go(opt.full, 'full')}><Play size={18} /> {busy === 'full' ? 'Tayyorlanmoqda…' : 'To‘liq imtihon'}{busy !== 'full' && price(opt.full)}</button>
           </>}
         </section>

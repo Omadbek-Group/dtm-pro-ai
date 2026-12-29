@@ -190,6 +190,28 @@ PROFILES: dict[tuple[str, str], list[tuple[str, float, set]]] = {
                            "Yordamchi so‘zlar", "Undov so‘zlar", "Gap bo‘laklari", "Qo‘shma gap"}),
         ("Punktuatsiya", 1, {"Punktuatsiya"}),
         ("Adabiyot nazariyasi va adabiyot tarixi", 5, {"Adabiyot", "Adabiyot nazariyasi", "Mumtoz adabiyot"})],
+    ("cert", "Geografiya"): [
+        ("Xarita, masshtab va vaqt", 3, {"Masshtab va koordinatalar", "Vaqtga oid masalalar"}),
+        ("Geografik qobiq va okeanlar", 5, {"Yer va geografik qobiq", "Okeanlar", "Iqlim va suvga oid masalalar"}),
+        ("Materiklar", 5, {"Materiklar"}),
+        ("O‘rta Osiyo va O‘zbekiston tabiati", 5, {"O‘rta Osiyo va O‘zbekiston tabiati"}),
+        ("O‘zbekiston iqtisodiyoti", 3, {"O‘zbekiston iqtisodiyoti"}),
+        ("Jahon xo‘jaligi va siyosiy xarita", 8, {"Jahon xo‘jaligi", "Siyosiy xarita"}),
+        ("Aholi", 3, {"Aholi", "Aholi va iqtisodiyotga oid masalalar"})],
+    ("cert", "Huquqshunoslik"): [
+        ("Davlat va huquq nazariyasi", 6, {"Davlat nazariyasi", "Huquq nazariyasi"}),
+        ("Konstitutsiyaviy huquq", 9, {"Konstitutsiya asoslari", "Inson huquqlari", "Davlat hokimiyati organlari"}),
+        ("Fuqarolik va oila huquqi", 6, {"Fuqarolik huquqi", "Oila huquqi"}),
+        ("Mehnat huquqi", 3, {"Mehnat huquqi"}),
+        ("Ma’muriy va jinoyat huquqi", 7, {"Ma’muriy huquq", "Jinoyat huquqi"}),
+        ("Ekologiya huquqi", 1, {"Ekologiya huquqi"})],
+    ("cert", "Rus tili"): [
+        ("Fonetika va leksika", 2, {"Fonetika va orfoepiya", "Leksika va frazeologiya"}),
+        ("Orfografiya", 2, {"Orfografiya"}),
+        ("Morfemika va morfologiya", 3, {"Morfemika va so‘z yasalishi", "Morfologiya"}),
+        ("Sintaksis va punktuatsiya", 3, {"Sintaksis va punktuatsiya"}),
+        ("Nutq madaniyati", 2, {"Nutq madaniyati"}),
+        ("Adabiyot", 5, {"Adabiyot nazariyasi", "XVIII asr rus adabiyoti", "XIX asr rus adabiyoti", "XX asr rus adabiyoti"})],
     ("cert", "Tarix"): [
         ("Siyosiy tarix", 20, {"Siyosiy tarix", "Qadimgi davr", "Arablar davri", "Arab istilosi", "Ilk o‘rta asrlar", "Somoniylar",
                                "Mo‘g‘ul bosqini", "Mo‘g‘ullar bosqini", "Sarbadorlar", "Amir Temur", "Temuriylar",
@@ -265,7 +287,7 @@ _TAFSILOT = {("majburiy", "Tarix"), *(("dtm", s) for s in ("Tarix", "Kimyo", "Ge
 def source_key(profile: str, subject: str) -> str:
     if profile == "sat":
         return "sat"
-    if subject == "Huquqshunoslik":
+    if subject == "Huquqshunoslik" and profile != "cert":
         return "platforma"
     return "bmba" if profile == "cert" else "tafsilot" if (profile, subject) in _TAFSILOT else "dtm"
 

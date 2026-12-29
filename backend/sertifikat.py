@@ -14,16 +14,22 @@ import spets
 import yozma
 
 SOURCE = "DTM PRO: sertifikat formati"
-LANG_CODE = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh"}
+LANG_CODE = {"Ingliz tili": "en", "Nemis tili": "de", "Xitoy tili": "zh", "Turk tili": "tr", "Arab tili": "ar", "Koreys tili": "ko"}
 SKILLS = {"Ingliz tili": ("Listening", "Reading", "Writing", "Speaking"),
           "Nemis tili": ("Hören", "Lesen", "Schreiben", "Sprechen"),
-          "Xitoy tili": ("听力 (Listening)", "阅读 (Reading)", "书写 (Writing)", "口语 (Speaking)")}
+          "Xitoy tili": ("听力 (Listening)", "阅读 (Reading)", "书写 (Writing)", "口语 (Speaking)"),
+          "Turk tili": ("Dinleme", "Okuma", "Yazma", "Konuşma"),
+          "Arab tili": ("الاستماع (Listening)", "القراءة (Reading)", "الكتابة (Writing)", "المحادثة (Speaking)"),
+          "Koreys tili": ("듣기 (Listening)", "읽기 (Reading)", "쓰기 (Writing)", "말하기 (Speaking)")}
+ESSELI = {"Ona tili": (yozma.ESSE, yozma.ESSE_SHART, 100), "Rus tili": (yozma.ESSE_RUS, yozma.ESSE_SHART_RUS, 200)}   # fan: (mavzular, shart, eng kam so‘z)
 
 # fan: (daqiqa, [(blok nomi, savollar turi, topshiriqlar soni)]); «yopiq» — oddiy test, qolganlari passages.section
 FANLAR = {
     "Ona tili": (180, [("Test (1–17)", "yopiq", 17), ("O‘qish savodxonligi (18–32)", "reading", 15),
                        ("Moslashtirish (33–35)", "moslash", 3), ("Lingvistik va badiiy tahlil (36–44)", "ochiq", 9),
                        ("Esse (45)", "yozma", 1)]),
+    "Rus tili": (180, [("Test (1–17)", "yopiq", 17), ("O‘qish savodxonligi (18–32)", "reading", 15),
+                       ("Moslashtirish (33–35)", "moslash", 3), ("Til va adabiyot (36–44)", "ochiq", 9), ("Esse (45)", "yozma", 1)]),
     "Matematika": (150, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
     "Fizika": (150, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
     "Tarix": (90, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
@@ -31,15 +37,19 @@ FANLAR = {
                     ("Yozma masalalar (41–43)", "yozma", 3)]),
     "Biologiya": (180, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Qisqa javob (36–40)", "ochiq", 5),
                         ("Yozma masalalar (41–43)", "yozma", 3)]),
+    "Geografiya": (150, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
+    "Huquqshunoslik": (90, [("Test (1–32)", "yopiq", 32), ("Vaziyatli savollar (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
 }
 # mashq uchun alohida qism: (nomi, savollar turlari). Rasmiy imtihonda qismlarga vaqt ajratilmagan: umumiy vaqtdan ulush, yozma — 60 daqiqa
 BOLIM = {"test": ("Test", ("yopiq", "moslash")), "reading": ("O‘qish savodxonligi", ("reading",)),
          "ochiq": ("Qisqa javoblar", ("ochiq",)), "writing": ("Yozma qism", ("yozma",))}
 YOZMA_DAQIQA = 60
 FILES = {"ona": "Ona tili", "matem": "Matematika", "fizika": "Fizika", "tarix": "Tarix", "kimyo": "Kimyo", "bio": "Biologiya",
-         "en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili"}
+         "en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili",
+         "tr": "Turk tili", "ar": "Arab tili", "geo": "Geografiya", "huquq": "Huquqshunoslik", "rus": "Rus tili"}
 SERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sert")
-TF = {"en": ("TRUE", "FALSE", "NOT GIVEN"), "de": ("richtig", "falsch", "nicht im Text"), "zh": ("对", "错", "没提到")}
+TF = {"en": ("TRUE", "FALSE", "NOT GIVEN"), "de": ("richtig", "falsch", "nicht im Text"), "zh": ("对", "错", "没提到"),
+      "tr": ("doğru", "yanlış", "metinde yok"), "ar": ("صحيح", "خطأ", "غير مذكور"), "ko": ("맞다", "틀리다", "본문에 없다")}
 
 # (xom ball, 75 lik ball) nuqtalari, orasi chiziqli. Multilevel: 35 savoldan to‘g‘ri javoblar; Writing 16 ballik (BMBA rasmiy jadvali); esse 24 ballik
 LR75 = ((0, 0), (10, 38), (18, 51), (28, 65), (35, 75))
@@ -55,7 +65,7 @@ def bolimlar(subject: str) -> list[dict]:
     count = {part: sum(n for _, sec, n in blocks if sec in secs) for part, (_, secs) in BOLIM.items()}
     rest = total - (YOZMA_DAQIQA if count["writing"] else 0)
     asked = sum(count.values()) - count["writing"]
-    return [{"part": p, "name": "Esse" if p == "writing" and subject == "Ona tili" else BOLIM[p][0], "count": n,
+    return [{"part": p, "name": "Esse" if p == "writing" and subject in ESSELI else BOLIM[p][0], "count": n,
              "minutes": YOZMA_DAQIQA if p == "writing" else round(rest * n / asked / 5) * 5} for p, n in count.items() if n]
 
 
@@ -81,7 +91,7 @@ def written_ball(subject: str, tasks: list[dict], scores: dict) -> float:
         weights = sum(t.get("weight", 1) for t in tasks) or 1
         return scale(WRITING75, 16 * sum(scores.get(t["key"], 0) * t.get("weight", 1) for t in tasks) / weights / 100)
     raw = sum(scores.get(t["key"], 0) / 100 * t["max"] for t in tasks)
-    return scale(ESSE75, raw) if subject == "Ona tili" else round(raw, 1)
+    return scale(ESSE75, raw) if subject in ESSELI else round(raw, 1)
 
 
 def writing_tasks(subject: str) -> list[dict]:
@@ -97,10 +107,11 @@ def writing_tasks(subject: str) -> list[dict]:
         prompts = (f"{s[0]}\n\n{s[1]} {t['ends'][0]}", f"{s[0]}\n\n{s[2]} {t['ends'][1]}", f"{e}\n\n{t['ends'][2]}")
         return [{"key": k, "title": title, "minutes": m, "min_words": n, "weight": w, "prompt": p} for k, title, m, n, w, p in
                 zip(("t11", "t12", "t2"), t["titles"], (10, 20, 30), t["min"], english.MULTILEVEL_WEIGHTS, prompts)]
-    if subject == "Ona tili":
-        full = lambda x: f"{x}\n\n{yozma.ESSE_SHART}"
-        return [{"key": "y45", "title": "45. Esse", "minutes": 60, "min_words": 100, "max": 24,
-                 "prompt": full(spets.fresh(yozma.ESSE, 1, full)[0])}]
+    if subject in ESSELI:
+        items, shart, words = ESSELI[subject]
+        full = lambda x: f"{x}\n\n{shart}"
+        return [{"key": "y45", "title": "45. Esse", "minutes": 60, "min_words": words, "max": 24,
+                 "prompt": full(spets.fresh(items, 1, full)[0])}]
     out = []
     for n, (ball, items) in yozma.MASALA.get(subject, {}).items():
         prompt, keys, yechim = spets.fresh(items, 1, lambda x: x[0])[0]
@@ -117,7 +128,7 @@ def public_tasks(tasks: list[dict]) -> list[dict]:
 def auto_grade(subject: str, task: dict, text: str) -> dict | None:
     if task.get("keys"):
         return autograde.check_points(text, task["keys"])
-    return autograde.analyze(text, task.get("min_words", 150), task["prompt"], LANG_CODE.get(subject, "uz"))
+    return autograde.analyze(text, task.get("min_words", 150), task["prompt"], LANG_CODE.get(subject, "ru" if subject == "Rus tili" else "uz"))
 
 
 def voice_file(lang: str, text: str) -> str:

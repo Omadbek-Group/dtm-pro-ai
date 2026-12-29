@@ -1,0 +1,115 @@
+@33 | Mehnat huquqi
+«Bahor savdo» MCHJ da shtat qisqardi. Direktor sotuvchi Nodira Qodirovani shartnoma bekor qilinishidan bir oy oldin og‘zaki ogohlantirdi. Nodira bu korxonada 4 yildan beri ishlaydi va 2 yoshli farzandini tarbiyalaydi. U direktor qaroridan norozi bo‘ldi.
+? 33. Shtat qisqarganda ish beruvchi xodimni kamida qancha oldin ogohlantirishi shart? (Mehnat kodeksi, 165-modda)
++ ikki oy
+- bir oy
+- ikki hafta
+- uch kun
+? 34. Direktor ogohlantirish shaklida qanday xatoga yo‘l qo‘ydi?
++ yozma shaklda, imzo qo‘ydirib ogohlantirishi kerak edi
+- mahalla yig‘ini orqali ogohlantirishi kerak edi
+- gazetada e’lon berishi kerak edi
+- hech qanday xato qilmagan
+? 35. Nodira mehnat huquqlarini himoya qilish uchun nizo bilan qayerga murojaat qilishi mumkin?
++ sudga
+- Senatga
+- soliq organiga
+- Markaziy saylov komissiyasiga
+
+@33 | Oila huquqi
+Er-xotin Salimovlar 6 yil birga yashadi, ikki nafar voyaga yetmagan farzandi bor. Nikoh davrida umumiy mablag‘ga kvartira olishgan, kvartira erining nomiga yozilgan. Ular ajrashmoqchi, lekin farzandlar kim bilan qolishi haqida kelisha olmayapti. Nikoh shartnomasi tuzilmagan.
+? 33. Bu nikohdan ajratish masalasini qaysi organ hal qiladi?
++ sud
+- fuqarolik holati dalolatnomalarini yozish organi
+- hokimlik
+- mahalla yig‘ini
+? 34. Kvartira qanday mulk hisoblanadi?
++ er-xotinning birgalikdagi umumiy mulki
+- faqat erning shaxsiy mulki
+- farzandlarning mulki
+- davlat mulki
+? 35. Kelishuv bo‘lmasa, sud ikki farzand uchun otaning daromadidan qancha aliment undiradi? (Oila kodeksi, 99-modda)
++ uchdan bir qismini
+- to‘rtdan bir qismini
+- yarmini
+- beshdan bir qismini
+
+@36 | Oila huquqi
+Oila kodeksining 60-moddasi bola nasl-nasabini belgilash asoslariga bag‘ishlangan.
+? 36. Nikoh tugaganidan so‘ng necha kun ichida tug‘ilgan bola nikohda tug‘ilgan hisoblanadi? => 300|300 kun|uch yuz|uch yuz kun
+
+@36 | Oila huquqi
+Sud nikohdan ajratish ishini keyinga qoldirib, er-xotinga yarashish uchun muhlat tayinlashi mumkin (Oila kodeksi, 40-modda).
+? 36. Bu muhlat ko‘pi bilan necha oy bo‘ladi? => 6|6 oy|olti oy|olti
+
+@37 | Fuqarolik huquqi
+Fuqaroning qayerdaligi haqida uning yashash joyida ma’lumot yo‘q. Yaqinlari sudga murojaat qilmoqchi (Fuqarolik kodeksi, 36-modda).
+? 37. Umumiy qoidaga ko‘ra necha yil ma’lumot bo‘lmasa, sud uni vafot etgan deb e’lon qilishi mumkin? => 3|3 yil|uch yil|uch
+
+@37 | Fuqarolik huquqi
+Voyaga yetmagan shaxs muayyan shartlar bajarilganda to‘la muomalaga layoqatli deb e’lon qilinishi mumkin.
+? 37. Fuqarolik kodeksining 28-moddasida bu tartib qanday atama bilan nomlangan? => emansipatsiya
+
+@38 | Fuqarolik huquqi
+Shaxs buzilgan huquqini da’vo qo‘zg‘atib himoya qilishi mumkin bo‘lgan muddat da’vo muddati deyiladi.
+? 38. Umumiy da’vo muddati necha yil? (Fuqarolik kodeksi, 150-modda) => 3|3 yil|uch yil|uch
+
+@38 | Fuqarolik huquqi
+Bir shaxs ikkinchi shaxsga uchinchi shaxslar oldida vakillik qilish uchun yozma vakolat berdi.
+? 38. Bu hujjat qanday nomlanadi? (Fuqarolik kodeksi, 134-modda) => ishonchnoma
+
+@39 | Konstitutsiya asoslari
+Konstitutsiyaga ko‘ra shaxs sudning qarorisiz cheklangan muddatgagina ushlab turilishi mumkin (27-modda).
+? 39. Bu muddat ko‘pi bilan necha soat? => 48|48 soat|qirq sakkiz|qirq sakkiz soat
+
+@39 | Konstitutsiya asoslari
+Prezidentlikka nomzod uchun Konstitutsiyaning 106-moddasida yosh, til va muqim yashash talabi belgilangan.
+? 39. Nomzod saylovgacha bevosita kamida necha yil O‘zbekiston hududida muqim yashagan bo‘lishi kerak? => 10|10 yil|o‘n yil|o‘n
+
+@40 | Davlat hokimiyati organlari
+Senat a’zolari Qoraqalpog‘iston Respublikasi, har bir viloyat va Toshkent shahridan teng miqdorda saylanadi, bir qismini Prezident tayinlaydi (Konstitutsiya, 92-modda).
+? 40. Prezident Senatning nechta a’zosini tayinlaydi? => 9|9 ta|to‘qqiz|to‘qqiz nafar|9 nafar
+
+@40 | Davlat hokimiyati organlari
+Konstitutsiyaviy sud sudyalari qayta saylanish huquqisiz bir muddatga saylanadi (Konstitutsiya, 132-modda).
+? 40. Bu muddat necha yil? => 10|10 yil|o‘n yil|o‘n
+
+@41 | Mehnat huquqi
+Mehnat kodeksining 217-moddasi har yilgi asosiy eng kam mehnat ta’tiliga bag‘ishlangan.
+? 41. Bu ta’til necha kalendar kunni tashkil etadi? => 21|21 kun|yigirma bir|21 kalendar kun|yigirma bir kun
+
+@41 | Mehnat huquqi
+Ish beruvchi 15 yoshdan 16 yoshgacha bo‘lgan o‘smirni yozgi ta’til paytida ishga oldi (Mehnat kodeksi, 415-modda).
+? 41. O‘smirning haftalik ish vaqti ko‘pi bilan necha soat bo‘ladi? => 24|24 soat|yigirma to‘rt|yigirma to‘rt soat
+
+@42 | Ma’muriy huquq
+Ma’muriy jazoga tortilgan shaxs jazoni o‘tab bo‘lgach, ma’lum muddat yangi huquqbuzarlik sodir etmasa, jazoga tortilmagan hisoblanadi (37-modda).
+? 42. Bu muddat necha yil? => 1|1 yil|bir yil|bir
+
+@42 | Ma’muriy huquq
+Favqulodda holat bo‘lmagan oddiy sharoitda ma’muriy qamoqqa olishning eng ko‘p muddati qonunda belgilangan (29-modda).
+? 42. Bu muddat necha sutka? => 15|15 sutka|o‘n besh|o‘n besh sutka
+
+@43 | Jinoyat huquqi
+Fuqaro B. ga bazaviy hisoblash miqdorining 120 baravari miqdorida jarima tayinlandi. U 40 baravarini to‘ladi. Sud qolgan qismini majburiy jamoat ishlariga almashtirdi. Bunda ikki yarim soat ish bazaviy hisoblash miqdorining bir baravariga tenglashtiriladi (Jinoyat kodeksi, 44-modda).
+? 43. Fuqaro B. necha soat ishlashi kerak? => 200|200 soat|ikki yuz soat
+
+@43 | Jinoyat huquqi
+Fuqaro D. jarimaning bazaviy hisoblash miqdorining 48 baravariga teng qismini to‘lamadi. Sud uni axloq tuzatish ishlariga almashtirdi. Bunda ishning har bir oyi bazaviy hisoblash miqdorining 16 baravariga tenglashtiriladi (Jinoyat kodeksi, 44-modda).
+? 43. Fuqaro D. ga necha oy axloq tuzatish ishlari tayinlanadi? => 3|3 oy|uch oy|uch
+
+@44 | Jinoyat huquqi
+Shaxs og‘ir jinoyat sodir etgan va u haqda yangi qasddan jinoyat haqida ma’lumot yo‘q. Shaxs tergovdan yashirinmagan (Jinoyat kodeksi, 64-modda).
+? 44. Necha yil o‘tgach, u muddat o‘tganligi sababli javobgarlikdan ozod qilinadi? => 8|8 yil|sakkiz yil|sakkiz
+
+@44 | Jinoyat huquqi
+Shaxs ilgari qasddan sodir etgan jinoyati uchun sudlanganidan keyin qasddan yangi jinoyat sodir etdi.
+? 44. Jinoyat kodeksining 34-moddasida bu holat qanday jinoyat deb ataladi? => retsidiv|retsidiv jinoyat
+
+@45 | Ekologiya huquqi
+«Yer, yer osti boyliklari, suv, o‘simlik va hayvonot dunyosi hamda boshqa tabiiy resurslar … boylikdir, ulardan oqilona foydalanish zarur va ular davlat muhofazasidadir» (Konstitutsiya, 68-modda).
+? 45. Nuqtalar o‘rniga mos so‘zni yozing. => umummilliy
+
+@45 | Ekologiya huquqi
+«Har kim qulay …ga, uning holati to‘g‘risidagi ishonchli axborotga ega bo‘lish huquqiga ega» (Konstitutsiya, 49-modda).
+? 45. Nuqtalar o‘rniga mos atamani yozing. => atrof-muhit|atrof muhit|atrof-muhitga

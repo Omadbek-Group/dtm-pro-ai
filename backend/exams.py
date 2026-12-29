@@ -7,7 +7,7 @@ DTM (abituriyent) formati:
   2-mutaxassislik fani: 30 savol × 2,1 ball
   Jami: 90 savol, 189 ball, 180 daqiqa.
 
-Multilevel (ingliz va nemis tili, ichki nomi "cefr"; xitoy tilida HSK: daraja.py): Listening + Reading + Writing + Speaking, har biri 75 ballik shkalada.
+Multilevel (ingliz, turk va arab tili, ichki nomi "cefr"; xitoy tilida HSK, koreys tilida TOPIK: daraja.py): Listening + Reading + Writing + Speaking, har biri 75 ballik shkalada.
 Darajali til sertifikati (ichki nomi "daraja", daraja — pair maydonida): Goethe-Zertifikat va boshqalar, tuzilishi daraja.py da.
 Fan sertifikati (ichki nomi "subject"): tuzilishi sertifikat.FANLAR da. O‘qituvchi yuklagan to‘plam yoki boshqa fan: 35 ta savol, 90 daqiqa.
 

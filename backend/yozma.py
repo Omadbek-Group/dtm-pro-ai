@@ -1,4 +1,4 @@
-"""Milliy sertifikatning yozma qismi (Ona tili 45, Kimyo va Biologiya 41–43) va nemis, xitoy tillarining Writing topshiriqlari.
+"""Milliy sertifikatning yozma qismi (Ona tili va Rus tili 45, Kimyo va Biologiya 41–43) va tillarning Writing topshiriqlari.
 
 Masala: (shart, [(ball, band, javobda izlanadigan yozuvlar «|» bilan)], yechim). Yechim o‘quvchiga faqat ish topshirilgach ochiladi.
 """
@@ -13,6 +13,17 @@ ESSE = [
 ]
 ESSE_SHART = ("Shu masala bo‘yicha esse yozing. Ikkala qarashni ham tahlil qiling, o‘z fikringizni bildiring, uni dalil va "
               "misollar bilan asoslang. Kirish, asosiy qism va xulosa bo‘lsin.")
+
+ESSE_RUS = [
+    "Одни считают, что после школы нужно сразу поступать в вуз. Другие уверены, что сначала стоит поработать и понять, чего хочешь.",
+    "Одни полагают, что электронная книга заменит бумажную. Другие убеждены, что бумажная книга останется навсегда.",
+    "Одни говорят, что социальные сети сближают людей. Другие считают, что они делают человека одиноким.",
+    "Одни думают, что успех зависит прежде всего от таланта. Другие уверены, что главное — это труд.",
+    "Одни считают, что профессию ребёнку помогают выбрать родители. Другие убеждены, что человек должен выбирать её сам.",
+    "Одни полагают, что классическая литература устарела. Другие уверены, что она нужна и современному читателю.",
+]
+ESSE_SHART_RUS = ("Напишите эссе по этой проблеме (200–250 слов). Рассмотрите обе точки зрения, выскажите своё мнение и обоснуйте его доводами "
+                  "и примерами из жизни или литературы. В эссе должны быть вступление, основная часть и заключение.")
 
 MASALA = {
     "Kimyo": {
@@ -146,5 +157,49 @@ TILLAR = {
             "网上论坛正在讨论：网上购物好，还是去商店买东西好？请进行比较，并说明你的看法。",
             "网上论坛正在讨论：学校应不应该禁止学生用手机？请说明两方面的理由，并谈谈你的看法。",
             "网上论坛正在讨论：住在城市好，还是住在农村好？请进行比较，并说明你的看法。"],
+    },
+    "Turk tili": {
+        "titles": ("Görev 1.1", "Görev 1.2", "Görev 2"), "min": (50, 120, 180),
+        "ends": ("Yaklaşık 50 kelime yazınız.", "120–150 kelime yazınız.", "180–200 kelimelik bir forum yazısı yazınız."),
+        "situations": [
+            ("Üyesi olduğunuz spor kulübü, yüzme havuzunun onarım nedeniyle altı ay kapalı kalacağını duyurdu.",
+             "Kulüpten bir arkadaşınıza e-posta yazınız. Ne olduğunu, ne hissettiğinizi ve bu sürede ne yapacağınızı anlatınız.",
+             "Kulüp müdürüne e-posta yazınız. Bu durumun sizi nasıl etkilediğini açıklayınız ve üyeler için öneriler sununuz."),
+            ("Üniversiteniz gelecek ay uluslararası bir kültür şenliği düzenliyor ve gönüllüler arıyor.",
+             "Bir arkadaşınıza e-posta yazınız. Şenliği anlatınız ve onu birlikte katılmaya davet ediniz.",
+             "Şenliğin sorumlusuna e-posta yazınız. Hangi işte yardım etmek istediğinizi ve deneyiminizi yazınız, merak ettiklerinizi sorunuz."),
+            ("İnternetten bir kulaklık aldınız. Bir hafta sonra bozuldu.",
+             "Size bu mağazayı öneren arkadaşınıza e-posta yazınız. Ne olduğunu ve ne hissettiğinizi anlatınız.",
+             "Müşteri hizmetlerine e-posta yazınız. Sorunu açıklayınız ve nasıl bir çözüm beklediğinizi yazınız."),
+            ("Şehir kütüphanesi bundan sonra saat 17.00’de kapanacak.",
+             "Orada birlikte ders çalıştığınız arkadaşınıza e-posta yazınız. Bu değişikliği haber veriniz ve başka bir yer öneriniz.",
+             "Kütüphane müdürüne e-posta yazınız. Bu kararın öğrenciler için doğurduğu sorunu açıklayınız ve bir çözüm öneriniz.")],
+        "essays": [
+            "Bir internet forumunda şu konu tartışılıyor: “Gençler üniversiteden önce bir yıl çalışmalı ya da gezmeli mi?” Olumlu ve olumsuz yönlerini yazınız, kendi görüşünüzü belirtiniz.",
+            "Bir internet forumunda şu konu tartışılıyor: “Alışverişi internetten mi, mağazadan mı yapmalı?” İki seçeneği karşılaştırınız ve görüşünüzü gerekçeleriyle açıklayınız.",
+            "Bir internet forumunda şu konu tartışılıyor: “Okullarda telefon yasaklanmalı mı?” Lehte ve aleyhte görüşleri ve kendi düşüncenizi yazınız.",
+            "Bir internet forumunda şu konu tartışılıyor: “Şehirde mi, köyde mi yaşamak daha iyi?” Karşılaştırınız ve hangisini neden tercih ettiğinizi açıklayınız."],
+    },
+    "Arab tili": {
+        "titles": ("المهمة 1.1", "المهمة 1.2", "المهمة 2"), "min": (50, 120, 180),
+        "ends": ("اكتب نحو 50 كلمة.", "اكتب من 120 إلى 150 كلمة.", "اكتب مشاركة في المنتدى من 180 إلى 200 كلمة."),
+        "situations": [
+            ("أعلن النادي الرياضي الذي تشترك فيه أن المسبح سيغلق ستة أشهر بسبب الصيانة.",
+             "اكتب رسالة إلى صديق من النادي. ماذا حدث؟ وما شعورك؟ وماذا ستفعل في هذه المدة؟",
+             "اكتب رسالة إلى مدير النادي. اشرح كيف يؤثر الإغلاق فيك، وقدم اقتراحات للأعضاء."),
+            ("تنظم جامعتك في الشهر القادم مهرجانًا ثقافيًّا دوليًّا وتبحث عن متطوعين.",
+             "اكتب رسالة إلى صديق. حدثه عن المهرجان وادعه إلى المشاركة معك.",
+             "اكتب رسالة إلى مسؤولة المهرجان. في أي عمل تريد أن تساعد؟ وما خبرتك؟ واسأل عما تريد معرفته."),
+            ("اشتريت سماعات عبر الإنترنت، وبعد أسبوع تعطلت.",
+             "اكتب رسالة إلى الصديق الذي نصحك بهذا المتجر. ماذا حدث؟ وما شعورك؟",
+             "اكتب رسالة إلى خدمة الزبائن. صف المشكلة واذكر الحل الذي تنتظره."),
+            ("قررت مكتبة المدينة أن تغلق أبوابها في الساعة الخامسة مساءً.",
+             "اكتب رسالة إلى صديق يدرس معك هناك. أخبره بالتغيير واقترح مكانًا آخر للدراسة.",
+             "اكتب رسالة إلى مدير المكتبة. اشرح المشكلة التي يسببها القرار للطلاب واقترح حلًّا.")],
+        "essays": [
+            "يناقش أعضاء منتدى على الإنترنت هذا السؤال: «هل ينبغي للشباب أن يعملوا أو يسافروا سنة قبل الجامعة؟» اذكر المزايا والعيوب وبين رأيك.",
+            "يناقش أعضاء منتدى على الإنترنت هذا السؤال: «أيهما أفضل: التسوق عبر الإنترنت أم في المتاجر؟» قارن بينهما وعلل رأيك.",
+            "يناقش أعضاء منتدى على الإنترنت هذا السؤال: «هل يجب منع الهواتف في المدارس؟» اذكر الحجج المؤيدة والمعارضة وبين رأيك.",
+            "يناقش أعضاء منتدى على الإنترنت هذا السؤال: «أيهما أفضل: الحياة في المدينة أم في القرية؟» قارن بينهما وعلل اختيارك."],
     },
 }

@@ -85,6 +85,7 @@ export function ExamRules({ body, onStart, onCancel }) {
 
 /* Fan sertifikatida topshiriq raqami rasmiy tartibda: 33–35 moslashtirish, 36a, 36b … */
 function taskNo(attempt, block, q, n) {
+  if (attempt.kind === 'daraja' && attempt.subject === 'Koreys tili') return block.questions.indexOf(q) + 1 + (block.section === 'reading' && attempt.pair === 'I' ? 30 : 0);      // TOPIK I o‘qish 31 dan boshlanadi
   const part = attempt.kind === 'subject' && attempt.passages?.[q.passage_id]?.part;
   if (!part || !/^\d+$/.test(part)) return n + 1;
   if (part === '33') return 33 + block.questions.filter((x) => x.passage_id === q.passage_id).findIndex((x) => x.id === q.id);
@@ -274,8 +275,9 @@ export default function ExamRunner({ attempt, onFinish }) {
   const answered = flat.filter((x) => answers[x.id]).length;
   const unanswered = flat.length - answered;
   const zh = attempt.subject === 'Xitoy tili';
-  const unit = zh ? 'belgi' : 'so‘z';      // xitoycha matn hajmi iyerogliflar bilan o‘lchanadi
-  const wc = (t) => (zh ? (t?.match(/\p{Script=Han}/gu) || []).length : t && t.trim() ? t.trim().split(/\s+/).length : 0);
+  const topik = attempt.kind === 'daraja' && attempt.subject === 'Koreys tili';
+  const unit = zh || topik ? 'belgi' : 'so‘z';      // xitoycha matn hajmi iyerogliflar, TOPIKda hamma belgilar bilan o‘lchanadi
+  const wc = (t) => (topik ? (t || '').trim().replace(/\s+/g, ' ').length : zh ? (t?.match(/\p{Script=Han}/gu) || []).length : t && t.trim() ? t.trim().split(/\s+/).length : 0);
   const task = tasks.find((t) => t.key === onWriting);
   const passage = q?.passage_id ? passages[q.passage_id] : null;
   const say = (x) => speller(attempt.blocks[x.block].subject, x);
@@ -344,7 +346,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                 <span>{task.minutes ? `Tavsiya: ${task.minutes} daqiqa · ` : ''}{task.min_words > 0 && `kamida ${task.min_words} ${unit} · `}avtomatik taxmin + o‘qituvchi bahosi</span>
               </div>
               <RichText as="div" className="taskprompt" text={task.prompt} />
-              <textarea rows={16} value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder={task.max && !task.min_words ? 'Har bir band yechimini ketma-ket yozing: a) … b) …' : 'Javobingizni shu yerga yozing…'}
+              <textarea rows={16} dir="auto" value={writings[task.key] || ''} onChange={(e) => setWritings((w) => ({ ...w, [task.key]: e.target.value }))} placeholder={task.max && !task.min_words ? 'Har bir band yechimini ketma-ket yozing: a) … b) …' : 'Javobingizni shu yerga yozing…'}
                 spellCheck={false} autoCorrect="off" autoCapitalize="off" onPaste={(e) => { e.preventDefault(); setAlert('Yozma qismga tashqaridan matn qo‘yib bo‘lmaydi — o‘zingiz yozing.'); }} onDrop={(e) => e.preventDefault()} />
               <div className="formfoot">
                 <small className={wc(writings[task.key]) < task.min_words ? 'warn' : ''}>{wc(writings[task.key])}{task.min_words > 0 && ` / ${task.min_words}`} {unit}</small>
@@ -359,14 +361,14 @@ export default function ExamRunner({ attempt, onFinish }) {
               {passage?.section === 'listening' && <ListenPlayer key={passage.id} passage={passage} storeKey={attempt.id} maxPlays={passage.plays || (attempt.kind === 'ielts' ? 1 : 2)} />}
               <div className="qside">
               <div className="qmeta">
-                <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${from + 1}–${next} / ${flat.length}` : `Savol ${idx + 1} / ${flat.length}`}</span>
+                <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${group[0].no}–${group.at(-1).no}` : `Savol ${idx + 1} / ${flat.length}`}</span>
                 <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={say(q)(o)} /></li>)}</ol>}
-              {group.map((q) => { const cut = attempt.kind === 'sat' ? q.prompt.lastIndexOf('\n\n') : -1;      // SATda matn oddiy, savolning o‘zi qalin
+              {group.map((q) => { const cut = ['sat', 'daraja'].includes(attempt.kind) ? q.prompt.lastIndexOf('\n\n') : -1;      // matn oddiy, savolning o‘zi qalin
               return <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
-              {cut > 0 && <RichText as="div" className="qtext" text={q.prompt.slice(0, cut)} />}
-              <RichText as="h3" text={(grouped ? `${q.no}. ` : '') + say(q)(cut > 0 ? q.prompt.slice(cut + 2) : q.prompt)} />
+              {cut > 0 && <RichText as="div" className="qtext" text={(grouped ? `${q.no}. ` : '') + q.prompt.slice(0, cut)} />}
+              <RichText as="h3" text={(grouped && cut <= 0 ? `${q.no}. ` : '') + say(q)(cut > 0 ? q.prompt.slice(cut + 2) : q.prompt)} />
               {q.qtype === 'text' ? (
                 <input className="gapinput" value={answers[q.id] || ''} maxLength={120} placeholder="Javobni yozing…"
                   onChange={(e) => pick(q.id, e.target.value)} />

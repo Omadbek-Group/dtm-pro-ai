@@ -125,7 +125,7 @@ def test_formats_and_mock(client, T):
     de = next(x for x in f["daraja"]["langs"] if x["value"] == DE)
     hoeren = {lv["value"]: next(m["questions"] for m in lv["modules"] if m["value"] == "listening") for lv in de["levels"]}
     assert hoeren["A1"] == 15 and hoeren["A2"] == 20 and hoeren["B1"] == 30
-    assert [x["value"] for x in f["cefr"]["langs"]] == ["Ingliz tili"]      # Multilevel sahifada faqat ingliz tilida
+    assert [x["value"] for x in f["cefr"]["langs"]] == ["Ingliz tili", "Turk tili", "Arab tili"]      # nemis, xitoy va koreys tilining o‘z imtihoni bor
     body = {"title": "Goethe mock", "kind": "daraja", "subject": DE, "pair": "A2", "starts_at": "2026-01-01T00:00",
             "ends_at": "2099-01-01T00:00", "results_at": "2099-01-01T00:00", "price": 0}
     m = client.post("/api/teacher/mocks", json=body, headers=T).json()
@@ -143,3 +143,24 @@ def test_chinese_is_hsk_only(client, S, T, monkeypatch):
     assert client.post("/api/teacher/mocks", json=body, headers=T).status_code == 422
     a = client.post("/api/attempts/start", json={"kind": "daraja", "subject": "Xitoy tili", "pair": "3", "part": "reading"}, headers=S).json()
     assert {q["level"] for b in a["blocks"] for q in b["questions"]} == {"HSK 3"}
+
+
+def test_topik_points_and_grades():
+    """Rasmiy ballar yig‘indisi 100, bosqich umumiy ballga qarab beriladi."""
+    ko = "Koreys tili"
+    for m, n in (("listening", 30), ("reading", 40)):
+        assert daraja.xom_max(ko, "I", m) == 100 == daraja.vaznli(ko, "I", m, [True] * n)
+    assert daraja.vaznli(ko, "I", "listening", [True] * 3 + [False] * 27) == 11      # 4 + 4 + 3
+    def label(level, **balls):
+        return daraja.report(ko, level, balls)["daraja"]
+    assert [label("I", listening=x, reading=x) for x in (39, 40, 69, 70)] == ["O‘tmadi", "1-bosqich", "1-bosqich", "2-bosqich"]
+    assert [label("II", listening=a, reading=b, writing=c) for a, b, c in ((40, 40, 39), (40, 40, 40), (50, 50, 50), (70, 70, 50), (80, 80, 70))] == \
+        ["O‘tmadi", "3-bosqich", "4-bosqich", "5-bosqich", "6-bosqich"]
+
+
+def test_topik_writing_is_counted_in_characters(client, main, S):
+    a = start(client, S, "Koreys tili", "II", "writing")
+    assert [t["key"] for t in a["writing_tasks"]] == ["W1", "W2", "W3", "W4"]
+    r = submit(client, S, a, {}, {"W1": "㉠ 만날 수 없게 되었습니다 ㉡ 바꿔도 될까요", "W3": "이용자 수가 늘었다. " * 9})      # 53: 200 belgidan 107 tasi
+    got = {w["task"]: w["auto_score"] for w in r["writings"]}
+    assert got["W1"] == 70 and 30 < got["W3"] < 45

@@ -1,0 +1,123 @@
+@33 | Iqlim va suvga oid masalalar
+Hududlarni ularga xos iqlim tipi bilan moslang.
+% musson iqlimi
+% keskin kontinental iqlim
+% O‘rta dengizbo‘yi subtropik iqlimi
+% ekvatorial iqlim
+% arktika iqlimi
+% mo‘tadil dengiz iqlimi
+? 33. Italiyaning janubi: yozi issiq va quruq, qishi iliq va yomg‘irli => C
+? 34. Sharqiy Sibir: qishi juda sovuq, yillik harorat farqi katta => B
+? 35. Amazonka pasttekisligi: yil bo‘yi issiq va nam => D
+
+@33 | Materiklar
+Tabiat zonalarini ularga xos o‘simlik va hayvonlar bilan moslang.
+% tundra
+% savanna
+% tayga
+% nam ekvatorial o‘rmon
+% cho‘l
+% dasht
+? 33. baobab, zebra, jirafa => B
+? 34. lishayniklar, mox, shimol bug‘usi => A
+? 35. qarag‘ay, archa, qo‘ng‘ir ayiq => C
+
+@36 | Masshtab va koordinatalar
+Sayyoh A nuqtadan 45° azimut bo‘yicha yo‘lga chiqdi. B nuqtaga yetgach, o‘ngga 90° burildi va C nuqtaga bordi.
+? a) A nuqtadan B nuqtaga yurganda sayyoh ufqning qaysi tomoniga harakatlangan? => shimoli-sharq|shimoli sharq|shimoli-sharqqa|shimoli-sharqiy
+? b) B nuqtadan C nuqtaga yurgan yo‘nalishining azimuti necha gradus? => 135|135°|135 gradus
+
+@36 | Masshtab va koordinatalar
+Masshtabi 1:200 000 bo‘lgan xaritada ikki shahar orasi 7,5 cm.
+? a) Joydagi masofa necha kilometr? => 15|15 km
+? b) Shu masofa 1:50 000 masshtabli xaritada necha santimetr bo‘ladi? => 30|30 cm|30 sm
+
+@37 | Vaqtga oid masalalar
+Toshkent V soat mintaqasida joylashgan. Samolyot Toshkentdan mahalliy vaqt bilan soat 09:00 da uchib, 6 soatdan keyin II soat mintaqasidagi shaharga qo‘ndi. Javobni 00:00 shaklida yozing.
+? a) Samolyot qo‘nganda Toshkentda soat necha edi? => 15:00|15.00|15
+? b) Samolyot qo‘nganda borgan shahrida mahalliy vaqt necha edi? => 12:00|12.00|12
+
+@37 | Vaqtga oid masalalar
+Yer 24 soatda 360° aylanadi. A shahar 60° sh.u., B shahar 105° sh.u. da joylashgan.
+? a) Shaharlar orasidagi mahalliy vaqt farqi necha soat? => 3|3 soat|uch soat
+? b) A shaharda mahalliy vaqt 10:00 bo‘lsa, B shaharda necha? Javobni 00:00 shaklida yozing. => 13:00|13.00|13
+
+@38 | Iqlim va suvga oid masalalar
+Harorat 20 °C bo‘lganda 1 m³ havo ko‘pi bilan 17 g suv bug‘ini tuta oladi. Kuzatuv paytida harorat 20 °C, mutlaq namlik 8,5 g/m³ edi.
+? a) Havoning nisbiy namligi necha foiz? => 50|50%|50 foiz
+? b) Havo to‘la to‘yinishi uchun har 1 m³ ga yana necha gramm suv bug‘i kerak? => 8,5|8.5|8,5 g
+
+@38 | Iqlim va suvga oid masalalar
+Harorat 30 °C bo‘lganda 1 m³ havo ko‘pi bilan 30 g, 10 °C bo‘lganda 9 g suv bug‘ini tuta oladi. Kunduzi harorat 30 °C, nisbiy namlik 60 % edi.
+? a) Kunduzi mutlaq namlik necha g/m³ bo‘lgan? => 18|18 g|18 g/m³
+? b) Kechasi harorat 10 °C ga tushsa, 1 m³ havodan necha gramm suv ajralib chiqadi? => 9|9 g
+
+@39 | Iqlim va suvga oid masalalar
+Tog‘ etagi dengiz sathidan 500 m, cho‘qqisi 3500 m balandda. Havo harorati har 1000 m ga 6 °C pasayadi. Etakda harorat 24 °C.
+? a) Cho‘qqining etakka nisbatan balandligi necha metr? => 3000|3000 m
+? b) Cho‘qqida harorat necha gradus? => 6|6 °C|6°C|+6
+
+@39 | Iqlim va suvga oid masalalar
+Tog‘ etagida havo bosimi 720 mm, cho‘qqisida 600 mm simob ustuni. Bosim har 10 m balandlikda 1 mm pasayadi, harorat esa har 1000 m da 6 °C pasayadi.
+? a) Cho‘qqining etakka nisbatan balandligi necha metr? => 1200|1200 m
+? b) Etak va cho‘qqi orasidagi harorat farqi necha gradus? => 7,2|7.2|7,2 °C
+
+@40 | Materiklar
+Matnni o‘qing: «Bu materik to‘liq Janubiy yarimsharda joylashgan. U eng kichik va eng quruq materik, ichki qismini cho‘llar egallaydi. Xaltali hayvonlarga boy».
+? a) Gap qaysi materik haqida? => Avstraliya
+? b) Shu materikning sharqiy sohili yaqinidagi dunyodagi eng katta marjon rifi qanday nomlanadi? => Katta to‘siq rifi|Katta To‘siq|Katta marjon rifi|Katta to‘siq marjon rifi
+
+@40 | Materiklar
+Matnni o‘qing: «Bu materikdan ekvator deyarli o‘rtasidan o‘tadi. Uning shimolida dunyodagi eng katta issiq cho‘l joylashgan».
+? a) Gap qaysi materik haqida? => Afrika
+? b) Shu materikning eng baland cho‘qqisi qaysi? => Kilimanjaro
+
+@41 | O‘zbekiston iqtisodiyoti
+Qashqadaryo viloyati mamlakatning asosiy yoqilg‘i bazalaridan biri. Bu yerda tabiiy gazni oltingugurtdan tozalovchi zavod va mamlakatdagi eng yirik issiqlik elektr stansiyalaridan biri ishlaydi.
+? a) Tabiiy gazni qayta ishlovchi yirik zavod qaysi shaharda joylashgan? => Muborak|Muborakda
+? b) Viloyatdagi yirik issiqlik elektr stansiyasi qanday nomlanadi? => Tolimarjon|Talimarjon|Tolimarjon IES|Talimarjon IES
+
+@41 | O‘zbekiston iqtisodiyoti
+Toshkent viloyatining Ohangaron vodiysida ko‘mir va rangli metallar qazib olinadi.
+? a) Mamlakatning eng yirik qo‘ng‘ir ko‘mir koni qaysi shahar yaqinida? => Angren|Angrenda
+? b) Mis ishlab chiqaruvchi yirik kon-metallurgiya kombinati qaysi shaharda joylashgan? => Olmaliq|Olmaliqda
+
+@42 | Jahon xo‘jaligi
+Matnni o‘qing: «Mamlakat maydoni bo‘yicha dunyoda birinchi o‘rinda. Tabiiy gaz, o‘rmon va chuchuk suv zaxirasi juda katta».
+? a) Gap qaysi mamlakat haqida? => Rossiya|Rossiya Federatsiyasi
+? b) Shu mamlakatdagi dunyoning eng chuqur ko‘li qaysi? => Baykal|Baykal ko‘li
+
+@42 | Jahon xo‘jaligi
+Matnni o‘qing: «Bu Janubiy Amerika davlati qahva va shakarqamish yetishtirishda dunyoda yetakchi. Hududida Amazonka o‘rmonlarining katta qismi joylashgan».
+? a) Gap qaysi mamlakat haqida? => Braziliya
+? b) Uning rasmiy tili qaysi? => portugal|portugal tili|portugalcha
+
+@43 | Aholi va iqtisodiyotga oid masalalar
+Yil boshida mamlakat aholisi 40 mln kishi, shundan 45 foizi qishloqda yashagan. Yil davomida har 1000 kishiga 20 ta tug‘ilish, 8 ta o‘lim to‘g‘ri kelgan. Migratsiya hisobga olinmaydi.
+? a) Shahar aholisi necha million kishi? => 22|22 mln|22 million|22000000
+? b) Yil davomida aholi tabiiy ko‘payish hisobiga necha ming kishiga ko‘paygan? => 480|480 ming|480000
+
+@43 | Aholi va iqtisodiyotga oid masalalar
+Viloyat maydoni 20 ming km², aholisi 3 mln kishi. Shundan 1,2 mln kishi shaharlarda yashaydi.
+? a) Aholining o‘rtacha zichligi 1 km² ga necha kishi? => 150|150 kishi
+? b) Urbanizatsiya darajasi necha foiz? => 40|40%|40 foiz
+
+@44 | Aholi va iqtisodiyotga oid masalalar
+Shahar aholisi yil boshida 500 000 kishi edi. Har 1000 kishiga 18 ta tug‘ilish, 6 ta o‘lim, 9 ta immigratsiya va 5 ta emigratsiya to‘g‘ri keldi.
+? a) Aholi tabiiy o‘sish hisobiga necha kishiga ko‘paygan? => 6000|6 000|6 ming
+? b) Aholi soni jami necha kishiga ko‘paygan? => 8000|8 000|8 ming
+
+@44 | Aholi va iqtisodiyotga oid masalalar
+Mamlakatda 50 gektar maydondan 200 tonna bug‘doy yig‘ib olindi. 1 tonna bug‘doy yetishtirishga 1000 m³ suv sarflandi.
+? a) Hosildorlik gektariga necha sentner bo‘lgan? => 40|40 s|40 sentner|40 s/ga
+? b) Jami necha ming m³ suv sarflangan? => 200|200 ming|200000
+
+@45 | Siyosiy xarita
+Janubiy Amerikaning shimoli-g‘arbidagi davlat Karib dengiziga ham, Tinch okeanga ham chiqa oladi.
+? a) Bu qaysi davlat? => Kolumbiya
+? b) Uning poytaxti qaysi shahar? => Bogota
+
+@45 | Siyosiy xarita
+Bu davlat ikki qit’ada joylashgan. Uning eng katta shahri Bosfor bo‘g‘ozining ikki sohilida turadi.
+? a) Bu qaysi davlat? => Turkiya
+? b) Uning poytaxti qaysi shahar? => Anqara|Ankara

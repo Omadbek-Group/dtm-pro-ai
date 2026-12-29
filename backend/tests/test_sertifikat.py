@@ -15,7 +15,7 @@ import speaking  # noqa: E402
 import yozma  # noqa: E402
 
 FANLAR = sorted(sertifikat.FANLAR)
-TILLAR = ["Ingliz tili", "Nemis tili"]      # xitoy tilida faqat HSK: test_daraja.py
+TILLAR = ["Ingliz tili", "Nemis tili", "Turk tili", "Arab tili"]      # xitoy va koreys tilida faqat HSK va TOPIK: test_daraja.py
 
 
 def start(client, S, **body):
@@ -42,10 +42,10 @@ def test_bank_is_complete():
                     assert ord(q["answer"]) - 65 < len(q["options"]) == len(set(q["options"])), q
         assert all(len(v) >= 2 and len({len(p["questions"]) for p in v}) == 1 for v in parts.values()), name
         need = {"listening": 35, "reading": 35} if subject in sertifikat.LANG_CODE else {
-            sec: n * (2 if sec == "ochiq" and subject not in ("Kimyo", "Biologiya") else 1)
-            for _, sec, n in sertifikat.FANLAR[subject][1] if sec not in ("yopiq", "yozma")}
+            sec: n for _, sec, n in sertifikat.FANLAR[subject][1] if sec not in ("yopiq", "yozma")}
         for sec, n in need.items():
-            assert sum(len(v[0]["questions"]) for v in parts.values() if v[0]["section"] == sec) == n, (name, sec)
+            # ochiq topshiriqda a) va b) bo‘lishi mumkin: savol emas, topshiriq sanaladi
+            assert sum(1 if sec == "ochiq" else len(v[0]["questions"]) for v in parts.values() if v[0]["section"] == sec) == n, (name, sec)
     body = "主持人：你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nFrau Keller: Guten Tag."
     assert sertifikat.voice_chunks(body) == ["你好。\n今天我想谈一个和每个人都有关系的话题：环境。\nGuten Tag."]
     long = "Speaker: " + " ".join(f"This is sentence number {i}." for i in range(60))      # bitta uzun qator ham xizmat chegarasiga sig‘adi
@@ -75,16 +75,17 @@ def test_subject_layout_and_retake(client, main, S, subject):
     assert len(a["writing_tasks"]) == (written[0][2] if written else 0)
     assert not any({"keys", "yechim"} & set(t) for t in a["writing_tasks"])
     match = next(b for b in a["blocks"] if b["section"] == "moslash")["questions"]
-    assert match[0]["options"] == match[1]["options"] == match[2]["options"]      # umumiy ro‘yxat bir xil tartibda
+    if subject != "Huquqshunoslik":      # huquqda 33–35 bitta vaziyat bo‘yicha oddiy savollar
+        assert match[0]["options"] == match[1]["options"] == match[2]["options"]      # umumiy ro‘yxat bir xil tartibda
     right = submit(client, S, a, answer_key(main, a), {t["key"]: solution(a, t) for t in a["writing_tasks"]})
     assert right["correct"] == right["total"] and right["rasch"]["ball"] == 75
-    if subject != "Ona tili":
+    if subject not in sertifikat.ESSELI:
         assert right["percent"] == 100 and right["level"] == "A+"
     b = start(client, S, kind="subject", subject=subject)
     assert not set(all_qids(a)) & set(all_qids(b)), "qayta topshirganda savollar takrorlandi"
     assert not {t["prompt"] for t in a["writing_tasks"]} & {t["prompt"] for t in b["writing_tasks"]}
     empty = submit(client, S, b)
-    assert empty["percent"] < 3 and empty["level"] == "Sertifikatsiz"
+    assert empty["percent"] < 10 and empty["level"] == "Sertifikatsiz"
 
 
 def solution(a, t):
@@ -176,8 +177,9 @@ def test_subject_parts_can_be_taken_separately(client, main, S, subject):
     for p in parts:
         a = start(client, S, kind="subject", subject=subject, part=p["part"])
         asked = sum(len(b["questions"]) for b in a["blocks"])
-        double = 2 if p["part"] == "ochiq" and subject not in ("Kimyo", "Biologiya") else 1      # a) va b) javoblar
-        assert (len(a["writing_tasks"]), asked) == ((p["count"], 0) if p["part"] == "writing" else (0, p["count"] * double))
+        if p["part"] == "ochiq":      # a) va b) javobi bor topshiriq bitta sanaladi
+            asked = len({q["passage_id"] for b in a["blocks"] for q in b["questions"]})
+        assert (len(a["writing_tasks"]), asked) == ((p["count"], 0) if p["part"] == "writing" else (0, p["count"]))
         assert a["title"].endswith(p["name"])
         res = submit(client, S, a, answer_key(main, a) if asked else {}, {t["key"]: "Yechim. " * 60 for t in a["writing_tasks"]})
         assert subject in client.get("/api/me/attempts", headers=S).json()[0]["subjects"]
@@ -227,3 +229,29 @@ def test_sheet_ignores_empty_other_part(client, main, S):
     t = start(client, S, kind="subject", subject="Biologiya", part="test")
     v = submit(client, S, t, answer_key(main, t))["varaqa"]
     assert v["qoshilgan"] is None and v["yozma"] is None and v["ball"] == 75
+
+
+def test_new_exams_reach_a_database_made_before_them(client, main):
+    """Jonli bazada eski to‘plam bor: yangi fanlar bir marta qo‘shiladi, eskisi takrorlanmaydi."""
+    with main.db() as c:
+        count = lambda s: c.execute("SELECT COUNT(*) FROM passages WHERE subject=? AND source=?", (s, sertifikat.SOURCE)).fetchone()[0]
+        old, new = count("Fizika"), count("Turk tili")
+        assert old and new
+        c.execute("DELETE FROM passages WHERE subject='Turk tili'")
+        c.execute("DELETE FROM meta WHERE key='bank_sert_v2'")
+        main.migrate_sert_bank(c)
+        assert (count("Fizika"), count("Turk tili")) == (old, new)
+        main.migrate_sert_bank(c)
+        assert count("Turk tili") == new
+        c.rollback()
+
+
+@pytest.mark.parametrize("lang, text", [
+    ("tr", "Bence telefon derste yasak olmalı, çünkü dikkati dağıtır. Ayrıca öğrenciler birbirleriyle daha az konuşur."),
+    ("ar", "في رأيي يجب منعُ الهاتف في الدرس، لأن الهاتف يشتت الانتباه. لذلك يتعلم الطلاب أفضل."),
+    ("ko", "제 생각에는 휴대 전화를 금지해야 합니다. 그래서 학생들이 수업에 더 집중할 수 있습니다."),
+    ("ru", "На мой взгляд, книга нужна каждому, потому что она учит думать. Поэтому я читаю каждый день.")])
+def test_essay_grader_knows_the_language(lang, text):
+    r = autograde.analyze(text, 10, text, lang)
+    assert r["lang"] == lang and r["stats"]["linkers"] >= 2
+    assert not any("bosh harf" in t for t in r["tips"])

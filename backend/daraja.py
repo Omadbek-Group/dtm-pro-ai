@@ -1,4 +1,4 @@
-"""Darajali til sertifikatlari: nemis tilida Goethe-Zertifikat, xitoy tilida HSK (ichki nomi "daraja").
+"""Darajali til sertifikatlari: nemis tilida Goethe-Zertifikat, xitoy tilida HSK, koreys tilida TOPIK (ichki nomi "daraja").
 
 Har daraja alohida imtihon: o‘quvchi darajani o‘zi tanlaydi, bo‘limlarni birga yoki bittalab topshiradi. Tuzilish, vaqt va ballar
 rasmiy hujjatlardan, savollar o‘zimizniki (sert/<til>_<daraja>.txt, yozilishi sertifikat.load izohida).
@@ -133,10 +133,40 @@ HSK: dict = {
     },
 }
 
+# TOPIK (qog‘ozdagi imtihon, PBT). Ikki imtihon bor, bosqich (1–6) esa yig‘ilgan ballga qarab beriladi: BOSQICH. Gapirish alohida imtihon, bu yerda yo‘q.
+# TOPIK II tinglashida 1–20 bir marta, 21–50 ikki marta eshittiriladi. Qism nomidagi harf (L8a, L8b …) — ikkitadan savoli bor alohida matnlar.
+def _bolib(part: str, sizes: tuple, *plays: int) -> list[tuple]:
+    return [(part + chr(97 + i), n, *plays) for i, n in enumerate(sizes)]
+
+
+TOPIK: dict = {
+    "I": {
+        "listening": (40, 100, [("L1", 4, 2), ("L2", 2, 2), ("L3", 4, 2), ("L4", 4, 2), ("L5", 2, 2), ("L6", 5, 2), ("L7", 3, 2), *_bolib("L8", (2, 2, 2), 2)]),
+        "reading": (60, 100, [("R1", 3), ("R2", 6), ("R3", 3), ("R4", 3), ("R5", 3), *_bolib("R6", (2, 2, 2, 2)), ("R7", 2), *_bolib("R8", (2, 2, 2, 2, 2, 2))]),
+    },
+    "II": {
+        "listening": (60, 100, [("L1", 3, 1), ("L2", 5, 1), ("L3", 4, 1), ("L4", 4, 1), ("L5", 4, 1), *_bolib("L6", (2,) * 15, 2)]),
+        "reading": (70, 100, [("R1", 2), ("R2", 2), ("R3", 4), ("R4", 4), ("R5", 3), ("R6", 3), *_bolib("R7", (2, 2, 2)), ("R8", 3), *_bolib("R9", (4, 3, 4, 3, 2, 2, 2, 3))]),
+        "writing": (50, 100, [
+            ("W1", 10, 5, 10, "TOPIK II item 51: two gaps in a practical text, 5 points each; meaning fits the context, grammar and the register of the text (formal ending) are right"),
+            ("W2", 10, 5, 10, "TOPIK II item 52: two gaps in an explanatory text, 5 points each; meaning fits the context, right sentence pattern, plain written style (-다)"),
+            ("W3", 30, 12, 200, "TOPIK II item 53: 200-300 characters (spaces included) that describe all the given data; content 7, organisation 7, language 16; plain written style (-다), no title, no own opinion"),
+            ("W4", 50, 28, 600, "TOPIK II item 54: essay of 600-700 characters (spaces included) that answers all the guiding questions; content 12, organisation 12, language 26; plain written style (-다)")]),
+    },
+}
+BOSQICH = {"I": ((80, 1), (140, 2)), "II": ((120, 3), (150, 4), (190, 5), (230, 6))}
+# savollarning rasmiy ballari (e’lon qilingan variantlardagidek); yozilmagan bo‘limda hamma savol teng
+_VAZN = {("Koreys tili", "I"): {
+    "listening": (4, 4, 3, 3, 4, 3, 3, 3, 3, 4, 3, 3, 4, 3, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3, 4),
+    "reading": (2, 2, 2, 2, 2, 2, 3, 3, 2, 3, 3, 3, 3, 2, 3, 3, 3, 2, 2, 2, 3, 2, 2, 3, 2, 3, 3, 2, 2, 3, 2, 2, 2, 3, 2, 3, 3, 3, 3, 3)}}
+
 IMTIHON = {
     "Nemis tili": {"name": "Goethe-Zertifikat", "code": "de", "levels": GOETHE},
     "Xitoy tili": {"name": "HSK", "code": "zh", "levels": HSK},
+    "Koreys tili": {"name": "TOPIK", "code": "ko", "levels": TOPIK},
 }
+
+FAQAT = ("Xitoy tili", "Koreys tili")      # shu tillarda Multilevel yo‘q, faqat o‘z imtihoni
 
 
 def spec(subject: str | None, level: str | None) -> dict | None:
@@ -162,8 +192,8 @@ def titles(subject: str, level: str) -> str:
 
 
 def nishon(subject: str, level: str) -> str:
-    """Savol va matn yonidagi daraja belgisi: xitoy tilida yolg‘iz «3» emas, «HSK 3»."""
-    return titles(subject, level) if subject == "Xitoy tili" and level in HSK else level
+    """Savol va matn yonidagi daraja belgisi: yolg‘iz «3» yoki «II» emas, «HSK 3», «TOPIK II»."""
+    return titles(subject, level) if subject != "Nemis tili" and spec(subject, level) else level
 
 
 def modules(subject: str, level: str) -> list[str]:
@@ -189,6 +219,8 @@ def parse(code: str, text: str) -> list[dict]:
     out = []
     for p in sertifikat.parse(text, lambda _, answers: sertifikat.TF[code][:3 if "N" in answers else 2]):
         n = seen[p["part"]] = seen.get(p["part"], 0) + 1
+        for q in p["questions"]:
+            q["prompt"] = q["prompt"].replace("\\n", "\n")      # faylda savol bitta qatorda, ichidagi matn \n bilan ajratiladi
         out.append({**p, "n": n, "section": SECTION[p["part"][0]]})
     return out
 
@@ -249,9 +281,20 @@ def ai_exam(subject: str, level: str, module: str) -> dict:
 
 def module_ball(subject: str, level: str, module: str, xom: float) -> float:
     """Bo‘limning xom bali rasmiy shkalaga (A1/A2 da 25, B1 dan 100) o‘tkaziladi."""
-    _, eng, parts, *talaffuz = spec(subject, level)[module]
-    ball = xom / (sum(p[1] for p in parts) + sum(talaffuz)) * eng
+    _, eng, _, *talaffuz = spec(subject, level)[module]
+    ball = xom / (xom_max(subject, level, module) + sum(talaffuz)) * eng
     return float(round(ball + 1e-9)) if eng == 100 else round(ball, 1)
+
+
+def vaznli(subject: str, level: str, module: str, right: list[bool]) -> int:
+    """To‘g‘ri javoblarning xom bali; right — bo‘lim savollari rasmiy tartibda."""
+    vazn = _VAZN.get((subject, level), {}).get(module)
+    return sum(w for w, ok in zip(vazn, right) if ok) if vazn and len(vazn) == len(right) else sum(right)
+
+
+def xom_max(subject: str, level: str, module: str) -> int:
+    vazn = _VAZN.get((subject, level), {}).get(module)
+    return sum(vazn) if vazn else sum(p[1] for p in spec(subject, level)[module][2])
 
 
 def module_share(subject: str, level: str, module: str, share: float) -> float:
@@ -264,6 +307,8 @@ def estimate(subject: str, task: dict, text: str) -> dict | None:
     auto = sertifikat.auto_grade(subject, task, text)
     if not auto:
         return None
+    if subject == "Koreys tili":         # TOPIK da hajm bo‘shliqlari bilan harflarda o‘lchanadi (200–300자)
+        auto = {**auto, "stats": {**auto["stats"], "words": len(" ".join(text.split()))}}
     share = auto["stats"]["words"] / task["min_words"]
     return {**auto, "score": 0 if share < 0.5 else round(70 * min(1, share))}
 
@@ -278,6 +323,8 @@ def report(subject: str, level: str, balls: dict) -> dict:
     if subject == "Xitoy tili":         # gapirish alohida imtihon
         yozma = [m for m in balls if m != "speaking"]
         ok = sum(balls[m] for m in yozma) >= sum(sp[m][1] for m in yozma) * PASS and balls.get("speaking", 100) >= 100 * PASS
+    elif subject == "Koreys tili":
+        ok = bool(bosqich(level, total, eng))
     elif sp.get("each"):
         ok = all(balls[m] >= sp[m][1] * PASS for m in balls)
     else:
@@ -285,7 +332,20 @@ def report(subject: str, level: str, balls: dict) -> dict:
         if done and level == "A2":
             ok = ok and total - balls["speaking"] >= 45 and balls["speaking"] >= 15
     return {"name": titles(subject, level), "level": level, "modules": mods, "each": bool(sp.get("each")), "total": total, "max": eng,
-            "passed": ok, "complete": done, "rule": RULES.get((subject, level)) or RULES.get(subject, "")}
+            "passed": ok, "daraja": natija(subject, level, ok, total, eng), "complete": done, "rule": RULES.get((subject, level)) or RULES.get(subject, "")}
+
+
+def bosqich(level: str, total: float, eng: int) -> int:
+    """TOPIK bosqichi (0 — hech qaysi). Bitta bo‘lim topshirilgan bo‘lsa, shu natija hamma bo‘limda takrorlansa chiqadigan bosqich."""
+    full = sum(TOPIK[level][m][1] for m in TOPIK[level])
+    return max((b for need, b in BOSQICH[level] if eng and total / eng * full >= need), default=0)
+
+
+def natija(subject: str, level: str, passed: bool, total: float, eng: int) -> str:
+    """Natija yorlig‘i: «O‘tdi» / «O‘tmadi», TOPIK da olingan bosqich."""
+    if subject == "Koreys tili" and (b := bosqich(level, total, eng)):
+        return f"{b}-bosqich"
+    return "O‘tdi" if passed else "O‘tmadi"
 
 
 PASS = 0.6
@@ -295,6 +355,8 @@ RULES = {
     **{("Xitoy tili", lv): f"O‘tish uchun jami {eng} balldan kamida {eng * 3 // 5} ball kerak." + (" Bu darajada gapirish imtihoni yo‘q." if lv in "12" else " Gapirish alohida 100 ballik imtihon, undan kamida 60 ball kerak.")
        for lv, eng in (("1", 200), ("2", 300), ("3", 300), ("4", 300))},
     "Xitoy tili": "5- va 6-darajada rasmiy o‘tish bali e’lon qilinmagan: natijada 300 balldan yig‘ilgan ball yoziladi. Biz mo‘ljal uchun 60 % ni oldik.",
+    ("Koreys tili", "I"): "Bosqich 200 balldan yig‘ilgan umumiy ballga qarab beriladi: 1-bosqich uchun 80, 2-bosqich uchun 140 ball kerak.",
+    ("Koreys tili", "II"): "Bosqich 300 balldan yig‘ilgan umumiy ballga qarab beriladi: 3-bosqich uchun 120, 4-bosqich uchun 150, 5-bosqich uchun 190, 6-bosqich uchun 230 ball kerak.",
     "Nemis tili": "Har bir bo‘lim alohida 100 ballda baholanadi va har biridan kamida 60 ball kerak. O‘tolmagan bo‘limni alohida qayta topshirsa bo‘ladi.",
 }
 
@@ -310,6 +372,7 @@ def formats(subject: str) -> dict:
     for lv in filter(lambda x: bor(subject, x), IMTIHON[subject]["levels"]):
         sp = spec(subject, lv)
         levels.append({"value": lv, "name": titles(subject, lv), "each": bool(sp.get("each")), "rule": report(subject, lv, {})["rule"],
+                       **({"bosqich": BOSQICH[lv]} if subject == "Koreys tili" else {}),
                        "minutes": minutes(subject, lv, "full"), "modules": [
                            {"value": m, "name": names[m], "minutes": sp[m][0], "max": sp[m][1], "parts": len({p[0][:2] for p in sp[m][2]}),
                             "questions": sum(p[1] for p in sp[m][2] if m in ("listening", "reading") or (m == "writing" and not is_text(p))),

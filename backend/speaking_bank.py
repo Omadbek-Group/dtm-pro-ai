@@ -138,4 +138,70 @@ BANK = {
              "against": ["商店会失去顾客", "对老人不方便", "公共交通太挤"]},
         ],
     },
+    "tr": {
+        "1.1": [
+            "Bana ailenizden bahseder misiniz?", "Boş zamanlarınızda ne yapmayı seversiniz?", "Nerede yaşıyorsunuz? Orayı seviyor musunuz?",
+            "En sevdiğiniz yemek nedir? Neden?", "En yakın arkadaşınızı anlatır mısınız?", "Sıradan bir gününüz nasıl geçer?",
+            "Ne tür müzik dinlersiniz?", "Neden Türkçe öğreniyorsunuz?", "En sevdiğiniz mevsim hangisi? Neden?"],
+        "1.2": [
+            {"pictures": [_p("🚗🛣️", "Erkak kishi mashina haydayapti"), _p("🚲🌳", "Qiz velosipedda ketyapti")],
+             "questions": ["Bu resimlerde ne görüyorsunuz?", "Bisiklete binmenin yararları nelerdir?", "Birçok insan neden kendi arabası olsun ister?"]},
+            {"pictures": [_p("👩‍🍳🍲", "Oila uyda ovqat pishiryapti"), _p("🍽️🧑‍🤝‍🧑", "Do‘stlar restoranda ovqatlanyapti")],
+             "questions": ["Bu resimlerde ne görüyorsunuz?", "Evde yemek yapmanın yararları nelerdir?", "Bazı insanlar neden lokantada yemeyi sever?"]},
+            {"pictures": [_p("🏙️🚇", "Katta shahar, odam ko‘p"), _p("🏡🐄", "Tinch qishloq, dala va hayvonlar")],
+             "questions": ["Bu resimlerde ne görüyorsunuz?", "Köyde yaşamanın iyi yanları nelerdir?", "Birçok genç neden şehre taşınıyor?"]},
+        ],
+        "2": [
+            {"picture": _p("🧭🤔", "Tanlov va qaror"), "questions": [
+                "Hayatınızda verdiğiniz önemli bir kararı anlatınız.", "Bu karar hayatınızı nasıl etkiledi?", "İnsanların kararlarını en çok ne etkiler?"]},
+            {"picture": _p("🏆🙌", "Muvaffaqiyat"), "questions": [
+                "Gurur duyduğunuz bir başarınızı anlatınız.", "Bunu başarmanıza ne yardım etti?", "Başarısızlık insana ne kazandırır?"]},
+            {"picture": _p("👩‍🏫✨", "Ustoz va namuna"), "questions": [
+                "Sizi etkileyen bir kişiyi anlatınız.", "Bu kişiden ne öğrendiniz?", "Gençlerin neden örnek alacak insanlara ihtiyacı var?"]},
+        ],
+        "3": [
+            {"topic": "Öğrenciler derste telefon kullanabilmelidir.",
+             "for": ["Bilgiye hızlı ulaşılır", "Eğitim uygulamaları yardımcı olur", "Aileler çocuklarına ulaşabilir"],
+             "against": ["Telefon dikkati dağıtır", "Bazı öğrenciler kopya çeker", "Öğrenciler birbirleriyle daha az konuşur"]},
+            {"topic": "İnsanlar evden çalışmalıdır.",
+             "for": ["Yolda zaman kaybedilmez", "Aileye daha çok zaman kalır", "Şirketler tasarruf eder"],
+             "against": ["İnsan kendini yalnız hisseder", "Ekip çalışması zorlaşır", "Evde dikkat çabuk dağılır"]},
+            {"topic": "Şehir merkezine araba girmesi yasaklanmalıdır.",
+             "for": ["Hava daha temiz olur", "Sokaklar daha güvenli olur", "Gürültü azalır"],
+             "against": ["Mağazalar müşteri kaybeder", "Yaşlılar için zor olur", "Otobüsler çok kalabalık olur"]},
+        ],
+    },
+    "ar": {
+        "1.1": [
+            "حدثني عن أسرتك من فضلك.", "ماذا تحب أن تفعل في وقت فراغك؟", "أين تسكن؟ وهل يعجبك المكان؟",
+            "ما طعامك المفضل؟ ولماذا؟", "حدثني عن أفضل صديق لك.", "كيف تقضي يومك عادة؟",
+            "ما الموسيقى التي تحب أن تسمعها؟", "لماذا تتعلم اللغة العربية؟", "ما فصل السنة المفضل عندك؟ ولماذا؟"],
+        "1.2": [
+            {"pictures": [_p("🚗🛣️", "Erkak kishi mashina haydayapti"), _p("🚲🌳", "Qiz velosipedda ketyapti")],
+             "questions": ["ماذا ترى في هاتين الصورتين؟", "ما فوائد ركوب الدراجة؟", "لماذا يرغب كثير من الناس في امتلاك سيارة؟"]},
+            {"pictures": [_p("👩‍🍳🍲", "Oila uyda ovqat pishiryapti"), _p("🍽️🧑‍🤝‍🧑", "Do‘stlar restoranda ovqatlanyapti")],
+             "questions": ["ماذا ترى في هاتين الصورتين؟", "ما فوائد الطبخ في البيت؟", "لماذا يحب بعض الناس الأكل في المطاعم؟"]},
+            {"pictures": [_p("🏙️🚇", "Katta shahar, odam ko‘p"), _p("🏡🐄", "Tinch qishloq, dala va hayvonlar")],
+             "questions": ["ماذا ترى في هاتين الصورتين؟", "ما مزايا الحياة في القرية؟", "لماذا ينتقل كثير من الشباب إلى المدينة؟"]},
+        ],
+        "2": [
+            {"picture": _p("🧭🤔", "Tanlov va qaror"), "questions": [
+                "تحدث عن قرار مهم اتخذته في حياتك.", "كيف أثر هذا القرار في حياتك؟", "ما أكثر ما يؤثر في قرارات الناس؟"]},
+            {"picture": _p("🏆🙌", "Muvaffaqiyat"), "questions": [
+                "تحدث عن نجاح تفتخر به.", "ما الذي ساعدك على تحقيقه؟", "ماذا يتعلم الإنسان من الفشل؟"]},
+            {"picture": _p("👩‍🏫✨", "Ustoz va namuna"), "questions": [
+                "تحدث عن شخص أثر فيك.", "ماذا تعلمت من هذا الشخص؟", "لماذا يحتاج الشباب إلى قدوة؟"]},
+        ],
+        "3": [
+            {"topic": "ينبغي السماح للطلاب باستعمال الهاتف في الدرس.",
+             "for": ["الوصول السريع إلى المعلومات", "تطبيقات التعلم مفيدة", "يستطيع الآباء الاتصال بأولادهم"],
+             "against": ["الهاتف يشتت الانتباه", "قد يغش بعض الطلاب", "يقل الحديث بين الطلاب"]},
+            {"topic": "ينبغي أن يعمل الناس من البيت.",
+             "for": ["توفير وقت الطريق", "وقت أطول مع الأسرة", "توفر الشركات المال"],
+             "against": ["قد يشعر الإنسان بالوحدة", "يصعب العمل الجماعي", "في البيت أمور كثيرة تشتت الانتباه"]},
+            {"topic": "ينبغي منع السيارات في وسط المدينة.",
+             "for": ["يصبح الهواء أنظف", "تصبح الشوارع أكثر أمانًا", "تقل الضوضاء"],
+             "against": ["تخسر المتاجر زبائنها", "يصعب الأمر على كبار السن", "تزدحم الحافلات"]},
+        ],
+    },
 }

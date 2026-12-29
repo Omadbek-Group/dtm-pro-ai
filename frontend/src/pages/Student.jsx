@@ -398,7 +398,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
         </div>
       )}
       <div className="examgrid">
-        {[...subjs, ...(isEng ? ['SAT'] : [])].map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
+        {[subj, ...(subj === 'Ingliz tili' ? ['SAT'] : [])].map((s) => { const Ic = look(s); const list = programs(s, f); return list.length > 0 && (
           <div className="ticket lead opens" key={s}>
             <div>
               <h3>{s}</h3>
@@ -409,7 +409,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
             <div className="tear"><b>{list[0].range}</b><button className="primary" onClick={() => show(setOpen, s)}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
           </div>
         ); })}
-        {subjs.some((s) => !inDtm(s) && s !== IT) && <div className="ticket lead opens">
+        {!inDtm(subj) && subj !== IT && <div className="ticket lead opens">
           <div>
             <h3>Olimpiada</h3>
             <p className="certnames">Mantiq va tanqidiy fikrlash</p>
@@ -418,7 +418,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
           </div>
           <div className="tear"><b>{f.olimp.max_score} ball</b><button className="primary" onClick={() => show(setOpen, 'olimp')}>Qatnashish <ArrowUpRight size={17} /></button></div>
         </div>}
-        {subjs.includes(IT) && <div className="ticket lead opens">
+        {subj === IT && <div className="ticket lead opens">
           <div>
             <h3>Dasturlash tillari</h3>
             <p className="certnames">Python, JavaScript, C++ va yana {f.dastur.langs.length - 3} ta til</p>
@@ -429,8 +429,8 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
         </div>}
       </div>
 
-      {subjs.some((s) => isLang(s) && programs(s, f).length > 0) && (
-        <p className="muted small">Sertifikatlarning rasmiy namunalari: {subjs.includes('Nemis tili') && <><a href="https://www.goethe.de/de/spr/prf/ueb.html" target="_blank" rel="noreferrer">Goethe-Institut</a>{', '}</>}{subjs.includes('Xitoy tili') && <><a href="https://www.chinesetest.cn" target="_blank" rel="noreferrer">HSK</a>{', '}</>}<a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi</a>. Savollarni o‘zimiz tuzganmiz, ular rasmiy variant emas.</p>
+      {isLang(subj) && programs(subj, f).length > 0 && (
+        <p className="muted small">Sertifikatlarning rasmiy namunalari: {subj === 'Nemis tili' && <><a href="https://www.goethe.de/de/spr/prf/ueb.html" target="_blank" rel="noreferrer">Goethe-Institut</a>{', '}</>}{subj === 'Xitoy tili' && <><a href="https://www.chinesetest.cn" target="_blank" rel="noreferrer">HSK</a>{', '}</>}{subj === 'Koreys tili' && <><a href="https://www.topik.go.kr" target="_blank" rel="noreferrer">TOPIK</a>{', '}</>}<a href="https://gov.uz/oz/uzbmb/sections/view/49518" target="_blank" rel="noreferrer">Bilim va malakalarni baholash agentligi</a>. Savollarni o‘zimiz tuzganmiz, ular rasmiy variant emas.</p>
       )}
 
       {subjs.some(inDtm) && <>
@@ -776,7 +776,7 @@ export function StudentWritings({ notify, user }) {
 const so = (n) => Number(n).toLocaleString('ru-RU').replace(/,/g, ' ');
 function SectionPrices({ sp }) {
   const rows = [['ielts', 'IELTS', 'Band 0–9 · Writing’ni o‘qituvchi tekshiradi'], ['cefr', 'Multilevel (ingliz tili)', '75 ballik shkala · B1, B2, C1'],
-    ['daraja', 'Nemis va xitoy sertifikati', 'Daraja tanlanadi · Goethe, HSK']].filter(([k]) => sp[k]);
+    ['daraja', 'Nemis, xitoy va koreys sertifikati', 'Daraja tanlanadi · Goethe, HSK, TOPIK']].filter(([k]) => sp[k]);
   return (
     <div className="panel">
       <h3>Til sertifikatlari: bo‘limlarni alohida topshiring</h3>

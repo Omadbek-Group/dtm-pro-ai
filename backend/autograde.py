@@ -39,6 +39,21 @@ hat haben in im an am auf mit von zu zum zur für nicht auch als wie so bei nach
 DE_COMPLEX = ["weil", "dass", "wenn", "obwohl", "damit", "als", "ob", "die", "der", "das", "nachdem", "bevor"]
 # til: (yordamchi so‘zlar, bog‘lovchilar, ergash gap belgilari, maslahatdagi misollar)
 LANGS = {"de": (DE_STOP, DE_LINKERS, DE_COMPLEX, "zuerst, außerdem, deshalb, zusammenfassend"),
+         "tr": (set("ve bir bu o da de ki mi ile için ben sen biz siz onlar çok daha en ne gibi var yok ama".split()),
+                ["çünkü", "bu yüzden", "bu nedenle", "ayrıca", "örneğin", "ancak", "fakat", "ama", "öncelikle", "ilk olarak", "ikinci olarak",
+                 "sonuç olarak", "bununla birlikte", "öte yandan", "bence", "kısacası", "üstelik", "oysa"],
+                ["çünkü", "eğer", "ki", "diye", "için", "rağmen", "zaman"], "öncelikle, ayrıca, bu yüzden, sonuç olarak"),
+         "ar": (set("في من على إلى عن أن إن هذا هذه ذلك التي الذي هو هي أنا نحن مع كان ما لا لم قد أو ثم كل".split()),
+                ["لأن", "لذلك", "لكن", "ولكن", "أولا", "ثانيا", "ثالثا", "أخيرا", "وأخيرا", "مثلا", "على سبيل المثال", "بالإضافة إلى ذلك", "من ناحية أخرى",
+                 "في رأيي", "في الختام", "كما أن", "بينما", "ومع ذلك", "أيضا"],
+                ["لأن", "الذي", "التي", "الذين", "إذا", "عندما", "أن", "لكي", "حتى", "بينما"], "أولا، بالإضافة إلى ذلك، لذلك، في الختام"),
+         "ko": (set("이 그 저 것 수 더 잘 안 못 또 및 등 제가 저는 나는".split()),
+                ["그래서", "그러나", "하지만", "그리고", "그런데", "따라서", "예를 들어", "예를 들면", "먼저", "첫째", "둘째", "마지막으로", "또한", "반면에",
+                 "왜냐하면", "그러므로", "제 생각에는", "결론적으로"], [], "먼저, 또한, 따라서, 결론적으로"),
+         "ru": (set("и в на с по к у о от для из что это как не но а я ты он она мы вы они его её их бы же ли то".split()),
+                ["потому что", "поэтому", "однако", "например", "во-первых", "во-вторых", "кроме того", "следовательно", "таким образом", "с одной стороны",
+                 "с другой стороны", "по моему мнению", "на мой взгляд", "в заключение", "итак", "наконец", "хотя", "зато"],
+                ["что", "чтобы", "который", "которая", "которые", "если", "когда", "потому", "хотя", "где"], "во-первых, кроме того, поэтому, таким образом"),
          "zh": (set("的了是在我你他她们这那有不也都很就和"), ZH_LINKERS, [], "首先, 另外, 因此, 总之")}
 EN_COMPLEX = ["which", "that", "who", "although", "because", "if", "when", "while", "whereas", "unless",
               "since", "whose", "where"]
@@ -69,6 +84,8 @@ def analyze(text: str, min_words: int = 150, prompt: str = "", lang: str = "auto
     text = (text or "").replace("\r", "")
     if lang == "zh":
         return _analyze(text, HAN_RE, min_words, prompt, lang)
+    if lang == "ar":                     # harakatlar so‘zni bo‘lib yubormasin
+        text, prompt = (re.sub("[\u064b-\u0652]", "", x) for x in (text, prompt))
     return _analyze(text, WORD_RE, min_words, prompt, lang)
 
 
@@ -76,12 +93,13 @@ def _analyze(text: str, word_re, min_words: int, prompt: str, lang: str) -> dict
     unit = "belgi" if lang == "zh" else "so‘z"        # xitoycha matn hajmi belgilar bilan o‘lchanadi
     words = word_re.findall(text)
     n = len(words)
-    if n < 5:
+    if n < (2 if lang == "ko" else 5):      # TOPIK 51–52: ikkita qisqa jumla
         return None
     lang = detect_lang(words) if lang == "auto" else lang
     stop, linker_list, complex_words, linker_hint = LANGS.get(lang) or (
         (EN_STOP, EN_LINKERS, EN_COMPLEX, ", ".join(EN_LINKERS[:4])) if lang == "en" else
         (UZ_STOP, UZ_LINKERS, UZ_COMPLEX, "birinchidan, bundan tashqari, shuning uchun, xulosa qilib"))
+    short, long = {"zh": (1, 7), "ko": (2, 4), "ar": (3, 6)}.get(lang, (4, 7))      # mazmunli va uzun so‘zning eng kam harfi
     low_text = " " + re.sub(r"\s+", " ", text.lower()) + " "
     low = [w.lower() for w in words]
 
@@ -93,20 +111,20 @@ def _analyze(text: str, word_re, min_words: int, prompt: str, lang: str) -> dict
     paragraphs = len([p for p in re.split(r"\n\s*\n|\n", text) if len(word_re.findall(p)) >= 8]) or 1
     unique = len(set(low))
     guiraud = unique / math.sqrt(n)
-    long_ratio = 0.15 if lang == "zh" else sum(len(w) >= 7 for w in words) / n
+    long_ratio = 0.15 if lang == "zh" else sum(len(w) >= long for w in words) / n
     linkers = [l for l in linker_list if (l if lang == "zh" else f" {l}") in low_text]
-    complex_hits = sum(1 for w in low if w in complex_words or (lang == "uz" and w.endswith(("ki", "gan")))) or (len(linkers) if lang == "zh" else 0)
-    caps = 1 if lang == "zh" else sum(1 for s in sentences if s.strip()[:1].isupper()) / n_sent
-    content = [w for w in low if w not in stop and (len(w) > 3 or lang == "zh")]
+    complex_hits = sum(1 for w in low if w in complex_words or (lang == "uz" and w.endswith(("ki", "gan")))) or (len(linkers) if lang in ("zh", "ko") else 0)
+    caps = 1 if lang in ("zh", "ko", "ar") else sum(1 for s in sentences if s.strip()[:1].isupper()) / n_sent
+    content = [w for w in low if w not in stop and len(w) >= short]
     top_share = 0.0
     if content:
         top = max(set(content), key=content.count)
         top_share = content.count(top) / len(content)
 
-    pwords = {w.lower() for w in word_re.findall(prompt or "") if (len(w) > 3 or lang == "zh") and w.lower() not in stop}
+    pwords = {w.lower() for w in word_re.findall(prompt or "") if len(w) >= short and w.lower() not in stop}
     pwords -= {"write", "words", "least", "your", "give", "discuss", "opinion", "letter", "summarise",
                "information", "selecting", "reporting", "features", "comparisons", "relevant", "below", "shows"}
-    stem = lambda w: w[:5] if len(w) > 5 else w[:4]     # o‘zak: «suvning» ≈ «suvni», «education» ≈ «educated»
+    stem = lambda w: w[:2] if lang == "ko" else w.removeprefix("ال")[:4] if lang == "ar" else w[:5] if len(w) > 5 else w[:4]     # o‘zak: «suvning» ≈ «suvni», «education» ≈ «educated»
     text_stems = {stem(w) for w in low}
     hits = sum(1 for w in pwords if stem(w) in text_stems)
     overlap = (hits / min(len(pwords), 10)) if pwords else None
