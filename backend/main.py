@@ -36,6 +36,7 @@ import exams
 import importer
 import botquiz
 import kalit
+import kanal
 import rasch
 import lessons
 import level_topics
@@ -951,12 +952,34 @@ def tell(uid: int, text: str, page: str) -> None:
         later(0, telegram.send, chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]))
 
 
+def run_channel(force: bool = False) -> str:
+    """Asosiy kanalga navbatdagi post. Bot yoza olmasa, bosh adminlarga bir marta aytiladi. Qaytaradi: xato yoki ''."""
+    with db() as c:
+        ch = platform_channel(c)
+        c.execute("BEGIN IMMEDIATE")
+        post = kanal.claim(c, now(), force) if ch else None
+    if not post:
+        return ""
+    info = kanal.check(ch)
+    err = kanal.publish(ch, post, public_url()) if info["ok"] else info["message"]
+    with db() as c:
+        fresh, chats = kanal.note(c, now(), info, err, None if err else post), dev_chats(c)
+    if fresh and not force:
+        for chat in chats:
+            telegram.send(chat, f"⚠️ {ch} kanaliga post chiqmadi: {err}\n\nTekshirish: /nazorat")
+    return err
+
+
 def _send_due_loop() -> None:
     while True:
         try:
             send_due()
         except Exception as e:
             print("Bot eslatmalari yuborilmadi:", repr(e))
+        try:
+            run_channel()
+        except Exception as e:
+            print("Kanalga post chiqmadi:", repr(e))
         time.sleep(60)
 
 
@@ -5507,6 +5530,8 @@ def telegram_update(upd: dict) -> None:
                 day = ts(now())[:10]
                 out = odam.dev_text(odam.bot_stats(c, day)) + "\n\n" + odam.site_text(c, day) if dev else odam.bot_text(odam.stats(c, day))
         return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
+    if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq))?", text):
+        return bot_watch(frm["id"], m[1] or "")
     if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
         return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
     if text == "/ota":
@@ -5571,6 +5596,29 @@ def is_dev_chat(c, chat: int) -> bool:
 def dev_chats(c) -> list[int]:
     ids = c.execute("SELECT tg_id FROM users WHERE role='teacher' AND tg_id IS NOT NULL UNION SELECT CAST(value AS INTEGER) FROM meta WHERE key='bot_admin'")
     return [r[0] for r in ids.fetchall() if is_dev_chat(c, r[0])]
+
+
+def bot_watch(chat: int, act: str) -> None:
+    """Asosiy kanal nazorati (faqat bosh admin): holati, obunachilar, avtomatik postni yoqish va to‘xtatish."""
+    with db() as c:
+        if not is_dev_chat(c, chat):
+            ch = ""
+        else:
+            ch, st = platform_channel(c), kanal.load(c)
+            if act in ("yoq", "toxta"):
+                st["on"] = act == "yoq"
+                kanal.save(c, st)
+                audit(c, bot_account(c, chat, "teacher"), "channel.auto", ch, "Kanalga avtomatik post: " + ("yoqildi" if st["on"] else "to‘xtatildi"))
+    if not ch:
+        return telegram.send(chat, "Kanalni faqat bosh admin nazorat qiladi.", telegram.app_menu(public_url()))
+    if act == "post":
+        err = run_channel(force=True)
+        telegram.send(chat, f"⚠️ Post chiqmadi: {err}" if err else f"✅ Post {ch} kanaliga joylandi")
+    info = kanal.check(ch)
+    with db() as c:
+        kanal.note(c, now(), info)
+        st = kanal.load(c)
+    telegram.send(chat, kanal.holat(ch, st, info, now()), kanal.tugmalar(st))
 
 
 def bot_announce_ask(chat: int, message_id: int) -> None:

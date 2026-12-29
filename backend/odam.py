@@ -81,7 +81,8 @@ def people_text(c, kind: str) -> str:
 
 def people_buttons() -> dict:
     b = [{"text": title, "callback_data": "/odamlar " + kind} for kind, (title, _) in LISTS.items()]
-    return {"inline_keyboard": [b[:2], b[2:], [{"text": "📣 Hammaga xabar yuborish", "callback_data": "/hammaga"}]]}
+    return {"inline_keyboard": [b[:2], b[2:], [{"text": "📣 Hammaga xabar yuborish", "callback_data": "/hammaga"}],
+                                [{"text": "📢 Kanal nazorati", "callback_data": "/nazorat"}]]}
 
 
 def stats(c, day: str) -> dict:
