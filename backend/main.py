@@ -57,6 +57,7 @@ import varaqa
 import xabar
 import xato
 import yangilik
+import yil
 import threading
 import time
 from collections import Counter
@@ -2657,6 +2658,14 @@ def my_summary(u: dict = Depends(student_only)):
             "awaiting_results": len(rows) - len(visible),
             "streak": xato.streak(c, u["id"], now().date()),
         }
+
+
+@app.get("/api/me/yil")
+def my_year(u: dict = Depends(student_only)):
+    """«Yilnoma»: yil yakuni. Hali savol yechmagan o‘quvchiga `tayyor` = false."""
+    with db() as c:
+        rows = c.execute("SELECT * FROM attempts WHERE user_id=? AND status='submitted' ORDER BY id", (u["id"],)).fetchall()
+        return yil.hisobla(c, u["id"], now().date(), [a for a in rows if results_visible(c, a, u)[0]])
 
 
 # ───────────────────────────── Xatolar ustida ishlash ─────────────────────────────
