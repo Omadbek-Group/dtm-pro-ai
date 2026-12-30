@@ -18,7 +18,7 @@ import { Prava } from './Prava';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
-import { call, del, post, put } from '../api';
+import { call, del, post, put, inApp } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
@@ -234,7 +234,7 @@ export function useLoad(fn, deps = []) {
 export function StudentHome({ user, nav, onChoose, onLearn }) {
   const subj = user.study_subject;
   const [sum] = useLoad(() => call('/me/summary'));
-  const [mocks] = useLoad(() => call('/mocks'));
+  const [mocks] = useLoad(() => call('/mocks').then(freeInApp));
   const [tutor] = useLoad(() => call('/lessons'));
   const [wrong] = useLoad(() => call('/me/mistakes').catch(() => null));      // kanal obunasi yo‘q bo‘lsa qator chiqmaydi
   const open = (mocks || []).filter((m) => (m.state === 'open' || m.state === 'upcoming') && mockMatches(m, user)).slice(0, 3);
@@ -331,6 +331,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
 }
 
 const IT = 'IT va dasturlash';
+const freeInApp = (mocks) => (inApp ? mocks.filter((m) => !m.price || m.paid) : mocks);      // ilovada to‘lov yo‘q
 
 /* Har fanga faqat o‘ziga mos imtihonlar chiqadi */
 export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }) {
@@ -391,7 +392,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   };
   return (
     <>
-      {w?.practice_paid && (
+      {w?.practice_paid && !inApp && (
         <div className="walletstrip">
           <span><Wallet size={16} /> Hamyon: <b>{Number(w.balance).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m</b></span>
           {w.free_left > 0 && <span className="freechip"><Gift size={14} /> {w.free_left} ta bepul sinov</span>}
@@ -522,7 +523,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
 }
 
 function StudentMocks({ startExam, openAttempt, notify, user, nav }) {
-  const [mocks, reload] = useLoad(() => call('/mocks'));
+  const [mocks, reload] = useLoad(() => call('/mocks').then(freeInApp));
   const [rank, setRank] = useState(null);
   const register = async (m) => {
     try { notify((await post(`/mocks/${m.id}/register`)).message); reload(); } catch (e) { notify(e.message, true); }

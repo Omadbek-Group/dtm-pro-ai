@@ -23,9 +23,8 @@ export function Prava({ f, go, busy, onBack }) {
         </section>
         <div className="panel">
           <h3>Yo‘l belgilari</h3>
-          <p className="muted">Belgini bosing, ma’nosi chiqadi.</p>
           <div className="belgilar">{f.signs.map((s) => <button key={s.sign} aria-pressed={sign === s.sign} aria-label={s.name} onClick={() => setSign(s.sign)}><Belgi nom={s.sign} /></button>)}</div>
-          <p className="belgimano" aria-live="polite">{f.signs.filter((s) => s.sign === sign).map((s) => <React.Fragment key={s.sign}><b>{s.name}</b> {s.why}</React.Fragment>)}</p>
+          <p className="belgimano" aria-live="polite">{f.signs.filter((s) => s.sign === sign).map((s) => <React.Fragment key={s.sign}><b>{s.name}</b> {s.why}</React.Fragment>)}{!sign && 'Belgini bosing, ma’nosi shu yerda chiqadi.'}</p>
         </div>
       </div>
       <h3 className="secthead">Mavzular bo‘yicha mashq</h3>

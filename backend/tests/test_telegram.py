@@ -77,7 +77,7 @@ def test_bot_checks_real_membership(client, S, T, monkeypatch):
     upd = {"message": {"text": f"/start {code}", "chat": {"type": "private", "id": 555}, "from": {"id": 555, "username": "sevara"}}}
     assert client.post("/api/telegram/webhook", json=upd).status_code == 403          # sirsiz — rad
     assert client.post("/api/telegram/webhook", json=upd, headers=hook).status_code == 200
-    assert "ulandi" in sent[-1]["text"]
+    assert "ulandi" in sent[-2]["text"]
 
     members["@saminov_school"].add(555)
     st = client.post("/api/me/subscriptions/confirm", headers=S).json()
@@ -197,7 +197,7 @@ def test_start_asks_to_subscribe_first(client, main, S, monkeypatch):
     assert "obuna bo‘ling" in sent[-1][1]["text"]
     state["now"] = "member"
     press(sent[-1][1]["reply_markup"]["inline_keyboard"][1][0]["callback_data"])
-    assert "ulandi" in sent[-1][1]["text"]
+    assert "ulandi" in sent[-2][1]["text"]
     telegram._me.clear()
 
 

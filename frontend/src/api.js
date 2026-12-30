@@ -6,6 +6,11 @@ const query = new URLSearchParams(window.location.search);
 export const duelToken = query.get('duel');
 export const source = query.get('src') || (duelToken ? 'duel' : '');
 
+// Play Market ilovasi ichida ochilganmi. Ilovada pul to‘lash ko‘rsatilmaydi (Google Play to‘lov qoidasi).
+// sessionStorage: localStorage Chrome bilan umumiy, belgi oddiy saytga o‘tib ketmasin
+if (query.get('ilova') === 'play' || document.referrer.startsWith('android-app://')) sessionStorage.setItem('dtm_ilova', '1');
+export const inApp = sessionStorage.getItem('dtm_ilova') === '1';
+
 const TOKEN_KEY = 'dtm_token';
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));

@@ -17,6 +17,17 @@
       "src": "/belgi-512.png",
       "sizes": "512x512",
       "type": "image/png"
+    },
+    {
+      "src": "/belgi-maska.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
+  ],
+  "id": "/",
+  "scope": "/",
+  "categories": [
+    "education"
   ]
 }

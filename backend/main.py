@@ -1407,6 +1407,7 @@ def free_username(c, base: str) -> str:
 class GoogleIn(BaseModel):
     credential: str = Field(min_length=20, max_length=5000)
     source: str = ""
+    teacher: bool = False        # ustoz oynasidan: ulanmagan Google uchun o‘quvchi akkaunti ochilib ketmasin
 
 
 @app.post("/api/auth/google")
@@ -1417,6 +1418,8 @@ def google_login(x: GoogleIn):
     sub, email = info["sub"], info.get("email", "").lower()
     with db() as c:
         row = c.execute("SELECT * FROM users WHERE google_sub=?", (sub,)).fetchone()
+        if x.teacher and (not row or row["role"] != "teacher"):
+            raise HTTPException(404, "Bu Google hech qaysi ustoz akkauntiga ulanmagan. Avval parol bilan kirib, «Kirish usullari»da Google’ni ulang")
         if not row:
             # yangi o‘quvchi: login — emaildan (band bo‘lsa raqam qo‘shiladi)
             username = free_username(c, re.sub(r"[^a-z0-9_.]", "", email.split("@")[0]) or "user")
@@ -1428,6 +1431,32 @@ def google_login(x: GoogleIn):
         tok = issue_token(c, row["id"])
         user = c.execute(f"SELECT {USER_COLS} FROM users u WHERE u.id=?", (row["id"],)).fetchone()
     return {"token": tok, "user": user_out(user)}
+
+
+@app.get("/api/me/logins")
+def my_logins(u: dict = Depends(current_user)):
+    """Shu akkauntga qaysi yo‘llar bilan kirsa bo‘ladi."""
+    with db() as c:
+        r = c.execute("SELECT username, email, google_sub, tg_id, tg_login, tg_username, tg_kirish, role FROM users WHERE id=?", (u["id"],)).fetchone()
+    tg = r["tg_login"] if r["role"] == "student" else r["tg_id"] if r["tg_kirish"] != 0 else None
+    return {"username": r["username"], "google_client_id": google_client_id(), "google": (r["email"] or "ulangan") if r["google_sub"] else "",
+            "bot": telegram.enabled(), "telegram": (f"@{r['tg_username']}" if r["tg_username"] else "ulangan") if tg else ""}
+
+
+@app.post("/api/me/google")
+def attach_google(x: GoogleIn, u: dict = Depends(current_user)):
+    """Kirgan odam (o‘quvchi, ustoz, admin) Google’ni o‘z akkauntiga ulaydi: keyin Google bilan shu akkaunt ochiladi."""
+    if not google_client_id():
+        raise HTTPException(503, "Google orqali kirish hali sozlanmagan")
+    info = verify_google_token(x.credential)
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        other = c.execute("SELECT id FROM users WHERE google_sub=? AND id<>?", (info["sub"], u["id"])).fetchone()
+        if other:
+            raise HTTPException(409, "Bu Google boshqa akkauntga ulangan. Boshqa Google’ni tanlang")
+        c.execute("UPDATE users SET google_sub=?, email=? WHERE id=?", (info["sub"], info.get("email", "").lower(), u["id"]))
+        audit(c, u, "login.google", u["id"], "Google ulandi")
+    return {"ok": True, "message": "Google ulandi. Endi shu akkauntga Google bilan ham kirasiz"}
 
 
 class TelegramIn(BaseModel):
@@ -5634,6 +5663,13 @@ def telegram_update(upd: dict) -> None:
                 day = ts(now())[:10]
                 out = odam.dev_text(odam.bot_stats(c, day)) + "\n\n" + odam.site_text(c, day) if dev else odam.bot_text(odam.stats(c, day))
         return telegram.send(frm["id"], out, odam.people_buttons() if dev else None)
+    if (m := re.fullmatch(r"/ulash (\d{1,12})", text)) and cb:
+        with db() as c:
+            mine = c.execute("SELECT id, name FROM users WHERE id=? AND tg_id=? AND role='student'", (int(m[1]), frm["id"])).fetchone()
+            if mine:
+                c.execute("UPDATE users SET tg_login=NULL WHERE tg_login=? AND id<>?", (frm["id"], mine["id"]))
+                c.execute("UPDATE users SET tg_login=? WHERE id=?", (frm["id"], mine["id"]))
+        return telegram.send(frm["id"], f"✅ Endi Telegram bilan kirganda «{mine['name']}» akkaunti ochiladi." if mine else "Bu akkaunt Telegram’ingizga ulanmagan. Saytdagi «Kirish usullari»dan qayta ulang.")
     if m := re.fullmatch(r"/admin(?:\s+(.+))?", text, re.S):
         return bot_panel(frm["id"], (m[1] or "").strip())
     if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq))?", text):
@@ -5656,7 +5692,7 @@ def telegram_update(upd: dict) -> None:
     if m := re.fullmatch(r"/(ustozim|ustoz|guruhlar|guruh|reyting|kanal|test|xabar|qoralama|tayyor|varaqa)(?:\s+(.+))?", text, re.S):
         return bot_command(frm["id"], m[1], (m[2] or "").strip())
     with db() as c:
-        row = c.execute("SELECT id, name, role FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
+        row = c.execute("SELECT id, name, role, tg_login FROM users WHERE tg_code=?", (code,)).fetchone() if code else None
         if row:
             link_telegram(c, row, frm)
         teacher = bot_account(c, frm["id"], "teacher")
@@ -5672,6 +5708,10 @@ def telegram_update(upd: dict) -> None:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
                                  "Endi saytga qayting yoki shu yerda quiz ishlang: natijasi saytda ham chiqadi.",
                       telegram.app_menu(public_url()))
+        # parolsiz kirish alohida so‘raladi: begona yuborgan havolani bosgan odamning Telegram’i boshqa akkauntga o‘tib qolmasin
+        if row["tg_login"] != frm["id"]:
+            telegram.send(frm["id"], f"🔑 Telegram bilan kirganda «{row['name']}» akkaunti ochilsinmi? Faqat bu sizning akkauntingiz bo‘lsa bosing.",
+                          {"inline_keyboard": [[{"text": "✅ Ha, bu mening akkauntim", "callback_data": f"/ulash {row['id']}"}]]})
     elif teacher:
         bot_teacher_menu(frm["id"], f"Assalomu alaykum, {teacher['name']}!")
     elif speaking.enabled() and re.match(r"(?!/|\d{4,})\S.*[\s?]", text, re.S):      # buyruq ham, test kodi ham emas: savol
@@ -5927,7 +5967,7 @@ def bot_answer(chat: int, u: dict, text: str) -> None:
 
 
 def link_telegram(c, row, tg: dict) -> None:
-    """row — botga ulanadigan akkaunt (o‘quvchi yoki ustoz)."""
+    """row — botga ulanadigan akkaunt (o‘quvchi yoki ustoz). Kod faqat shu akkauntga kirgan odamga beriladi."""
     if row["role"] == "teacher":               # botda ustoz bitta akkaunt nomidan ishlaydi
         c.execute("UPDATE users SET tg_id=NULL, tg_username='' WHERE tg_id=? AND role='teacher'", (tg["id"],))
     c.execute("UPDATE users SET tg_id=?, tg_username=?, tg_code=NULL, tg_ok='', tg_kirish=1 WHERE id=?", (tg["id"], tg.get("username") or "", row["id"]))
@@ -7351,11 +7391,48 @@ def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
             else "Platforma kanali olib tashlandi"}
 
 
-def purge_student(c, sid: int) -> None:
+def purge_student(c, sid: int) -> list[str]:
+    """O‘quvchini hamma yozuvlari bilan o‘chiradi. Yuklagan rasmlari nomini qaytaradi: tranzaksiya yopilgach drop_media() o‘chiradi."""
+    files = {r[0] for r in c.execute("SELECT receipt FROM topups WHERE user_id=? AND IFNULL(receipt,'')<>''", (sid,))}
+    for r in c.execute("SELECT files FROM writings WHERE user_id=? AND IFNULL(files,'')<>''", (sid,)):
+        files |= set(re.findall(r"[a-f0-9]{20}\.[a-z0-9]{3,4}", r[0]))
+    tg = [t for t in c.execute("SELECT tg_id, tg_login FROM users WHERE id=?", (sid,)).fetchone() or () if t]
     c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
     for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
         c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
+    c.execute("DELETE FROM login_log WHERE user_id=?", (sid,))
     c.execute("DELETE FROM users WHERE id=?", (sid,))
+    for t in tg:      # shu Telegram bilan boshqa akkaunt ochilgan bo‘lsa, ismi qoladi
+        c.execute("DELETE FROM bot_ism WHERE tg_id=? AND NOT EXISTS(SELECT 1 FROM users WHERE tg_id=? OR tg_login=?)", (t, t, t))
+    return [f for f in files if not is_private_media(c, f)]
+
+
+def drop_media(names: list[str]) -> None:
+    for name in names:
+        try:
+            os.remove(os.path.join(media_dir(), name))
+        except FileNotFoundError:
+            pass
+
+
+class DeleteMeIn(BaseModel):
+    username: str = Field(max_length=100)
+
+
+@app.post("/api/me/delete")
+def delete_me(x: DeleteMeIn, u: dict = Depends(current_user)):
+    """O‘quvchi o‘z akkauntini o‘zi butunlay o‘chiradi (Play Market talabi). Tasdiq uchun loginini yozadi."""
+    if u["role"] != "student":
+        raise HTTPException(403, "Ustoz akkauntini markaz administratori o‘chiradi: unda o‘quvchilar va testlar bor")
+    if x.username.strip().lower() != u["username"].lower():
+        raise HTTPException(400, "Login mos kelmadi. O‘z loginingizni yozing")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        balance = c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (u["id"],)).fetchone()[0]
+        audit(c, u, "student.self_delete", u["id"], f"hamyon {fmt_som(balance)}")      # ism va login yozilmaydi
+        files = purge_student(c, u["id"])
+    drop_media(files)
+    return {"ok": True, "message": "Akkauntingiz va ma’lumotlaringiz o‘chirildi"}
 
 
 @app.delete("/api/teacher/students/{sid}")
@@ -7366,7 +7443,8 @@ def delete_student(sid: int, u: dict = Depends(admin_only)):
         gone = c.execute("SELECT username, IFNULL(balance,0) AS balance, (SELECT COUNT(*) FROM attempts WHERE user_id=users.id) AS n "
                          "FROM users WHERE id=?", (sid,)).fetchone()
         audit(c, u, "student.delete", sid, f"{st['name']} ({gone['username']}); hamyon {fmt_som(gone['balance'])}; imtihonlar {gone['n']} ta")
-        purge_student(c, sid)
+        files = purge_student(c, sid)
+    drop_media(files)
     return {"ok": True, "message": f"{st['name']} o‘chirildi"}
 
 
@@ -7686,6 +7764,20 @@ def audit_list(limit: int = 200, u: dict = Depends(admin_only)):
         logins = [] if cid is not None else [dict(r) for r in c.execute(
             "SELECT username, ip, ok, reason, created_at FROM login_log ORDER BY id DESC LIMIT 100")]
     return {"rows": [dict(r) for r in rows], "logins": logins}
+
+
+# ───────────────────────────── Android ilova ─────────────────────────────
+ANDROID_PACKAGE = "uz.omadbekgroup.dtmproai"      # android/app/build.gradle bilan bir xil; Play Market’ga chiqqach o‘zgarmaydi
+# yuklash kalitining izi (sir emas). Play Market o‘z kaliti bilan qayta imzolaydi: uning izi Play Console’dan olinib, ANDROID_CERTS ga ikkalasi yoziladi
+ANDROID_CERT = "68:32:23:F7:39:EA:DB:E9:49:BE:F6:C4:39:29:5B:B7:A6:62:F6:4C:5A:36:81:07:F4:04:B0:15:11:B3:C8:26"
+
+
+@app.get("/.well-known/assetlinks.json", include_in_schema=False)
+def assetlinks():
+    """Ilova va sayt bir egaga tegishli ekanini Android shu yerdan tekshiradi. Kalit izlari ANDROID_CERTS da, vergul bilan."""
+    certs = [x.strip().upper() for x in os.environ.get("ANDROID_CERTS", ANDROID_CERT).split(",") if x.strip()]
+    return [{"relation": ["delegate_permission/common.handle_all_urls"],
+             "target": {"namespace": "android_app", "package_name": ANDROID_PACKAGE, "sha256_cert_fingerprints": certs}}]
 
 
 # ───────────────────────────── Frontend (build) ─────────────────────────────

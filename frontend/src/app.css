@@ -462,5 +462,10 @@ button.pick { width: 100%; margin-bottom: 10px; border: 0; font: inherit; text-a
 /* Prava: yo‘l belgilari */
 .belgi { width: min(150px, 46vw); height: auto; display: block; margin: 12px 0 4px; } .rq .belgi { width: 84px; }
 .belgilar { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; } .belgilar button { padding: 6px; border-radius: 14px; background: #eef0f7; } .belgilar button[aria-pressed="true"] { outline: 3px solid var(--brand); } .belgilar .belgi { width: 100%; margin: 0; }
-.belgimano { min-height: 66px; margin: 14px 0 0; font-size: 15px; line-height: 1.45; } .belgimano b { display: block; font-size: 17px; }
-.qwhy { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #dfe7ff; font-size: 15px; line-height: 1.45; } .pravagrid { margin-top: 14px; }
+/* uzun ro‘yxatda ham ma’nosi ekranda turadi */ .belgimano { position: sticky; bottom: 0; margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--line); background: #fff; font-size: 15px; line-height: 1.45; } @media (max-width: 767px) { .belgimano { bottom: 88px; } } .belgimano b { display: block; font-size: 17px; }
+.rq .qwhy { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #dfe7ff; font-weight: 400; font-size: 15px; line-height: 1.45; } .pravagrid { margin-top: 14px; }
+
+/* Kirish usullari */
+.logins { list-style: none; margin: 0 0 22px; padding: 0; } .logins li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); } .logins b { display: block; } .logins small { font-size: 14px; color: var(--mute); overflow-wrap: anywhere; } .logins .tgbtn { width: auto; margin: 0; padding: 0 18px; } .logins .gbtn { width: 220px; margin: 0; } .modal.form h3 { margin: 0 0 12px; font-size: 18px; }
+.authquick.teach { margin-top: 14px; }
+.ochirish { margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); } .ochirish summary { cursor: pointer; font-weight: 600; min-height: 32px; } .ochirish .danger { margin-top: 12px; min-height: 44px; padding: 0 20px; border-radius: 99px; background: var(--mark); color: #fff; font-weight: 600; } .ochirish .danger:disabled { opacity: .45; }

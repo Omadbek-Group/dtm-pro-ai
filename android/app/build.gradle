@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+// Imzo kaliti loyihadan tashqarida turadi va GitHub’ga yuklanmaydi. Boshqa joyda bo‘lsa: -PdtmKalit=<keystore.properties yo‘li>
+def keyFile = file(findProperty('dtmKalit') ?: '../../../dtm_pro_ai_kalit/keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'uz.omadbekgroup.dtmproai'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'uz.omadbekgroup.dtmproai'      // Play Market’ga chiqqach o‘zgartirib bo‘lmaydi
+        minSdk 24
+        targetSdk 36
+        versionCode 1                                  // har yangi yuklashda bittaga oshiring
+        versionName '1.0'
+    }
+    if (keyFile.exists()) {
+        signingConfigs {
+            release {
+                storeFile file(key.storeFile)
+                storePassword key.storePassword
+                keyAlias key.keyAlias
+                keyPassword key.keyPassword
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
+    }
+    buildTypes.release {
+        minifyEnabled true
+        shrinkResources true
+        proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+    }
+}
+
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0' }

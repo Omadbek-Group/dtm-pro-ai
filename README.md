@@ -256,6 +256,10 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - Olimpiada (`backend/bank_olimp.py`, `frontend/src/pages/Olimp.jsx`): Matematika, Fizika, Kimyo, Biologiya, IT va dasturlash, Mantiq, Tanqidiy fikrlash. 20 savol, uch bosqich (3, 5 va 7 ball), 100 ball, 90 daqiqa, medal va oylik reyting (oydagi birinchi urinish bo‘yicha). Savollar platformaniki, rasmiy variant emas; DTM va sertifikatga tushmaydi. O‘qituvchi savolining qiyinligi 0,5 dan kam bo‘lsa oson, 1,5 gacha o‘rta, undan yuqorisi qiyin bosqichga tushadi. Botda: `/quiz` ro‘yxatida Mantiq, IT va dasturlash hamda «Olimpiada: fan» qatorlari (savolga 120 soniya)
 - Maktabga tayyorlov (`backend/bank_maktab.py`, `exams.MAKTAB`, `frontend/src/pages/Maktab.jsx`): Prezident maktabi 1- va 2-bosqich, al-Xorazmiy maktabi, 5-sinfga kirish uslubida. 148 ta savol platformaniki, rasmiy variant emas; DTM, sertifikat va olimpiadaga tushmaydi. Botda `/maktab`.
 - Dasturlash tillari (`backend/bank_it.py`, `exams.DASTUR`, `frontend/src/pages/Dastur.jsx`): 16 ta til, har birida 12 savol, 15 daqiqa. Savollar platformaniki; DTM, sertifikat va olimpiadaga tushmaydi (`pool='dastur'`, savol mavzusi — til nomi). Botda `/dasturlash` yoki `/quiz` dagi «Dasturlash tillari» tugmasi, guruhda ham ishlaydi. IT ustoz: tayyor Python darslari `lessons/das-*.json`, qolgan tillarga darsni AI tuzadi
+- Prava (`backend/bank_prava.py`, `exams.PRAVA`, `frontend/src/pages/Prava.jsx`): haydovchilik nazariy testiga tayyorlov, DTM fanlaridan alohida. 142 savol 10 mavzuda, sinov imtihoni 20 savol, 25 daqiqa, 18 tasi to‘g‘ri bo‘lsa «O‘tdi». Har savolda qoida bandi bilan izoh. Yo‘l belgilari `Belgi.jsx` da chizilgan, savolda `[[belgi:nom]]` yoziladi. Savollar o‘zimizniki, rasmiy bilet emas. Botda `/prava`.
+- Kirish usullari (`/api/me/logins`, `/api/me/google`): login-parol, Google va Telegram bitta akkauntga ulanadi, ustoz va admin uchun ham. Ustoz oynasida ulanmagan Google yangi akkaunt ochmaydi.
+- Akkauntni o‘chirish (`/api/me/delete`, `purge_student`): o‘quvchi loginini yozib tasdiqlaydi, hamma yozuvi va yuklagan rasmlari o‘chadi. Ochiq sahifalar: `/maxfiylik.html`, `/akkaunt-ochirish.html`.
+- Android ilova: `android/`, quyida.
 - Test kodi (`backend/kalit.py`, `backend/main.py`): ustoz botga javoblari belgilangan Word (.docx) yoki PDF tashlaydi, bot 5 xonali kod beradi. O‘quvchi kodni yozsa yoki «🔑 Test kodi»ni bossa, savollar vaqt bilan (30, 60, 90 yoki 120 soniya) birma-bir chiqadi; natija ustozning «Kalitli testlar» bo‘limiga tushadi. Guruhda `/kod 12345` bilan faqat testni tuzgan ustoz yoki markaz admini boshlaydi. Savollari to‘liq o‘qilmagan fayl (surat, skaner) avvalgidek fayl bo‘lib beriladi.
 - Test qoralamasi (`backend/qoralama.py`, `frontend/src/pages/Qoralama.jsx`): savollar Word, PDF, TXT, rasm yoki savollar bazasidan olinadi (10, 20, 30 ta). Javobi yo‘q savolga AI (Gapir `/api/ask`) javob taklif qiladi, test faqat ustoz saytda yoki botda tasdiqlagach ochiladi. Botda tuzatish: qoralama xabariga javob qilib `3c 7a` yoziladi. Rasmni pymupdf ichidagi Tesseract o‘qiydi, til fayllarini Dockerfile o‘rnatadi; ular bo‘lmasa rasm so‘ralmaydi. Qo‘lyozma va formulali rasm yomon o‘qiladi.
 - Asosiy kanal (`backend/kanal.py`): bot har kuni 9–13 orasida kun savoli, 18–22 orasida bitta post qo‘yadi (yangilanish, sanalar, yangilik yoki sayt haqida). Saytga yangi narsa qo‘shilganda `YANGILANISH` ro‘yxati oxiriga qator qo‘shing. Nazorat: bosh admin botda `/nazorat` (holat, obunachilar, to‘xtatish, hozir post). Bot kanalda «Xabar joylash» huquqiga ega admin bo‘lishi shart.
@@ -275,6 +279,16 @@ Hamma narsa o‘quvchi tanlagan fanga moslashadi; til fanlarida qo‘shimcha **S
 - Ota-ona hisoboti: o‘quvchi botda `/ota` yoki saytda «Natijalarim» orqali havola beradi, ota-ona har yakshanba 19:00 da 7 kunlik hisobot oladi, istagan payt `/farzandim`. O‘quvchi ham, ota-ona ham to‘xtata oladi.
 - Eslatma: botga 1, 3, 7, 14 va 30 kun kirmagan o‘quvchiga kechqurun (18:00–20:59) bittadan xabar boradi, qaytib kirsa hisob yangidan boshlanadi. O‘chirish: xabardagi tugma, yoqish: `/eslatma` (`backend/eslatma.py`).
 - Ustoz guruhga xabar yuboradi: botda «Guruhlarim» yoki saytda «Guruhlar» sahifasi.
+
+## Android ilova (Play Market)
+`android/` saytning o‘zini to‘liq ekranda ochadigan ilova (Trusted Web Activity). Sayt yangilansa, ilova ham o‘zi yangilanadi.
+
+- Yig‘ish: `cd android && ./gradlew bundleRelease assembleRelease`. Play Market’ga `app/build/outputs/bundle/release/app-release.aab` yuklanadi, `apk/release/app-release.apk` telefonda sinash uchun.
+- Imzo kaliti loyihadan tashqarida: `../dtm_pro_ai_kalit/` (`dtm-pro.keystore`, `keystore.properties`). GitHub’ga yuklanmaydi. Nusxasini boshqa joyda ham saqlang.
+- Har yangi yuklashda `app/build.gradle` dagi `versionCode` bittaga oshadi.
+- Play Market ilovani o‘z kaliti bilan qayta imzolaydi. Play Console, App integrity bo‘limidagi SHA-256 izini serverdagi `ANDROID_CERTS` ga yozing (yuklash kaliti izi bilan, vergul orqali). Yozilmasa, ilova tepasida brauzer manzili ko‘rinib turadi.
+- Ilovada hamyon, narx va pullik imtihon ko‘rinmaydi (`inApp`, `frontend/src/api.js`): Google Play raqamli xizmatga o‘z to‘lov tizimini talab qiladi.
+- Sayt manzili o‘zgarsa: `android/app/src/main/res/values/strings.xml` va yangi `versionCode`.
 
 ## Xavfsizlik va zaxira nusxa
 - **Maxfiy fayllar** (to‘lov cheki, yozma ish surati) faqat 1 soatlik imzolangan havola bilan ochiladi; havolani API faqat ruxsati bor foydalanuvchiga beradi. Savol rasmlari va audio ochiq.

@@ -219,7 +219,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
               <div className="rqhead">
                 {q.is_correct ? <CheckCircle2 size={17} /> : q.chosen ? <XCircle size={17} /> : <MinusCircle size={17} />}
                 <small>{q.blockName}{q.topic ? ' · ' + q.topic : ''}{q.ball ? ` · ${q.is_correct ? num(q.ball) : 0} / ${num(q.ball)} ball` : ''}</small>
-                {q.diff_w != null && (
+                {q.diff_w != null && result.kind !== 'prava' && (
                   <small className="diffchip" title="Kam topilgan savol ko‘proq ball beradi">
                     {q.solved}% {q.solved_real ? 'topgan' : 'taxm.'} · ×{String(q.diff_w).replace('.', ',')}
                   </small>

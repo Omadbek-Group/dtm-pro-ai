@@ -8,6 +8,7 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
 from test_botquiz import ME, bot, buttons  # noqa: F401,E402
+from test_mustaqil import fresh  # noqa: E402
 import kirish  # noqa: E402
 
 BEGONA = 9911
@@ -102,3 +103,32 @@ def test_request_expires(client, main, bot, flow):
         c.execute("UPDATE bot_kirish SET created_at='2020-01-01T00:00:00'")
     bot.say("/start k_" + r["id"], BEGONA)
     assert "eskirgan" in bot.sent[-1][1]["text"] and check(client, r) == {"status": "old"}
+
+
+def test_one_account_three_ways(client, main, bot, flow, T, monkeypatch):
+    """Bitta akkauntga parol, Google va Telegram bilan kiriladi; ustoz uchun ham."""
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "abc.apps.googleusercontent.com")
+    monkeypatch.setattr(main, "verify_google_token", lambda cred: {"sub": cred[:8], "email": cred[:8] + "@gmail.com", "name": "Google odam"})
+    google = lambda who, **kw: client.post("/api/auth/google", json={"credential": who * 30, **kw})      # noqa: E731
+    assert google("ustoz---", teacher=True).status_code == 404      # ulanmagan: o‘quvchi akkaunti ochilib ketmaydi
+    assert client.post("/api/me/google", json={"credential": "ustoz---" * 5}, headers=T).status_code == 200
+    assert google("ustoz---", teacher=True).json()["user"]["username"] == "teacher"
+    h, u = fresh(client, "Uch_yol")
+    assert client.post("/api/me/google", json={"credential": "ustoz---" * 5}, headers=h).status_code == 409      # birovniki
+    assert client.get("/api/me/logins", headers=h).json()["google"] == client.get("/api/me/logins", headers=h).json()["telegram"] == ""
+    client.post("/api/me/google", json={"credential": "oquvchi-" * 5}, headers=h)
+    assert google("oquvchi-").json()["user"]["id"] == u["id"] and google("oquvchi-", teacher=True).status_code == 404
+
+    bot.say("/start " + client.post("/api/me/telegram/link", headers=h).json()["url"].split("start=")[1], BEGONA)
+    ask = buttons(bot.sent[-1][1])[0]["callback_data"]
+    assert client.get("/api/me/logins", headers=h).json()["telegram"] == ""      # rozilik bermaguncha Telegram bilan kirilmaydi
+    bot.press(ask)                                            # boshqa odam bosdi
+    assert "ulanmagan" in bot.sent[-1][1]["text"]
+    tap(bot, ask, BEGONA)
+    assert client.get("/api/me/logins", headers=h).json()["telegram"]
+    r = flow()
+    bot.say("/start k_" + r["id"], BEGONA)
+    tap(bot, f"/kirish {r['id']} {r['number']}", BEGONA)
+    assert check(client, r)["user"]["id"] == u["id"]
+    with main.db() as c:
+        c.execute("UPDATE users SET google_sub=NULL, email='' WHERE google_sub IN ('ustoz---','oquvchi-')")

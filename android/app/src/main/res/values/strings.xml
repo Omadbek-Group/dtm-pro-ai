@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DTM PRO AI</string>
+    <!-- sayt manzili o‘zgarsa, shu uch qator birga almashadi -->
+    <string name="host" translatable="false">dtm-pro-ai-production.up.railway.app</string>
+    <string name="start_url" translatable="false">https://dtm-pro-ai-production.up.railway.app/?ilova=play</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://dtm-pro-ai-production.up.railway.app\"}}]</string>
+</resources>

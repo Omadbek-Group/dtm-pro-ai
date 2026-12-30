@@ -10,11 +10,11 @@ import './app.css';
 import './phone.css';
 import './maqsad.css';
 import './tungi.css';
-import { call, post, getToken, setToken, duelToken, source } from './api';
+import { call, post, getToken, setToken, duelToken, source, inApp } from './api';
 import { Credit, Logo } from './ui';
 import { startLetters } from './alifbo';
 import { wipe } from './motion';
-import Landing from './pages/Landing';
+import Landing, { GoogleButton } from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
 import { StudentHome, ExamsPage, MyResults, StudentWritings, PricingPage, ChoiceModal, SubscribeGate, SubjectSwitch } from './pages/Student';
@@ -36,7 +36,7 @@ const STUDENT_NAV = [
   ['exams', 'Imtihonlar', ClipboardList],
   ['speaking', 'AI ustoz', GraduationCap],
   ['results', 'Natijalarim', Trophy],
-  ['wallet', 'Hamyon', Wallet],
+  ...(inApp ? [] : [['wallet', 'Hamyon', Wallet]]),
   ['news', 'Yangiliklar', Newspaper],
   ['fikr', 'Taklif va xatolar', MessageSquareText],
 ];
@@ -84,7 +84,43 @@ const asTeacher = query.get('kirish') === 'ustoz';
 const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
 const telegramAuth = () => post('/auth/telegram', { init_data: tgInitData, source }).then((r) => { setToken(r.token); return r.user; });
 
-function PasswordModal({ onClose, notify, onChanged }) {
+/* Shu akkauntga kirish yo‘llari: login-parol, Google va Telegram */
+function Logins({ notify }) {
+  const [d, setD] = useState(null);
+  const load = () => call('/me/logins').then(setD).catch(() => {});
+  useEffect(() => { load(); window.addEventListener('focus', load); return () => window.removeEventListener('focus', load); }, []);
+  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  const google = async (credential) => { try { notify((await post('/me/google', { credential })).message); load(); } catch (e) { notify(e.message, true); } };
+  const telegram = async () => { try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); } catch (e) { notify(e.message, true); } };
+  return (
+    <ul className="logins">
+      <li><span><b>Login va parol</b><small translate="no">{d.username}</small></span></li>
+      {d.google_client_id && <li><span><b>Google</b><small translate="no">{d.google || 'ulanmagan'}</small></span>{!d.google && !tgInitData && <GoogleButton cid={d.google_client_id} onCredential={google} onError={(m) => notify(m, true)} />}</li>}
+      {d.bot && <li><span><b>Telegram</b><small translate="no">{d.telegram || 'ulanmagan'}</small></span>{!d.telegram && !tgInitData && <button type="button" className="tgbtn" onClick={telegram}>Botni ochib ulash</button>}</li>}
+    </ul>
+  );
+}
+
+/* O‘quvchi akkauntini o‘zi butunlay o‘chiradi */
+function DeleteAccount({ user, notify, onDeleted }) {
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const remove = async () => {
+    setBusy(true);
+    try { notify((await post('/me/delete', { username: name })).message); onDeleted(); } catch (e) { notify(e.message, true); setBusy(false); }
+  };
+  return (
+    <details className="ochirish">
+      <summary>Akkauntni o‘chirish</summary>
+      <p>Natijalaringiz, yozma ishlaringiz, yuklagan rasmlaringiz{!inApp && user.balance > 0 ? ' va hamyondagi pulingiz' : ''} butunlay o‘chadi. Qaytarib bo‘lmaydi.</p>
+      <label>Tasdiqlash uchun loginingizni yozing: <b translate="no">{user.username}</b>
+        <input value={name} autoCapitalize="none" autoComplete="off" onChange={(e) => setName(e.target.value)} /></label>
+      <button type="button" className="danger" disabled={busy || name.trim().toLowerCase() !== user.username.toLowerCase()} onClick={remove}>{busy ? 'O‘chirilmoqda…' : 'Butunlay o‘chirish'}</button>
+    </details>
+  );
+}
+
+function PasswordModal({ onClose, notify, onChanged, user, onDeleted }) {
   const [f, setF] = useState({ old_password: '', new_password: '', repeat: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -106,7 +142,9 @@ function PasswordModal({ onClose, notify, onChanged }) {
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="modal form" onSubmit={save}>
-        <h2>Parolni o‘zgartirish</h2>
+        <h2>Kirish usullari</h2>
+        <Logins notify={notify} />
+        <h3>Parolni o‘zgartirish</h3>
         <label>Joriy parol<input type="password" required autoComplete="current-password" value={f.old_password} onChange={set('old_password')} /></label>
         <label>Yangi parol (kamida 8 belgi, harf va raqam)<input type="password" required minLength={8} autoComplete="new-password" value={f.new_password} onChange={set('new_password')} /></label>
         <label>Yangi parolni takrorlang<input type="password" required minLength={8} autoComplete="new-password" value={f.repeat} onChange={set('repeat')} /></label>
@@ -115,6 +153,8 @@ function PasswordModal({ onClose, notify, onChanged }) {
           <button type="button" className="ghost" onClick={onClose}>Bekor qilish</button>
           <button className="primary" disabled={busy}>{busy ? 'Saqlanmoqda…' : 'Saqlash'}</button>
         </div>
+        {user.role === 'student' && <DeleteAccount user={user} notify={notify} onDeleted={onDeleted} />}
+        <a className="small" href="/maxfiylik.html" target="_blank" rel="noreferrer">Maxfiylik siyosati</a>
       </form>
     </div>
   );
@@ -210,7 +250,9 @@ function App() {
       .catch((e) => { setDuel(null); notify(e.message, true); });
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
-  const startExam = (body) => new Promise((resolve) => setRules({ body, resolve }));
+  // shortcut: ilovada pullik imtihon yopiq, Google Play Billing ulansa ochiladi
+  const startExam = (body) => (inApp && body.cost?.price ? Promise.resolve(notify('Bu imtihon ilovada hozircha yo‘q.', true))
+    : new Promise((resolve) => setRules({ body, resolve })));
   const refreshUser = () => call('/auth/me').then(setUser).catch(() => {});
   const reallyStart = async (body) => {
     try {
@@ -220,7 +262,7 @@ function App() {
       if (a.paid || a.free_trial) refreshUser();
     } catch (e) {
       notify(e.message, true);
-      if (e.status === 402 && !body.mock_id) { setPage('wallet'); setResult(null); }
+      if (e.status === 402 && !body.mock_id && !inApp) { setPage('wallet'); setResult(null); }
     }
     setDuel(null);
   };
@@ -277,12 +319,12 @@ function App() {
         ))}
         <div className="sidebottom">
           {user.role === 'student' && <button className="navitem" onClick={() => { setChoiceOpen(true); setMenu(false); }}><UserCheck size={18} />Universitet va fanlar</button>}
-          <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Parolni o‘zgartirish</button>
+          <button className="navitem" onClick={() => { setPwOpen(true); setMenu(false); }}><KeyRound size={18} />Kirish usullari</button>
           <button className="navitem" onClick={logout}><LogOut size={18} />Chiqish</button>
         </div>
       </aside>
       {menu && <div className="scrim" onClick={() => setMenu(false)} />}
-      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} onChanged={refreshUser} />}
+      {pwOpen && <PasswordModal onClose={() => setPwOpen(false)} notify={notify} onChanged={refreshUser} user={user} onDeleted={() => { setPwOpen(false); logout(); }} />}
       {duel?.title && !rules && <DuelInvite duel={duel} onClose={() => setDuel(null)}
         onStart={() => startExam({ duel: duelToken, kind: duel.kind, part: duel.part, cost: duel.cost })} />}
       {/* chorlangan do‘st avval testni ishlab natijasini ko‘radi, fan va markazni keyin tanlaydi */}
@@ -303,7 +345,7 @@ function App() {
           </div>
           {user.role === 'student' && user.study_subject && <SubjectSwitch user={user} notify={notify} onSaved={setUser} />}
           <div className="headeruser">
-            {user.role === 'student' ? <BalanceChip user={user} onClick={() => nav('wallet')} /> : <><span className="live" /> Tizim faol</>}
+            {user.role === 'student' ? !inApp && <BalanceChip user={user} onClick={() => nav('wallet')} /> : <><span className="live" /> Tizim faol</>}
             <button className="iconbtn" onClick={switchNight} aria-label={night ? 'Kunduzgi rejim' : 'Tungi rejim'} title={night ? 'Kunduzgi rejim' : 'Tungi rejim'}>{night ? <Sun size={20} /> : <Moon size={20} />}</button>
             <div className="avatar small">{user.name[0]}</div>
           </div>

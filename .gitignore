@@ -6,3 +6,12 @@ __pycache__/
 *.db
 *.db-journal
 .env
+
+# Android
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.keystore
+*.jks
+keystore.properties

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play, Send, Eye, EyeOff } from 'lucide-react';
-import { call, post, setToken, source, duelToken } from '../api';
+import { call, post, setToken, source, duelToken, inApp } from '../api';
 import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
 import Intro, { introDue } from '../Intro';
 import BubbleField from '../BubbleField';
@@ -9,7 +9,7 @@ import '../landing.css';
 
 const STEPS = [
   ['Kiring', 'Google yoki Telegram bilan bir bosishda. Telefon raqam va parol bilan ham bo‘ladi.'],
-  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, SAT, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul, rejalashtirilgan mock narxi jadvalda yozilgan.'],
+  ['Imtihonni tanlang', 'DTM (yo‘nalish bo‘yicha), IELTS, SAT, Multilevel, Goethe yoki istalgan fan sertifikati. Amaliy testlar bepul' + (inApp ? '.' : ', rejalashtirilgan mock narxi jadvalda yozilgan.')],
   ['Vaqt bilan topshiring', 'Taymer ishlaydi, javoblar avtomatik saqlanadi. Vaqt tugasa ish o‘zi topshiriladi.'],
   ['Natija va reyting', 'Natija belgilangan kuni e’lon qilinadi: blok bo‘yicha ball, xatolar tahlili va umumiy reyting.'],
 ];
@@ -56,7 +56,8 @@ const FAQ = [
 ];
 
 /* Google bilan kirish: server GOOGLE_CLIENT_ID sozlangan bo‘lsa ko‘rinadi. */
-function GoogleButton({ cid, onAuth, onError }) {
+/* onCredential berilsa kirish o‘rniga shu chaqiriladi (akkauntga Google ulash) */
+export function GoogleButton({ cid, onAuth, onError, onCredential, teacher = false }) {
   const box = React.useRef(null);
   useEffect(() => {
     let alive = true;
@@ -66,7 +67,8 @@ function GoogleButton({ cid, onAuth, onError }) {
         client_id: cid,
         callback: async (resp) => {
           try {
-            const r = await post('/auth/google', { credential: resp.credential, source });
+            if (onCredential) { await onCredential(resp.credential); return; }
+            const r = await post('/auth/google', { credential: resp.credential, source, teacher });
             setToken(r.token);
             onAuth(r.user);
           } catch (e) { onError(e.message); }
@@ -222,7 +224,9 @@ function AuthModal({ onClose, onAuth, onTelegram, demo = false, teacher = false 
           {err && <p className="error" role="alert">{err}</p>}
           <button className="primary wide" disabled={busy}>{busy ? 'Kuting…' : register ? 'Akkaunt ochish' : 'Kirish'}</button>
         </form>}
-        {form === 'login' && teacher && bot && !onTelegram && <div className="authmore"><button className="authlink" onClick={() => go('bot')}>Telegram bilan kirish</button></div>}
+        {form === 'login' && teacher && !onTelegram && (google || bot) && <div className="authquick teach"><p className="muted">Yoki akkauntingizga ulangan bo‘lsa:</p>
+          {google && <GoogleButton cid={google} teacher onAuth={onAuth} onError={setErr} />}
+          {bot && <button className="tgbtn" onClick={() => go('bot')}><Send size={18} /> Telegram bilan kirish</button>}</div>}
         {form && !teacher && (
           <div className="authmore">
             <button className="authlink" onClick={() => go(register ? 'login' : 'register')}>{register ? 'Akkauntim bor' : 'Akkauntim yo‘q'}</button>
@@ -364,7 +368,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
   const [err, setErr] = useState('');
 
   useEffect(() => {
-    call('/public/overview').then(setData).catch((e) => setErr(e.message));
+    call('/public/overview').then((d) => setData(inApp ? { ...d, mocks: d.mocks.filter((m) => !m.price) } : d)).catch((e) => setErr(e.message));
   }, []);
 
   const formats = data?.formats;
@@ -384,7 +388,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <button onClick={() => go('ustoz')}>AI ustoz</button>
           <button onClick={() => go('how')}>Qanday ishlaydi</button>
           <button onClick={() => go('schedule')}>Mock jadvali</button>
-          <button onClick={() => go('pricing')}>Narxlar</button>
+          {!inApp && <button onClick={() => go('pricing')}>Narxlar</button>}
           <button onClick={() => go('faq')}>Savollar</button>
         </div>
         <div className="xcta">
@@ -461,7 +465,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
         {data && !data.mocks.length && <p>Hozircha hamma uchun ochiq mock yo‘q. O‘quv markazingiz mocklari ro‘yxatdan o‘tganingizdan keyin ko‘rinadi.</p>}
       </section>
 
-      <section id="pricing" className="xband">
+      {!inApp && <section id="pricing" className="xband">
         <h2>Amaliy testlar bepul</h2>
         <p className="xlead">Mocklar va Pro imkoniyatlar quyidagi tariflarda. Mock narxini hamyondan to‘laysiz: karta orqali (Click, Payme, Uzum) yoki o‘quv markazida naqd to‘ldirasiz.</p>
         <div className="xplans">
@@ -474,7 +478,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       <section id="faq" className="xband xfaq">
         <h2>Ko‘p so‘raladigan savollar</h2>
@@ -501,7 +505,8 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <div><dt>Hamkorlar</dt><dd>Omadbek Group <small>rasmiy hamkor</small></dd><dd>Saminov school <small>o‘quv markazi</small></dd></div>
           <div><dt>Aloqa</dt>
             <dd><a href="https://t.me/dtm_pro_ai_bot?start=s_sayt" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai_bot</span></a> <small>bot</small></dd>
-            <dd><a href="https://t.me/dtm_pro_ai" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai</span></a> <small>kanal</small></dd></div>
+            <dd><a href="https://t.me/dtm_pro_ai" target="_blank" rel="noopener noreferrer"><Send size={16} /><span translate="no">@dtm_pro_ai</span></a> <small>kanal</small></dd>
+            <dd><a href="/maxfiylik.html">Maxfiylik siyosati</a></dd></div>
           <div><dt>Minnatdorchilik</dt><dd className="rahmat">Bilimi va tajribasi bilan yordam bergan barcha ustozlarga samimiy rahmat. Ishonchingiz biz uchun juda qadrli!</dd></div>
         </dl>
         <Credit names={false} />

@@ -72,7 +72,7 @@ def buttons(p):
 
 
 def test_quiz_from_menu_to_site_result(client, main, S, bot):
-    assert {"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"} in buttons(bot.sent[-1][1])
+    assert {"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"} in buttons(bot.sent[-2][1])      # oxirgisi: Telegram bilan kirishga rozilik
     bot.press("/quiz")
     menu = buttons(bot.sent[-1][1])
     assert "/quiz Kimyo" in [b.get("callback_data") for b in menu] and menu[-1]["url"] == "https://t.me/dtm_test_bot?startgroup=quiz"
