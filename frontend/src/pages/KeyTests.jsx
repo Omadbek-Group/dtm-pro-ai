@@ -105,7 +105,7 @@ export function KeyTestsAdmin({ notify }) {
               <div className="qactions">
                 <button className="ghost sm" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? 'Yopish' : 'Natijalar'}</button>
                 {t.key.length <= 90 && <button className="ghost sm" onClick={() => setPaper(paper === t.code ? null : t.code)}>Varaqa</button>}
-                {t.quiz && <button className="ghost sm" onClick={async () => { try { setCopy(await post(`/teacher/keytests/${t.code}/copy`)); window.scrollTo(0, 0); } catch (e) { notify(e.message, true); } }}>Boshqa variant</button>}
+                {!!t.quiz && <button className="ghost sm" onClick={async () => { try { setCopy(await post(`/teacher/keytests/${t.code}/copy`)); window.scrollTo(0, 0); } catch (e) { notify(e.message, true); } }}>Boshqa variant</button>}
                 <button className="iconbtn" title="Nomi va kalitini tahrirlash" onClick={() => setEdit({ code: t.code, title: t.title, key: pretty(t.key), closed: t.closed })}><Pencil size={15} /></button>
                 <button className="iconbtn" title="O‘chirish" onClick={() => window.confirm(`«${t.title}» va uning ${t.n} ta natijasi o‘chirilsinmi?`) && run(() => del('/teacher/keytests/' + t.code))}><Trash2 size={15} /></button>
               </div>

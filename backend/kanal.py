@@ -28,6 +28,8 @@ YANGILANISH = [
     ("ustoz-test", "Ustozlar uchun: test faylini yoki rasmini yuklang, sayt savollarni o‘zi o‘qiydi, javobi yo‘q bo‘lsa taklif qiladi. "
                    "Siz tasdiqlaysiz, o‘quvchilar esa botda kod bilan ishlaydi."),
     ("imtihon-korinishi", "Til imtihonlari yangi ko‘rinishda: Listening, Reading, Writing va Speaking endi har biri o‘z rangida va o‘z oynasida."),
+    ("bot-kirish", "Saytga parolsiz kirish: Telegram nomingizni yozing, botda saytdagi raqamni bosing, tamom."),
+    ("varaqa", "Ustozlar uchun: javob varaqasini chop eting, o‘quvchilar doirachalarni bo‘yasin, suratini botga yoki saytga tashlang. Natija bir necha soniyada chiqadi."),
 ]
 # Sayt va bot haqida navbatma-navbat chiqadigan postlar
 SAYT = [
