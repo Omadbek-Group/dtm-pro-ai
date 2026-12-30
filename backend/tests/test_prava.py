@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, client, login, main  # noqa: F401,E402
 from test_botquiz import ME, bot, buttons  # noqa: F401,E402
 from test_olimp import submit  # noqa: E402
+import alifbo  # noqa: E402
 import bank_prava  # noqa: E402
 import botquiz  # noqa: E402
 import exams  # noqa: E402
@@ -59,3 +60,8 @@ def test_bot_command(client, main, bot):
     assert "20 savol" in p["text"] and buttons(p)[0]["callback_data"] == "/quiz Prava" and "open=prava" in json.dumps(p["reply_markup"])
     bot.press("/quiz Prava")
     assert bot.polls()[-1]["question"].startswith("1/10. ")
+
+
+def test_new_letters_keep_the_sign_name():
+    for s in bank_prava.signs():
+        assert alifbo.to_new(f"[[belgi:{s['sign']}]]") == f"[[belgi:{s['sign']}]]"

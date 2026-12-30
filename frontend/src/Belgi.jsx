@@ -17,7 +17,7 @@ const Man = ({ x = 50, y = 50, s = 1, c = INK }) => (
   </g>
 );
 const Car = ({ x, c }) => <g transform={`translate(${x} 50)`} fill={c}><path d="M-13 12V0l4-11h18l4 11v12z" /><rect x="-12" y="10" width="6" height="8" /><rect x="6" y="10" width="6" height="8" /><path d="M-7 -1l2-6H5l2 6z" fill="#fff" /></g>;
-const Stripes = () => <path d="M14 26 86 74M24 14 86 56M14 44 76 86" stroke={INK} strokeWidth="5" />;
+const Stripes = () => <path d="M14 74 86 26M14 56 76 14M24 86 86 44" stroke={INK} strokeWidth="5" />;
 
 const SIGNS = {
   'yol-bering': <path d="M50 93 4 11H96Z" fill="#fff" stroke={RED} strokeWidth="9" strokeLinejoin="round" />,
