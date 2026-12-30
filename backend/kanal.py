@@ -29,6 +29,7 @@ YANGILANISH = [
                    "Siz tasdiqlaysiz, o‘quvchilar esa botda kod bilan ishlaydi."),
     ("imtihon-korinishi", "Til imtihonlari yangi ko‘rinishda: Listening, Reading, Writing va Speaking endi har biri o‘z rangida va o‘z oynasida."),
     ("bot-kirish", "Saytga parolsiz kirish: Telegram nomingizni yozing, botda saytdagi raqamni bosing, tamom."),
+    ("prava", "Prava imtihoniga tayyorlov: yo‘l belgilari, tezlik, chorrahalar va boshqa mavzular, 20 savollik sinov imtihoni. Botda: /prava"),
     ("varaqa", "Ustozlar uchun: javob varaqasini chop eting, o‘quvchilar doirachalarni bo‘yasin, suratini botga yoki saytga tashlang. Natija bir necha soniyada chiqadi."),
 ]
 # Sayt va bot haqida navbatma-navbat chiqadigan postlar

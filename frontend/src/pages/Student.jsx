@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, Lightbulb,
+  Building2, BookOpen, CarFront, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, Lightbulb,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
@@ -14,6 +14,7 @@ import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
 import { Dastur } from './Dastur';
+import { Prava } from './Prava';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
@@ -349,7 +350,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   };
   const [pick, setPick] = useState('');
   // sertifikat tayyorlovi ochilgan fan; botdagi «IT ustoz va testlar» tugmasi dasturlash bo‘limini ochadi
-  const [open, setOpen] = useState(() => (new URLSearchParams(window.location.search).get('open') === 'dastur' ? 'dastur' : null));
+  const [open, setOpen] = useState(() => ['dastur', 'prava'].find((x) => new URLSearchParams(window.location.search).get('open') === x) || null);
   const [speak, setSpeak] = useState(null);          // sertifikatning gapirish qismi: { lang, level, title }
   const [busy, setBusy] = useState('');
   const [certs, setCerts] = useState(() => { try { return JSON.parse(localStorage.getItem('dtm_certs')) || {}; } catch { return {}; } });
@@ -360,6 +361,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
+  if (open === 'prava') return <Prava f={f.prava} go={go} busy={busy} onBack={() => { window.history.replaceState(null, '', window.location.pathname); show(setOpen, null); }} />;
   if (open === 'dastur') return <Dastur f={f.dastur} go={go} busy={busy} onLearn={onLearn} onBack={() => { window.history.replaceState(null, '', window.location.pathname); show(setOpen, null); }} />;
   if (open) return <CertHub subject={open} list={programs(open, f)} cost={cost} go={go} busy={busy} onSpeak={(v) => show(setSpeak, v)} onBack={() => show(setOpen, null)} />;
   const isEng = subjs.includes('Ingliz tili');
@@ -466,6 +468,18 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
         </div>
       </div>
       </>}
+      <h3 className="secthead">Haydovchilik guvohnomasi</h3>
+      <div className="examgrid pravagrid">
+        <div className="ticket lead opens">
+          <div>
+            <h3>Prava</h3>
+            <p className="certnames">Yo‘l belgilari va harakat qoidalari</p>
+            <p className="small">{f.prava.questions} savol · {f.prava.duration} daqiqa · {f.prava.topics.length} ta mavzu</p>
+            <CarFront className="ghosticon" size={88} />
+          </div>
+          <div className="tear"><b>{f.prava.pass}/{f.prava.questions}</b><button className="primary" onClick={() => show(setOpen, 'prava')}>Tayyorlanish <ArrowUpRight size={17} /></button></div>
+        </div>
+      </div>
       <StudentMocks startExam={startExam} openAttempt={openAttempt} notify={notify} user={user} nav={nav} />
     </>
   );
@@ -622,7 +636,7 @@ export function MyResults({ openAttempt, resume, user, notify, nav }) {
                 <td>
                   {r.status === 'in_progress' ? <Badge color="amber">Davom etmoqda</Badge>
                     : r.hidden ? <span className="muted">E’lon: {fmtDate(r.results_at)}{r.estimate && <><br />Taxminiy Rasch: <b>{String(r.estimate.ball).replace('.', ',')}</b> / 75 ({r.estimate.grade})</>}</span>
-                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp', 'maktab', 'dastur'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
+                      : <div className="cellbar"><b>{['dtm', 'sat', 'olimp', 'maktab', 'dastur', 'prava'].includes(r.kind) ? `${String(r.score).replace('.', ',')} / ${String(r.max_score).replace('.', ',')}` : r.kind === 'ielts' ? `Band ${String(r.score).replace('.', ',')}` : ['cefr', 'subject'].includes(r.kind) ? `${ml75(r.percent)} / 75` : num(r.foiz) + '%'}</b>{r.kind === 'subject' && <span className="muted">{num(r.foiz)}%</span>}<Bar value={r.foiz} /></div>}
                 </td>
                 <td>{r.level && !r.hidden ? <Badge color={levelTone(r.kind, r.level)}>{r.level}</Badge> : '—'}</td>
                 <td>

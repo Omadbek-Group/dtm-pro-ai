@@ -41,7 +41,7 @@ GROUP_SECONDS = 30    # guruhda hamma vaqt tugashini kutadi, shuning uchun hisob
 def fits(prompt: str, options: list[str]) -> bool:
     """Telegram chegarasi: savol 300, variant 100 belgi (savol raqami uchun 10 belgi qoldiriladi). Rasm va indeksli savol o‘tmaydi."""
     return (len(prompt) <= 290 and 2 <= len(options) <= 10 and all(0 < len(o) <= 100 for o in options)
-            and not any(mark in text for text in (prompt, *options) for mark in ("[[img:", "^{", "_{")))
+            and not any(mark in text for text in (prompt, *options) for mark in ("[[", "^{", "_{")))
 
 
 def base(subject: str) -> str:
@@ -53,7 +53,7 @@ def pool(c) -> dict[str, list[int]]:
     """Quiz tuzsa bo‘ladigan fanlar va savollari. exams.center_scope ichida chaqiriladi: begona markaz savoli chiqmasin."""
     out: dict[str, list[int]] = {}
     for r in c.execute("SELECT id, subject, topic, prompt, options, pool FROM questions WHERE passage_id IS NULL AND IFNULL(qtype,'mcq')='mcq' "
-                       f"AND ({exams.pool_sql(None)} OR pool IN ('olimp','maktab','dastur')) AND {exams.center_sql()} AND {exams.open_sql()}"):
+                       f"AND ({exams.pool_sql(None)} OR pool IN ('olimp','maktab','dastur','prava')) AND {exams.center_sql()} AND {exams.open_sql()}"):
         if fits(r["prompt"], json.loads(r["options"])):
             name = DASTUR + r["topic"] if r["pool"] == "dastur" else PREFIX.get(r["pool"], "") + r["subject"]
             out.setdefault(name, []).append(r["id"])

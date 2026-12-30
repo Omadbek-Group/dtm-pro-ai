@@ -417,9 +417,9 @@ export function TeacherWritings({ notify }) {
   );
 }
 
-const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['sat', 'SAT'], ['olimp', 'Olimpiada'], ['mashq', 'Mashq'], ['maktab', 'Maktabga tayyorlov'], ['dastur', 'Dasturlash tillari'], ['general', 'Umumiy'], ['archive', 'Arxiv']];
-const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', sat: 'SAT', olimp: 'Olimpiada', mashq: 'Mashq', maktab: 'Maktabga tayyorlov', dastur: 'Dasturlash tillari', archive: 'Arxiv' };
-const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', sat: 'orange', olimp: 'orange', mashq: 'green', maktab: 'teal', dastur: 'indigo', archive: 'amber' };
+const POOLS = [['all', 'Hammasi'], ['dtm', 'DTM (davlat imtihoni)'], ['cert', 'Milliy sertifikat'], ['sat', 'SAT'], ['olimp', 'Olimpiada'], ['mashq', 'Mashq'], ['maktab', 'Maktabga tayyorlov'], ['dastur', 'Dasturlash tillari'], ['general', 'Umumiy'], ['prava', 'Prava'], ['archive', 'Arxiv']];
+const POOL_NAME = { '': 'Umumiy', dtm: 'DTM', cert: 'Sertifikat', sat: 'SAT', olimp: 'Olimpiada', mashq: 'Mashq', maktab: 'Maktabga tayyorlov', prava: 'Prava', dastur: 'Dasturlash tillari', archive: 'Arxiv' };
+const POOL_TONE = { '': 'gray', dtm: 'indigo', cert: 'teal', sat: 'orange', olimp: 'orange', mashq: 'green', maktab: 'teal', dastur: 'indigo', prava: 'orange', archive: 'amber' };
 
 export function QuestionBank({ notify, user }) {
   const [subject, setSubject] = useState(user.subject || 'Kimyo');
@@ -484,7 +484,7 @@ export function QuestionBank({ notify, user }) {
           ))}
         </div>
         <div className="seg wrap">
-          {POOLS.filter(([k]) => !['sat', 'olimp', 'mashq', 'maktab', 'dastur'].includes(k) || pc[k]).map(([k, l]) => (
+          {POOLS.filter(([k]) => !['sat', 'olimp', 'mashq', 'maktab', 'dastur', 'prava'].includes(k) || pc[k]).map(([k, l]) => (
             <button key={k} className={pool === k ? 'on' : ''} onClick={() => setPool(k)}>{l} <small>{k === 'all' ? (pc.dtm || 0) + (pc.cert || 0) + (pc.sat || 0) + (pc.olimp || 0) + (pc.mashq || 0) + (pc.maktab || 0) + (pc.dastur || 0) + (pc.general || 0) : pc[k] || 0}</small></button>
           ))}
         </div>

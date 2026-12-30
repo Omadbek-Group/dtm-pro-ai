@@ -38,7 +38,7 @@ CERT_SOURCE = "DTM PRO: Milliy sertifikat savollari"
 SPETS_SOURCE = "DTM PRO: rasmiy dastur bo‘yicha savollar"
 SAT_SOURCE = "DTM PRO: SAT savollari"
 PLATFORM_SOURCES = (SOURCE, CERT_SOURCE, SPETS_SOURCE, SAT_SOURCE, bank_olimp.SOURCE, bank_maktab.SOURCE, bank_it.SOURCE, bank_sert_yangi.SOURCE)
-POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "olimp": "Olimpiada", "mashq": "Mashq", "maktab": "Maktabga tayyorlov", "dastur": "Dasturlash tillari", "archive": "Arxiv"}
+POOL_LABEL = {"": "Umumiy", "dtm": "DTM", "cert": "Sertifikat", "sat": "SAT", "olimp": "Olimpiada", "mashq": "Mashq", "maktab": "Maktabga tayyorlov", "prava": "Prava", "dastur": "Dasturlash tillari", "archive": "Arxiv"}
 
 BY_SUBJECT = {
     "Ona tili": ONA_TILI, "Matematika": MATEMATIKA, "Tarix": TARIX,

@@ -31,6 +31,7 @@ from fractions import Fraction
 
 import bank_dtm
 import bank_it
+import bank_prava
 import daraja
 import sertifikat
 import spets
@@ -81,7 +82,13 @@ SUBJECT_MOCK_COUNT = 35
 SUBJECT_MOCK_DURATION = 90
 
 KIND_LABEL = {"dtm": "DTM mock", "cefr": "Multilevel", "daraja": "Til sertifikati", "subject": "Fan sertifikati", "ielts": "IELTS", "sat": "SAT", "quiz": "Telegram quiz",
-              "olimp": "Olimpiada", "maktab": "Maktabga tayyorlov", "dastur": "Dasturlash tili"}
+              "olimp": "Olimpiada", "maktab": "Maktabga tayyorlov", "dastur": "Dasturlash tili", "prava": "Prava"}
+
+# Prava nazariy imtihoniga tayyorlov: attempts.subject — «imtihon» (20 savol, kamida 18 tasi to‘g‘ri) yoki mavzu nomi (10 savol). Mavzular va
+# savollar bank_prava.py da. 20 savol va 18 ta — tayyorlov saytlarida bir xil; vaqtni ular 20 yoki 25 daqiqa deb yozadi, rasmiy hujjatda topilmadi.
+PRAVA_EXAM = "imtihon"
+PRAVA = dict(zip(bank_prava.BY_TOPIC, (5, 2, 2, 3, 2, 2, 1, 1, 1, 1)))      # imtihonda har mavzudan nechta savol
+PRAVA_PASS, PRAVA_MINUTES, PRAVA_TOPIC = 18, 25, 10
 
 # Dasturlash tillari testi: attempts.subject — til nomi (bank_it.BY_LANG), har til bo‘yicha (oson, o‘rta, qiyin) savollar soni, har biri 1 ball
 DASTUR = (6, 6, 0)
@@ -250,7 +257,9 @@ def pool_sql(pool: str | None) -> str:
         return "pool='maktab'"
     if pool == "dastur":
         return "pool='dastur'"
-    return "IFNULL(pool,'') NOT IN ('archive','sat','olimp','maktab','dastur')"
+    if pool == "prava":
+        return "pool='prava'"
+    return "IFNULL(pool,'') NOT IN ('archive','sat','olimp','maktab','dastur','prava')"
 
 
 def subject_counts(c: sqlite3.Connection, pool: str | None = None) -> dict:
@@ -383,6 +392,7 @@ def formats(c: sqlite3.Connection) -> dict:
         "maktab": [{"value": k, "name": name, "duration": minutes, "questions": sum(sum(n) for *_, n in blocks),
                     "blocks": [{"name": b, "count": sum(n)} for b, _, n in blocks]} for k, (name, minutes, blocks) in MAKTAB.items()],
         "dastur": {"langs": list(bank_it.BY_LANG), "questions": sum(DASTUR), "duration": DASTUR_MINUTES},
+        "prava": {"questions": sum(PRAVA.values()), "pass": PRAVA_PASS, "duration": PRAVA_MINUTES, "topics": list(PRAVA), "topic_questions": PRAVA_TOPIC, "signs": bank_prava.signs()},
         "subject": {
             "title": "Fan sertifikati (Milliy sertifikat uslubida)",
             "duration": SUBJECT_MOCK_DURATION,
@@ -563,6 +573,13 @@ def build_blocks(c: sqlite3.Connection, kind: str, pair: str | None, subject: st
             raise ValueError("Dasturlash tilini tanlang")
         ids = [q for stage in _by_stage(c, bank_it.SUBJECT, "dastur", DASTUR, subject) for q in stage]
         return [{"name": subject, "subject": bank_it.SUBJECT, "weight": 1.0, "question_ids": ids}]
+    if kind == "prava":
+        if subject != PRAVA_EXAM and subject not in PRAVA:
+            raise ValueError("Mavzuni tanlang")
+        want = PRAVA if subject == PRAVA_EXAM else {subject: PRAVA_TOPIC}
+        ids = [q for topic, n in want.items() for q in _by_stage(c, bank_prava.SUBJECT, "prava", (n, 0, 0), topic)[0]]
+        random.shuffle(ids)
+        return [{"name": bank_prava.SUBJECT, "subject": bank_prava.SUBJECT, "weight": 1.0, "question_ids": ids}]
     if kind == "maktab":
         if subject not in MAKTAB:
             raise ValueError("Maktab va bosqichni tanlang")
@@ -672,6 +689,8 @@ def duration_for(kind: str, blocks: list[dict] | None = None, part: str = "full"
         return DTM_PART_DURATION[part]
     if kind == "maktab":
         return MAKTAB[subject][1]
+    if kind == "prava":
+        return PRAVA_MINUTES if subject == PRAVA_EXAM else PRAVA_TOPIC
     return {"dtm": DTM_DURATION, "cefr": CEFR_DURATION, "quiz": 10, "olimp": OLIMP_MINUTES, "dastur": DASTUR_MINUTES}[kind]      # quiz: botdagi savolga 1 daqiqa
 
 
@@ -707,9 +726,16 @@ def _title(kind: str, pair: str | None, subject: str | None) -> str:
         return f"Olimpiada · {label(subject)}"
     if kind == "dastur" and subject:
         return f"Dasturlash · {subject}"
+    if kind == "prava":
+        return "Prava · sinov imtihoni" if subject == PRAVA_EXAM else f"Prava · {subject}"
     if kind == "maktab" and subject in MAKTAB:
         return MAKTAB[subject][0]
     return KIND_LABEL.get(kind, kind)
+
+
+def prava_text() -> str:
+    return (f"🚗 Prava: haydovchilik guvohnomasi testiga tayyorlov\n\nSinov imtihoni: {sum(PRAVA.values())} savol, {PRAVA_MINUTES} daqiqa, kamida {PRAVA_PASS} tasi to‘g‘ri bo‘lsin.\n\n"
+            "Mavzular:\n" + "\n".join(f"▫️ {x}" for x in PRAVA) + "\n\nSavollarni o‘zimiz Yo‘l harakati qoidalari asosida tuzganmiz, rasmiy bilet emas.")
 
 
 def cefr_level(percent: float) -> str:
@@ -838,6 +864,8 @@ def grade(c: sqlite3.Connection, kind: str, blocks: list[dict], answers: dict, p
         level = cert_grade(percent)
     elif kind == "olimp":
         level = olimp_medal(percent)
+    elif kind == "prava" and len(all_ids) == sum(PRAVA.values()):
+        level = "O‘tdi" if correct_total >= PRAVA_PASS else "O‘tmadi"
     else:
         level = dtm_band(score, max_score)
     return {"score": score, "max_score": max_score, "percent": percent, "level": level,

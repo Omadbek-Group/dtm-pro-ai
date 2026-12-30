@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { BookOpen, Headphones, Mic, PenLine } from 'lucide-react';
 import { API } from './api';
+import Belgi from './Belgi';
 import BubbleField from './BubbleField';
 import { switchNight, useNight } from './tema';
 import { newLetters, switchLetters } from './alifbo';
@@ -29,6 +30,7 @@ export const KIND = {
   olimp: { label: 'Olimpiada', color: 'amber' },
   maktab: { label: 'Maktabga tayyorlov', color: 'teal' },
   dastur: { label: 'Dasturlash tili', color: 'indigo' },
+  prava: { label: 'Prava', color: 'orange' },
 };
 
 export const STATE = {
@@ -111,13 +113,13 @@ export function levelTone(kind, level) {
   if (!level) return 'gray';
   if (kind === 'ielts') { const b = Number(level); return b >= 7 ? 'green' : b >= 6 ? 'teal' : b >= 5 ? 'amber' : 'red'; }
   if (kind === 'cefr') return { C1: 'green', B2: 'teal', B1: 'indigo', 'B1 dan past': 'amber', A2: 'amber', A1: 'red' }[level] || 'gray';
-  if (kind === 'daraja') return level === 'O‘tdi' || level.endsWith('bosqich') ? 'green' : 'amber';
+  if (kind === 'daraja' || level.startsWith('O‘t')) return level === 'O‘tdi' || level.endsWith('bosqich') ? 'green' : 'amber';
   if (kind === 'subject') return level.startsWith('A') ? 'green' : level.startsWith('B') ? 'teal' : level.startsWith('C') ? 'amber' : 'red';
   return { Oltin: 'amber', Kumush: 'indigo', Bronza: 'orange', 'A’lo': 'green', Yaxshi: 'teal', 'O‘rta': 'amber', Past: 'red' }[level] || 'gray';
 }
 
-/* Savol matni: [[img:fayl]] — rasm, ^{…} — yuqori indeks, _{…} — quyi indeks, yangi qator. */
-const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
+/* Savol matni: [[img:fayl]] — rasm, [[belgi:nom]] — yo‘l belgisi, ^{…} — yuqori indeks, _{…} — quyi indeks, yangi qator. */
+const TOKEN = /(\[\[img:[A-Za-z0-9_.-]+\]\]|\[\[belgi:[a-z0-9-]+\]\]|\^\{[^{}]*\}|_\{[^{}]*\}|\n)/;
 /* translate="no": matn o‘zi o‘girilmaydi, savolni chaqiruvchi alifbo.js dagi speller() bilan o‘giradi */
 export function RichText({ text, as: Tag = 'span', className, translate = 'no' }) {
   const parts = String(text ?? '').split(TOKEN).filter((x) => x !== '');
@@ -125,6 +127,7 @@ export function RichText({ text, as: Tag = 'span', className, translate = 'no' }
     <Tag className={'rich ' + (className || '')} translate={translate} dir="auto">
       {parts.map((p, i) => {
         if (p.startsWith('[[img:')) return <img key={i} className="qimg" alt="rasm" loading="lazy" src={`${API}/media/${p.slice(6, -2)}`} />;
+        if (p.startsWith('[[belgi:')) return <Belgi key={i} nom={p.slice(8, -2)} />;
         if (p.startsWith('^{')) return <sup key={i}>{p.slice(2, -1)}</sup>;
         if (p.startsWith('_{')) return <sub key={i}>{p.slice(2, -1)}</sub>;
         if (p === '\n') return <br key={i} />;

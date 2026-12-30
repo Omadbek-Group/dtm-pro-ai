@@ -19,6 +19,7 @@ const LEVEL_NOTE = {
   subject: 'Milliy sertifikat uslubidagi taxminiy daraja (75 ballik shkala: C ≥ 46 … A+ ≥ 70).',
   olimp: 'Medal: 50 balldan bronza, 70 dan kumush, 85 dan oltin.',
   dastur: 'Har to‘g‘ri javob 1 ball. Daraja to‘g‘ri javoblar ulushi bo‘yicha.',
+  prava: 'Sinov imtihonida 20 savoldan kamida 18 tasi to‘g‘ri bo‘lsin.',
   maktab: 'Har to‘g‘ri javob 1 ball. Daraja to‘g‘ri javoblar ulushi bo‘yicha, maktabning o‘tish bali emas.',
   sat: 'Har bo‘lim 200–800 ball. Ball to‘g‘ri javoblar ulushidan hisoblangan.',
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
@@ -86,7 +87,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
           <p>Topshirildi: {fmtDate(result.submitted_at)}</p>
         </div>
         <div className="bigscore">
-          {['dtm', 'daraja', 'sat', 'quiz', 'olimp', 'maktab', 'dastur'].includes(result.kind) ? (
+          {['dtm', 'daraja', 'sat', 'quiz', 'olimp', 'maktab', 'dastur', 'prava'].includes(result.kind) ? (
             <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
             <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
@@ -109,7 +110,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
         </section>
       )}
       {result.duel && <DuelPanel result={result} />}
-      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat', 'quiz', 'olimp', 'maktab', 'dastur'].includes(result.kind) && (
+      {result.rasch && !['ielts', 'cefr', 'daraja', 'sat', 'quiz', 'olimp', 'maktab', 'dastur', 'prava'].includes(result.kind) && (
         <div className="panel raschcard">
           <div>
             <h3>{wball != null ? 'Test qismi: ' : ''}Rasch modeli bo‘yicha ball (Milliy sertifikat uslubida)</h3>
@@ -240,6 +241,7 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
                 </div>
               )}
               {!q.chosen && <small className="muted">Javob berilmagan</small>}
+              {q.why && <p className="qwhy">{q.why}</p>}
               {q.origin && <small className="origin">{q.origin}</small>}
             </div>
             </React.Fragment>

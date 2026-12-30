@@ -458,3 +458,9 @@ button.pick { width: 100%; margin-bottom: 10px; border: 0; font: inherit; text-a
 .skanrow { display: flex; justify-content: space-between; gap: 16px; padding: 16px 0; border-top: 1.5px solid var(--line); } .skanrow > div:first-child { flex: 1; min-width: 0; } .skanrow label { margin-top: 8px; } .skanrow p { margin: 6px 0; }
 .skanball { flex: none; display: grid; justify-items: end; align-content: start; gap: 4px; } .skanball b { font: 600 26px/1 var(--display); }
 .skanans { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-top: 10px; } .form .skanans label { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 4px 4px 8px; border-radius: 10px; background: #eef0f7; font-size: 13px; } .form .skanans label.ok { background: #d3f3e4; } .form .skanans label.no { background: #ffe1e6; } .skanans span { min-width: 18px; font-weight: 700; } .form .skanans select { min-height: 36px; margin: 0; padding: 0 4px; border: 0; background: #fff; }
+
+/* Prava: yo‘l belgilari */
+.belgi { width: min(150px, 46vw); height: auto; display: block; margin: 12px 0 4px; } .rq .belgi { width: 84px; }
+.belgilar { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; } .belgilar button { padding: 6px; border-radius: 14px; background: #eef0f7; } .belgilar button[aria-pressed="true"] { outline: 3px solid var(--brand); } .belgilar .belgi { width: 100%; margin: 0; }
+.belgimano { min-height: 66px; margin: 14px 0 0; font-size: 15px; line-height: 1.45; } .belgimano b { display: block; font-size: 17px; }
+.qwhy { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: #dfe7ff; font-size: 15px; line-height: 1.45; } .pravagrid { margin-top: 14px; }

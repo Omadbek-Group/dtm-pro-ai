@@ -65,6 +65,7 @@ import bank_dtm
 import bank_it
 import bank_maktab
 import bank_olimp
+import bank_prava
 import bank_sat
 import bank_sert_yangi
 import bank_tuzatish
@@ -821,6 +822,7 @@ def init_db() -> None:
         migrate_pool_bank(c, "bank_olimp_v2", bank_olimp)
         migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
         migrate_pool_bank(c, "bank_dastur_v1", bank_it)
+        migrate_pool_bank(c, "bank_prava_v1", bank_prava)
         migrate_pool_bank(c, "bank_sert_yangi_v1", bank_sert_yangi)
         migrate_sert_pool(c)
         migrate_rus_lessons(c)
@@ -2045,6 +2047,8 @@ def load_questions(c, blocks: list[dict], with_answers=False, perm: Optional[dic
                 q["answer"] = (r["answer"].replace("|", " / ") if q["qtype"] == "text"
                                else exams.to_display(r["answer"], order))
                 q["origin"] = spets.origin(r, exams.profile_of(kind, b))
+                if r["pool"] == "prava":
+                    q["why"] = bank_prava.WHY.get(r["prompt"], "")
             qs.append(q)
         out.append({"name": b["name"], "subject": b["subject"], "weight": b["weight"], "questions": qs,
                     "section": b.get("section")})
@@ -2140,7 +2144,7 @@ def attempt_payload(c, a, viewer: dict) -> dict:
         "breakdown": json.loads(a["breakdown"] or "[]"), "blocks": blocks, "writing": writing,
         "writings": writings, "writing_tasks": writing_tasks(a), "passages": load_passages(c, blocks, full=True),
         "writing_prompt": a["writing_prompt"], "student": dict(student) if student else None,
-        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else [] if a["kind"] in ("olimp", "maktab", "dastur") or botquiz.base(a["subject"] or "") != (a["subject"] or "") else spets.sources(b["subject"] for b in blocks),
+        "speaking": speaking_info(c, a, viewer), "rasch": rasch_info(a), "sources": [spets.SOURCES["sat"]] if a["kind"] == "sat" else [] if a["kind"] in ("olimp", "maktab", "dastur", "prava") or botquiz.base(a["subject"] or "") != (a["subject"] or "") else spets.sources(b["subject"] for b in blocks),
     })
     if a["kind"] == "subject":
         base["varaqa"] = cert_sheet(c, a, viewer)
@@ -2277,7 +2281,7 @@ def duel_news(c, attempt_id: int, friend: str) -> Optional[tuple]:
 
 
 class StartIn(BaseModel):
-    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp", "maktab", "dastur"]] = None
+    kind: Optional[Literal["dtm", "cefr", "subject", "ielts", "daraja", "sat", "olimp", "maktab", "dastur", "prava"]] = None
     pair: Optional[str] = None
     subject: Optional[str] = None
     mock_id: Optional[int] = None
@@ -2341,7 +2345,7 @@ def start_attempt(x: StartIn, u: dict = Depends(student_only)):
         if kind == "cefr":      # ingliz tili bazada bo‘sh turadi (avvalgi urinishlar kabi)
             subject = subject if subject in sertifikat.LANG_CODE and subject != exams.CEFR_SUBJECT else None
         keep_pair = kind == "daraja" or (kind == "dtm" and part in exams.DTM_PAIR_PARTS)      # daraja: pair — A1, B1 …
-        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp", "maktab", "dastur") or (kind == "dtm" and part == "fan")
+        keep_subject = kind in ("quiz", "subject", "ielts", "cefr", "daraja", "olimp", "maktab", "dastur", "prava") or (kind == "dtm" and part == "fan")
         if not mock_id and not rival:
             # tugallanmagan shu turdagi amaliy urinish bo‘lsa — davom ettiriladi
             open_a = c.execute(
@@ -3480,7 +3484,7 @@ class QuestionIn(BaseModel):
     options: list[str] = Field(min_length=2, max_length=6)
     answer: str = Field(pattern=r"^[A-F]$")
     difficulty: float = Field(default=0, ge=-4, le=4)
-    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur)$")
+    pool: str = Field(default="", pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur|prava)$")
     source: str = Field(default="", max_length=120)
     ball: Optional[float] = Field(default=None, gt=0, le=100)
 
@@ -3561,7 +3565,7 @@ def _insert_question(c, subject: str, topic: str, level: str, prompt: str, optio
         "INSERT INTO questions(subject,topic,level,prompt,options,answer,difficulty,source,center_id,pool,ball,author) "
         "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (subject, topic.strip(), level.strip(), prompt.strip(), json.dumps(opts, ensure_ascii=False), answer,
-         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq", "maktab", "dastur") else "", ball, author))
+         difficulty, source.strip(), center_id, pool if pool in ("dtm", "cert", "sat", "olimp", "mashq", "maktab", "dastur", "prava") else "", ball, author))
     return cur.lastrowid
 
 
@@ -3583,7 +3587,7 @@ def add_question(x: QuestionIn, u: dict = Depends(teacher_only)):
 
 
 class PoolIn(BaseModel):
-    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur|archive)$")
+    pool: str = Field(pattern=r"^(|dtm|cert|sat|olimp|mashq|maktab|dastur|prava|archive)$")
 
 
 @app.put("/api/teacher/questions/{qid}/pool")
@@ -5602,6 +5606,9 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], sanalar.bot_text(d), telegram.app_buttons(public_url(), [("📝 Tayyorlanish", "page=exams")]))
     if m := re.fullmatch(r"/(taklif|xato)(?:\s+(.+))?", text, re.S):
         return bot_feedback(frm["id"], m[1], m[2] or "")
+    if text == "/prava":
+        kb = telegram.app_buttons(public_url(), [("🚗 Sinov imtihoni va belgilar: ilovada", "page=exams&open=prava")]) or {"inline_keyboard": []}
+        return telegram.send(frm["id"], exams.prava_text(), {"inline_keyboard": [[{"text": "🧩 Shu yerda 10 ta savol", "callback_data": "/quiz " + bank_prava.SUBJECT}], *kb["inline_keyboard"]]})
     if text == "/dasturlash":
         return bot_quiz(frm["id"], botquiz.LANGS)
     if text == "/maktab":
