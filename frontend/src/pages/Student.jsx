@@ -17,6 +17,7 @@ import { Dastur } from './Dastur';
 import { Owl } from './Board';
 import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
+import { YilTugma } from './Yilnoma';
 import { call, del, post, put } from '../api';
 import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
@@ -325,6 +326,7 @@ export function StudentHome({ user, nav, onChoose, onLearn }) {
         <div><Building2 size={18} /><span>O‘quv markazi</span><b>{user.center_name || (user.solo ? 'Mustaqil' : '—')}</b></div>
         <button className="ghost sm" onClick={onChoose}>O‘zgartirish</button>
       </div>
+      <YilTugma user={user} nav={nav} onLearn={onLearn} />
     </>
   );
 }
