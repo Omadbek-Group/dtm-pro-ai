@@ -1,0 +1,86 @@
+/* «Yilnoma»: yil yakuni. Har bosqichda bitta rang (--k), harakat chetlarda, matn bir marta chiqib joyida turadi. */
+.yiltugma { position: fixed; z-index: 18; right: 0; bottom: 72px; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-radius: 99px 0 0 99px; background: #0d1226; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 10px 28px #0d122659; }
+.yiltugma i { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: #0d1226; font: 700 14px var(--display); }
+.yiltugma i::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#5b7bff, #3fd79a, #ffd166, #ff7a59, #d9405a, #b17bff, #5b7bff); mask: radial-gradient(closest-side, #0000 calc(100% - 5px), #000 calc(100% - 4px)); animation: yaylan 5s linear infinite; }
+.yiltugma.korgan i::before { background: #7d89c4; animation: none; }
+.yiltugma:hover { background: #1b2450; } .yiltugma:hover i { background: #1b2450; }
+
+.yilnoma { --k: #a9b8ff; position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; display: grid; grid-template: auto 1fr auto / 100%; background: #0d1226; color: var(--k); outline: 0; user-select: none; -webkit-user-select: none; animation: yochil .45s cubic-bezier(.24, .55, .37, 1); }
+.yilnoma.b2 { --k: #8ff0b0; } .yilnoma.b3 { --k: #ffa6b4; } .yilnoma.b4 { --k: #ffd166; } .yilnoma.b5 { --k: #cdb2ff; } .yilnoma.b6 { --k: #ffe27a; }
+html:has(.yilnoma) { overflow: hidden; }
+.yilnoma > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.yilnoma > nav, .yilnoma > footer { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.yilnoma > nav { padding: calc(14px + env(safe-area-inset-top)) 14px 6px; }
+.yilnoma > footer { padding: 6px 14px calc(18px + env(safe-area-inset-bottom)); gap: 12px; }
+
+/* bosqichlar: varaqdagi doirachalar, o‘tilgani bo‘yaladi */
+.yilnoma nav button { display: grid; place-items: center; width: 34px; height: 34px; border: 2px solid #8d99cf; border-radius: 50%; background: #0d1226; color: #dfe5ff; font: 700 13px var(--display); position: relative; transition: background .3s, color .3s, border-color .3s, scale .3s; }
+.yilnoma nav button::after { content: ''; position: absolute; inset: -7px -6px; }
+.yilnoma nav .ha { background: #dfe5ff; border-color: #dfe5ff; color: #0d1226; }
+.yilnoma nav .shu { background: var(--k); border-color: var(--k); color: #0d1226; scale: 1.18; }
+.yilnoma nav .yop { margin-left: 10px; border-color: #0000; color: #fff; }
+.yilnoma footer button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; border-radius: 99px; background: #0d1226; color: #fff; font-weight: 700; font-size: 16px; }
+.yilnoma .oldinga { min-width: 200px; padding: 0 26px; background: #fff; color: #0d1226; } .yilnoma .oldinga:hover { background: var(--k); }
+.yilnoma .orqaga { width: 52px; } .yilnoma .orqaga:disabled { visibility: hidden; } .yilnoma .orqaga:hover { background: #26305e; }
+.yilnoma footer::after { content: ''; width: 52px; } .yilnoma.b1 .orqaga, .yilnoma.b1 footer::after { display: none; }
+.yilnoma :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+.ysahna:where(.yilnoma *) { position: relative; z-index: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; width: min(100%, 600px); margin: 0 auto; padding: 10px 24px; text-align: center; scrollbar-width: none; transition: opacity .16s; }
+.yilnoma .ket { opacity: 0; }
+.yilnoma h2 { margin: 0; font: 700 clamp(22px, 3.4vh + 4px, 34px)/1.22 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
+.yilnoma .nom { font-size: min(clamp(28px, 4.4vh + 6px, 48px), 8.4vw, calc((100vw - 48px) / (var(--u, 12) * .86))); }      /* --u: eng uzun so‘z harflari, so‘z bo‘linmasin */
+.yilnoma p { margin: 14px 0 0; font-size: clamp(16px, 1.9vh, 19px); line-height: 1.45; text-wrap: balance; }
+.yilnoma .yengil { font: 500 clamp(16px, 2.1vh, 20px)/1.35 var(--display); margin: 0 0 10px; }
+.yilnoma .katta { margin: 0; font: 700 min(clamp(64px, 13vh, 132px), 20vw)/1 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.yilnoma .k { animation: ychiq .65s cubic-bezier(.3, .95, .85, 1) var(--d, 0ms) backwards; }
+.yilnoma .s { animation: ypaydo .77s linear var(--d, 0ms) backwards; }
+
+/* 1 */
+.yyil:where(.yilnoma *) { width: min(100%, 560px); height: clamp(120px, 20vh, 220px); margin-bottom: 22px; mask: radial-gradient(closest-side, #000 80%, #0000); mask-size: 124% 150%; mask-position: center; } .yilnoma .bfield { display: block; width: 100%; height: 100%; }
+/* 2 */
+.yvaraq:where(.yilnoma *) { display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 3px; width: min(100%, 440px, calc(var(--n) * 26px)); margin-top: 20px; }
+.yvaraq i:where(.yilnoma *) { aspect-ratio: 1; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--k) 55%, #0000); }
+.yilnoma .yvaraq .ha { background: var(--k); border-color: var(--k); animation: ybosh .3s calc(400ms + var(--i) * var(--q)) backwards; }
+/* 3 */
+.yroyxat:where(.yilnoma *) { width: 100%; margin: 12px 0 0; padding: 0; list-style: none; text-align: left; }
+.yilnoma .yroyxat li { display: grid; grid-template-columns: 26px 1fr auto 62px; align-items: center; gap: 10px; padding: 13px 0; border-top: 1px solid color-mix(in srgb, var(--k) 32%, #0000); }
+.yilnoma .yroyxat li:first-child { color: #fff; border: 0; }
+.yilnoma .yroyxat span { font: 700 16px var(--display); } .yilnoma .yroyxat b { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; } .yilnoma .yroyxat small { display: block; font-size: 14px; font-weight: 500; opacity: .85; }
+.yilnoma .yroyxat em { font: 700 16px var(--display); text-align: right; white-space: nowrap; }
+.yilnoma .yroyxat i { display: grid; grid-template-columns: repeat(5, 9px); gap: 3px; } .yilnoma .yroyxat u { width: 9px; height: 9px; border: 1px solid; border-radius: 50%; }
+.yilnoma .yroyxat .ha { background: currentColor; animation: ybosh .3s calc(900ms + var(--i) * 45ms) backwards; }
+/* 4 */
+.ychiziq:where(.yilnoma *) { width: min(100%, 460px); margin: 18px 0; overflow: visible; }
+.yilnoma .ychiziq path { fill: none; } .yilnoma .osti { stroke: #ffd16633; stroke-dasharray: 1 7; stroke-linecap: round; stroke-width: 2; }
+.yilnoma .yol { stroke: var(--k); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; animation: ychiz 1.4s cubic-bezier(.65, 0, .35, 1) .4s backwards; }
+.yilnoma circle { fill: #0d1226; stroke: var(--k); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: ybosh .4s var(--d) backwards; } .yilnoma .eng { fill: #fff; stroke: #fff; }
+/* 5 */
+.ykarta:where(.yilnoma *) { position: relative; width: min(74vw, 38vh, 330px); aspect-ratio: 5 / 7.4; margin-top: 24px; padding: 0; perspective: 1400px; color: #0d1226; }
+.yilnoma .ykarta > span { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; border-radius: 28px; backface-visibility: hidden; transition: rotate .75s cubic-bezier(.25, .8, .3, 1); rotate: y 0deg; }
+.yilnoma .orqa { background: #6b3fe0 radial-gradient(circle, #cdb2ff 0 32%, #0000 35%) 0 0 / 22px 22px; }
+.yilnoma .orqa b { display: grid; place-items: center; width: 118px; height: 118px; border-radius: 50%; background: #0d1226; color: #fff; font: 700 58px var(--display); animation: ynafas 2.2s ease-in-out infinite; }
+.yilnoma .orqa small { margin-top: 16px; padding: 7px 16px; border-radius: 99px; background: #0d1226; color: #fff; font-size: 15px; font-weight: 600; }
+.yilnoma .old { gap: 1.4vh; background: var(--x); rotate: y 180deg; }
+.yilnoma .ykarta > .old { rotate: y 180deg; } .yilnoma .ochiq > .orqa { rotate: y -180deg; } .yilnoma .ochiq > .old { rotate: y 0deg; }
+.yilnoma .old img { width: 76%; border-radius: 50%; border: 5px solid #0d1226; } .yilnoma .old b { font: 700 clamp(20px, 3vh, 27px)/1.1 var(--display); } .yilnoma .old small { font-size: clamp(14px, 1.7vh, 16px); line-height: 1.35; font-weight: 500; text-wrap: balance; }
+.yilnoma .old em { font: 700 12px var(--display); }
+/* 6 */
+.ysurat:where(.yilnoma *) { height: clamp(220px, 41vh, 430px); aspect-ratio: 9 / 16; margin: 18px 0; display: grid; place-items: center; border-radius: 18px; overflow: hidden; background: #1b2450; font-size: 15px; box-shadow: 0 0 0 3px var(--k), 0 24px 60px #0008; } .yilnoma .ysurat img { display: block; width: 100%; height: 100%; user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default; }
+.yamal:where(.yilnoma *) { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: 100%; } .yilnoma .yamal p { margin: 6px 0; width: 100%; color: #fff; }
+.yilnoma .yamal :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 46px; padding: 8px 18px; border-radius: 99px; background: #26305e; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.2; text-align: left; text-decoration: none; } .yilnoma .yamal :is(button, a):hover { background: #3a478a; }
+.yilnoma .yamal .oq { background: var(--k); color: #0d1226; } .yilnoma .yamal .oq:hover { background: #fff; } .yilnoma .yamal svg { flex: none; }
+
+@keyframes yaylan { to { rotate: 1turn; } }
+@keyframes yochil { from { clip-path: circle(0 at var(--wx, 50%) var(--wy, 50%)); } to { clip-path: circle(150% at var(--wx, 50%) var(--wy, 50%)); } }
+@keyframes ychiq { from { opacity: 0; translate: 0 48px; } }
+@keyframes ypaydo { from { opacity: 0; } }
+@keyframes ybosh { from { scale: 0; } }
+@keyframes ychiz { from { stroke-dashoffset: 1; } }
+@keyframes ynafas { 50% { scale: 1.08; } }
+
+@media (min-width: 900px) { .ykarta:where(.yilnoma *) { width: min(44vh, 360px); } }
+@media (max-width: 760px) {      /* telefonda pastdagi menyu ustida, faqat doiracha */
+  .yiltugma { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); padding: 4px; border-radius: 50%; } .yiltugma span { display: none; }
+  .yilnoma nav .yop { margin-left: 2px; } .yilnoma footer::after { content: none; } .yilnoma .oldinga { flex: 0 1 260px; }
+}
+@media (prefers-reduced-motion: reduce) { .yilnoma, .yilnoma *, .yiltugma i::before { animation: none !important; transition: none !important; } }
