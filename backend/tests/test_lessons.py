@@ -143,6 +143,17 @@ def test_birdan_kelgan_sorovlar_bitta_ovoz(client, main, gapir, monkeypatch):
     assert len(names) == 1 and len(gapir) == 1
 
 
+def test_eski_aksentli_til_ovozi_qayta_yoziladi(client, main, gapir):
+    """Til ovozlari yangidan yoziladi, boshqa fanning tayyor ovozi esa o‘z joyida qoladi."""
+    old = main.save_media(b"RIFFeski", "wav")
+    with main.db() as c:
+        for lang in ("ru", "Fizika"):
+            key = "tts:" + main.hashlib.sha1(f"{lang}:Aksent".encode()).hexdigest()
+            c.execute("INSERT OR REPLACE INTO meta(key,value) VALUES(?,?)", (key, old))
+    assert main.ai_voice("Fizika", "Aksent")["name"] == old and not gapir
+    assert main.ai_voice("ru", "Aksent")["name"] != old and len(gapir) == 1
+
+
 def test_ovoz_limitidan_qolgani(client, main):
     assert main.voice_quota_left() == 100
     with main.db() as c:

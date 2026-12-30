@@ -4116,7 +4116,8 @@ def ai_voice(lang: str, text: str) -> dict:
     """Matnni AI ovozi bilan. Har bir matn bir marta yaratiladi, keyin saqlangan fayl beriladi."""
     if (name := sertifikat.voice_file(lang, text)):
         return {"name": name}
-    key = "tts:" + hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()
+    # tts2: inglizchadan boshqa til ovozlari 2026-12-30 gacha inglizcha aksentda yozilgan, qayta yoziladi
+    key = ("tts2:" if lang in ("de", "zh", "ru", "ko", "tr", "ar") else "tts:") + hashlib.sha1(f"{lang}:{text}".encode()).hexdigest()
 
     def ready() -> Optional[dict]:
         with db() as c:
