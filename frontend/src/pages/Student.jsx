@@ -1,15 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Briefcase, MessagesSquare, Plane, ClipboardList, Languages, FlaskConical, Dna, Trophy, Hourglass, Flame, PenLine, Play, Check, Paperclip, X,
-  Building2, BookOpen, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, Lightbulb,
+  Building2, BookOpen, ChevronDown, UserRound, UserCheck, GraduationCap, Send, ExternalLink, RefreshCw, Wallet, Gift, Sigma, Atom, Landmark, ArrowRight, ArrowUpRight, Clock, Globe, Scale, SignalLow, SignalMedium, SignalHigh, Code, Puzzle, Medal, Lightbulb,
 } from 'lucide-react';
 
 const SUBJECT_ICON = {
   Kimyo: [FlaskConical, 'orange'], Biologiya: [Dna, 'green'], Matematika: [Sigma, 'indigo'], Fizika: [Atom, 'purple'],
   'IT va dasturlash': [Code, 'indigo'], Mantiq: [Puzzle, 'purple'], 'Tanqidiy fikrlash': [Lightbulb, 'orange'],
-  SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'green'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
-  'Ingliz tili': [Languages, 'indigo'], 'Nemis tili': [Languages, 'indigo'], 'Xitoy tili': [Languages, 'indigo'], 'Koreys tili': [Languages, 'indigo'], 'Arab tili': [Languages, 'green'], 'Turk tili': [Languages, 'orange'],
+  SAT: [GraduationCap, 'indigo'], Tarix: [Landmark, 'orange'], Geografiya: [Globe, 'teal'], Huquqshunoslik: [Scale, 'purple'], 'Rus tili': [Languages, 'purple'], 'Ona tili': [BookOpen, 'green'],
+  'Ingliz tili': [Languages, 'red'], 'Nemis tili': [Languages, 'orange'], 'Xitoy tili': [Languages, 'red'], 'Koreys tili': [Languages, 'indigo'], 'Arab tili': [Languages, 'green'], 'Turk tili': [Languages, 'teal'],
 };
+/* tillar bir xil belgida chalkashadi: fan ro‘yxatida har biri o‘z harfi bilan */
+const LANG_LETTER = { 'Ingliz tili': 'A', 'Xitoy tili': '文', 'Koreys tili': '한', 'Arab tili': 'ع', 'Rus tili': 'Я', 'Nemis tili': 'Ä', 'Turk tili': 'Ş' };
 import { AutoEstimate, num, WritingFiles, readFile } from './English';
 import { CertHub, DarajaSpeaking, SkillTile, programs } from './Daraja';
 import { Olimp } from './Olimp';
@@ -187,22 +189,45 @@ function GroupCode({ user, onJoined }) {
 /* Butun sayt shu fanga moslashadi */
 export function SubjectSwitch({ user, onSaved, notify }) {
   const [d] = useLoad(() => call('/choices'));
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const box = useRef(null);
+  useEffect(() => { if (open) box.current.showModal(); }, [open]);
   const mine = mySubjects(user);
-  const options = (list) => list.map((s) => <option key={s.value} value={s.value}>{s.label}</option>);
-  const change = async (e) => {
-    setBusy(true);
-    try { onSaved(await put('/me/subject', { subject: e.target.value })); } catch (er) { notify(er.message, true); }
-    setBusy(false);
+  const now = user.study_subject;
+  const change = async (subject) => {
+    if (subject !== now) {
+      setBusy(true);
+      try { onSaved(await put('/me/subject', { subject })); } catch (er) { notify(er.message, true); }
+      setBusy(false);
+    }
+    box.current?.close();
   };
+  const look = (s) => SUBJECT_ICON[s] || [ClipboardList, 'indigo'];
+  const NowIcon = look(now)[0];
+  // o‘z fanlari tepada
+  const list = d ? [...mine.map((s) => d.subjects.find((x) => x.value === s) || { value: s, label: s }), ...d.subjects.filter((s) => !mine.includes(s.value))] : [];
   return (
-    <label className="subjswitch">
-      <BookOpen size={17} /><span>Fanim</span>
-      <select value={user.study_subject} disabled={busy || !d} onChange={change}>
-        <optgroup label="Mening fanlarim">{options(mine.map((s) => ({ value: s, label: s })))}</optgroup>
-        <optgroup label="Boshqa fanlar">{options((d?.subjects || []).filter((s) => !mine.includes(s.value)))}</optgroup>
-      </select>
-    </label>
+    <>
+      <button type="button" className="subjswitch" aria-haspopup="dialog" disabled={!d} onClick={() => setOpen(true)}>
+        <NowIcon size={18} /><span>Fanim</span><b>{now}</b><ChevronDown size={18} />
+      </button>
+      {open && (
+        <dialog ref={box} className="modalbg" aria-labelledby="qaysifan" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === box.current) box.current.close(); }}>
+          <div className="modal subjsheet">
+            <h2 id="qaysifan">Qaysi fan?</h2>
+            <button type="button" className="iconbtn" aria-label="Yopish" onClick={() => box.current.close()}><X size={20} /></button>
+            <div className="subjrows">
+              {list.map(({ value, label }) => { const [Ic, tone] = look(value); return (
+                <button key={value} type="button" aria-pressed={value === now} disabled={busy} onClick={() => change(value)}>
+                  <i className={tone} aria-hidden="true">{LANG_LETTER[value] || <Ic size={22} />}</i><b>{label}</b><u>{value === now && <Check size={15} strokeWidth={3} />}</u>
+                </button>
+              ); })}
+            </div>
+          </div>
+        </dialog>
+      )}
+    </>
   );
 }
 

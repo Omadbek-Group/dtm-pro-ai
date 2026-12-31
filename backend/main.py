@@ -448,6 +448,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for sql in (kalit.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_questions_passage ON questions(passage_id)")
 
 
 # O‘chirilgan yozuv raqami (id) yangisiga berilmasligi kerak: jadval → shu raqam saqlangan boshqa joylar
@@ -2601,19 +2602,27 @@ def list_mocks(u: dict = Depends(current_user)):
         sql, args = "SELECT * FROM mocks", []
         if cid is not None or u["role"] == "student":
             sql, args = sql + " WHERE center_id IS NULL OR center_id=?", [cid]
+        # hammasi bittadan so‘rovda: ro‘yxat uzaysa ham bazaga murojaat ko‘paymaydi
+        if u["role"] == "student":
+            regs = {r["mock_id"]: r for r in c.execute("SELECT mock_id, paid FROM registrations WHERE user_id=?", (u["id"],))}
+            atts = {r["mock_id"]: {"id": r["id"], "status": r["status"]} for r in c.execute(
+                "SELECT id, status, mock_id FROM attempts WHERE user_id=? AND mock_id IS NOT NULL ORDER BY id DESC", (u["id"],))}
+        else:
+            regs = {r[0]: r for r in c.execute("SELECT mock_id, COUNT(*), SUM(paid=0) FROM registrations GROUP BY mock_id")}
+            atts = {(r[0], r[1]): r[2] for r in c.execute(
+                "SELECT mock_id, status, COUNT(*) FROM attempts WHERE mock_id IS NOT NULL GROUP BY mock_id, status")}
         for m in c.execute(sql + " ORDER BY starts_at DESC", args).fetchall():
             d = mock_public(m)
             if u["role"] == "student":
-                reg = c.execute("SELECT id, paid FROM registrations WHERE mock_id=? AND user_id=?", (m["id"], u["id"])).fetchone()
-                att = c.execute("SELECT id, status FROM attempts WHERE mock_id=? AND user_id=?", (m["id"], u["id"])).fetchone()
+                reg = regs.get(m["id"])
                 d["registered"] = bool(reg)
                 d["paid"] = bool(reg and (reg["paid"] or m["price"] == 0))
-                d["attempt"] = dict(att) if att else None
+                d["attempt"] = atts.get(m["id"])
             else:
-                d["registrations"] = c.execute("SELECT COUNT(*) FROM registrations WHERE mock_id=?", (m["id"],)).fetchone()[0]
-                d["unpaid"] = c.execute("SELECT COUNT(*) FROM registrations WHERE mock_id=? AND paid=0", (m["id"],)).fetchone()[0] if m["price"] else 0
-                d["submitted"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='submitted'", (m["id"],)).fetchone()[0]
-                d["in_progress"] = c.execute("SELECT COUNT(*) FROM attempts WHERE mock_id=? AND status='in_progress'", (m["id"],)).fetchone()[0]
+                _, d["registrations"], unpaid = regs.get(m["id"], (0, 0, 0))
+                d["unpaid"] = unpaid if m["price"] else 0
+                d["submitted"] = atts.get((m["id"], "submitted"), 0)
+                d["in_progress"] = atts.get((m["id"], "in_progress"), 0)
                 d["can_manage"] = can_manage_mock(u, m["kind"], m["subject"], m["center_id"])
             out.append(d)
         return out
@@ -5549,6 +5558,9 @@ def telegram_update(upd: dict) -> None:
         return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
     if text == "/ota":
         return bot_parent_link(frm["id"])
+    if text == "/yana":
+        return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nSaytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va "
+                                        "login-parolingiz bilan kiring.\n\nBarcha buyruqlar: /help", telegram.more_menu())
     if text == "/help":
         return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
                              + bot_ask_hint() + f"\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi\n👤 Bot admini: @{telegram.BOT_ADMIN}", telegram.app_menu(public_url()))
@@ -5577,20 +5589,16 @@ def telegram_update(upd: dict) -> None:
         bot_teacher_menu(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.")
     elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
-                                 "Endi saytga qayting yoki shu yerda quiz ishlang: natijasi saytda ham chiqadi.",
+                                 "Endi saytga qayting yoki shu yerda quiz ishlang (/quiz): natijasi saytda ham chiqadi.",
                       telegram.app_menu(public_url()))
     elif teacher:
         bot_teacher_menu(frm["id"], f"Assalomu alaykum, {teacher['name']}!")
     elif speaking.enabled() and re.match(r"(?!/|\d{4,})\S.*[\s?]", text, re.S):      # buyruq ham, test kodi ham emas: savol
         bot_ask(frm["id"], text)
     else:
-        kb = telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else "")
-        if kb:
-            kb["inline_keyboard"].append([{"text": "👨‍🏫 O‘qituvchi bo‘lib kirish", "callback_data": "/ustoz"}])
-        telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT + bot_ask_hint() + "\n\n"
-                                 "Saytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va login-parolingiz bilan "
-                                 "kiring. Keyingi safar o‘sha akkaunt ochiladi.\n\n"
-                                 "✍️ Ustoz test kodini berganmi? Kodni yozing, masalan: 12345", kb)
+        telegram.send(frm["id"], "Assalomu alaykum!\n\n" + telegram.ABOUT.split("\n")[0] + "\n\n✍️ "
+                                 + ("Savolingizni yoki ustoz" if speaking.enabled() else "Ustoz") + " bergan test kodini shu yerga yozing.",
+                      telegram.app_menu(public_url(), source_tag(code[2:]) if code.startswith("s_") else ""))
 
 
 ALL_ASK = "📣 Hammaga yuboriladigan xabarni shu xabarga javob qilib yuboring: matn, rasm, video yoki fayl"

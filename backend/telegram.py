@@ -168,6 +168,7 @@ COMMANDS = {
     "kod": "Ustoz bergan test kodi bilan test boshlash",
     "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
+    "ustozim": "Ustozingiz va guruhingiz",
     "statistika": "Saytda va botda nechta odam bor",
     "ota": "Ota-onani hisobotga ulash",
     "farzandim": "Ota-ona uchun: farzandim natijalari",
@@ -234,18 +235,18 @@ def app_buttons(public_url: str, buttons) -> Optional[dict]:
 
 
 def app_menu(public_url: str, source: str = "") -> Optional[dict]:
+    """Botning asosiy tugmalari: ikki asosiy bo‘lim, yana to‘rttasi more_menu da. Qolgani ilovada va /help buyruqlarida."""
     src = f"&src={source}" if source else ""
-    kb = app_buttons(public_url, (
-        ("🎙 Ovozli ustozlar", "page=speaking&talk=1" + src), ("👨‍🏫 AI ustoz: darslar", "page=speaking" + src),
-        ("📝 Imtihonlar", "page=exams" + src), ("🏆 Natijalarim", "page=results" + src)))
+    kb = app_buttons(public_url, (("👨‍🏫 AI ustoz", "page=speaking" + src), ("📝 Imtihonlar", "page=exams" + src)))
     if kb:
-        kb["inline_keyboard"].insert(0, [{"text": "📅 Imtihon sanalari: necha kun qoldi", "callback_data": "/sanalar"}])
-        kb["inline_keyboard"] += [[{"text": "🏫 Prezident va al-Xorazmiy maktabiga", "callback_data": "/maktab"}], [{"text": "🧩 Quiz: shu yerda 10 ta savol", "callback_data": "/quiz"}],
-                                  [{"text": "💻 Dasturlash tillari va IT ustoz", "callback_data": "/dasturlash"}],
-                                  [{"text": "🔑 Test kodi: ustoz bergan test", "callback_data": "/kod"}],
-                                  [{"text": "🥇 Reyting", "callback_data": "/reyting men"}, {"text": "👨‍🏫 Ustozim", "callback_data": "/ustozim"}],
-                                  [{"text": "👪 Ota-onamga hisobot", "callback_data": "/ota"}]]
+        kb["inline_keyboard"] = [[row[0] for row in kb["inline_keyboard"]], [{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]
     return kb
+
+
+def more_menu() -> dict:
+    return {"inline_keyboard": [[{"text": text, "callback_data": data} for text, data in row] for row in (
+        (("🧩 Quiz", "/quiz"), ("🔑 Test kodi", "/kod")),
+        (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")))]}
 
 
 def ask_subscribe(chat_id: int, channels: list[str], start: str, reply_to: Optional[int] = None) -> Optional[int]:

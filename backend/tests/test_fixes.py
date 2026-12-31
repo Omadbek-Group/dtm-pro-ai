@@ -190,3 +190,30 @@ def test_origin_names_the_program_of_the_exam(client, S):
     a = client.post("/api/attempts/start", json={"kind": "subject", "subject": "Kimyo"}, headers=S).json()
     r = client.post(f"/api/attempts/{a['id']}/submit", json={"answers": {}}, headers=S).json()
     assert all("BMBA" in q["origin"] for b in r["blocks"] for q in b["questions"])
+
+
+def test_mocklar_royxati_uzaysa_ham_bazaga_murojaat_kopaymaydi(main, client, T, S, monkeypatch):
+    """Ro‘yxatdagi har mock uchun alohida so‘rov ketsa, sayt odam ko‘payganda sekinlashadi."""
+    sorovlar, asl = [], sqlite3.connect
+
+    def ulan(*a, **k):
+        c = asl(*a, **k)
+        c.set_trace_callback(sorovlar.append)
+        return c
+
+    def sana(kim):
+        sorovlar.clear()
+        soni = len(client.get("/api/mocks", headers=kim).json())
+        return soni, len(sorovlar)
+
+    monkeypatch.setattr(sqlite3, "connect", ulan)
+    oldin = {k: sana(h) for k, h in (("ustoz", T), ("oquvchi", S))}
+    with asl(main.DB) as c:
+        ustun = [r[1] for r in c.execute("PRAGMA table_info(mocks)") if r[1] != "id"]
+        nom = ",".join(ustun)
+        for _ in range(12):
+            c.execute(f"INSERT INTO mocks ({nom}) SELECT {nom} FROM mocks LIMIT 1")
+    for k, h in (("ustoz", T), ("oquvchi", S)):
+        soni, jami = sana(h)
+        assert soni > oldin[k][0]
+        assert jami <= oldin[k][1]

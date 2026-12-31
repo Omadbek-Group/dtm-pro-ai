@@ -28,8 +28,8 @@ def test_teacher_signs_in_opens_group_and_sees_rating(client, main, T, bot):
     K, B = teacher(client, A, "Kimyogar_b", "Kimyo"), teacher(client, A, "Biolog_b", "Biologiya")
 
     # kirish: parol chatda emas, ilova oynasida kiritiladi
-    bot.say("/start", USTOZ)
-    assert {"text": "👨‍🏫 O‘qituvchi bo‘lib kirish", "callback_data": "/ustoz"} in buttons(bot.sent[-1][1])
+    bot.say("/yana", USTOZ)
+    assert {"text": "👨‍🏫 O‘qituvchiman", "callback_data": "/ustoz"} in buttons(bot.sent[-1][1])
     for cmd in ("/ustoz", "/guruh 11-A", "/guruhlar", "/test"):
         bot.say(cmd, USTOZ)
         assert buttons(bot.sent[-1][1])[0]["web_app"]["url"] == "https://dtm.example/?kirish=ustoz"
