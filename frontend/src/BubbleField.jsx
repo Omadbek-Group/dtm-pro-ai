@@ -4,7 +4,7 @@ import { useNight } from './tema';
 const FONT = '700 100px Unbounded, Onest, sans-serif';
 
 /* Javoblar varaqasi maydoni: A–D doirachalar bo‘yalib, `text`ni hosil qiladi. Kursor yaqinidagi doirachalar ham bo‘yaladi.
-   `cover` — maydon pastini yopgan blok: maydon .xtrack ichida qotib turadi va scroll bilan hammasi bo‘yalib ketadi. */
+   `cover` — maydon pastini yopgan blok: `text` uning ustidagi bo‘sh joyga yoziladi. */
 export default function BubbleField({ text, line = '#d9405a', fill: color, cover }) {
   const night = useNight();
   const fill = color || (night ? '#8ea0ff' : '#2f4be0');
@@ -20,8 +20,7 @@ export default function BubbleField({ text, line = '#d9405a', fill: color, cover
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let W = 0; let H = 0; let S = 0; let cols = 0; let rows = 0; let ox = 0; let oy = 0;
     let ink = new Float32Array(0); let goal = new Uint8Array(0); let wait = new Float32Array(0); let pen = new Float32Array(0);
-    let free = 0; let flood = 0; let seen = false;
-    const track = cover && cv.closest('.xtrack');
+    let free = 0; let seen = false;
     const area = cover ? cv.parentElement : cv;
     let raf = 0; let last = 0; let alive = true; let ready = false; // shrift yuklanguncha faqat bo‘sh varaq
 
@@ -31,8 +30,7 @@ export default function BubbleField({ text, line = '#d9405a', fill: color, cover
       ctx.fillStyle = fill;
       ctx.beginPath();
       for (let i = 0; i < ink.length; i += 1) {
-        const wave = flood && Math.min(1, flood * 2 - ((i % cols) / cols + 1 - Math.floor(i / cols) / rows) / 2);
-        const v = Math.max(ink[i], Math.min(1, pen[i]), wave * 1.7); // 1.7: doiracha katakni burchagigacha yopadi
+        const v = Math.max(ink[i], Math.min(1, pen[i]));
         if (v > 0.02) {
           const x = ox + ((i % cols) + 0.5) * S;
           const y = oy + (Math.floor(i / cols) + 0.5) * S;
@@ -89,7 +87,6 @@ export default function BubbleField({ text, line = '#d9405a', fill: color, cover
       S = Math.max(8, Math.min(26, W / 58));
       cols = Math.ceil(W / S); rows = Math.ceil(H / S);
       free = cover ? Math.floor((H - cover.current.offsetHeight) / S) : rows;
-      track?.style.setProperty('--h', `${H}px`);
       ox = (W - cols * S) / 2; oy = (H - rows * S) / 2;
       const n = cols * rows;
       ink = new Float32Array(n); goal = new Uint8Array(n); wait = new Float32Array(n); pen = new Float32Array(n);
@@ -120,26 +117,15 @@ export default function BubbleField({ text, line = '#d9405a', fill: color, cover
       run();
     };
 
-    const scroll = () => {
-      const t = track.getBoundingClientRect();
-      const stick = parseFloat(getComputedStyle(area).top) || 0;
-      const f = Math.max(0, Math.min(1, ((stick - t.top) / (t.height - H) - 0.08) / 0.77));
-      if (f === flood) return;
-      flood = f;
-      cover.current.inert = f > 0.5; // bo‘yalib yopilgan tugmalar bosilmasin
-      if (!raf) paint();
-    };
-
     api.current = { write: (t) => cols && write(t) };
     const ro = new ResizeObserver(layout);
     ro.observe(cv);
     if (cover) ro.observe(cover.current);
-    if (track && !calm.matches) window.addEventListener('scroll', scroll, { passive: true });
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen = true; io.disconnect(); if (cols) write(latest.current); } }, { threshold: 0.25 });
     io.observe(cv);
     document.fonts.load(FONT, '189').catch(() => {}).then(() => { ready = true; if (alive) layout(); });
     area.addEventListener('pointermove', move);
-    return () => { alive = false; ro.disconnect(); cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); window.removeEventListener('scroll', scroll); io.disconnect(); };
+    return () => { alive = false; ro.disconnect(); cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); io.disconnect(); };
   }, [line, fill, cover]);
 
   useEffect(() => { api.current?.write(text); }, [text]);

@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, X, ArrowUpRight, Pause, Play, Send, Eye, EyeOff } from 'lucide-react';
 import { call, post, setToken, source, duelToken } from '../api';
 import { fmtDate, fmtMoney, STATE, Credit, Logo } from '../ui';
-import Intro, { introDue } from '../Intro';
 import BubbleField from '../BubbleField';
 import { calm, useScrollScenes } from '../motion';
 import '../landing.css';
@@ -237,7 +236,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
   }, [auto]);
   const cover = useRef(null);
   return (
-    <div className="xtrack"><section className="xhero">
+    <section className="xhero">
       <BubbleField text={SCORES[at][1]} cover={cover} />
       <div className="xcover" ref={cover}>
       <div className="xscores">
@@ -264,7 +263,7 @@ function Hero({ data, directions, onStart, onSchedule }) {
         </div>
       </div>
       </div>
-    </section></div>
+    </section>
   );
 }
 
@@ -313,8 +312,7 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
 
   const formats = data?.formats;
   const root = useRef(null);
-  const [intro, setIntro] = useState(() => !teacher && introDue());
-  const go = useScrollScenes(root, auth || intro);
+  const go = useScrollScenes(root, auth);
   const start = () => setAuth(true);
   const pairs = (formats?.dtm.pairs || []).filter((p) => p.group === 'direction');
   const subjects = (formats?.subject.subjects || []).map((x) => x.label).join(', ') || 'Kimyo, Biologiya';
@@ -335,7 +333,6 @@ export default function Landing({ onAuth, onTelegram, teacher = false }) {
           <button className="xbtn" onClick={start}>Kirish</button>
         </div>
       </nav>
-      {intro && <Intro onDone={() => setIntro(false)} />}
 
       <Hero data={data} directions={pairs.length || 10} onStart={start} onSchedule={() => go('schedule')} />
       {err && <p className="error center">{err}</p>}
