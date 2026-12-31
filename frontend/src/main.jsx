@@ -11,7 +11,7 @@ import './phone.css';
 import './maqsad.css';
 import './tungi.css';
 import { call, post, getToken, setToken, duelToken, source } from './api';
-import { Credit, Logo } from './ui';
+import { Credit, Grip, Logo } from './ui';
 import { startLetters } from './alifbo';
 import { wipe } from './motion';
 import Landing from './pages/Landing';
@@ -106,6 +106,7 @@ function PasswordModal({ onClose, notify, onChanged }) {
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="modal form" onSubmit={save}>
+        <Grip onClose={onClose} />
         <h2>Parolni o‘zgartirish</h2>
         <label>Joriy parol<input type="password" required autoComplete="current-password" value={f.old_password} onChange={set('old_password')} /></label>
         <label>Yangi parol (kamida 8 belgi, harf va raqam)<input type="password" required minLength={8} autoComplete="new-password" value={f.new_password} onChange={set('new_password')} /></label>

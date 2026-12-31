@@ -1,12 +1,13 @@
 import React from 'react';
 import { Swords, Send } from 'lucide-react';
-import { Table } from '../ui';
+import { Grip, Table } from '../ui';
 
 /* Do‘st havoladan kirganda chiqadigan chorlov */
 export function DuelInvite({ duel, onStart, onClose }) {
   return (
     <div className="modalbg">
       <div className="modal" role="dialog" aria-modal="true" aria-labelledby="duel-title">
+        <Grip onClose={onClose} />
         <h2 id="duel-title"><Swords size={22} /> {duel.owner} sizni bellashuvga chorladi</h2>
         <p><b>{duel.title}</b>: {duel.correct} / {duel.total} to‘g‘ri javob.</p>
         <p className="muted">Siz ham aynan shu savollarni ishlaysiz. Natijangiz sizga va {duel.owner}ga ko‘rinadi.</p>

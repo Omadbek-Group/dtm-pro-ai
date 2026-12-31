@@ -144,7 +144,9 @@
   /* oynalar pastdan chiqadigan varaq */
   .modalbg { padding: 0; place-items: end center; }
   .modal { width: 100%; max-width: none; max-height: 94dvh; padding: 28px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
-  .modal:not(:has(.authart))::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; }
+  .grip { display: block; position: absolute; top: 0; left: 0; right: 0; height: 44px; touch-action: none; cursor: grab; }      /* bosiladigan joyi chiziqchadan kattaroq */
+  .grip::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; } .grip:focus-visible { outline: 0; } .grip:focus-visible::before { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .subjsheet > .iconbtn { z-index: 1; }
   .subjsheet { height: 80dvh; padding: 28px 18px 0; } .subjrows { margin: 0 -18px; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); }
   .choicemodal { scroll-padding-bottom: 90px; } .choicemodal h2 { font-size: 25px; } .choicemodal .modalbtns { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 0 -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; } .choicemodal .modalbtns button { min-height: 52px; font-size: 16px; }
   .tile { min-height: 168px; }

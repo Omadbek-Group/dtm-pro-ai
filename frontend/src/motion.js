@@ -57,3 +57,11 @@ export function wipe(change) {
     t.finished.finally(() => wave.cancel()); // qolib ketsa, keyingi o‘tishga aralashadi
   }).catch(() => {}); // tez-tez bosilganda brauzer oldingi o‘tishni bekor qiladi
 }
+
+/* Telefonda oyna pastga tushib yopiladi. from — barmoq bilan tortilgan masofa */
+export function slideDown(sheet, done, from = 0) {
+  if (!sheet?.animate || calm() || !window.matchMedia('(max-width: 600px)').matches) { done(); return; }
+  const timing = { duration: 280, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' };
+  sheet.parentElement.animate({ backgroundColor: 'transparent' }, timing);
+  sheet.animate([{ translate: `0 ${from}px` }, { translate: '0 100%' }], timing).onfinish = done;
+}

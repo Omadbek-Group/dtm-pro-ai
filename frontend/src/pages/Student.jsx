@@ -21,7 +21,8 @@ import { CertForm, isLang } from './Admission';
 import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { YilTugma } from './Yilnoma';
 import { call, del, post, put } from '../api';
-import { Badge, Bar, Empty, fmtDate, fmtMoney, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
+import { slideDown } from '../motion';
+import { Badge, Bar, Empty, fmtDate, fmtMoney, Grip, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -126,6 +127,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
   return (
     <div className="modalbg">
       <form className={'modal choicemodal' + (setup ? ' setup' : '')} onSubmit={save}>
+        {!setup && <Grip onClose={onClose} />}
         <h2>{!setup ? 'Universitet, daraja va fanlar' : step ? `${f.subjects.join(' va ')}: darajangiz?` : 'Qaysi fandan tayyorlanasiz?'}</h2>
         <p className="muted">{setup && !step ? 'Bitta yoki ikkitasini bosing.' : 'Keyin istalgan payt almashtirasiz.'}</p>
         {!d && !err && <p className="muted">Yuklanmoqda…</p>}
@@ -193,6 +195,7 @@ export function SubjectSwitch({ user, onSaved, notify }) {
   const [busy, setBusy] = useState(false);
   const box = useRef(null);
   useEffect(() => { if (open) box.current.showModal(); }, [open]);
+  const close = () => slideDown(box.current?.firstElementChild, () => box.current?.close());
   const mine = mySubjects(user);
   const now = user.study_subject;
   const change = async (subject) => {
@@ -201,7 +204,7 @@ export function SubjectSwitch({ user, onSaved, notify }) {
       try { onSaved(await put('/me/subject', { subject })); } catch (er) { notify(er.message, true); }
       setBusy(false);
     }
-    box.current?.close();
+    close();
   };
   const look = (s) => SUBJECT_ICON[s] || [ClipboardList, 'indigo'];
   const NowIcon = look(now)[0];
@@ -213,10 +216,11 @@ export function SubjectSwitch({ user, onSaved, notify }) {
         <NowIcon size={18} /><span>Fanim</span><b>{now}</b><ChevronDown size={18} />
       </button>
       {open && (
-        <dialog ref={box} className="modalbg" aria-labelledby="qaysifan" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === box.current) box.current.close(); }}>
+        <dialog ref={box} className="modalbg" aria-labelledby="qaysifan" onClose={() => setOpen(false)} onClick={(e) => { if (e.target === box.current) close(); }}>
           <div className="modal subjsheet">
             <h2 id="qaysifan">Qaysi fan?</h2>
-            <button type="button" className="iconbtn" aria-label="Yopish" onClick={() => box.current.close()}><X size={20} /></button>
+            <button type="button" className="iconbtn" aria-label="Yopish" onClick={close}><X size={20} /></button>
+            <Grip onClose={() => box.current?.close()} />
             <div className="subjrows">
               {list.map(({ value, label }) => { const [Ic, tone] = look(value); return (
                 <button key={value} type="button" aria-pressed={value === now} disabled={busy} onClick={() => change(value)}>
@@ -505,6 +509,7 @@ export function RankingModal({ mockId, onClose, openAttempt }) {
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal widemodal">
+        <Grip onClose={onClose} />
         <h2>Reyting{d && ': ' + d.mock.title}</h2>
         {err && <p className="error">{err}</p>}
         {d && (d.rows.length ? (

@@ -4,7 +4,7 @@ import {
   Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check, FileUp, ArrowUpRight,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, langLevel, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, Grip, langLevel, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
 import { BalanceButton } from './Wallet';
 import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
@@ -267,6 +267,7 @@ function Registrations({ mock, onClose, notify }) {
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal widemodal">
+        <Grip onClose={onClose} />
         <h2>Ro‘yxatdan o‘tganlar: {mock.title}</h2>
         <p className="muted">Narx: {fmtMoney(mock.price)}. To‘lovni qabul qilgach “Tasdiqlash”ni bosing — o‘quvchida “Boshlash” tugmasi ochiladi.</p>
         {rows?.length ? (
