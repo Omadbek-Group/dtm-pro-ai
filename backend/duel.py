@@ -55,6 +55,12 @@ def invite_text(a) -> str:
             "Siz ham aynan shu savollarni ishlaysiz. Kim ko‘p topadi?")
 
 
+def result_text(d, mine) -> str:
+    """Do‘stining quizini tugatgan odamga: kim yutdi. d — chorlagan odamning urinishi."""
+    end = "Siz yutdingiz 🏆" if mine["correct"] > d["correct"] else f"{d['owner']} yutdi 🔥" if mine["correct"] < d["correct"] else "Durang 🤝"
+    return f"⚔️ Siz: {mine['correct']}/{mine['total']}\n{d['owner']}: {d['correct']}/{d['total']}\n{end}"
+
+
 def news_text(a, friend: str, correct: int) -> str:
     end = "Siz oldindasiz 🏆" if a["correct"] > correct else "Do‘stingiz oldinda 🔥" if a["correct"] < correct else "Durang 🤝"
     return (f"⚔️ {friend} bellashuvingizni qabul qildi!\n\n{a['title']}\n"

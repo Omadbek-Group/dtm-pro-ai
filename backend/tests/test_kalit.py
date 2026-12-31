@@ -128,7 +128,9 @@ def test_bot_flow(client, main, T, monkeypatch):
     assert "2/3 (67%)" in say(2, code + " 1a2b3d")
     assert "topshirgansiz: 2/3" in say(2, code + "*abc")
     assert "topilmadi" in say(2, ("10000" if code != "10000" else "10001") + " abc")
-    assert "Ilovani bir marta oching" in say(3, code + " abc")
+    assert "3/3" in say(3, code + " abc")                               # akkaunti yo‘q odamga akkaunt o‘zi ochiladi
+    with main.db() as c:
+        c.execute("DELETE FROM users WHERE tg_id=3")
     assert "Kalit_bot: 2/3" in say(1, code)
     assert "Assalomu alaykum" in say(2, "salom") and "Test yaratish" in say(1, "salom")
     assert client.get(f"/api/teacher/keytests/{code}", headers=K).json()[0]["wrong"] == [3]      # bot va sayt bitta baza

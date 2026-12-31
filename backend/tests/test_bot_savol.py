@@ -27,7 +27,21 @@ def test_question_goes_to_ai_teacher(client, main, S, bot, gapir, monkeypatch):
     bot.say("Atom nima?")
     assert "tugadi" in text(bot) and len(gapir) == 1
     bot.say("Mol nima degani?", 777)                                  # akkaunti yo‘q odam AI limitini yemaydi
-    assert "ilovani" in text(bot) and len(gapir) == 1
+    assert "qaysi fandan" in text(bot) and len(gapir) == 1
+
+
+def test_newcomer_picks_subject_and_gets_the_answer(client, main, S, bot, gapir, monkeypatch):
+    monkeypatch.setattr(main, "later", lambda s, fn, *a: fn(*a))
+    who = {"chat": {"type": "private", "id": 778}, "from": {"id": 778}}
+    bot.update(message={**who, "message_id": 5, "text": "Valentlik nima degani?"})
+    ask = bot.sent[-1][1]
+    assert ask["reply_parameters"]["message_id"] == 5
+    assert "/fan Kimyo" in [b["callback_data"] for r in ask["reply_markup"]["inline_keyboard"] for b in r]
+    bot.update(callback_query={"id": "q", "from": {"id": 778}, "data": "/fan Kimyo", "message": {
+        "chat": who["chat"], "message_id": 6, "text": ask["text"], "reply_to_message": {"message_id": 5, "text": "Valentlik nima degani?"}}})
+    assert gapir[-1][1]["text"] == "Valentlik nima degani?"
+    with main.db() as c:
+        c.execute("DELETE FROM users WHERE tg_id=778")
 
 
 def test_no_ai_no_promise(client, main, S, bot, monkeypatch):

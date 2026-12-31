@@ -18,7 +18,7 @@ JS = os.path.join(os.path.dirname(__file__), "..", "..", "frontend", "src", "ali
 
 def test_letters():
     for old, new in (("O‘qish, G'alaba, SHAHAR va choy", "Öqiş, Ğalaba, ŞAHAR va çoy"), ("ma’no va san'at", "ma’no va san'at"),
-                     ("CH₃COOH, CH≡CH, g'(x) va g’(2)", "CH₃COOH, CH≡CH, g'(x) va g’(2)"), ("Click, @shox_chat, https://t.me/shox", "Click, @shox_chat, https://t.me/shox")):
+                     ("CH₃COOH, CH≡CH, g'(x) va g’(2)", "CH₃COOH, CH≡CH, g'(x) va g’(2)"), ("/dasturlash va /quiz", "/dasturlash va /quiz"), ("Click, @shox_chat, https://t.me/shox", "Click, @shox_chat, https://t.me/shox")):
         assert alifbo.to_new(old) == new
 
 

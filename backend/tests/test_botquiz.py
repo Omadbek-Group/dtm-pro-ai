@@ -100,8 +100,9 @@ def test_quiz_from_menu_to_site_result(client, main, S, bot):
     D = login(client, "quiz_dost", "quiz-parol-1")
     with main.db() as c:
         c.execute("UPDATE users SET tg_id=4243 WHERE username='quiz_dost'")      # saytda ham botga ulanish shart
-    a = client.post("/api/attempts/start", json={"duel": full["duel"]["url"].split("duel_")[1]}, headers=D).json()
+    a = client.post("/api/attempts/start", json={"duel": full["duel"]["url"].split("duel_")[1], "kind": "quiz", "part": "full"}, headers=D).json()      # ilova shunday yuboradi
     assert a["kind"] == "quiz" and len(a["blocks"][0]["questions"]) == 10
+    assert client.post("/api/attempts/start", json={"kind": "quiz", "subject": "Kimyo"}, headers=D).status_code == 422
     assert (main.parse_ts(a["deadline"]) - main.parse_ts(a["started_at"])).total_seconds() == 600
 
 
@@ -149,8 +150,58 @@ def test_only_questions_telegram_accepts(main, bot):
         assert len(pool) >= 8 and all(len(ids) >= 10 for ids in pool.values())
         assert not c.execute(f"SELECT 1 FROM questions WHERE id IN ({','.join(str(i) for ids in pool.values() for i in ids)}) "
                              "AND (center_id IS NOT NULL OR pool IN ('sat','archive'))").fetchone()
-    bot.say("/quiz", who=31337)                      # akkaunti yo‘q odam
-    assert "o‘quvchi akkaunti" in bot.sent[-1][1]["text"] and json.dumps(bot.sent[-1][1])
+
+
+NEW, FRIEND = 31337, 31338
+
+
+@pytest.fixture
+def newcomers(bot, main):
+    yield
+    with main.db() as c:
+        c.execute("DELETE FROM users WHERE tg_id IN (?,?)", (NEW, FRIEND))
+
+
+def test_newcomer_starts_quiz_without_the_app(main, bot, newcomers):
+    for _ in range(2):
+        bot.say("/start quiz", who=NEW)
+    assert "Qaysi fandan" in bot.sent[-1][1]["text"]
+    bot.say("KIMYO", who=NEW)                        # fan nomini yozishning o‘zi yetadi
+    assert bot.polls()[-1]["chat_id"] == NEW
+    with main.db() as c:
+        rows = c.execute("SELECT study_subject, source FROM users WHERE tg_id=?", (NEW,)).fetchall()
+        assert [tuple(r) for r in rows] == [("Kimyo", "tg")]
+    bot.say("tarix", who=NEW)                        # keyingi quiz tanlangan fanni almashtirmaydi
+    with main.db() as c:
+        assert c.execute("SELECT study_subject FROM users WHERE tg_id=?", (NEW,)).fetchone()[0] == "Kimyo"
+
+
+def test_quiz_duel_runs_inside_the_chat(client, main, S, bot, newcomers):
+    main._MEDIA_SECRET.clear()                       # yangi server: imzo kaliti quiz tugaganda yaratiladi, baza qulflanib qolmasin
+    with main.db() as c:
+        c.execute("DELETE FROM meta WHERE key='media_secret'")
+    bot.press("/quiz Kimyo")
+    for i in range(10):
+        bot.answer(right=i < 6)
+    url = [b["url"] for b in buttons(bot.sent[-1][1]) if "url" in b][0]
+    tok, mine = url.split("duel_")[1][:40].split("&")[0], [p["question"] for p in bot.polls()]
+    n = len(mine)
+    bot.say("/start duel_" + tok, who=FRIEND)
+    go = buttons(bot.sent[-1][1])[0]["callback_data"]
+    assert go == "/duel " + tok and len(go.encode()) <= 64
+    bot.say(go, who=FRIEND)
+    for i in range(10):
+        bot.answer(right=i < 8, who=FRIEND)
+    assert [p["question"] for p in bot.polls()[n:]] == mine          # aynan o‘sha savollar
+    (_, end), (_, news) = bot.sent[-2:]
+    assert end["chat_id"] == FRIEND and "8/10" in end["text"] and "Siz yutdingiz" in end["text"]
+    assert news["chat_id"] == ME and "8/10" in news["text"] and "oldinda" in news["text"]
+    bot.say(go, who=FRIEND)                                          # ikkinchi marta ishlab bo‘lmaydi
+    assert "ishlab bo‘lgansiz" in bot.sent[-1][1]["text"] and len(bot.polls()) == n + 10
+    bot.say(go)
+    assert "sizning bellashuvingiz" in bot.sent[-1][1]["text"]
+    bot.say("/duel 1_" + "0" * 16, who=FRIEND)
+    assert "yangisini so‘rang" in bot.sent[-1][1]["text"]
 
 
 @pytest.fixture
@@ -332,7 +383,7 @@ def test_subscription_is_asked_mid_quiz_then_prompt_vanishes_and_quiz_goes_on(ma
     assert kinds("sendMessage")[-1]["reply_parameters"]["message_id"] == 77      # tugmaga sig‘magan savol yo‘qolmaydi
     asked = []
     monkeypatch.setattr(main.speaking, "enabled", lambda: True)
-    monkeypatch.setattr(main, "bot_ask", lambda chat, text: asked.append(text))
+    monkeypatch.setattr(main, "bot_ask", lambda frm, text, mid: asked.append(text))
     bot.left.clear()
     press("/start", main.SUB_ASKS[ME], reply="Mol nima degani?")
     assert asked == ["Mol nima degani?"] and not main.SUB_ASKS

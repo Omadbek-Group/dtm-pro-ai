@@ -3,8 +3,8 @@ Qoidalar saytdagi frontend/src/alifbo.js bilan bir xil bo‘lishi shart (tests/t
 import re
 
 _MAP = dict(zip("ogscOGSC", "öğşçÖĞŞÇ"))
-# o‘zbekcha bo‘lmagan so‘zlar, login va havolalar, formulalar (CH₄, g'(x))
-FOREIGN = re.compile(r"w|sch|ck|^[^a-zа-я]*(english|rasch|chrome|speech|chat|match|french)|\becho\b|\beach\b|scratch|[@_\\]|://|[^\W\d_]\.[^\W\d_]|[a-z][\d₀-₉]"
+# o‘zbekcha bo‘lmagan so‘zlar, login va havolalar, formulalar (CH₄, g'(x)), bot buyruqlari (/dasturlash)
+FOREIGN = re.compile(r"^/[a-z]|w|sch|ck|^[^a-zа-я]*(english|rasch|chrome|speech|chat|match|french)|\becho\b|\beach\b|scratch|[@_\\]|://|[^\W\d_]\.[^\W\d_]|[a-z][\d₀-₉]"
                      r"|ch[=≡]|≡ch|(^|[^\w])[og][‘’ʻʼ'`]([^\w]|$)", re.I)
 # harfning o‘zi haqidagi savollar: yangi yozuvda javobi o‘zgarib qoladi
 LETTERS = re.compile(r"harf|tovush|imlo|orfo|alifbo|bo.g.in|talaffuz|yozil|undosh|unli|jarangli|jarangsiz|tutuq|fonet", re.I)

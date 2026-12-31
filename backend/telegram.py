@@ -256,7 +256,7 @@ def ask_subscribe(chat_id: int, channels: list[str], start: str, reply_to: Optio
     markup = {"inline_keyboard": [*([{"text": f"📢 {ch}", "url": link(ch)}] for ch in channels), [{"text": "✅ Obuna bo‘ldim", "callback_data": data}]]}
     try:
         return api("sendMessage", chat_id=chat_id, reply_markup=markup,
-                   text="Avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing. Shunda bot ishni davom ettiradi 👇",
+                   text="Botdagi testlar bepul. Avval kanalga obuna bo‘ling, so‘ng «Obuna bo‘ldim» tugmasini bosing. Shunda bot ishni davom ettiradi 👇",
                    **({"reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True}} if reply_to and data != start else {})).get("message_id")
     except TgError:
         return None
@@ -283,9 +283,10 @@ def send_file(chat_id: int, url: str) -> None:
         send(chat_id, url)
 
 
-def send(chat_id: int, text: str, markup: Optional[dict] = None, asis: bool = False) -> None:
+def send(chat_id: int, text: str, markup: Optional[dict] = None, asis: bool = False, reply_to: Optional[int] = None) -> None:
     """asis — odam yozgan matn: yangi alifboga o‘girilmaydi (ichida inglizcha so‘z bo‘lishi mumkin)."""
     try:
-        api("sendMessage", chat_id=chat_id, text=text, **({"reply_markup": markup} if markup else {}), **({"_asis": True} if asis else {}))
+        api("sendMessage", chat_id=chat_id, text=text, **({"reply_markup": markup} if markup else {}), **({"_asis": True} if asis else {}),
+            **({"reply_parameters": {"message_id": reply_to, "allow_sending_without_reply": True}} if reply_to else {}))
     except TgError:
         pass
