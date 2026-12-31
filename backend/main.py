@@ -609,7 +609,8 @@ def migrate_pool_bank(c, key: str, bank) -> None:
 def migrate_sert_bank(c) -> None:
     """Bir martalik: sertifikat imtihonlarining matn va topshiriqlari (sert/*.txt)."""
     yangi = ("tr", "ar", "geo", "huquq", "rus")      # v2: birinchi to‘plam bazada bor, faqat keyin qo‘shilganlari kiradi
-    names = [n for key, part in (("bank_sert_v1", [n for n in sertifikat.FILES if n not in yangi]), ("bank_sert_v2", yangi))
+    uchinchi = [n for n in sertifikat.FILES if n.endswith("2")]
+    names = [n for key, part in (("bank_sert_v1", [n for n in sertifikat.FILES if n not in (*yangi, *uchinchi)]), ("bank_sert_v2", yangi), ("bank_sert_v3", uchinchi))
              if c.execute("INSERT OR IGNORE INTO meta(key,value) VALUES(?,'1')", (key,)).rowcount for n in part]
     for p in (p for name in names for p in sertifikat.load(name)):
         # ochiq savolda taxmin qilib bo‘lmaydi, shuning uchun boshlang‘ich qiyinligi yuqoriroq
@@ -640,9 +641,10 @@ def migrate_topic_lessons(c) -> None:
 
 
 def attach_recordings(c, subject: str, level: str, code: str) -> None:
-    """Savollar yuklangandan keyin yozilgan ovozlar: matn o‘zgarmagan, faqat yozuvi yo‘q tinglash qismlariga qo‘shiladi."""
-    where = "subject=? AND level=? AND source=? AND section='listening' AND archived=0 AND audio=''"
-    if not c.execute(f"SELECT 1 FROM passages WHERE {where}", (subject, level, daraja.SOURCE)).fetchone():
+    """Savollar yuklangandan keyin yozilgan ovozlar: matn o‘zgarmagan, yozuvi yo‘q yoki eskirib o‘chirilgan tinglash qismlariga qo‘shiladi."""
+    where = "subject=? AND level=? AND source=? AND section='listening' AND archived=0"
+    audios = [r["audio"] for r in c.execute(f"SELECT audio FROM passages WHERE {where}", (subject, level, daraja.SOURCE))]
+    if all(a and os.path.isfile(os.path.join(sertifikat.SERT_DIR, "audio", a)) for a in audios):
         return
     for p in daraja.load(subject, level):
         if p["section"] == "listening" and (audio := sertifikat.voice_file(code, p["script"])):
@@ -819,7 +821,7 @@ def init_db() -> None:
         migrate_pool_bank(c, "bank_olimp_v2", bank_olimp)
         migrate_pool_bank(c, "bank_maktab_v1", bank_maktab)
         migrate_pool_bank(c, "bank_dastur_v1", bank_it)
-        migrate_pool_bank(c, "bank_sert_yangi_v1", bank_sert_yangi)
+        migrate_pool_bank(c, "bank_sert_yangi_v2", bank_sert_yangi)
         migrate_sert_pool(c)
         migrate_rus_lessons(c)
         migrate_topic_lessons(c)

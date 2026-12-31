@@ -107,6 +107,13 @@ def test_language_layout_and_retake(client, main, S, subject):
     assert not {t["prompt"] for t in a["writing_tasks"]} & {t["prompt"] for t in b["writing_tasks"]}
 
 
+def test_kimyo_va_biologiyada_yozma_qism_80_daqiqa():
+    for subject in ("Kimyo", "Biologiya"):
+        assert {b["part"]: b["minutes"] for b in sertifikat.bolimlar(subject)}["writing"] == 80
+        assert sum(b["minutes"] for b in sertifikat.bolimlar(subject)) == 180
+    assert {b["part"]: b["minutes"] for b in sertifikat.bolimlar("Ona tili")}["writing"] == 60
+
+
 def test_score_tables():
     assert [sertifikat.skill_ball(n, 35) for n in (0, 10, 18, 28, 35)] == [0, 38, 51, 65, 75]
     for ball, grade in ((70, "A+"), (65, "A"), (60, "B+"), (55, "B"), (50, "C+"), (46, "C"), (45.9, "Sertifikatsiz")):
@@ -241,6 +248,12 @@ def test_new_exams_reach_a_database_made_before_them(client, main):
         c.execute("DELETE FROM meta WHERE key='bank_sert_v2'")
         main.migrate_sert_bank(c)
         assert (count("Fizika"), count("Turk tili")) == (old, new)
+        first, second = (len(sertifikat.load(n)) for n in ("fizika", "fizika2"))      # 2027-yil yanvar: ikkinchi to‘plam birinchisiga qo‘shiladi
+        assert second and old == first + second
+        c.execute("DELETE FROM passages WHERE id IN (SELECT id FROM passages WHERE subject='Fizika' AND source=? ORDER BY id DESC LIMIT ?)", (sertifikat.SOURCE, second))
+        c.execute("DELETE FROM meta WHERE key='bank_sert_v3'")
+        main.migrate_sert_bank(c)
+        assert count("Fizika") == old
         main.migrate_sert_bank(c)
         assert count("Turk tili") == new
         c.rollback()
@@ -255,3 +268,12 @@ def test_essay_grader_knows_the_language(lang, text):
     r = autograde.analyze(text, 10, text, lang)
     assert r["lang"] == lang and r["stats"]["linkers"] >= 2
     assert not any("bosh harf" in t for t in r["tips"])
+
+
+def test_fan_savollarining_mavzusi_rasmiy_bolimga_tushadi():
+    """Bo‘limi yo‘q mavzudagi savol imtihonga deyarli tushmaydi va manbasi ham ko‘rinmaydi."""
+    import bank_sert_yangi
+    import spets
+    mavzular = {(s, t) for s, t, *_ in bank_sert_yangi.rows()}
+    mavzular |= {(p["subject"], p["topic"]) for n in sertifikat.FILES if n not in sertifikat.TF for p in sertifikat.load(n) if not p["part"].startswith("R")}
+    assert [m for m in mavzular if not spets.section("cert", *m)] == []

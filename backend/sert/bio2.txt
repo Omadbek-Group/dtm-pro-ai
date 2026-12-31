@@ -1,0 +1,95 @@
+@33 | Odam fiziologiyasi
+Vitaminlarni ular yetishmaganda kelib chiqadigan kasalliklar bilan moslang.
+% A vitamini
+% B₁ vitamini
+% C vitamini
+% D vitamini
+% K vitamini
+% B₁₂ vitamini
+? 33. Singa => C
+? 34. Bolalarda raxit => D
+? 35. Shapko‘rlik => A
+
+@33 | Ekologiya
+Organizmlar juftligini ular orasidagi munosabat bilan moslang.
+% parazitizm
+% mutualizm
+% yirtqichlik
+% raqobat
+% amensalizm
+% neytralizm
+? 33. Lishaynik tarkibidagi zamburug‘ va suvo‘ti => B
+? 34. Odam va uning ichagida yashovchi askarida => A
+? 35. Bo‘ri va quyon => C
+
+@33 | Botanika
+O‘simlik to‘qimalarini vazifasi bilan moslang.
+% ksilema (yog‘ochlik)
+% floema (lub)
+% epidermis
+% kambiy
+% kollenxima
+% g‘ovak parenxima
+? 33. Suv va mineral tuzlarni ildizdan barglarga o‘tkazadi => A
+? 34. Fotosintez mahsulotlarini o‘tkazadi => B
+? 35. Bo‘linib, poyaning yo‘g‘onlashishini ta’minlaydi => D
+
+@36 | Molekulyar biologiya
+Ikki zanjirli DNK bo‘lagining uzunligi 340 nm. Qo‘shni nukleotid juftlari orasi 0,34 nm.
+? Bu bo‘lakda jami nechta nukleotid bor? => 2000|2 000
+
+@36 | Molekulyar biologiya
+Oqsil 150 ta aminokislota qoldig‘idan iborat. Bitta qoldiqning o‘rtacha molekulyar massasi 110 ga teng.
+? Oqsilning molekulyar massasini toping. => 16500|16 500
+
+@36 | Molekulyar biologiya
+Ikki zanjirli DNK molekulasida timin nukleotidlari 30 foizni tashkil etadi.
+? Sitozin nukleotidlari necha foizni tashkil etadi? => 20|20%
+
+@37 | Fotosintez
+Fotosintez natijasida 3 mol glyukoza hosil bo‘ldi.
+? Bunda necha mol kislorod ajralgan? => 18|18 mol
+
+@37 | Energiya almashinuvi
+Kislorodsiz sharoitda mushakda 5 mol glyukoza sut kislotagacha parchalandi.
+? Necha mol ATF hosil bo‘ldi? => 10|10 mol
+
+@37 | Molekulyar biologiya
+t-RNKning antikodoni UAS nukleotidlaridan iborat.
+? Unga mos keluvchi i-RNK kodonini yozing (A, U, G, S harflari bilan). => AUG
+
+@38 | Genetika
+AaBb genotipli o‘simlik aabb genotipli o‘simlik bilan chatishtirildi. Genlar turli juft xromosomalarda joylashgan.
+? Nazariy jihatdan avlodning necha foizi aabb genotipli bo‘ladi? => 25|25%
+
+@38 | Genetika
+Gemofiliya geni retsessiv va X xromosomada joylashgan. Gemofiliya genini tashuvchi sog‘lom ayol sog‘lom erkakka turmushga chiqdi.
+? Nazariy jihatdan o‘g‘il farzandlarning necha foizi gemofiliya bilan tug‘iladi? => 50|50%
+
+@38 | Genetika
+Otaning qon guruhi I (0), onaniki IV (AB).
+? Farzandlarida necha xil qon guruhi uchrashi mumkin? => 2|ikki|ikki xil
+
+@39 | Odam fiziologiyasi
+Odam yuragining bir sikli o‘rtacha 0,8 sekund davom etadi.
+? Yurak bir minutda necha marta qisqaradi? => 75|75 marta
+
+@39 | Odam fiziologiyasi
+Tinch holatdagi odam minutiga 16 marta nafas oladi, har safar 500 ml havo o‘tadi.
+? O‘pkadan bir minutda necha litr havo o‘tadi? => 8|8 l|8 litr
+
+@39 | Ekologiya
+O‘tloqda o‘simliklar 20 000 kkal energiya to‘plagan. Energiya oqimi 10 foiz qoidasiga bo‘ysunadi.
+? Uchinchi tartibli konsumentlarga necha kkal energiya yetib boradi? => 20|20 kkal
+
+@40 | Hujayra bo‘linishi
+Arpaning somatik hujayrasida 14 ta xromosoma bor.
+? Meyoz I ning metafazasida bitta hujayrada nechta bivalent joylashadi? => 7
+
+@40 | Hujayra bo‘linishi
+Ko‘payish organida 16 ta birlamchi spermatotsit meyozga kirishdi.
+? Ulardan nechta spermatozoid hosil bo‘ladi? => 64
+
+@40 | Botanika
+Makkajo‘xorining somatik hujayrasida 20 ta xromosoma bor.
+? Urug‘ endospermining hujayrasida nechta xromosoma bo‘ladi? => 30

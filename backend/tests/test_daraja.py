@@ -54,9 +54,10 @@ def test_recordings_made_later_reach_loaded_questions(client, main):
     with main.db() as c:
         before = [tuple(r) for r in c.execute(sql, (daraja.SOURCE,))]
         assert before and all(a for _, a in before)
-        c.execute("UPDATE passages SET audio='' WHERE source=? AND section='listening' AND archived=0", (daraja.SOURCE,))
-        main.migrate_daraja_bank(c)
-        assert [tuple(r) for r in c.execute(sql, (daraja.SOURCE,))] == before
+        for old in ("", "ochirilgan_eski_yozuv.mp3"):
+            c.execute("UPDATE passages SET audio=? WHERE source=? AND section='listening' AND archived=0", (old, daraja.SOURCE))
+            main.migrate_daraja_bank(c)
+            assert [tuple(r) for r in c.execute(sql, (daraja.SOURCE,))] == before
 
 
 @pytest.mark.parametrize("subject,level", LEVELS)

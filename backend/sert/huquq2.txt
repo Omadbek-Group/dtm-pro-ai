@@ -1,0 +1,173 @@
+@33 | Mehnat huquqi
+«Nur tekstil» korxonasi Sardorni oddiy tikuvchi qilib ishga oldi va shartnomaga 5 oylik dastlabki sinov yozdi. Ikki oydan keyin Sardor boshqa ish topdi va nomuayyan muddatli shartnomasini o‘z tashabbusi bilan bekor qilmoqchi bo‘ldi.
+? 33. Oddiy xodim uchun dastlabki sinov muddati ko‘pi bilan qancha bo‘lishi mumkin? (Mehnat kodeksi, 130-modda)
++ uch oy
+- besh oy
+- olti oy
+- bir yil
+? 34. Sardor ishdan ketishi haqida ish beruvchini necha kun oldin yozma ogohlantirishi kerak? (160-modda)
++ o‘n to‘rt kalendar kun
+- uch kalendar kun
+- o‘ttiz kalendar kun
+- ikki oy
+? 35. Sinov muddati olti oygacha belgilanishi mumkin bo‘lgan xodim qaysi javobda berilgan?
++ bosh buxgalter
+- haydovchi
+- kotiba
+- farrosh
+
+@33 | Fuqarolik huquqi
+Alisher 16 yoshda, onasi bilan yashaydi va mehnat shartnomasi bo‘yicha ustaxonada ishlaydi. U qimmat noutbuk sotib olmoqchi. Ukasi Jasur 9 yoshda, do‘kondan daftar va non sotib olib yuradi.
+? 33. Alisher to‘la muomalaga layoqatli deb e’lon qilinmagan. U yirik bitimni qanday tuzadi? (Fuqarolik kodeksi, 27-modda)
++ onasining yozma roziligi bilan
+- mutlaqo mustaqil
+- faqat maktab direktori ruxsati bilan
+- faqat 21 yoshga to‘lgach
+? 34. Alisherni to‘la muomalaga layoqatli deb e’lon qilish qanday ataladi?
++ emansipatsiya
+- homiylik
+- vasiylik
+- restitutsiya
+? 35. Jasurning non va daftar sotib olishi qanday baholanadi? (29-modda)
++ mayda maishiy bitim, uni mustaqil tuzishi mumkin
+- haqiqiy emas, chunki u voyaga yetmagan
+- faqat sud ruxsati bilan haqiqiy
+- faqat notarial tasdiqlansa haqiqiy
+
+@33 | Jinoyat huquqi
+Karim (30 yosh) do‘konni o‘g‘irlashni rejalashtirib, ishga rahbarlik qildi. Botir (25 yosh) do‘konga kirib pulni oldi. Do‘konga kirish yo‘lini do‘kon qorovuli Vali ko‘rsatdi. Ular ishtirokchilikda ayblanmoqda.
+? 33. Karim jinoyatning qanday ishtirokchisi hisoblanadi? (Jinoyat kodeksi, 28-modda)
++ tashkilotchi
+- bajaruvchi
+- dalolatchi
+- guvoh
+? 34. Botir jinoyatning qanday ishtirokchisi hisoblanadi?
++ bajaruvchi
+- tashkilotchi
+- yordamchi
+- jabrlanuvchi
+? 35. Vali jinoyatning qanday ishtirokchisi hisoblanadi?
++ yordamchi
+- bajaruvchi
+- tashkilotchi
+- jabrlanuvchi
+
+@36 | Oila huquqi
+Oila kodeksining 15-moddasi erkaklar va ayollar uchun umumiy nikoh yoshini belgilaydi.
+? 36. Bu necha yosh? => 18|18 yosh|o‘n sakkiz|o‘n sakkiz yosh
+
+@36 | Oila huquqi
+Ota-ona o‘rtasida kelishuv yo‘q. Sud otaning oylik daromadidan bitta bolasi uchun aliment undirmoqda. Otaning oylik daromadi 6 000 000 so‘m (Oila kodeksi, 99-modda).
+? 36. Aliment oyiga necha so‘m bo‘ladi? => 1500000|1 500 000|1 500 000 so‘m|1,5 mln|bir yarim million|1,5 million
+
+@36 | Oila huquqi
+Kelin va kuyov nikoh to‘yidan oldin diniy marosim o‘tkazdi, lekin nikohni davlat organida qayd ettirmadi (Oila kodeksi, 13-modda).
+? 36. Bunday nikoh huquqiy ahamiyatga egami? «ha» yoki «yo‘q» deb yozing. => yo‘q|ega emas|yo‘q, ega emas
+
+@37 | Fuqarolik huquqi
+Fuqaroning qayerdaligi haqida uning yashash joyida ma’lumot yo‘q. Yaqinlari uni bedarak yo‘qolgan deb topishni so‘ramoqchi (Fuqarolik kodeksi, 33-modda).
+? 37. Buning uchun kamida necha yil ma’lumot bo‘lmasligi kerak? => 1|1 yil|bir yil|bir
+
+@37 | Fuqarolik huquqi
+Fuqaro kemada halokatga uchradi va o‘lgan deb taxmin qilishga asos bor (Fuqarolik kodeksi, 36-modda).
+? 37. Bunday hollarda necha oy ma’lumot bo‘lmasa, sud uni vafot etgan deb e’lon qilishi mumkin? => 6|6 oy|olti oy|olti
+
+@37 | Fuqarolik huquqi
+Fuqaro o‘z harakatlari bilan huquqlarga ega bo‘lish va burchlarni bajarish qobiliyatiga ega.
+? 37. Fuqarolik kodeksining 22-moddasida bu qobiliyat qanday atama bilan nomlangan? => muomala layoqati|muomalaga layoqatlilik|muomala layoqatliligi
+
+@38 | Fuqarolik huquqi
+Fuqaro ishonchnoma berdi, lekin unda amal qilish muddatini yozmadi (Fuqarolik kodeksi, 139-modda).
+? 38. Bunday ishonchnoma berilgan kundan boshlab necha yil kuchda bo‘ladi? => 1|1 yil|bir yil|bir
+
+@38 | Fuqarolik huquqi
+Fuqaro ishonchnoma bermoqchi va uning muddatini iloji boricha uzoq belgilamoqchi (Fuqarolik kodeksi, 139-modda).
+? 38. Ishonchnoma ko‘pi bilan necha yilga berilishi mumkin? => 3|3 yil|uch yil|uch
+
+@38 | Fuqarolik huquqi
+Er-xotin nikoh davomida umumiy mablag‘ga mashina oldi. Er esa nikohgacha o‘z nomida bo‘lgan uyda yashaydi (Oila kodeksi, 23 va 25-moddalar).
+? 38. Shu ikki mulkdan qaysi biri er-xotinning umumiy mulki hisoblanadi? => mashina|avtomobil|avtomashina
+
+@39 | Konstitutsiya asoslari
+Shaxsning aybi qonunda belgilangan tartibda isbotlanib, sudning qonuniy kuchga kirgan hukmi bilan aniqlanmaguncha u aybsiz hisoblanadi (Konstitutsiya, 28-modda).
+? 39. Huquqshunoslikda bu tamoyil «aybsizlik …» deb ataladi. Nuqtalar o‘rniga mos atamani yozing. => prezumpsiyasi|prezumpsiya|prezumptsiyasi
+
+@39 | Konstitutsiya asoslari
+Jamiyat va davlat hayotining eng muhim masalalari umumxalq ovoziga qo‘yiladi (Konstitutsiya, 9-modda).
+? 39. Umumxalq ovozi qanday atama bilan nomlangan? => referendum
+
+@39 | Konstitutsiya asoslari
+Prezidentlikka nomzod yosh talabiga ham javob berishi kerak (Konstitutsiya, 106-modda).
+? 39. Nomzod kamida necha yoshda bo‘lishi kerak? => 35|35 yosh|o‘ttiz besh|o‘ttiz besh yosh
+
+@40 | Davlat hokimiyati organlari
+Oliy Majlisning quyi palatasi qonunga muvofiq saylanadigan deputatlardan iborat (Konstitutsiya, 92-modda).
+? 40. Qonunchilik palatasida nechta deputat bor? => 150|150 ta|bir yuz ellik|bir yuz ellik deputat
+
+@40 | Davlat hokimiyati organlari
+Senat a’zolari Qoraqalpog‘iston Respublikasi, viloyatlar va Toshkent shahridan teng miqdorda saylanadi (Konstitutsiya, 92-modda).
+? 40. Har bir hududdan necha senator saylanadi? => 4|4 ta|to‘rt|to‘rt kishi|4 kishi|to‘rt nafar
+
+@40 | Davlat hokimiyati organlari
+Hududdagi ijro etuvchi hokimiyatga viloyat, tuman va shahar hokimi boshchilik qiladi (Konstitutsiya, 121-modda).
+? 40. Hokimning vakolat muddati necha yil? => 5|5 yil|besh yil|besh
+
+@41 | Mehnat huquqi
+Mehnat kodeksining 118-moddasi ishga qabul qilishga yo‘l qo‘yiladigan umumiy yoshni belgilaydi.
+? 41. Bu necha yosh? => 16|16 yosh|o‘n olti|o‘n olti yosh
+
+@41 | Mehnat huquqi
+Mehnat kodeksining 182-moddasi ish vaqtining normal davomiyligini cheklaydi.
+? 41. Ish vaqti haftasiga ko‘pi bilan necha soat bo‘ladi? => 40|40 soat|qirq|qirq soat
+
+@41 | Mehnat huquqi
+Ayolning tug‘ishi og‘irlashmagan va bitta bola tug‘ilgan. Unga homiladorlik va tug‘ish ta’tili tug‘ruqqacha 70, tug‘ruqdan keyin 56 kalendar kun beriladi (Mehnat kodeksi, 404-modda).
+? 41. Bu ta’til jami necha kalendar kun? => 126|126 kun|126 kalendar kun|bir yuz yigirma olti
+
+@42 | Ma’muriy huquq
+Ma’muriy javobgarlik to‘g‘risidagi kodeksning 13-moddasi umumiy javobgarlik yoshini belgilaydi.
+? 42. Shaxs necha yoshdan ma’muriy javobgarlikka tortiladi? => 16|16 yosh|o‘n olti|o‘n olti yosh
+
+@42 | Ma’muriy huquq
+Ma’muriy qamoqqa olish uch sutkadan boshlab belgilanadi, favqulodda holat sharoitida esa muddati uzoqroq bo‘lishi mumkin (29-modda).
+? 42. Favqulodda holat sharoitida bu muddat ko‘pi bilan necha sutka? => 30|30 sutka|o‘ttiz|o‘ttiz sutka
+
+@42 | Ma’muriy huquq
+Huquqbuzardan pul undirildi. Ma’muriy jazolar ro‘yxatida bu chora ma’muriy ogohlantirishdan keyin ikkinchi bo‘lib turadi (23-modda).
+? 42. Bu jazo chorasi qanday nomlanadi? => jarima
+
+@43 | Jinoyat huquqi
+Mahkumga bir yil axloq tuzatish ishlari tayinlandi. Sud hukmiga ko‘ra ish haqining 20 foizi davlat daromadiga ushlab qolinadi. Uning oylik ish haqi 5 000 000 so‘m (Jinoyat kodeksi, 46-modda).
+? 43. Har oy necha so‘m ushlab qolinadi? => 1000000|1 000 000|1 000 000 so‘m|1 mln|bir million|1 million
+
+@43 | Jinoyat huquqi
+Jinoyat kodeksining 15-moddasi jinoyatlarni xususiyati va ijtimoiy xavflilik darajasiga ko‘ra tasniflaydi.
+? 43. Jinoyatlar necha toifaga bo‘linadi? => 4|4 ta|to‘rt|to‘rtta|to‘rt toifa
+
+@43 | Jinoyat huquqi
+Shaxs qasddan boshlagan jinoyatini o‘ziga bog‘liq bo‘lmagan holatlarga ko‘ra oxiriga yetkaza olmadi (Jinoyat kodeksi, 25-modda).
+? 43. Bunday qilmish «jinoyat sodir etishga …» deb topiladi. Nuqtalar o‘rniga mos so‘zni yozing. => suiqasd|suiqasd qilish
+
+@44 | Jinoyat huquqi
+Shaxs o‘ta og‘ir jinoyat sodir etgan. Bu jinoyat uchun umrbod ozodlikdan mahrum qilish nazarda tutilmagan, shaxs tergovdan yashirinmagan (Jinoyat kodeksi, 64-modda).
+? 44. Necha yil o‘tgach, u muddat o‘tganligi sababli javobgarlikdan ozod qilinadi? => 14|14 yil|o‘n to‘rt|o‘n to‘rt yil
+
+@44 | Jinoyat huquqi
+Fuqaro ko‘chada unga hujum qilgan bosqinchidan o‘zini himoya qildi va chegaradan chiqmagan holda unga zarar yetkazdi (Jinoyat kodeksi, 37-modda).
+? 44. Bu holat qanday nomlanadi? => zaruriy mudofaa|zaruriy mudofa
+
+@44 | Jinoyat huquqi
+Shaxs uchta turli jinoyat sodir etdi, ularning birortasi uchun ham sudlanmagan (Jinoyat kodeksi, 33-modda).
+? 44. Bu holat «jinoyatlar …» deb ataladi. Nuqtalar o‘rniga mos so‘zni yozing. => majmui|majmuyi
+
+@45 | Konstitutsiya asoslari
+Umumiy o‘rta ta’lim Konstitutsiyaning 50-moddasida ikki belgi bilan tavsiflangan: davlat uni bepul olishni kafolatlaydi, fuqarolar esa uni olishi shart.
+? 45. «Umumiy o‘rta ta’lim …dir». Nuqtalar o‘rniga mos so‘zni yozing. => majburiy
+
+@45 | Konstitutsiya asoslari
+«Inson huquq va erkinliklari har kimga … boshlab tegishli bo‘ladi» (Konstitutsiya, 19-modda).
+? 45. Nuqtalar o‘rniga mos so‘zni yozing. => tug‘ilganidan|tug‘ilgandan|tug‘ilishidan
+
+@45 | Konstitutsiya asoslari
+Bank tizimi Markaziy bank va banklardan iborat (Konstitutsiya, 151-modda).
+? 45. Pul-kredit va valyuta siyosatini qaysi bank ishlab chiqadi va amalga oshiradi? => Markaziy bank|O‘zbekiston Respublikasi Markaziy banki

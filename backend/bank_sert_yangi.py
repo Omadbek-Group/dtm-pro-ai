@@ -6,6 +6,9 @@ Savollarning o‘zi namunadan ko‘chirilmagan. Huquq savollari lex.uz dagi amal
 Har bir yozuv: (mavzu, savol, [TO‘G‘RI javob, xato, xato, xato], qiyinlik).
 """
 
+import bank_sert_aniq
+import bank_sert_gum
+
 SOURCE = "DTM PRO: sertifikat uslubida"
 
 
@@ -188,7 +191,8 @@ GEOGRAFIYA = [
         ("Depopulyatsiya, ya’ni aholining tabiiy kamayishi qaysi guruh mamlakatlariga xos?", ["Yaponiya, Italiya, Bolgariya", "Niger, Chad, Mali", "Hindiston, Pokiston, Misr", "O‘zbekiston, Tojikiston, Afg‘oniston"], 0.3)),
 ]
 
-BY_SUBJECT = {"Huquqshunoslik": HUQUQ, "Geografiya": GEOGRAFIYA}
+BY_SUBJECT = {"Huquqshunoslik": HUQUQ + bank_sert_gum.HUQUQ, "Geografiya": GEOGRAFIYA, "Matematika": bank_sert_aniq.MATEMATIKA, "Fizika": bank_sert_aniq.FIZIKA,
+              "Kimyo": bank_sert_aniq.KIMYO, "Biologiya": bank_sert_gum.BIOLOGIYA, "Tarix": bank_sert_gum.TARIX}
 
 
 def rows():

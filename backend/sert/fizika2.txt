@@ -1,0 +1,185 @@
+@33 | Termodinamika
+2 mol bir atomli ideal gaz 300 K dan 400 K gacha isitildi (R = 8,31 J/(mol·K)). Kattaliklarni qiymatlari (J) bilan moslang.
+% 831
+% 1662
+% 2493
+% 3324
+% 4155
+% 4986
+? 33. Gaz ichki energiyasining o‘zgarishi => C
+? 34. Isitish izobarik bo‘lsa, gaz bajargan ish => B
+? 35. Isitish izobarik bo‘lsa, gaz olgan issiqlik miqdori => E
+
+@33 | Tebranishlar
+Jismning tebranishi x = 0,1cos(4πt) qonuniyat bilan berilgan (barcha kattaliklar XBSda). Kattaliklarni qiymatlari bilan moslang.
+% 0,1
+% 0,25
+% 0,5
+% 1
+% 2
+% 4
+? 33. Tebranish amplitudasi => A
+? 34. Tebranish davri => C
+? 35. Tebranish chastotasi => E
+
+@33 | Dinamika
+Fizik kattaliklarni birliklari bilan moslang.
+% volt
+% veber
+% kandela
+% lyuks
+% dioptriya
+% bekkerel
+? 33. Yoritilganlik => D
+? 34. Linzaning optik kuchi => E
+? 35. Radioaktiv manba aktivligi => F
+
+@36 | Kinematika
+Jism radiusi 2 m bo‘lgan aylana bo‘ylab tekis harakatlanib, 10 s da 5 marta to‘liq aylandi (π² = 10 deb olinsin).
+? a) Aylanish chastotasi necha gerts? => 0,5|1/2
+? b) Markazga intilma tezlanish necha m/s²? => 20
+
+@36 | Kinematika
+Qayiqning qirg‘oqqa nisbatan tezligi oqim bo‘ylab 12 km/soat, oqimga qarshi 8 km/soat.
+? a) Qayiqning turg‘un suvdagi tezligi necha km/soat? => 10
+? b) Daryo oqimining tezligi necha km/soat? => 2
+
+@36 | Kinematika
+Tezligi 20 m/s bo‘lgan poyezd tekis sekinlashib, 100 m yo‘l o‘tib to‘xtadi.
+? a) Poyezd tezlanishining moduli necha m/s²? => 2
+? b) Tormozlanish necha sekund davom etgan? => 10
+
+@37 | Dinamika
+Vaznsiz blok orqali o‘tkazilgan ip uchlariga 3 kg va 2 kg li yuklar osilgan. Ishqalanish yo‘q, g = 10 m/s².
+? a) Yuklarning tezlanishi necha m/s²? => 2
+? b) Ipning taranglik kuchi necha nyuton? => 24
+
+@37 | Dinamika
+Massasi 2 kg bo‘lgan jism qiyaligi 30° bo‘lgan silliq qiya tekislikda turibdi (g = 10 m/s²).
+? a) Jism qo‘yib yuborilsa, tezlanishi necha m/s² bo‘ladi? => 5
+? b) Jismni joyida ushlab turish uchun tekislik bo‘ylab necha nyuton kuch kerak? => 10
+
+@37 | Dinamika
+Bikrligi 200 N/m bo‘lgan prujinaga 1 kg li yuk osildi (g = 10 m/s²).
+? a) Muvozanat holatida prujina necha santimetr cho‘ziladi? => 5
+? b) Bunda prujinaning potensial energiyasi necha joul? => 0,25|1/4
+
+@38 | Saqlanish qonunlari
+Gorizontal uchayotgan 10 g massali o‘q 400 m/s tezlik bilan silliq sirtda tinch turgan 3,99 kg massali brusga urilib, uning ichida qoldi.
+? a) Brusning o‘q bilan birgalikdagi tezligi necha m/s? => 1
+? b) Necha joul mexanik energiya issiqlikka aylandi? => 798
+
+@38 | Quvvat
+Quvvati 2 kVt bo‘lgan dvigatel 100 kg yukni 10 s da 10 m balandlikka tekis ko‘tardi (g = 10 m/s²).
+? a) Foydali ish necha kilojoul? => 10
+? b) Qurilmaning FIK necha foiz? => 50|50%
+
+@38 | Energiya
+Uzunligi 1 m bo‘lgan ipga osilgan 0,5 kg li sharcha muvozanat holatidan 0,2 m balandlikka og‘dirilib, qo‘yib yuborildi (g = 10 m/s²).
+? a) Sharchaning eng quyi nuqtadagi tezligi necha m/s? => 2
+? b) Shu nuqtada ipning taranglik kuchi necha nyuton? => 7
+
+@39 | Gaz qonunlari
+Bosimi 100 kPa bo‘lgan 6 l ideal gaz izotermik ravishda 2 l gacha siqildi.
+? a) Gazning keyingi bosimi necha kPa? => 300
+? b) Gazning zichligi necha marta ortgan? => 3
+
+@39 | Molekulyar fizika
+Idishda 64 g kislorod bor. M(O₂) = 32 g/mol, Nᴀ = 6·10²³ mol⁻¹.
+? a) Idishda necha mol kislorod bor? => 2
+? b) Molekulalar soni N = x·10²³ bo‘lsa, x ni toping. => 12
+
+@39 | Molekulyar fizika
+Xona haroratida to‘yingan suv bug‘ining bosimi 2,4 kPa, xonadagi suv bug‘ining parsial bosimi 1,2 kPa.
+? a) Havoning nisbiy namligi necha foiz? => 50|50%
+? b) Havo hajmi izotermik ravishda 2 marta kamaytirilsa, nisbiy namlik necha foiz bo‘ladi? => 100|100%
+
+@40 | Termodinamika
+Ideal gazga 500 J issiqlik berildi va gaz 200 J ish bajardi.
+? a) Gazning ichki energiyasi necha joulga ortgan? => 300
+? b) Gaz shu 200 J ishni adiabatik kengayishda bajarganida, ichki energiyasi necha joulga kamayar edi? => 200
+
+@40 | Issiqlik miqdori
+0 °C dagi 0,5 kg muz eritildi va hosil bo‘lgan suv 100 °C gacha isitildi. λ = 330 kJ/kg, c = 4200 J/(kg·°C).
+? a) Muzni eritishga necha kJ issiqlik sarflandi? => 165
+? b) Suvni isitishga necha kJ issiqlik sarflandi? => 210
+
+@40 | Issiqlik miqdori
+Harorati 80 °C bo‘lgan 200 g suv harorati 30 °C bo‘lgan 300 g suv bilan aralashtirildi. Issiqlik yo‘qotilmaydi, c = 4200 J/(kg·°C).
+? a) Aralashmaning harorati necha °C bo‘ladi? => 50
+? b) Issiq suv necha kJ issiqlik bergan? => 25,2
+
+@41 | Elektr zanjiri
+Har birining qarshiligi 6 Ω bo‘lgan uchta rezistor o‘zaro parallel ulanib, 12 V kuchlanishga ulandi.
+? a) Umumiy qarshilik necha om? => 2
+? b) Zanjirdagi umumiy quvvat necha vatt? => 72
+
+@41 | O‘zgarmas tok
+Tok manbaiga 2 Ω qarshilik ulanganda tok kuchi 3 A, 4 Ω qarshilik ulanganda 2 A bo‘ldi.
+? a) Manbaning ichki qarshiligi necha om? => 2
+? b) Manbaning EYuK necha volt? => 12
+
+@41 | Elektr quvvati
+Lampochkaga «220 V, 100 W» deb yozilgan va u 220 V kuchlanishli tarmoqqa ulangan.
+? a) Yonib turgan lampochkaning qarshiligi necha om? => 484
+? b) U 5 soatda necha kVt·soat energiya sarflaydi? => 0,5|1/2
+
+@42 | Magnit maydon
+Induktivligi 0,5 Gn bo‘lgan g‘altakdan 4 A tok o‘tmoqda.
+? a) G‘altak magnit maydonining energiyasi necha joul? => 4
+? b) Tok 0,1 s da nolgacha tekis kamaysa, o‘zinduksiya EYuK necha volt bo‘ladi? => 20
+
+@42 | Transformator
+Transformatorning birlamchi chulg‘amida 1000 ta, ikkilamchisida 100 ta o‘ram bor. Birlamchi chulg‘am 220 V kuchlanishga ulangan, undagi tok 0,5 A. Yo‘qotishlar hisobga olinmaydi.
+? a) Ikkilamchi chulg‘amdagi kuchlanish necha volt? => 22
+? b) Ikkilamchi chulg‘amdagi tok kuchi necha amper? => 5
+
+@42 | Magnit maydon
+50 ta o‘ramli g‘altakni kesib o‘tuvchi magnit oqimi 0,2 s da 0,06 Vb dan 0,02 Vb gacha tekis kamaydi. Berk zanjirning to‘liq qarshiligi 5 Ω.
+? a) G‘altakda hosil bo‘lgan induksiya EYuK necha volt? => 10
+? b) Zanjirdagi induksion tok necha amper? => 2
+
+@43 | Linzalar
+Yig‘uvchi linzaning optik kuchi 5 dioptriya.
+? a) Linzaning fokus masofasi necha santimetr? => 20
+? b) Buyum linzadan 60 cm masofada tursa, tasvir linzadan necha santimetrda hosil bo‘ladi? => 30
+
+@43 | Optika
+Yorug‘lik havodan shaffof muhitga 60° burchak ostida tushib, 30° burchak ostida sindi.
+? a) Muhitning sindirish ko‘rsatkichi n bo‘lsa, n² ni toping. => 3
+? b) Qaytgan va singan nurlar orasidagi burchak necha gradus? => 90|90°
+
+@43 | Linzalar
+Fokus masofasi 20 cm bo‘lgan sochuvchi linzadan 20 cm masofaga buyum qo‘yildi.
+? a) Mavhum tasvir linzadan necha santimetr masofada hosil bo‘ladi? => 10
+? b) Tasvir buyumdan necha marta kichik? => 2
+
+@44 | Optika
+Yung tajribasida tirqishlar orasi 0,5 mm, ekrangacha masofa 2 m, yorug‘likning to‘lqin uzunligi 500 nm.
+? a) Qo‘shni yorug‘ yo‘llar orasi necha millimetr? => 2
+? b) Ikkinchi yorug‘ yo‘l markaziy yo‘ldan necha millimetr uzoqda? => 4
+
+@44 | Elektromagnit tebranishlar
+Radiostansiya 100 MGs chastotada ishlaydi. Yorug‘lik tezligi 3·10⁸ m/s.
+? a) To‘lqin uzunligi necha metr? => 3
+? b) Tebranish davri necha nanosekund? => 10
+
+@44 | Optika
+Tinch holatdagi uzunligi 10 m bo‘lgan raketa kuzatuvchiga nisbatan 0,6c tezlik bilan uchmoqda.
+? a) Kuzatuvchi uchun raketaning uzunligi necha metr? => 8
+? b) Kuzatuvchi uchun raketadagi soat necha marta sekin yuradi? => 1,25|5/4
+
+@45 | Kvant fizikasi
+Metall sirtiga to‘lqin uzunligi 620 nm bo‘lgan yorug‘lik tushmoqda. Elektronning chiqish ishi 1,2 eV; hc = 1240 eV·nm.
+? a) Bitta fotonning energiyasi necha eV? => 2
+? b) Fototokni to‘xtatuvchi kuchlanish necha volt? => 0,8|4/5
+
+@45 | Yadro fizikasi
+Uran-238 yadrosi (Z = 92) bitta α-yemirilish va ikkita β⁻-yemirilishga uchradi.
+? a) Hosil bo‘lgan yadroning massa soni nechaga teng? => 234
+? b) Bu yadroda nechta neytron bor? => 142
+
+@45 | Atom yadrosi
+Vodorod atomining n-energetik sathidagi energiyasi Eₙ = −13,6/n² (eV) ga teng.
+? a) Atom ikkinchi sathdan birinchi sathga o‘tganda chiqargan fotonning energiyasi necha eV? => 10,2
+? b) Asosiy holatdagi atomni ionlash uchun kamida necha eV energiya kerak? => 13,6
