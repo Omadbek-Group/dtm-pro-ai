@@ -11,7 +11,7 @@ import './phone.css';
 import './maqsad.css';
 import './tungi.css';
 import { call, post, getToken, setToken, duelToken, source, inApp } from './api';
-import { Credit, Logo } from './ui';
+import { Credit, Grip, Logo } from './ui';
 import { startLetters } from './alifbo';
 import { wipe } from './motion';
 import Landing, { GoogleButton } from './pages/Landing';
@@ -142,6 +142,7 @@ function PasswordModal({ onClose, notify, onChanged, user, onDeleted }) {
   return (
     <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="modal form" onSubmit={save}>
+        <Grip onClose={onClose} />
         <h2>Kirish usullari</h2>
         <Logins notify={notify} />
         <h3>Parolni o‘zgartirish</h3>

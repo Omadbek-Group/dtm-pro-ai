@@ -5,6 +5,32 @@ import Belgi from './Belgi';
 import BubbleField from './BubbleField';
 import { switchNight, useNight } from './tema';
 import { newLetters, switchLetters } from './alifbo';
+import { slideDown } from './motion';
+
+const PULL = 70;      // shuncha piksel tortilsa oyna yopiladi
+
+/* Telefondagi oyna tepasidagi chiziqcha: bosilsa yoki pastga tortilsa oyna tushib yopiladi */
+export function Grip({ onClose }) {
+  const y = useRef(null);      // barmoq qo‘yilgan joy
+  const pulled = useRef(0);
+  const sheet = (e) => e.currentTarget.parentElement;
+  const start = (e) => { y.current = e.clientY; pulled.current = 0; e.currentTarget.setPointerCapture(e.pointerId); };
+  const move = (e) => {
+    if (y.current === null) return;
+    pulled.current = Math.max(0, e.clientY - y.current);
+    Object.assign(sheet(e).style, { animation: 'none', transition: '', translate: `0 ${pulled.current}px` });
+  };
+  const end = (e) => {
+    if (y.current === null) return;
+    y.current = null;
+    if (e.type === 'pointerup' && pulled.current > PULL) slideDown(sheet(e), onClose, pulled.current);
+    else Object.assign(sheet(e).style, { transition: 'translate .2s', translate: '0 0' });
+  };
+  return (
+    <button type="button" className="grip" aria-label="Yopish" onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+      onClick={(e) => pulled.current < 6 && slideDown(sheet(e), onClose)} />
+  );
+}
 
 const MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 

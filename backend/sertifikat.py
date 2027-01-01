@@ -40,13 +40,15 @@ FANLAR = {
     "Geografiya": (150, [("Test (1–32)", "yopiq", 32), ("Moslashtirish (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
     "Huquqshunoslik": (90, [("Test (1–32)", "yopiq", 32), ("Vaziyatli savollar (33–35)", "moslash", 3), ("Ochiq savollar (36–45)", "ochiq", 10)]),
 }
-# mashq uchun alohida qism: (nomi, savollar turlari). Rasmiy imtihonda qismlarga vaqt ajratilmagan: umumiy vaqtdan ulush, yozma — 60 daqiqa
+# mashq uchun alohida qism: (nomi, savollar turlari). Rasmiy imtihonda qismlarga vaqt ajratilmagan: umumiy vaqtdan ulush (Kimyo va Biologiyada 100 + 80)
 BOLIM = {"test": ("Test", ("yopiq", "moslash")), "reading": ("O‘qish savodxonligi", ("reading",)),
          "ochiq": ("Qisqa javoblar", ("ochiq",)), "writing": ("Yozma qism", ("yozma",))}
-YOZMA_DAQIQA = 60
+YOZMA_DAQIQA = {"Kimyo": 80, "Biologiya": 80}      # spetsifikatsiya bo‘yicha; esse uchun 60
 FILES = {"ona": "Ona tili", "matem": "Matematika", "fizika": "Fizika", "tarix": "Tarix", "kimyo": "Kimyo", "bio": "Biologiya",
          "en": "Ingliz tili", "de": "Nemis tili", "zh": "Xitoy tili",
-         "tr": "Turk tili", "ar": "Arab tili", "geo": "Geografiya", "huquq": "Huquqshunoslik", "rus": "Rus tili"}
+         "tr": "Turk tili", "ar": "Arab tili", "geo": "Geografiya", "huquq": "Huquqshunoslik", "rus": "Rus tili",
+         "matem2": "Matematika", "fizika2": "Fizika", "tarix2": "Tarix", "kimyo2": "Kimyo", "bio2": "Biologiya", "geo2": "Geografiya", "huquq2": "Huquqshunoslik",
+         "ona2": "Ona tili", "rus2": "Rus tili"}
 SERT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sert")
 TF = {"en": ("TRUE", "FALSE", "NOT GIVEN"), "de": ("richtig", "falsch", "nicht im Text"), "zh": ("对", "错", "没提到"),
       "tr": ("doğru", "yanlış", "metinde yok"), "ar": ("صحيح", "خطأ", "غير مذكور"), "ko": ("맞다", "틀리다", "본문에 없다")}
@@ -63,10 +65,11 @@ def bolimlar(subject: str) -> list[dict]:
     """Fan sertifikatining alohida topshirsa bo‘ladigan qismlari: savollar soni va daqiqasi."""
     total, blocks = FANLAR.get(subject, (0, []))
     count = {part: sum(n for _, sec, n in blocks if sec in secs) for part, (_, secs) in BOLIM.items()}
-    rest = total - (YOZMA_DAQIQA if count["writing"] else 0)
+    yozma_vaqti = YOZMA_DAQIQA.get(subject, 60)
+    rest = total - (yozma_vaqti if count["writing"] else 0)
     asked = sum(count.values()) - count["writing"]
     return [{"part": p, "name": "Esse" if p == "writing" and subject in ESSELI else BOLIM[p][0], "count": n,
-             "minutes": YOZMA_DAQIQA if p == "writing" else round(rest * n / asked / 5) * 5} for p, n in count.items() if n]
+             "minutes": yozma_vaqti if p == "writing" else round(rest * n / asked / 5) * 5} for p, n in count.items() if n]
 
 
 def scale(points, x: float) -> float:
@@ -133,7 +136,8 @@ def auto_grade(subject: str, task: dict, text: str) -> dict | None:
 
 def voice_file(lang: str, text: str) -> str:
     """Oldindan yozib qo‘yilgan ovoz (sert/audio); nomi — matn xeshi, matn o‘zgarsa eski yozuv ishlatilmaydi. Yo‘q bo‘lsa — bo‘sh."""
-    name = hashlib.sha1(f"{lang}|{text}".encode()).hexdigest()[:20] + ".mp3"
+    # zh2: 2027-yil yanvarda yangi ovozda yozilgan; brauzer eski yozuvni eslab qolgani uchun nomi ham yangi
+    name = hashlib.sha1(f"{'zh2' if lang == 'zh' else lang}|{text}".encode()).hexdigest()[:20] + ".mp3"
     return name if os.path.isfile(os.path.join(SERT_DIR, "audio", name)) else ""
 
 

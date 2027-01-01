@@ -82,9 +82,11 @@ def royxat(bugun: date, fanlar=()) -> dict:
 
 
 def bot_text(d: dict) -> str:
+    hammasi = all(r["mine"] for r in d["rows"])      # fan tanlanmagan: hamma qatorga yulduzcha qo‘yishning ma’nosi yo‘q
+
     def qator(r):
         bosh = f"⏳ {r['days']} kun: {r['until']}" if r["days"] else f"🔔 {r['until'].capitalize()}"
-        return "\n".join(x for x in (f"{'⭐️ ' if r['mine'] else ''}{r['title']}", bosh, f"📅 {r['when']}" if r["when"] else "",
+        return "\n".join(x for x in (f"{'⭐️ ' if r['mine'] and not hammasi else ''}{r['title']}", bosh, f"📅 {r['when']}" if r["when"] else "",
                                      f"📝 {r['reg_text']}", r["note"]) if x)
     return ("📅 Imtihon sanalari: necha kun qoldi\n\n" + "\n\n".join(map(qator, d["rows"]))
             + "\n\nSanasi hali e’lon qilinmagan:\n" + "\n".join(f"▫️ {w['title']}: {w['note']}" for w in d["waiting"])

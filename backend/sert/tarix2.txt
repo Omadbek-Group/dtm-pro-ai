@@ -1,0 +1,185 @@
+@33 | Siyosiy tarix
+Voqealarni yillari bilan moslang.
+% 1517-yil
+% 1649-yil
+% 1776-yil
+% 1789-yil
+% 1861-yil
+% 1871-yil
+? 33. AQSH Mustaqillik deklaratsiyasining qabul qilinishi => C
+? 34. Germaniya imperiyasining e’lon qilinishi => F
+? 35. Lyuterning Vittenbergda 95 tezis bilan chiqishi => A
+
+@33 | Madaniyat tarixi
+Tavsiflarni me’moriy yodgorliklar bilan moslang.
+% Somoniylar maqbarasi
+% Minorai Kalon
+% Bibixonim masjidi
+% Xoja Ahmad Yassaviy maqbarasi
+% Sherdor madrasasi
+% Oqsaroy
+? 33. XII asrda Qoraxoniy Arslonxon farmoni bilan Buxoroda qurilgan => B
+? 34. Amir Temur farmoni bilan Turkiston shahrida qurilgan => D
+? 35. XVII asrda Samarqand hokimi Yalangto‘shbiy qurdirgan => E
+
+@33 | Siyosiy tarix
+XX asr davlat arboblarini mamlakatlari bilan moslang.
+% Germaniya
+% Italiya
+% AQSH
+% Buyuk Britaniya
+% Fransiya
+% SSSR
+? 33. Franklin Ruzvelt => C
+? 34. Benito Mussolini => B
+? 35. Sharl de Goll => E
+
+@36 | Qadimgi davr
+Miloddan avvalgi VI asrda Ahamoniylar O‘rta Osiyo xalqlarini bo‘ysundirish uchun bir necha bor yurish qildi.
+? a) Massagetlar malikasi To‘maris qo‘shini yenggan fors podshosi kim? => Kir II|Kir|Kurush|Kir 2|Kurush II
+? b) Doro I qo‘shinini cho‘lga adashtirib olib borgan sak cho‘poni kim? => Shiroq
+
+@36 | Qadimgi davr
+Qadimgi Sharqda ilk davlatlar yirik daryolar bo‘yida paydo bo‘lgan.
+? a) O‘z qonunlari to‘plamini tosh ustunga o‘ydirgan Bobil podshosi kim? => Xammurapi|Hammurapi|Xammurappi
+? b) Xeops ehromi qaysi davlatda qurilgan? => Misr|Qadimgi Misr
+
+@36 | Qadimgi davr
+Miloddan avvalgi III–II asrlarda Xitoy yagona imperiyaga aylandi va G‘arb bilan aloqa o‘rnatdi.
+? a) Miloddan avvalgi 221-yilda Xitoyni birlashtirgan imperator kim? => Sin Shixuandi|Sin Shi Xuandi|Shixuandi|Sin Shi-xuandi
+? b) O‘rta Osiyoga yuborilgan va Davan haqida ma’lumot qoldirgan Xitoy elchisi kim? => Chjan Syan|Chjan Tsyan|Chjan Tsian|Jan Syan
+
+@37 | Qadimgi davr
+Miloddan avvalgi III asr o‘rtalarida Baqtriya noibi mustaqil davlatga asos soldi.
+? a) Yunon-Baqtriya podsholigining asoschisi kim? => Diodot|Diodot I
+? b) Yunon-Baqtriya qaysi davlatdan ajralib chiqqan? => Salavkiylar|Salavkiylar davlati|Salavkiy|Salavkiylar davlatidan
+
+@37 | Qadimgi davr
+Rim Respublikasi O‘rtayer dengizida hukmronlik uchun kurashdi, ichkarida esa qullar qo‘zg‘olonlari bo‘ldi.
+? a) Rim va Karfagen o‘rtasidagi urushlar qanday nomlanadi? => Puni urushlari|Puni|Puni urushi
+? b) Miloddan avvalgi I asrda qullar qo‘zg‘oloniga boshchilik qilgan gladiator kim? => Spartak
+
+@37 | Qadimgi davr
+O‘rta Osiyo xalqlarining islomgacha bo‘lgan e’tiqodi haqida asosiy manba «Avesto» kitobidir.
+? a) «Avesto» qaysi dinning muqaddas kitobi? => zardushtiylik|zardushtiylik dini|zardushtiylikning
+? b) Bu dinning payg‘ambari kim? => Zardusht|Zaratushtra|Zoroastr
+
+@38 | Ilk o‘rta asrlar
+VIII asr o‘rtalarida Arab xalifaligida hokimiyat bir sulolaga ikkinchisidan o‘tdi.
+? a) 747-yilda Marvda Umaviylarga qarshi boshlangan qo‘zg‘olonga kim rahbarlik qilgan? => Abu Muslim
+? b) Abbosiylar xalifaligining 762-yilda qurila boshlagan poytaxti qaysi shahar? => Bag‘dod|Bog‘dod
+
+@38 | Ilk o‘rta asrlar
+Franklar davlati ilk o‘rta asrlarda G‘arbiy Yevropadagi eng yirik davlatga aylandi.
+? a) 800-yilda Rimda imperator deb e’lon qilingan frank qiroli kim? => Buyuk Karl|Karl|Karl Buyuk|Karl I
+? b) 843-yilgi Verden shartnomasiga ko‘ra imperiya necha qismga bo‘lingan? => 3|uch|uchga|uch qismga|3 ga
+
+@38 | Ilk o‘rta asrlar
+VI asrning 80-yillarida Buxoro vohasida zodagonlar zulmiga qarshi xalq qo‘zg‘oloni bo‘lib o‘tdi.
+? a) Qo‘zg‘olonning rahbari kim? => Obro‘y|Abruy|Abro‘y|Obruy
+? b) Qo‘zg‘olon qaysi davlat hukmronligi davrida bo‘lgan? => Turk xoqonligi|Turk hoqonligi|Turk xoqonligida
+
+@39 | Ilk o‘rta asrlar
+XI asr boshida G‘aznaviylar davlati Xuroson va Shimoliy Hindistonga ham hukmini o‘tkazdi.
+? a) Bu davlatning eng qudratli sultoni kim? => Mahmud G‘aznaviy|Mahmud|Sulton Mahmud|Sulton Mahmud G‘aznaviy
+? b) Unga taqdim etilgan «Shohnoma» dostonining muallifi kim? => Firdavsiy|Abulqosim Firdavsiy
+
+@39 | Madaniyat tarixi
+Qoraxoniylar davrida turkiy tilda yirik asarlar yaratildi.
+? a) «Devonu lug‘otit turk» asarining muallifi kim? => Mahmud Koshg‘ariy|Mahmud Qoshg‘ariy|Koshg‘ariy|Qoshg‘ariy
+? b) «Qutadg‘u bilig» dostonining muallifi kim? => Yusuf Xos Hojib|Yusuf Xos Hojib Bolasog‘uniy|Yusuf Xos Hojibning
+
+@39 | Siyosiy tarix
+XIII asrda Angliyada qirol hokimiyatini cheklovchi hujjat qabul qilindi.
+? a) 1215-yilda qabul qilingan bu hujjat qanday nomlanadi? => Buyuk erkinlik xartiyasi|Erkinlik xartiyasi|Buyuk erkinliklar xartiyasi|Buyuk xartiya|Magna Karta
+? b) Uni imzolashga majbur bo‘lgan qirol kim? => Ioann Yersiz|Ioann|Yersiz Ioann|Jon Yersiz
+
+@40 | Mo‘g‘ul bosqini
+XIII asr boshida mo‘g‘ul qabilalari birlashdi va tez orada katta hududlarni egalladi.
+? a) Temuchin qaysi yilda Chingizxon nomi bilan buyuk xon deb e’lon qilindi? => 1206|1206-yil
+? b) Movarounnahr Chingizxonning qaysi o‘g‘liga ulus qilib berildi? => Chig‘atoy|Chig‘atoyxon
+
+@40 | Mo‘g‘ul bosqini
+Movarounnahr aholisi mo‘g‘ul bosqiniga mardona qarshilik ko‘rsatdi.
+? a) Xo‘jand mudofaasiga boshchilik qilgan sarkarda kim? => Temur Malik|Temurmalik
+? b) 1238-yilda Buxoro yaqinida mo‘g‘ullarga qarshi ko‘tarilgan qo‘zg‘olonga kim rahbarlik qilgan? => Mahmud Tarobiy|Tarobiy
+
+@40 | Mo‘g‘ul bosqini
+Mo‘g‘ullar davlati bo‘linib, bir nechta ulus va davlatlar vujudga keldi.
+? a) Oltin O‘rda davlatining asoschisi kim? => Botuxon|Botu|Botiy|Botuxon ibn Jo‘ji
+? b) 1260-yilda Ayn Jolut jangida mo‘g‘ullarni yenggan mamluklar qaysi davlatni boshqargan? => Misr|Misrni
+
+@41 | Amir Temur
+XIV asrning 60-yillarida Movarounnahrda hokimiyat uchun kurash avj oldi.
+? a) 1365-yilgi «Loy jangi»da Amir Temur va Amir Husaynga qarshi jang qilgan mo‘g‘ul xoni kim? => Ilyosxo‘ja|Ilyosxo‘jaxon|Ilyos Xo‘ja
+? b) Shu yili Samarqand mudofaasini uyushtirgan harakat qanday nomlanadi? => sarbadorlar|sarbadorlar harakati|sarbadorlik|sarbador
+
+@41 | Temuriylar davri
+XV asrda Samarqand va Hirot ilm-fan hamda madaniyat markazlariga aylandi.
+? a) Samarqandda rasadxona qurdirgan temuriy hukmdor kim? => Mirzo Ulug‘bek|Ulug‘bek|Muhammad Tarag‘ay
+? b) 1469–1506-yillarda Hirotda hukmronlik qilgan temuriy sulton kim? => Husayn Boyqaro|Sulton Husayn Boyqaro|Boyqaro
+
+@41 | Amir Temur
+XV asr boshida Yevropa davlatlari Amir Temur saroyiga elchilar yubordi.
+? a) 1404-yilda Samarqandga kelgan va sayohat kundaligini qoldirgan Kastiliya elchisi kim? => Klavixo|Rui Gonsales de Klavixo|Ruy Gonsales de Klavixo|de Klavixo
+? b) Amir Temur 1405-yilda qaysi shaharda vafot etgan? => O‘tror|O‘trorda
+
+@42 | Shayboniylar va Boburiylar
+XVI asr boshida temuriyzoda Bobur Hindistonga yurish qilib, yangi davlatga asos soldi.
+? a) Bobur Dehli sultoni ustidan g‘alaba qozongan 1526-yilgi jang qayerda bo‘lgan? => Panipat|Panipatda|Panipat jangi
+? b) Shu jangda yengilgan Dehli sultoni kim? => Ibrohim Lodi|Ibrohim Lo‘diy|Ibrohim Ludi|Ibrohim Lodiy
+
+@42 | Xonliklar davri
+XVI–XVIII asrlarda O‘zbekiston hududida uchta davlat vujudga keldi.
+? a) 1511-yilda Xiva xonligiga asos solgan hukmdor kim? => Elbarsxon|Elbars|Elbarsxon I
+? b) Qo‘qon xonligini qaysi sulola boshqargan? => Ming|Minglar|ming sulolasi|minglar sulolasi
+
+@42 | Siyosiy tarix
+XVIII–XIX asrlarda AQSH mustaqillikka erishdi va quldorlik bekor qilindi.
+? a) AQSHning birinchi prezidenti kim? => Jorj Vashington|Vashington
+? b) Quldorlikni bekor qilish haqidagi 1863-yilgi deklaratsiyani e’lon qilgan prezident kim? => Avraam Linkoln|Linkoln
+
+@43 | Rossiya istilosi
+Rossiya imperiyasi O‘rta Osiyo xonliklarini birin-ketin bo‘ysundirdi.
+? a) 1868-yilda Rossiya bilan sulh tuzishga majbur bo‘lgan Buxoro amiri kim? => Muzaffar|Amir Muzaffar|Muzaffarxon|Sayyid Muzaffar
+? b) 1876-yilda Qo‘qon xonligi tugatilib, o‘rnida qaysi viloyat tuzildi? => Farg‘ona|Farg‘ona viloyati
+
+@43 | Milliy ozodlik harakatlari
+Mustamlaka zulmiga qarshi Turkistonda bir necha qo‘zg‘olon bo‘ldi.
+? a) 1898-yilgi Andijon qo‘zg‘oloniga kim rahbarlik qilgan? => Dukchi eshon|Madali eshon|Muhammadali eshon|Muhammad Ali eshon
+? b) 1916-yilda mardikorlikka olish haqidagi farmonni chiqargan Rossiya imperatori kim? => Nikolay II|Nikolay 2|Ikkinchi Nikolay
+
+@43 | Siyosiy tarix
+Xiva xonligi 1873-yilda Rossiyaga qaram bo‘lib qoldi, XX asr boshida esa o‘lkada jadidlar yangi adabiyot yaratdi.
+? a) Xiva xoni va Rossiya o‘rtasida 1873-yilda tuzilgan shartnoma qanday nomlanadi? => Gandimiyon|Gandimiyon shartnomasi|Gandimiyon sulhi
+? b) Birinchi o‘zbek romani «O‘tkan kunlar»ning muallifi kim? => Abdulla Qodiriy|Qodiriy
+
+@44 | Sovet davri
+O‘zbekiston SSR poytaxti bir marta ko‘chirilgan, keyinroq poytaxt kuchli zilziladan jabrlangan.
+? a) Poytaxt Samarqanddan Toshkentga qaysi yilda ko‘chirildi? => 1930|1930-yil
+? b) Toshkentda kuchli zilzila qaysi yilda bo‘ldi? => 1966|1966-yil
+
+@44 | Mustaqillik davri
+1991–1992-yillarda mustaqil O‘zbekiston davlatchiligining asoslari yaratildi.
+? a) O‘zbekiston Konstitutsiyasi qaysi yilda qabul qilindi? => 1992|1992-yil
+? b) O‘zbekistonning birinchi Prezidenti kim? => Islom Karimov|Karimov|I. Karimov
+
+@44 | Siyosiy tarix
+«Sovuq urush» yillarida Yevropa ikki lagerga bo‘lindi.
+? a) NATO qaysi yilda tuzildi? => 1949|1949-yil
+? b) Berlin devori qaysi yilda quladi? => 1989|1989-yil
+
+@45 | Ijtimoiy-iqtisodiy tarix
+O‘rta asr musulmon davlatlarida aholidan turli soliqlar yig‘ilgan.
+? a) Dehqonlardan hosil hisobiga olingan asosiy yer solig‘i nima deb atalgan? => xiroj
+? b) Musulmonlar mol-mulkining qirqdan bir qismi miqdorida bergan to‘lov nima deb atalgan? => zakot
+
+@45 | Ijtimoiy-iqtisodiy tarix
+O‘rta Osiyoda hunarmandchilik va sug‘orish qadimdan rivojlangan.
+? a) VIII asrdan boshlab sifatli qog‘ozi bilan butun Sharqqa mashhur bo‘lgan shahar qaysi? => Samarqand
+? b) Yer osti suvlarini yuzaga chiqaruvchi yer osti kanallari tizimi nima deb atalgan? => koriz|korizlar
+
+@45 | Ijtimoiy-iqtisodiy tarix
+Sanoat to‘ntarishi va XX asr inqirozlari jahon iqtisodiyotini o‘zgartirdi.
+? a) XVIII asrda universal bug‘ mashinasini yaratgan ingliz (shotland) ixtirochi kim? => Jeyms Uatt|Uatt|J. Uatt|Jeyms Vatt
+? b) 1929-yilda boshlangan jahon iqtisodiy inqirozi dastlab qaysi mamlakatda boshlandi? => AQSH|AQShda|AQSHda|Amerika Qo‘shma Shtatlari|Amerika

@@ -56,11 +56,14 @@ def test_closed_without_secret(client, S, monkeypatch):
     assert client.post("/api/speaking/start", json={}, headers=S).status_code == 503
 
 
-def test_exam_flow_and_daily_limit(client, S, T, gapir):
+def test_exam_flow_and_daily_limit(client, main, S, T, gapir, monkeypatch):
     assert client.get("/api/speaking/live", headers=S).json()["url"].startswith(speaking.URL + "/?lang=")
     assert client.post("/api/speaking/start", json={"lang": "en"}, headers=T).status_code == 403
     ex = client.post("/api/speaking/start", json={"lang": "en"}, headers=S).json()
-    # ovoz bir marta yaratiladi va ochiq media sifatida beriladi
+    # oldindan yozilgan savol AI siz beriladi; yozuvi yo‘g‘i bir marta yaratiladi va ochiq media sifatida beriladi
+    tayyor = client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"]
+    assert tayyor.endswith(".mp3") and not gapir and client.get("/api/media/" + tayyor).status_code == 200
+    monkeypatch.setattr(main.sertifikat, "voice_file", lambda lang, text: "")
     v = client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"]
     assert client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"] == v
     assert [p for p, _ in gapir].count("/api/tts") == 1 and client.get("/api/media/" + v).status_code == 200
@@ -152,8 +155,18 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
     upd = {"message": {"text": "/start", "chat": {"type": "private", "id": 5}, "from": {"id": 5}}}
     assert client.post("/api/telegram/webhook", json=upd, headers=hook).status_code == 200
     rows = sent[-1][1]["reply_markup"]["inline_keyboard"]
-    assert rows[0][0]["callback_data"] == "/sanalar"      # imtihon sanalari birinchi o‘rinda
-    assert [r[0]["web_app"]["url"] for r in rows[1:3]] == ["https://dtm.example/?page=speaking&talk=1", "https://dtm.example/?page=speaking"]
+    assert [b["web_app"]["url"].split("?")[1] for b in rows[0]] == ["page=speaking", "page=exams"]
+    assert rows[1:] == [[{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]      # asosiy menyu qisqa turadi
+
+    # qolgan bo‘limlar «/yana» ichida, har bir tugmasi javob beradi
+    def press(data):
+        cb = {"id": "q", "from": {"id": 5}, "data": data, "message": {"chat": {"type": "private", "id": 5}, "text": "eski", "from": {"id": 9}}}
+        n = len(sent)
+        assert client.post("/api/telegram/webhook", json={"callback_query": cb}, headers=hook).status_code == 200
+        return [p for m, p in sent[n:] if m == "sendMessage"]
+    more = [b["callback_data"] for r in press("/yana")[0]["reply_markup"]["inline_keyboard"] for b in r]
+    assert sorted(more) == sorted(["/quiz", "/kod", "/ota", "/ustoz"])
+    assert all(press(data) for data in (*more, "/sanalar", "/dasturlash", "/reyting", "/ustozim", "/maktab"))      # tugmasi olingani ham buyruq bo‘lib ishlaydi
 
 
 def test_bot_profile_within_telegram_limits(monkeypatch):

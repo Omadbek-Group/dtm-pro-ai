@@ -1,4 +1,4 @@
-import { FOREIGN_EXAMS, RichText, SecBand, sk } from '../ui';
+import { FOREIGN_EXAMS, Grip, RichText, SecBand, sk } from '../ui';
 import { speller } from '../alifbo';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Flag, Clock, Send, Cloud, CloudOff, PenLine, Maximize, ShieldAlert, Check, Lock } from 'lucide-react';
@@ -56,6 +56,7 @@ export function ExamRules({ body, onStart, onCancel }) {
   return (
     <div className="modalbg">
       <div className="modal rulesmodal">
+        <Grip onClose={onCancel} />
         <ShieldAlert size={30} className="rulesicon" />
         <h2>Imtihon qoidalari</h2>
         <ul className="ruleslist">
@@ -436,6 +437,7 @@ export default function ExamRunner({ attempt, onFinish }) {
       {confirm && (
         <div className="modalbg">
           <div className="modal">
+            <Grip onClose={() => setConfirm(false)} />
             <h2>Imtihonni yakunlaysizmi?</h2>
             <p>{answered} ta savolga javob berdingiz.{unanswered > 0 && <> <b className="warn">{unanswered} ta savol javobsiz qoldi.</b></>}</p>
             {tasks.filter((t) => !wc(writings[t.key])).map((t) => <p key={t.key} className="warn">{t.title} bo‘sh — u 0 ball deb hisoblanadi.</p>)}

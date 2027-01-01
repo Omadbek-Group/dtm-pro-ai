@@ -1,0 +1,185 @@
+@33 | Materiklar
+Daryolarni ular quyiladigan havza bilan moslang.
+% Kaspiy dengizi
+% Shimoliy Muz okeani
+% O‘rta dengiz
+% Meksika qo‘ltig‘i
+% Bengaliya qo‘ltig‘i
+% Qora dengiz
+? 33. Volga => A
+? 34. Nil => C
+? 35. Missisipi => D
+
+@33 | Jahon xo‘jaligi
+Tavsiflarni mamlakatlar bilan moslang.
+% Chili
+% Saudiya Arabistoni
+% Botsvana
+% Germaniya
+% Yaponiya
+% Islandiya
+? 33. Mis qazib chiqarish bo‘yicha dunyoda birinchi o‘rinda => A
+? 34. Eksportining asosini neft tashkil etadi, qirg‘oqlari Fors qo‘ltig‘i va Qizil dengizga tutash => B
+? 35. Elektr energiyasini deyarli to‘liq suv va geotermal manbalardan oladi => F
+
+@33 | Materiklar
+Tavsiflarni tog‘lar bilan moslang.
+% Tyanshan
+% And
+% Himolay
+% Appalachi
+% Alp
+% Ural
+? 33. Yevropa va Osiyo orasidagi shartli chegara shu tog‘lar bo‘ylab o‘tadi => F
+? 34. Quruqlikdagi eng uzun tog‘ tizmasi => B
+? 35. Dunyoning eng baland cho‘qqisi shu tog‘larda joylashgan => C
+
+@36 | Masshtab va koordinatalar
+Masshtabi 1:25 000 bo‘lgan topografik xarita berilgan.
+? a) Xaritadagi 1 sm joyda necha metrga teng? => 250|250 m
+? b) Joydagi 3 km masofa xaritada necha santimetr bo‘ladi? => 12|12 sm|12 cm
+
+@36 | Masshtab va koordinatalar
+Meridian yoyining 1° i taxminan 111 km ga teng.
+? a) Bitta meridianda yotgan, kengliklari 5° ga farq qiladigan ikki shahar orasi necha kilometr? => 555|555 km
+? b) Ekvatordan 10° shimoliy kenglikkacha meridian bo‘ylab necha kilometr? => 1110|1 110|1110 km
+
+@36 | Masshtab va koordinatalar
+Joy planida joydagi 200 m masofa 4 sm kesma bilan tasvirlangan. Planda bog‘ning o‘lchamlari 8 sm × 5 sm.
+? a) Planning masshtabini 1:... ko‘rinishida yozing. => 1:5000|1:5 000|5000
+? b) Bog‘ning joydagi maydoni necha gektar? => 10|10 ga|10 gektar
+
+@37 | Vaqtga oid masalalar
+Toshkent vaqti UTC+5, Tokio vaqti UTC+9, London vaqti qishda UTC+0. Javobni 00:00 shaklida yozing.
+? a) Londonda qishki kunda soat 14:00 bo‘lsa, Toshkentda soat necha? => 19:00|19.00|19
+? b) Shu paytda Tokioda soat necha? => 23:00|23.00|23
+
+@37 | Vaqtga oid masalalar
+Yer o‘z o‘qi atrofida 24 soatda to‘liq aylanadi.
+? a) Yer 1° ga necha minutda buriladi? => 4|4 minut|4 daqiqa
+? b) Meridianlari 45° ga farq qiladigan ikki joyning mahalliy vaqti necha soatga farq qiladi? => 3|3 soat
+
+@37 | Vaqtga oid masalalar
+75° sharqiy uzunlikda mahalliy vaqt 12:00. Javobni 00:00 shaklida yozing.
+? a) 30° sharqiy uzunlikda mahalliy vaqt necha? => 09:00|9:00|9|09.00|9.00
+? b) 120° sharqiy uzunlikda mahalliy vaqt necha? => 15:00|15.00|15
+
+@38 | Iqlim va suvga oid masalalar
+Shaharda yanvarning o‘rtacha harorati −6 °C, iyulniki +26 °C.
+? a) Yillik harorat amplitudasi necha gradus? => 32|32 °C|32°
+? b) Shu ikki oy haroratining o‘rtachasi necha gradus? => 10|+10|10 °C
+
+@38 | Iqlim va suvga oid masalalar
+Hududga yiliga 200 mm yog‘in tushadi, mumkin bo‘lgan bug‘lanish esa 1000 mm.
+? a) Namlanish koeffitsiyentini hisoblang. => 0,2|0.2|1/5
+? b) Bir yilda har 1 m² maydonga necha litr yog‘in suvi tushadi? => 200|200 l|200 litr
+
+@38 | Iqlim va suvga oid masalalar
+Daryoning kengligi 20 m, o‘rtacha chuqurligi 2 m, oqim tezligi 1,5 m/s.
+? a) Daryoning suv sarfi necha m³/s? => 60|60 m³/s
+? b) Bir minutda daryodan necha m³ suv oqib o‘tadi? => 3600|3 600|3600 m³
+
+@39 | Iqlim va suvga oid masalalar
+Daryo dengiz sathidan 2400 m balandlikda boshlanib, 400 m balandlikda ko‘lga quyiladi. Uzunligi 500 km.
+? a) Daryoning tushishi necha metr? => 2000|2 000|2000 m
+? b) Daryoning o‘rtacha nishabligi har kilometrda necha metr? => 4|4 m|4 m/km
+
+@39 | Iqlim va suvga oid masalalar
+Dengiz sathidan 2000 m balandlikda havo harorati +3 °C. Harorat har 1000 m ga 6 °C pasayadi.
+? a) Dengiz sathida harorat necha gradus? => 15|+15|15 °C
+? b) Qanday balandlikda (metr) harorat 0 °C bo‘ladi? => 2500|2 500|2500 m
+
+@39 | Iqlim va suvga oid masalalar
+Okean suvining o‘rtacha sho‘rligi 35 ‰.
+? a) 1 kg okean suvida necha gramm tuz bor? => 35|35 g
+? b) 2 tonna okean suvida necha kilogramm tuz bor? => 70|70 kg
+
+@40 | Materiklar
+Matnni o‘qing: «Bu materikning g‘arbida quruqlikdagi eng uzun tog‘ tizmasi, shimolida esa dunyodagi eng sersuv daryo joylashgan».
+? a) Gap qaysi materik haqida? => Janubiy Amerika
+? b) Shu materikdagi dunyoning eng baland sharsharasi qanday nomlanadi? => Anxel|Anxel sharsharasi
+
+@40 | Materiklar
+Matnni o‘qing: «Bu materikni qalin muz qoplagan, unda doimiy aholi yashamaydi, faqat ilmiy stansiyalar bor».
+? a) Gap qaysi materik haqida? => Antarktida
+? b) Janubiy qutbga birinchi bo‘lib yetib borgan sayyoh kim? => Amundsen|Rual Amundsen|Ruald Amundsen
+
+@40 | Materiklar
+Matnni o‘qing: «Bu eng katta materik bo‘lib, qirg‘oqlarini to‘rttala okean yuvadi».
+? a) Gap qaysi materik haqida? => Yevrosiyo|Evrosiyo
+? b) Shu materikda quruqlik yuzasining eng past nuqtasi qaysi ko‘l qirg‘og‘ida? (ko‘l «dengiz» deb ataladi) => O‘lik dengiz|O‘lik
+
+@41 | O‘zbekiston iqtisodiyoti
+Navoiy viloyati oltin qazib olish bo‘yicha mamlakatda yetakchi, uning katta qismini cho‘l egallagan.
+? a) Muruntov oltin koni yaqinida barpo etilgan shahar qaysi? => Zarafshon
+? b) Viloyat hududining katta qismini egallagan cho‘l qanday nomlanadi? => Qizilqum
+
+@41 | O‘zbekiston iqtisodiyoti
+Andijon viloyati aholi eng zich joylashgan viloyat, bu yerda mashinasozlik rivojlangan.
+? a) Mamlakatdagi birinchi yengil avtomobil zavodi qaysi shaharda qurilgan? => Asaka|Asakada
+? b) Viloyat qaysi vodiyda joylashgan? => Farg‘ona|Farg‘ona vodiysi
+
+@41 | O‘zbekiston iqtisodiyoti
+Qoraqalpog‘iston Respublikasida Ustyurt platosining tabiiy gazi va tuz konlari asosida sanoat rivojlanmoqda.
+? a) Soda zavodi qaysi tumanda qurilgan? => Qo‘ng‘irot|Qo‘ng‘irot tumani|Qo‘ng‘irotda
+? b) Respublikaning poytaxti qaysi shahar? => Nukus
+
+@42 | Jahon xo‘jaligi
+Matnni o‘qing: «Aholi soni bo‘yicha dunyoda birinchi o‘rindagi bu Janubiy Osiyo davlatida Gang daryosi oqadi, axborot texnologiyalari xizmatlari kuchli rivojlangan».
+? a) Gap qaysi mamlakat haqida? => Hindiston
+? b) Uning poytaxti qaysi shahar? => Dehli|Nyu-Dehli|Yangi Dehli|Deli|Nyu-Deli
+
+@42 | Jahon xo‘jaligi
+Matnni o‘qing: «Tabiiy resurslari kam bu orol davlati avtomobilsozlik va elektronikada yetakchi. Unda zilzilalar tez-tez bo‘lib turadi».
+? a) Gap qaysi mamlakat haqida? => Yaponiya
+? b) Uning eng katta oroli qaysi? => Honsyu|Xonsyu|Honshu
+
+@42 | Jahon xo‘jaligi
+Matnni o‘qing: «Shimoliy Afrikadagi bu davlat xalqaro ahamiyatga ega kema kanalidan katta daromad oladi».
+? a) Gap qaysi mamlakat haqida? => Misr
+? b) Bu kanal O‘rta dengizni qaysi dengiz bilan bog‘laydi? => Qizil dengiz|Qizil
+
+@43 | Aholi va iqtisodiyotga oid masalalar
+Mamlakat maydoni 450 ming km², aholisi 36 mln kishi, shundan 18 mln kishi shaharlarda yashaydi.
+? a) Aholining o‘rtacha zichligi 1 km² ga necha kishi? => 80|80 kishi
+? b) Urbanizatsiya darajasi necha foiz? => 50|50%|50 foiz
+
+@43 | Aholi va iqtisodiyotga oid masalalar
+Aholisi 2 mln kishi bo‘lgan viloyatda bir yilda har 1000 kishiga 25 ta tug‘ilish va 5 ta o‘lim to‘g‘ri keldi.
+? a) Tabiiy o‘sish har 1000 kishiga necha kishini tashkil etadi? => 20|20 kishi|20‰
+? b) Aholi tabiiy o‘sish hisobiga necha ming kishiga ko‘paydi? => 40|40 ming|40000|40 000
+
+@43 | Aholi va iqtisodiyotga oid masalalar
+Mamlakat aholisi 100 mln kishi, uning 60 foizi iqtisodiy faol. Iqtisodiy faol aholidan 3 mln kishi ishsiz.
+? a) Iqtisodiy faol aholi necha million kishi? => 60|60 mln
+? b) Ishsizlik darajasi necha foiz? => 5|5%|5 foiz
+
+@44 | Aholi va iqtisodiyotga oid masalalar
+Fermer 30 gektar bog‘dan 600 tonna olma yig‘ib oldi va har tonnasini 3 mln so‘mdan sotdi.
+? a) Hosildorlik gektariga necha sentner? => 200|200 s|200 sentner|200 s/ga
+? b) Umumiy tushum necha million so‘m? => 1800|1 800|1800 mln
+
+@44 | Aholi va iqtisodiyotga oid masalalar
+Mamlakat bir yilda 24 mlrd dollarlik mahsulot eksport, 18 mlrd dollarlik mahsulot import qildi.
+? a) Tashqi savdo saldosi necha milliard dollar? => 6|+6|6 mlrd
+? b) Tashqi savdo aylanmasi necha milliard dollar? => 42|42 mlrd
+
+@44 | Aholi va iqtisodiyotga oid masalalar
+Mamlakatning yalpi ichki mahsuloti 120 mlrd dollar, aholisi 40 mln kishi. YIMning 25 foizini qishloq xo‘jaligi beradi.
+? a) Aholi jon boshiga YIM necha dollar? => 3000|3 000|3000 dollar
+? b) Qishloq xo‘jaligi necha milliard dollarlik mahsulot beradi? => 30|30 mlrd
+
+@45 | Siyosiy xarita
+Janubiy Yevropadagi bu davlat etikka o‘xshash yarimorolda joylashgan.
+? a) Bu qaysi davlat? => Italiya
+? b) Uning poytaxti ichida joylashgan dunyoning eng kichik davlati qaysi? => Vatikan
+
+@45 | Siyosiy xarita
+O‘zbekiston okeanga chiqish uchun kamida ikki davlat hududini kesib o‘tishi kerak bo‘lgan ikkita davlatdan biri.
+? a) Ikkinchi shunday davlat qaysi? => Lixtenshteyn
+? b) O‘zbekistonning eng uzun chegarasi qaysi davlat bilan? => Qozog‘iston
+
+@45 | Siyosiy xarita
+Maydoni bo‘yicha dunyoda ikkinchi o‘rindagi bu davlatning ikkita rasmiy tili bor.
+? a) Bu qaysi davlat? => Kanada
+? b) Uning poytaxti qaysi shahar? => Ottava

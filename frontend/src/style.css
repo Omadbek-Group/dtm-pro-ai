@@ -578,7 +578,7 @@ header h2 { font: 600 24px/1.2 var(--display); letter-spacing: -.02em; margin: 4
   .balancechip { white-space: nowrap; }
 }
 header { gap: 12px; } .hleft { flex: 1; min-width: 0; } .headeruser { flex: none; }
-@media (min-width: 761px) { .hleft { min-width: max-content; } .subjswitch, .subjswitch select { min-width: 0; } } /* tor oynada fan tanlagich sarlavhani yopmasin */
+@media (min-width: 761px) { .hleft { min-width: max-content; } .subjswitch { min-width: 0; } } /* tor oynada fan tanlagich sarlavhani yopmasin */
 @media (max-width: 600px) { header h2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hleft > div { min-width: 0; } }
 @media (max-width: 600px) { .headeruser .avatar { display: none; } }
 .qactions { display: flex; align-items: flex-start; gap: 6px; }
@@ -695,11 +695,11 @@ tr.lowrow td { background: #fff7f8; }
 
 /* Tanlangan fan: butun sayt shunga moslashadi */
 .subjswitch { display: flex; align-items: center; gap: 8px; margin-left: auto; padding: 0 12px; height: 44px; border: 2px solid var(--brand); border-radius: 12px; background: #fff; color: var(--brand); font-weight: 700; font-size: 13px; }
-.subjswitch select { width: auto; border: 0; background: none; padding: 8px 0; font-weight: 700; font-size: 15px; color: var(--ink); cursor: pointer; outline: none; } .subjswitch:focus-within { box-shadow: 0 0 0 3px #2f4be033; }
+.subjswitch b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: 15px; color: var(--ink); } .subjswitch svg { flex: none; }
 .examgrid .info { grid-column: 1 / -1; margin: 0; }
 .mocksec { margin-top: 30px; } .mocksec > h3 { font-size: 20px; margin: 0 0 6px; }
 @media (max-width: 760px) {
-  .main > header { flex-wrap: wrap; } .subjswitch { order: 3; width: 100%; margin: 0; } .subjswitch select { flex: 1; }
+  .main > header { flex-wrap: wrap; } .subjswitch { order: 3; width: 100%; margin: 0; } .subjswitch b { flex: 1; text-align: left; }
 }
 .notice button.primary { font-size: 13px; line-height: 1.3; white-space: nowrap; }
 .panel code { overflow-wrap: anywhere; }

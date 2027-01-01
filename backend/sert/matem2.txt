@@ -1,0 +1,185 @@
+@33 | Trigonometriya
+sin α = 0,6 va α ikkinchi chorakdagi burchak. Ifodalarni qiymatlari bilan moslang.
+% −0,96
+% −0,8
+% −0,75
+% 0,28
+% 0,75
+% 0,96
+? 33. tg α => C
+? 34. sin 2α => A
+? 35. cos 2α => D
+
+@33 | Progressiyalar
+Arifmetik progressiyada a₂ = 5 va a₆ = 17. Kattaliklarni qiymatlari bilan moslang.
+% 16
+% 17
+% 29
+% 32
+% 145
+% 155
+? 33. Progressiyaning o‘ninchi hadi => C
+? 34. Dastlabki 10 ta hadining yig‘indisi => F
+? 35. Progressiyaning 50 dan kichik hadlari soni => A
+
+@33 | Stereometriya
+Kubning qirrasi 6 ga teng. Kattaliklarni qiymatlari bilan moslang.
+% 27π
+% 36π
+% 54π
+% 72π
+% 108π
+% 144π
+? 33. Kubga ichki chizilgan sharning hajmi => B
+? 34. Kubga tashqi chizilgan sferaning yuzi => E
+? 35. Kubga ichki chizilgan silindrning to‘la sirti => C
+
+@36 | Tenglama
+x⁴ − 6x³ + 11x² − 6x = 0 tenglama berilgan.
+? a) Tenglama nechta haqiqiy ildizga ega? => 4
+? b) Haqiqiy ildizlari kvadratlarining yig‘indisini toping. => 14
+
+@36 | Tenglama
+x² − (a + 3)x + 2a + 2 = 0 tenglama berilgan (a — parametr).
+? a) Tenglamaning a ga bog‘liq bo‘lmagan ildizini toping. => 2
+? b) a ning qanday qiymatida tenglamaning ildizlari teng bo‘ladi? => 1
+
+@36 | Tenglama
+log₂²x − 5log₂x + 6 = 0 tenglama berilgan.
+? a) Tenglamaning kichik ildizini toping. => 4
+? b) Ildizlar ko‘paytmasini toping. => 32
+
+@37 | Tenglamalar sistemasi
+x² + y² = 20 va x + y = 6 tenglamalar sistemasi berilgan.
+? a) xy ni toping. => 8
+? b) |x − y| ni toping. => 2
+
+@37 | Tenglama
+Irratsional tenglamalarni yeching.
+? a) √(2x + 3) = x => 3
+? b) √(x + 5) + √(x − 3) = 4 => 4
+
+@37 | Tengsizliklar
+|2x − 5| ≤ 7 tengsizlik berilgan.
+? a) Tengsizlik nechta butun yechimga ega? => 8
+? b) Butun yechimlarining yig‘indisini toping. => 20
+
+@38 | Funksiya
+Har qanday x ≠ 0 uchun f(x) + 2f(1/x) = 3x tenglik o‘rinli.
+? a) f(1) ni toping. => 1
+? b) f(2) ni toping. => -1
+
+@38 | Funksiya
+f(x) = √(16 − x²) + 1/(x − 2) funksiya berilgan.
+? a) Funksiyaning aniqlanish sohasida nechta butun son bor? => 8
+? b) f(0) ni hisoblang. => 3,5|7/2
+
+@38 | Funksiya
+Har qanday x uchun f(2x − 1) = 4x² − 2x + 3 tenglik o‘rinli.
+? a) f(3) ni hisoblang. => 15
+? b) f(x) funksiyaning eng kichik qiymatini toping. => 2,75|11/4
+
+@39 | Hosila
+f(x) = x³ − 12x + 5 funksiya berilgan.
+? a) Funksiyaning maksimum qiymatini toping. => 21
+? b) Funksiyaning [0; 3] kesmadagi eng kichik qiymatini toping. => -11
+
+@39 | Hosila
+Moddiy nuqta s(t) = t³ − 6t² + 9t (m) qonuniyat bo‘yicha to‘g‘ri chiziqli harakatlanmoqda, t — sekundda.
+? a) Nuqtaning tezligi ikkinchi marta necha sekundda nolga teng bo‘ladi? => 3
+? b) t = 4 s da nuqtaning tezlanishini (m/s²) toping. => 12
+
+@39 | Hosila
+f(x) = x + 9/x funksiya x > 0 da berilgan.
+? a) Funksiyaning minimum nuqtasini toping. => 3
+? b) Funksiyaning [1; 6] kesmadagi eng katta qiymatini toping. => 10
+
+@40 | Integral
+y = 4 − x² parabola berilgan.
+? a) Parabola va Ox o‘qi chegaralagan shaklning yuzini toping. => 32/3|10 2/3|10,67|10,7
+? b) Parabola va y = 3 to‘g‘ri chiziq chegaralagan shaklning yuzini toping. => 4/3|1 1/3|1,33
+
+@40 | Urinma
+y = x³ funksiya grafigiga abssissasi x₀ = 1 bo‘lgan nuqtada urinma o‘tkazilgan.
+? a) Urinmaning burchak koeffitsiyentini toping. => 3
+? b) Urinma grafikni yana bir nuqtada kesadi. Shu nuqtaning abssissasini toping. => -2
+
+@40 | Integral
+Aniq integrallarni hisoblang.
+? a) 1/√x funksiyaning 1 dan 4 gacha integrali => 2
+? b) |x − 1| funksiyaning 0 dan 3 gacha integrali => 2,5|5/2
+
+@41 | Planimetriya
+ABC to‘g‘ri burchakli uchburchakda C to‘g‘ri burchak uchidan tushirilgan CH balandlik gipotenuzani AH = 4 va BH = 9 kesmalarga ajratadi.
+? a) CH balandlikni toping. => 6
+? b) ABC uchburchakning yuzini toping. => 39
+
+@41 | Planimetriya
+Uchburchakning tomonlari 10, 17 va 21 ga teng.
+? a) Uchburchakning yuzini toping. => 84
+? b) Eng katta tomoniga tushirilgan balandlikni toping. => 8
+
+@41 | Planimetriya
+ABC uchburchakda AB = 6, AC = 9, BC = 10. AD — bissektrisa, D nuqta BC tomonda yotadi.
+? a) BD kesmani toping. => 4
+? b) AD ning kvadratini toping. => 30
+
+@42 | Ko‘pburchaklar
+ABCD qavariq to‘rtburchakka aylana ichki chizilgan. AB = 5, BC = 8, CD = 9.
+? a) AD tomonni toping. => 6
+? b) Aylananing radiusi 3 ga teng bo‘lsa, to‘rtburchakning yuzini toping. => 42
+
+@42 | Ko‘pburchaklar
+Muntazam oltiburchakning tomoni 4 ga teng.
+? a) Oltiburchakning katta diagonalini toping. => 8
+? b) Kichik diagonalining kvadratini toping. => 48
+
+@42 | Ko‘pburchaklar
+Parallelogrammning tomonlari 7 va 9, diagonallaridan biri 8 ga teng.
+? a) Ikkinchi diagonalini toping. => 14
+? b) Diagonallar kesishgan nuqtadan parallelogramm uchlarigacha bo‘lgan masofalar yig‘indisini toping. => 22
+
+@43 | Stereometriya
+Muntazam uchburchakli prizma asosining tomoni 4 ga, balandligi 3 ga teng.
+? a) Prizma yon sirtining yuzini toping. => 36
+? b) Prizma hajmining kvadratini toping. => 432
+
+@43 | Stereometriya
+Konusning yasovchisi asos tekisligi bilan 60° burchak hosil qiladi, asosining radiusi 3 ga teng.
+? a) Konusning yon sirti S bo‘lsa, S/π ni toping. => 18
+? b) Konusning hajmi V bo‘lsa, (V/π)² ni toping. => 243
+
+@43 | Stereometriya
+Silindrning o‘q kesimi yuzi 64 ga teng kvadratdan iborat.
+? a) Silindrning hajmi V bo‘lsa, V/π ni toping. => 128
+? b) Silindrning yon sirti S bo‘lsa, S/π ni toping. => 64
+
+@44 | Koordinatalar
+x² + y² − 4x + 6y − 12 = 0 aylana berilgan.
+? a) Aylananing radiusini toping. => 5
+? b) Aylana markazidan 3x + 4y − 14 = 0 to‘g‘ri chiziqqacha bo‘lgan masofani toping. => 4
+
+@44 | Koordinatalar
+Fazoda A(1; −2; 3) va B(4; 2; 3) nuqtalar berilgan.
+? a) AB kesma uzunligini toping. => 5
+? b) AB kesma o‘rtasi koordinatalarining yig‘indisini toping. => 5,5|11/2
+
+@44 | Vektorlar
+a(2; −1; 2) va b(1; 2; −2) vektorlar berilgan.
+? a) a vektorning uzunligini toping. => 3
+? b) a + b vektor uzunligining kvadratini toping. => 10
+
+@45 | Kombinatorika
+0, 1, 2, 3, 4, 5 raqamlaridan raqamlari takrorlanmaydigan uch xonali sonlar tuzildi.
+? a) Jami nechta son tuzish mumkin? => 100
+? b) Ulardan nechtasi juft? => 52
+
+@45 | Ehtimollik
+Ikki mergan nishonga bir martadan o‘q uzdi. Birinchisining tekkizish ehtimoli 0,8, ikkinchisiniki 0,7.
+? a) Ikkalasi ham tekkizish ehtimolini toping. => 0,56|56%|14/25
+? b) Kamida bittasi tekkizish ehtimolini toping. => 0,94|94%|47/50
+
+@45 | Ehtimollik
+Tanlanma berilgan: 4, 7, 7, 9, 13.
+? a) Tanlanmaning o‘rta arifmetigini toping. => 8
+? b) Tanlanmaning dispersiyasini toping (o‘rtachadan farqlar kvadratlarining o‘rta arifmetigi). => 8,8|44/5

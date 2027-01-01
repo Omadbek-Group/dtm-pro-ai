@@ -41,6 +41,19 @@ MASALA = {
              [(5, "a) 6 mol", "6mol|=6"), (5, "b) 2 mol", "2mol"), (5, "c) 2 mol/l", "2mol/l|=2m"), (5, "d) K = 4", "k=4|=4"), (5, "e) 75%", "75%|75")],
              "a) n(H₂) = 4·3/2 = 6 mol\nb) n(N₂) = 4 − 2 = 2 mol, n(H₂) = 8 − 6 = 2 mol\nc) [NH₃] = 4/2 = 2 mol/l; [N₂] = [H₂] = 1 mol/l\n"
              "d) K = [NH₃]²/([N₂][H₂]³) = 4/1 = 4\ne) 6/8 = 75%"),
+            ("160 ml 20% li NaOH eritmasiga (zichligi 1,25 g/ml) 4,48 l (n.sh.) CO₂ yuttirildi.\na) NaOH eritmasining massasini toping.\n"
+             "b) NaOH miqdorini (mol) toping.\nc) CO₂ miqdorini (mol) toping.\nd) Reaksiya tenglamasini yozing.\ne) Hosil bo‘lgan tuz massasini toping.",
+             [(5, "a) 200 g", "200g|=200"), (5, "b) 1 mol", "1mol"), (5, "c) 0,2 mol", "0.2mol|=0.2"), (5, "d) tenglama", "2naoh+co2|co2+2naoh"),
+              (5, "e) 21,2 g", "21.2")],
+             "a) m = 160·1,25 = 200 g\nb) m(NaOH) = 200·0,2 = 40 g; n = 40/40 = 1 mol\nc) n(CO₂) = 4,48/22,4 = 0,2 mol\n"
+             "d) NaOH mo‘l, shuning uchun o‘rta tuz hosil bo‘ladi: 2NaOH + CO₂ → Na₂CO₃ + H₂O\ne) n(Na₂CO₃) = 0,2 mol; m = 0,2·106 = 21,2 g"),
+            ("320 g 10% li CuSO₄ eritmasiga 80 g 20% li NaOH eritmasi qo‘shildi. Cho‘kma ajratib olinib, o‘zgarmas massagacha qizdirildi.\n"
+             "a) CuSO₄ miqdorini (mol) toping.\nb) NaOH miqdorini (mol) toping.\nc) Eritmada boradigan reaksiya tenglamasini yozing.\n"
+             "d) Cho‘kma massasini toping.\ne) Qizdirilgandan keyin qolgan qattiq modda massasini toping.",
+             [(5, "a) 0,2 mol", "0.2mol|=0.2"), (5, "b) 0,4 mol", "0.4mol|=0.4"), (5, "c) tenglama", "cuso4+2naoh|2naoh+cuso4"), (5, "d) 19,6 g", "19.6"),
+              (5, "e) 16 g", "16g|=16")],
+             "a) m = 320·0,1 = 32 g; n = 32/160 = 0,2 mol\nb) m = 80·0,2 = 16 g; n = 16/40 = 0,4 mol\nc) CuSO₄ + 2NaOH → Cu(OH)₂ + Na₂SO₄\n"
+             "d) n(Cu(OH)₂) = 0,2 mol; m = 0,2·98 = 19,6 g\ne) Cu(OH)₂ → CuO + H₂O; m(CuO) = 0,2·80 = 16 g"),
         ]),
         42: (25, [
             ("4,6 g organik modda yondirilganda 8,8 g CO₂ va 5,4 g H₂O hosil bo‘ldi. Modda bug‘ining vodorodga nisbatan zichligi 23.\n"
@@ -57,6 +70,18 @@ MASALA = {
               (5, "d) 0,3 mol", "0.3mol|0.3"), (5, "e) 26,88 l", "26.88")],
              "a) C₂H₄ + Br₂ → C₂H₄Br₂ (metan reaksiyaga kirishmaydi)\nb) n(Br₂) = 32/160 = 0,2 mol, n(C₂H₄) = 0,2 mol\n"
              "c) jami 0,5 mol; φ = 0,2/0,5 = 40%\nd) 0,5 − 0,2 = 0,3 mol\ne) C₂H₄ ga 0,6 mol, CH₄ ga 0,6 mol O₂; jami 1,2 mol; V = 26,88 l"),
+            ("12 g to‘yingan bir atomli spirt (M = 60 g/mol) to‘liq yondirilganda 13,44 l (n.sh.) CO₂ hosil bo‘ldi.\na) CO₂ miqdorini (mol) toping.\n"
+             "b) Spirt molekulasida nechta uglerod atomi bor?\nc) Spirtning molekulyar formulasini yozing.\nd) Shu tarkibli nechta izomer spirt bor?\n"
+             "e) Yonishga necha litr (n.sh.) O₂ sarflangan?",
+             [(5, "a) 0,6 mol", "0.6mol|=0.6"), (5, "b) 3 ta", "3ta|=3"), (5, "c) C₃H₈O", "c3h8o|c3h7oh"), (5, "d) 2 ta", "2ta"), (5, "e) 20,16 l", "20.16")],
+             "a) n(CO₂) = 13,44/22,4 = 0,6 mol\nb) n(spirt) = 12/60 = 0,2 mol; 0,6/0,2 = 3\nc) C₃H₇OH (C₃H₈O)\n"
+             "d) 2 ta: propanol-1 va propanol-2\ne) 2C₃H₈O + 9O₂ → 6CO₂ + 8H₂O; n(O₂) = 0,2·4,5 = 0,9 mol; V = 20,16 l"),
+            ("90 g glyukoza spirtli bijg‘ishga uchradi. Reaksiya unumi 80%.\na) Glyukoza miqdorini (mol) toping.\nb) Bijg‘ish tenglamasini yozing.\n"
+             "c) Hosil bo‘lgan etanol miqdorini (mol) toping.\nd) Etanol massasini toping.\ne) Ajralgan CO₂ hajmini (n.sh.) toping.",
+             [(5, "a) 0,5 mol", "0.5mol|=0.5"), (5, "b) tenglama", "2c2h5oh+2co2|2c2h6o+2co2|2co2+2c2h5oh"), (5, "c) 0,8 mol", "0.8mol|=0.8"),
+              (5, "d) 36,8 g", "36.8"), (5, "e) 17,92 l", "17.92")],
+             "a) n = 90/180 = 0,5 mol\nb) C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂\nc) nazariy 1 mol, amalda 1·80% = 0,8 mol\nd) m = 0,8·46 = 36,8 g\n"
+             "e) n(CO₂) = 0,8 mol; V = 0,8·22,4 = 17,92 l"),
         ]),
         43: (25, [
             ("12 g mis va temir aralashmasiga mo‘l xlorid kislota ta’sir ettirilganda 2,24 l (n.sh.) gaz ajraldi.\na) Reaksiya tenglamasini yozing.\n"
@@ -71,6 +96,17 @@ MASALA = {
              [(5, "a) tenglama", "2nahco3"), (5, "b) 16,8 g", "16.8"), (5, "c) 10,6 g", "10.6"), (5, "d) 61,3%", "61.3|61%"), (5, "e) 21,2 g", "21.2")],
              "a) 2NaHCO₃ → Na₂CO₃ + CO₂ + H₂O\nb) n(CO₂) = 0,1 mol; n(NaHCO₃) = 0,2 mol; m = 16,8 g\nc) 27,4 − 16,8 = 10,6 g\n"
              "d) 16,8/27,4 = 61,3%\ne) 10,6 + 0,1·106 = 21,2 g"),
+            ("7,8 g alyuminiy va magniy aralashmasi mo‘l xlorid kislotada eritilganda 8,96 l (n.sh.) H₂ ajraldi.\na) H₂ miqdorini (mol) toping.\n"
+             "b) Alyuminiy massasini toping.\nc) Magniy massasini toping.\nd) Alyuminiyning massa ulushini toping.\n"
+             "e) Shu aralashma mo‘l NaOH eritmasi bilan necha litr (n.sh.) H₂ ajratadi?",
+             [(5, "a) 0,4 mol", "0.4mol|=0.4"), (5, "b) 5,4 g", "5.4"), (5, "c) 2,4 g", "2.4"), (5, "d) 69,2%", "69.2|69%"), (5, "e) 6,72 l", "6.72")],
+             "a) n(H₂) = 8,96/22,4 = 0,4 mol\nb) 27x + 24y = 7,8 va 1,5x + y = 0,4; x = 0,2 mol, y = 0,1 mol; m(Al) = 0,2·27 = 5,4 g\n"
+             "c) m(Mg) = 0,1·24 = 2,4 g\nd) 5,4/7,8 = 69,2%\ne) NaOH bilan faqat alyuminiy reaksiyaga kirishadi: n(H₂) = 0,3 mol; V = 6,72 l"),
+            ("Massasi 100 g bo‘lgan temir plastinka CuSO₄ eritmasiga tushirildi. Bir ozdan keyin plastinka massasi 101,6 g bo‘ldi (ajralgan mis plastinkada qolgan).\n"
+             "a) Reaksiya tenglamasini yozing.\nb) 1 mol temir reaksiyaga kirishsa, plastinka massasi necha grammga ortadi?\nc) Reaksiyaga kirishgan temir miqdorini (mol) toping.\n"
+             "d) Plastinkada qancha mis ajralgan?\ne) Sarflangan CuSO₄ massasini toping.",
+             [(5, "a) tenglama", "fe+cuso4|cuso4+fe"), (5, "b) 8 g", "8g|=8"), (5, "c) 0,2 mol", "0.2mol|=0.2"), (5, "d) 12,8 g", "12.8"), (5, "e) 32 g", "32g|=32")],
+             "a) Fe + CuSO₄ → FeSO₄ + Cu\nb) 64 − 56 = 8 g\nc) 1,6/8 = 0,2 mol\nd) m(Cu) = 0,2·64 = 12,8 g\ne) m(CuSO₄) = 0,2·160 = 32 g"),
         ]),
     },
     "Biologiya": {
@@ -85,6 +121,16 @@ MASALA = {
              "c) Chala parchalanishdan necha mol ATF hosil bo‘lgan?\nd) Jami necha mol ATF hosil bo‘lgan?\ne) Necha mol CO₂ ajralgan?",
              [(6, "a) 3 mol", "3mol|=3"), (6, "b) 76 mol", "76"), (6, "c) 6 mol", "6mol|=6"), (6, "d) 82 mol", "82"), (6, "e) 12 mol", "12")],
              "a) 5 − 2 = 3 mol\nb) 2·38 = 76 mol\nc) 3·2 = 6 mol\nd) 76 + 6 = 82 mol\ne) 2·6 = 12 mol (mushakda chala parchalanishda CO₂ ajralmaydi)"),
+            ("Ikki zanjirli gen bo‘lagi 1200 ta nukleotiddan iborat, ularning 30% i adenin.\na) Adenin nukleotidlari nechta?\nb) Guanin nukleotidlari nechta?\n"
+             "c) Bo‘lakning uzunligini toping (bitta juft 0,34 nm).\nd) Zanjirlar orasidagi vodorod bog‘lar sonini toping.\n"
+             "e) Shu bo‘lak nechta aminokislotani kodlaydi (stop-kodon va intronlar hisobga olinmasin)?",
+             [(6, "a) 360", "360"), (6, "b) 240", "240"), (6, "c) 204 nm", "204"), (6, "d) 1440", "1440"), (6, "e) 200", "200")],
+             "a) 1200·0,3 = 360\nb) G = 50% − 30% = 20%; 1200·0,2 = 240\nc) 600 juft; 600·0,34 = 204 nm\nd) 360·2 + 240·3 = 1440\ne) 600/3 = 200"),
+            ("Mushakda 720 g glyukoza parchalandi, shundan 1 moli kislorodsiz (sut kislotagacha), qolgani to‘liq parchalandi. M(glyukoza) = 180 g/mol; "
+             "maktab darsligidagi 2 va 38 mol ATF hisobidan foydalaning.\na) Jami necha mol glyukoza parchalangan?\nb) Necha mol glyukoza to‘liq parchalangan?\n"
+             "c) Jami necha mol ATF hosil bo‘lgan?\nd) Necha mol CO₂ ajralgan?\ne) Necha litr (n.sh.) O₂ sarflangan?",
+             [(6, "a) 4 mol", "4mol|=4"), (6, "b) 3 mol", "3mol|=3"), (6, "c) 116 mol", "116"), (6, "d) 18 mol", "18mol|=18"), (6, "e) 403,2 l", "403.2")],
+             "a) 720/180 = 4 mol\nb) 4 − 1 = 3 mol\nc) 3·38 + 1·2 = 116 mol\nd) 3·6 = 18 mol\ne) n(O₂) = 3·6 = 18 mol; V = 18·22,4 = 403,2 l"),
         ]),
         42: (35, [
             ("Pomidorda qizil rang (A) sariq rangdan (a), baland poya (B) past poyadan (b) ustun. Genlar mustaqil taqsimlanadi. "
@@ -98,6 +144,16 @@ MASALA = {
              "d) O‘g‘illar orasida kasallik ehtimolini toping.\ne) Qizlar orasida kasallik ehtimolini toping.",
              [(7, "a) XᴴXʰ", "xhxh"), (7, "b) XᴴY", "xhy"), (7, "c) 25%", "25%|1/4|0.25"), (7, "d) 50%", "50%|1/2|0.5"), (7, "e) 0%", "0%|=0|nol")],
              "a) XᴴXʰ\nb) XᴴY\nc) 25% (XʰY)\nd) 50%\ne) 0%, chunki har bir qiz otadan sog‘lom Xᴴ oladi"),
+            ("Drozofilada A va B genlari bitta xromosomada joylashgan, ular orasidagi masofa 20 morganida. AB//ab genotipli urg‘ochi ab//ab genotipli erkak bilan chatishtirilib, "
+             "1000 ta avlod olindi.\na) Urg‘ochida krossover gametalar jami necha foiz?\nb) AB gametalar necha foiz?\nc) Avlodda AaBb genotiplilar nechta?\n"
+             "d) Avlodda krossover organizmlar jami nechta?\ne) Krossingover bo‘lmaganda AaBb genotiplilar nechta bo‘lardi?",
+             [(7, "a) 20%", "20%"), (7, "b) 40%", "40%"), (7, "c) 400", "400"), (7, "d) 200", "200"), (7, "e) 500", "500")],
+             "a) masofa 20 morganida, demak 20%\nb) nokrossover gametalar 80%: AB 40%, ab 40%\nc) 1000·0,4 = 400\nd) 1000·0,2 = 200 (Aabb va aaBb)\ne) 1000/2 = 500"),
+            ("Albinizm autosomada joylashgan retsessiv gen (a) bilan irsiylanadi. Ota ham, ona ham sog‘lom, lekin ikkalasi kasallik genini tashiydi.\n"
+             "a) Farzand albinos bo‘lish ehtimolini toping.\nb) Farzand Aa genotipli bo‘lish ehtimolini toping.\nc) Farzand sog‘lom tug‘ilish ehtimolini toping.\n"
+             "d) Sog‘lom tug‘ilgan farzandning tashuvchi bo‘lish ehtimolini toping.\ne) Ikki farzandning ikkalasi ham albinos bo‘lish ehtimolini toping.",
+             [(7, "a) 25%", "25%|1/4|0.25"), (7, "b) 50%", "50%|1/2|0.5"), (7, "c) 75%", "75%|3/4|0.75"), (7, "d) 2/3", "2/3|66.7|67%"), (7, "e) 1/16", "1/16|6.25")],
+             "a) Aa × Aa → AA : 2Aa : aa; albinos 25%\nb) 50%\nc) 75%\nd) sog‘lomlar AA va 2Aa, tashuvchilar 2/3\ne) 1/4·1/4 = 1/16"),
         ]),
         43: (10, [
             ("Ko‘ldagi oziq zanjiri: fitoplankton → zooplankton → mayda baliq → yirtqich baliq. Fitoplankton biomassasi 20 000 kg. 10 foiz qoidasidan foydalaning.\n"
@@ -108,6 +164,14 @@ MASALA = {
              "a) Yil oxiridagi populyatsiya sonini toping.\nb) Yillik o‘sish necha foiz?",
              [(5, "a) 450", "450"), (5, "b) 12,5%", "12.5")],
              "a) 400 + 150 − 90 + 10 − 20 = 450\nb) 50/400 = 12,5%"),
+            ("Oziq zanjiri: o‘t → chigirtka → qurbaqa → ilon. 10 foiz qoidasidan foydalaning.\na) Ilon massasi 5 kg ga ortishi uchun necha kilogramm o‘t kerak?\n"
+             "b) Shunda necha kilogramm chigirtka yeyilgan bo‘ladi?",
+             [(5, "a) 5000 kg", "5000"), (5, "b) 500 kg", "500")],
+             "a) 5·10·10·10 = 5000 kg\nb) 5000·0,1 = 500 kg"),
+            ("200 gektar dalada 600 ta dala sichqoni yashaydi. Qishda ularning 20% i nobud bo‘ldi.\na) Qishgacha populyatsiya zichligi (1 gektarga nechta) qancha edi?\n"
+             "b) Qishdan keyin populyatsiya zichligi qancha bo‘ldi?",
+             [(5, "a) 3 ta", "3ta|=3"), (5, "b) 2,4 ta", "2.4")],
+             "a) 600/200 = 3 ta\nb) qolgani 600·0,8 = 480 ta; 480/200 = 2,4 ta"),
         ]),
     },
 }

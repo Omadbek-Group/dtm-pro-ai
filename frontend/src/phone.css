@@ -69,7 +69,7 @@
   p, .ecbody h3, .mockitem h3, .panel h3 { overflow-wrap: break-word; }
 
   /* maydonlar: 16px dan kichik bo‘lsa iPhone sahifani kattalashtirib yuboradi */
-  input:not([type=checkbox], [type=radio]), select, textarea, .form input, .form select, .form textarea, .filters select, label.inline select, .searchbox input, .centercard input, .question textarea, .grading textarea, .topupform input:not([type=file]), .subjswitch select, .poolselect, .smallselect { font-size: 16px; font-weight: 500; }
+  input:not([type=checkbox], [type=radio]), select, textarea, .form input, .form select, .form textarea, .filters select, label.inline select, .searchbox input, .centercard input, .question textarea, .grading textarea, .topupform input:not([type=file]), .poolselect, .smallselect { font-size: 16px; font-weight: 500; }
   select { max-width: 100%; text-overflow: ellipsis; }
   label.inline { display: grid; gap: 6px; margin-top: 12px; }
   .filters select { flex: 1 1 180px; min-width: 0; }
@@ -144,7 +144,10 @@
   /* oynalar pastdan chiqadigan varaq */
   .modalbg { padding: 0; place-items: end center; }
   .modal { width: 100%; max-width: none; max-height: 94dvh; padding: 28px 18px calc(18px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; }
-  .modal:not(:has(.authart))::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; }
+  .grip { display: block; position: absolute; top: 0; left: 0; right: 0; height: 44px; touch-action: none; cursor: grab; }      /* bosiladigan joyi chiziqchadan kattaroq */
+  .grip::before { content: ''; position: absolute; top: 10px; left: 50%; translate: -50%; width: 42px; height: 5px; border-radius: 9px; background: #d5daea; } .grip:focus-visible { outline: 0; } .grip:focus-visible::before { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .subjsheet > .iconbtn { z-index: 1; }
+  .subjsheet { height: 80dvh; padding: 28px 18px 0; } .subjrows { margin: 0 -18px; padding: 0 18px calc(18px + env(safe-area-inset-bottom)); }
   .choicemodal { scroll-padding-bottom: 90px; } .choicemodal h2 { font-size: 25px; } .choicemodal .modalbtns { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom)); margin: 0 -18px calc(-18px - env(safe-area-inset-bottom)); padding: 12px 18px calc(18px + env(safe-area-inset-bottom)); background: #fff; } .choicemodal .modalbtns button { min-height: 52px; font-size: 16px; }
   .tile { min-height: 168px; }
   .ringcard { padding: 14px 16px; gap: 14px; } .ring { width: 96px; } .ring b { font-size: 23px; } .ringcard ul { gap: 7px; } .ringcard li { gap: 9px; } .ringcard li b { display: inline; margin-right: 6px; font-size: 16px; } .ringcard li small { display: inline; } .ringcard svg { padding: 5px; }

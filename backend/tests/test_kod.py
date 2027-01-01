@@ -191,3 +191,12 @@ def test_files_without_full_questions_stay_file_tests(client, main, bot, test_co
     assert len(t["files"]) == 1 and [q["answer"] for q in t["quiz"]] == ["B", "A", "B"]
     upload(bot, "toza", "Kimyo\n1b2a")                 # kalit savollar soniga mos emas
     assert "Botga shu kodni" not in "".join(texts(bot))
+
+
+def test_newcomer_opens_teacher_link_without_the_app(main, bot, test_code):
+    bot.say("/start t_" + test_code[0], who=31339)
+    assert bot.polls()[-1]["chat_id"] == 31339
+    bot.say("/stop", who=31339)
+    with main.db() as c:
+        c.execute("DELETE FROM group_quiz WHERE chat=31339")
+        c.execute("DELETE FROM users WHERE tg_id=31339")

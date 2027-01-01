@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Wallet, Upload, Copy, Check, Clock, XCircle, Gift, ArrowDownLeft, ArrowUpRight, CreditCard, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { API, call, post, put } from '../api';
-import { Badge, Empty, Stat, fmtDate, Table } from '../ui';
+import { Badge, Empty, Stat, fmtDate, Grip, Table } from '../ui';
 import { useLoad } from './Student';
 import { readFile } from './English';
 
@@ -215,6 +215,7 @@ export function PaymentsAdmin({ user, notify }) {
       {view && (
         <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && setView(null)}>
           <div className="modal widemodal receiptmodal">
+            <Grip onClose={() => setView(null)} />
             <h2>Chek: {view.student_name}</h2>
             <img src={mediaUrl(view.receipt_url)} alt="chek" />
             <p className="muted">So‘ralgan summa: <b>{som(view.amount)}</b>. Chekdagi summa boshqa bo‘lsa, quyida to‘g‘rilang.</p>

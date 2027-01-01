@@ -1,0 +1,95 @@
+@33 | Anorganik birikmalar
+Reaksiyalarni asosiy gazsimon mahsuloti bilan moslang.
+% H₂
+% NO
+% NO₂
+% SO₂
+% O₂
+% NH₃
+? 33. Mis va konsentrlangan nitrat kislota => C
+? 34. Mis va suyultirilgan nitrat kislota => B
+? 35. Rux va suyultirilgan sulfat kislota => A
+
+@33 | Kimyoviy bog‘
+Molekulalarni fazoviy shakli bilan moslang.
+% chiziqli
+% burchakli
+% tekis uchburchak
+% uchburchakli piramida
+% tetraedr
+% oktaedr
+? 33. CO₂ => A
+? 34. NH₃ => D
+? 35. CH₄ => E
+
+@33 | Kimyoviy tahlil
+Eritmadagi ionlarni ularni aniqlashda ishlatiladigan ion bilan moslang.
+% Ba²⁺
+% Ag⁺
+% OH⁻
+% Na⁺
+% K⁺
+% NO₃⁻
+? 33. Cl⁻ (oq, suzmasimon cho‘kma) => B
+? 34. SO₄²⁻ (kislotada erimaydigan oq cho‘kma) => A
+? 35. NH₄⁺ (qizdirilganda o‘tkir hidli gaz) => C
+
+@36 | Eritmalar
+300 g 20% li eritma 200 g 5% li eritma bilan aralashtirildi. Ikkala eritmada ham erigan modda bir xil.
+? Hosil bo‘lgan eritmaning massa ulushi necha foiz? => 14|14%
+
+@36 | Eritmalar
+Sulfat kislotaning 2 M eritmasidan 0,5 l tayyorlash kerak. M(H₂SO₄) = 98 g/mol.
+? Buning uchun necha gramm H₂SO₄ kerak? => 98|98 g
+
+@36 | Eritmalar
+Tuzning 20 °C dagi eruvchanligi 100 g suvda 25 g.
+? Shu haroratdagi to‘yingan eritmaning massa ulushi necha foiz? => 20|20%
+
+@37 | Reaksiya tezligi
+Reaksiyaning harorat koeffitsiyenti (Vant-Goff koeffitsiyenti) 2 ga teng.
+? Harorat 20 °C dan 50 °C ga ko‘tarilsa, reaksiya tezligi necha marta ortadi? => 8|8 marta
+
+@37 | Eritmalar
+Natriy gidroksidning 0,001 M eritmasi berilgan. Ishqor to‘liq dissotsilanadi, harorat 25 °C.
+? Eritmaning pH qiymatini toping. => 11
+
+@37 | Kimyoviy muvozanat
+H₂ + I₂ ⇌ 2HI sistemada muvozanat qaror topganda [H₂] = 0,1 mol/l, [I₂] = 0,4 mol/l, [HI] = 0,6 mol/l.
+? Muvozanat konstantasini hisoblang. => 9
+
+@38 | Metallar
+6,5 g rux mo‘l mis(II) sulfat eritmasiga solindi va to‘liq reaksiyaga kirishdi. M(Zn) = 65 g/mol, M(Cu) = 64 g/mol.
+? Necha gramm mis ajraladi? => 6,4|6,4 g
+
+@38 | Metallar
+Kaliy dixromat K₂Cr₂O₇ kislotali muhitda kuchli oksidlovchidir.
+? Undagi xromning oksidlanish darajasini yozing. => +6|6
+
+@38 | Elektroliz
+Natriy xloridning suvdagi eritmasi inert elektrodlar bilan elektroliz qilindi. Anodda 11,2 l (n.sh.) xlor ajraldi.
+? Katodda necha litr (n.sh.) vodorod ajraladi? => 11,2|11,2 l
+
+@39 | Organik kimyo
+5,2 g atsetilen etangacha to‘liq gidrogenlandi. M(C₂H₂) = 26 g/mol.
+? Necha litr (n.sh.) vodorod sarflanadi? => 8,96|8,96 l
+
+@39 | Organik kimyo
+Alkanning molyar massasi 72 g/mol.
+? Alkan molekulasida nechta vodorod atomi bor? => 12
+
+@39 | Organik kimyo
+15,6 g benzol FeBr₃ ishtirokida brom bilan reaksiyaga kirishib, brombenzol hosil qildi (unum 100%). M(C₆H₆) = 78 g/mol, M(C₆H₅Br) = 157 g/mol.
+? Necha gramm brombenzol hosil bo‘ldi? => 31,4|31,4 g
+
+@40 | Uglevodlar
+18 g glyukoza to‘liq spirtli bijg‘idi. M(C₆H₁₂O₆) = 180 g/mol.
+? Necha litr (n.sh.) karbonat angidrid ajraldi? => 4,48|4,48 l
+
+@40 | Organik kimyo
+6 g sirka kislota mo‘l etanol bilan reaksiyaga kirishib, etilatsetat hosil qildi (unum 100%). M(CH₃COOH) = 60 g/mol, M(CH₃COOC₂H₅) = 88 g/mol.
+? Necha gramm etilatsetat hosil bo‘ldi? => 8,8|8,8 g
+
+@40 | Izomeriya
+Tarkibi C₄H₁₀O bo‘lgan birikmalar berilgan.
+? Ulardan nechtasi bir atomli spirt (tuzilish izomerlari soni)? => 4

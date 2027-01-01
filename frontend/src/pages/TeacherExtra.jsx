@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send, BookPlus, X } from 'lucide-react';
 import { call, post, put, del } from '../api';
-import { Badge, Bar, Empty, fmtDate, RichText, Table } from '../ui';
+import { Badge, Bar, Empty, fmtDate, Grip, RichText, Table } from '../ui';
 import { useLoad } from './Student';
 import { readFile, textFile, uploadPhoto } from './English';
 import { KeyField } from './KeyTests';
@@ -186,6 +186,7 @@ function CentersDev({ d, reload, notify }) {
       {addFor && (
         <div className="modalbg" onMouseDown={(e) => e.target === e.currentTarget && setAddFor(null)}>
           <form className="modal form" onSubmit={addAdmin}>
+            <Grip onClose={() => setAddFor(null)} />
             <h2>«{addFor.name}» uchun bosh admin</h2>
             <label>F.I.Sh<input required minLength={2} value={af.admin_name} onChange={(e) => setAf({ ...af, admin_name: e.target.value })} /></label>
             <label>Login <span className="hint2">— avtomatik</span><input minLength={3} value={af.admin_username} onChange={(e) => setAf({ ...af, admin_username: e.target.value })} /></label>

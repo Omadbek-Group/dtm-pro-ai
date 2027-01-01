@@ -3,7 +3,7 @@
    `:where` aniqlikni oshirmaydi: nusxa asl qoida bilan bir xil kuchda qoladi. */
 const TEXT = ['ink', 'ink2', 'navy', 'navy2', 'brand', 'brand2', 'mark', 'green', 'amber', 'red', 'teal', 'mute', 'muted'];   // asosan yozuv rangi
 const SOFT = ['bg', 'pink', 'brandsoft', 'marksoft', 'greensoft', 'ambersoft', 'redsoft', 'tealsoft'];                       // asosan fon rangi
-const SKIP = /varaqa|\.film|\.yil|view-transition|\.tungi/;      // qog‘ozdagi natija varaqasi, kirish videosi va Yilnoma o‘zgarmaydi
+const SKIP = /varaqa|\.yil|view-transition|\.tungi/;      // qog‘ozdagi natija varaqasi va Yilnoma o‘zgarmaydi
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
