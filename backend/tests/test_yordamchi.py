@@ -150,6 +150,8 @@ def test_bot_knows_the_platform(client, main, bot, me, monkeypatch):
     p = me.send(text="Saytda IELTS bormi va narxi qancha?")
     assert "IELTS bor" in p["text"] and {"/im", "/hamyon"} <= set(data(p)) and "https://dtm.example" in [b.get("url") for b in buttons(p)]
     board = me.calls[-1]["board"]
+    with main.db() as c:
+        assert c.execute("SELECT name FROM users WHERE tg_id=?", (LOLA,)).fetchone()[0] == "Lola"      # akkaunt ismsiz ochilmaydi
     assert "Yanvar mocki" in board and "o‘ylab topmang" in board      # ko‘rsatma kesilib qolmagan
     with main.db() as c:
         loyiha.save(c, [{"at": "2027-01-02", "text": "Mock 20-sanaga ko‘chdi"}])
