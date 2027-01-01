@@ -8,7 +8,10 @@ import pytest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from test_api import S, T, client, login, main  # noqa: F401,E402
 from test_botquiz import ME, bot, buttons  # noqa: F401,E402
+import json  # noqa: E402
+
 import kanal  # noqa: E402
+import speaking  # noqa: E402
 import telegram  # noqa: E402
 
 ADMIN = 900
@@ -37,43 +40,38 @@ def ch(client, main, bot, monkeypatch):
     yield state
     with main.db() as c:
         c.execute("DELETE FROM meta WHERE key IN ('bot_admin','kanal')")
-        c.execute("DELETE FROM sent WHERE key LIKE 'kanal:%'")
+        c.execute("DELETE FROM sent WHERE key LIKE 'kanal:%' OR key LIKE 'post:%'")
+        c.execute("DELETE FROM kanal_post")
 
 
 def posts(bot, main):
     return [(m, p) for m, p in bot.sent if p.get("chat_id") == main.BOT_CHANNEL]
 
 
-def test_morning_question_then_one_update_every_evening(main, bot, ch):
-    main.run_channel()
-    main.run_channel()                                      # daqiqada bir chaqiriladi, post esa bitta
-    (method, p), = posts(bot, main)
-    assert method == "sendPoll" and p["type"] == "quiz" and p["is_anonymous"] and "open_period" not in p and len(p["question"]) <= 300
-    assert p["question"].startswith("🧠 ") and 0 <= p["correct_option_ids"][0] < len(p["options"])
+def test_one_post_a_day(main, bot, ch):
+    """Ikki hafta: kuniga bitta post, juma kunlari 3 tadan yangilanish, gap tugasa maslahat."""
+    for day in range(14):
+        for hour in range(24):
+            ch["time"] = datetime(2027, 1, 4 + day, hour, 5)
+            main.run_channel()
+    out = posts(bot, main)
+    assert len(out) == 14 and [m == "sendPoll" for m, _ in out[:7]] == [False, True, False, True, False, True, False]
+    method, p = out[1]
+    assert p["type"] == "quiz" and p["is_anonymous"] and "open_period" not in p and len(p["question"]) <= 300 and p["question"].startswith("🧠 ")
+    assert 0 <= p["correct_option_ids"][0] < len(p["options"])
     urls = [b["url"] for b in buttons(p)]
-    assert urls == ["https://t.me/dtm_test_bot?start=quiz", "https://dtm.example/?src=kanal"]
-
-    ch["time"] = ch["time"].replace(hour=15)
-    main.run_channel()
-    assert len(posts(bot, main)) == 1                       # kunduzi jim
-    for day, (_, text) in enumerate(kanal.YANGILANISH):
-        ch["time"] = datetime(2027, 1, 4 + day, 18, 5)
-        main.run_channel()
-        assert posts(bot, main)[-1][1]["text"].endswith(text) and "🆕" in posts(bot, main)[-1][1]["text"]
-    ch["time"] = datetime(2027, 1, 18, 18, 5)               # yangilanish tugadi: dushanba — sanalar
-    main.run_channel()
-    assert "Necha kun qoldi" in posts(bot, main)[-1][1]["text"]
-    ch["time"] = datetime(2027, 1, 19, 18, 5)
-    main.run_channel()
-    assert posts(bot, main)[-1][1]["text"] == kanal.SAYT[0]
+    assert urls[:2] == ["https://t.me/dtm_test_bot?start=quiz", "https://dtm.example/?src=kanal"] and urls[2].startswith("https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fdtm_test_bot")
+    for friday, part in ((4, kanal.YANGILANISH[:3]), (11, kanal.YANGILANISH[3:6])):
+        assert all(text in out[friday][1]["text"] for _, text in part)
+    assert [out[i][1]["text"] for i in (2, 6, 9, 13)] == [p for p in kanal.MASLAHAT if p in {out[i][1]["text"] for i in (2, 6, 9, 13)}]      # takrorlanmaydi
 
 
 def test_news_post_is_not_repeated(main, bot, ch):
     with main.db() as c:
         kanal.save(c, {**kanal.load(c), "done": [s for s, _ in kanal.YANGILANISH]})
         c.execute("DELETE FROM yangilik")
-        c.execute("INSERT INTO yangilik VALUES(50,'BaholashUz','Test sanasi e’lon qilindi','qisqa','2027-01-05T10:00:00')")
-    ch["time"] = datetime(2027, 1, 6, 18, 5)                # chorshanba — yangiliklar
+        c.execute("INSERT INTO yangilik VALUES(50,'BaholashUz','Test sanasi e’lon qilindi','qisqa','2027-01-03T10:00:00')")
+    ch["time"] = datetime(2027, 1, 4, 18, 5)                # dushanba — yangiliklar yoki sanalar
     main.run_channel()
     assert "Test sanasi" in posts(bot, main)[-1][1]["text"] and "https://t.me/BaholashUz/5" in posts(bot, main)[-1][1]["text"]
     main.run_channel(force=True)
@@ -83,15 +81,15 @@ def test_news_post_is_not_repeated(main, bot, ch):
 
 
 def test_failed_post_is_kept_and_admin_hears_once(main, bot, ch):
-    ch.update(rights=False, time=datetime(2027, 1, 4, 18, 5))
+    ch.update(rights=False, time=datetime(2027, 1, 8, 18, 5))
     main.run_channel()
-    ch["time"] = datetime(2027, 1, 5, 18, 5)
+    ch["time"] = datetime(2027, 1, 10, 18, 5)
     main.run_channel()
     warn = [p["text"] for m, p in bot.sent if p["chat_id"] == ADMIN]
     assert not posts(bot, main) and len(warn) == 1 and "Xabar joylash" in warn[0]
-    ch.update(rights=True, time=datetime(2027, 1, 6, 18, 5))
+    ch.update(rights=True, time=datetime(2027, 1, 15, 18, 5))
     main.run_channel()
-    assert posts(bot, main)[-1][1]["text"].endswith(kanal.YANGILANISH[0][1])      # chiqmagan yangilanish yo‘qolmadi
+    assert kanal.YANGILANISH[0][1] in posts(bot, main)[-1][1]["text"]      # chiqmagan yangilanish yo‘qolmadi
 
 
 def test_only_admin_controls_the_channel(main, bot, ch):
@@ -110,5 +108,64 @@ def test_only_admin_controls_the_channel(main, bot, ch):
 
 
 def test_texts_fit_telegram():
-    assert len({s for s, _ in kanal.YANGILANISH}) == len(kanal.YANGILANISH)
-    assert all(len(x) < 900 for x in [*kanal.SAYT, *(t for _, t in kanal.YANGILANISH)])
+    assert len({s for s, _ in kanal.YANGILANISH}) == len(kanal.YANGILANISH) and len(set(kanal.MASLAHAT)) == len(kanal.MASLAHAT)
+    assert all(200 < len(x) < 900 for x in kanal.MASLAHAT) and all(len(x) < 900 for _, x in kanal.YANGILANISH)
+    assert len(kanal.YOZ + " Oldingisidan boshqacha yozing.") <= 500      # Gapir chegarasi
+
+
+def test_report_counts_votes_reactions_and_growth(main, bot, ch):
+    with main.db() as c:
+        kanal.save(c, {**kanal.load(c), "subs": [["2027-01-04", 100], ["2027-01-10", 118]]})
+        for mid, kind, title, poll in ((1, "savol", "Poytaxt qaysi?", "pp1"), (2, "maslahat", "Xato daftari", "")):
+            kanal.log(c, datetime(2027, 1, 5, 9), {"kind": kind, "title": title}, {"message_id": mid, **({"poll": {"id": poll}} if poll else {})})
+    bot.update(poll={"id": "pp1", "total_voter_count": 9, "is_closed": False})
+    react = lambda name, n: bot.update(message_reaction_count={"chat": {"id": -5, "username": name}, "message_id": 2, "reactions": [{"total_count": n}]})      # noqa: E731
+    react(main.BOT_CHANNEL.lstrip("@"), 4)
+    react("boshqa_kanal", 99)
+    ch["time"] = datetime(2027, 1, 10, 19, 0)               # yakshanba kechqurun
+    main.channel_report()
+    main.channel_report()
+    (text,) = [p["text"] for _, p in bot.sent if p.get("chat_id") == ADMIN]
+    assert "118, 7 kunda +18" in text and "1. Poytaxt qaysi?: 9" in text and "2. Xato daftari: 4" in text and "«Kun savoli»" in text
+    bot.say("/nazorat tahlil")
+    assert "faqat bosh admin" in bot.sent[-1][1]["text"]
+
+
+@pytest.fixture
+def writer(main, ch, monkeypatch):
+    """Gapir kanal postini yozadi. down — ishlamaydi."""
+    state = {"down": False}
+
+    def api(path, body, timeout):
+        assert path == "/api/ask" and len(body["text"]) <= 500
+        if state["down"]:
+            raise speaking.GapirError("AI hozir javob bera olmadi")
+        return json.dumps({"board": [{"text": "🎉 **Yangi guruh ochildi**", "uz": ""}, {"text": "Ertaga soat 15 da boshlaymiz. Joy 20 ta.", "uz": ""}]}).encode()
+    monkeypatch.setattr(speaking, "SECRET", "x")
+    monkeypatch.setattr(speaking, "api", api)
+    monkeypatch.setattr(main, "later", lambda s, fn, *a: fn(*a) if s == 0 else None)
+    return state
+
+
+def test_admin_writes_a_post_and_publishes_it_once(main, bot, ch, writer):
+    who = {"type": "private", "id": ADMIN}
+    reply = lambda uid, **kw: bot.update(message={"chat": {"type": "private", "id": uid}, "from": {"id": uid}, "message_id": 70,      # noqa: E731
+                                                  "reply_to_message": {"text": kanal.POST_ASK}, **kw})
+    press = lambda data, **kw: bot.update(callback_query={"id": "q", "from": {"id": ADMIN}, "data": data, "message": {"chat": who, "message_id": 71, **kw}})      # noqa: E731
+    reply(ME, text="begona odam posti")
+    assert not [p for _, p in bot.sent if "Yangi guruh" in p.get("text", "")]
+    reply(ADMIN, text="yangi guruh, ertaga soat 15 da")
+    shown = [p for _, p in bot.sent if "Yangi guruh ochildi" in p.get("text", "")]
+    assert len(shown) == 1 and "**" not in shown[0]["text"] and shown[0]["reply_parameters"]["message_id"] == 70
+    assert bot.sent[-1][1]["text"].endswith("tekshiring: 20") and not posts(bot, main)      # AI qo‘shgan raqam aytiladi, post o‘zi chiqmaydi
+    press("/post joyla", text="🎉 Yangi guruh ochildi\n\nErtaga")
+    press("/post joyla", text="🎉 Yangi guruh ochildi\n\nErtaga")
+    (method, p), = posts(bot, main)
+    assert method == "copyMessage" and p["message_id"] == 71 and "joylangan" in bot.sent[-1][1]["text"]
+    press("/post asl", text="x", reply_to_message={"message_id": 70, "text": "xom matn"})
+    assert bot.sent[-1][0] == "copyMessage" and bot.sent[-1][1]["message_id"] == 70 and bot.sent[-1][1]["chat_id"] == ADMIN
+    writer["down"] = True
+    reply(ADMIN, text="boshqa gap")
+    assert "O‘z matningizni" in bot.sent[-2][1]["text"] and bot.sent[-1][0] == "copyMessage"
+    bot.update(callback_query={"id": "q", "from": {"id": ME}, "data": "/post joyla", "message": {"chat": {"type": "private", "id": ME}, "message_id": 5, "text": "reklama"}})
+    assert len(posts(bot, main)) == 1

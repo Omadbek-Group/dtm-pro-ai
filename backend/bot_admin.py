@@ -2,10 +2,14 @@
 
 Dasturchi hamma markazni, markaz admini faqat o‘z markazini ko‘radi. cid — markaz raqami, None — hammasi.
 """
+import json
+
 import exams
 
 ASK_NEW = "➕ Yangi o‘qituvchini shu xabarga javob qilib yozing: ism familiya, fan"
 ASK_FIND = "🔎 Kimni qidiramiz? Shu xabarga javob qilib ism, login, telefon yoki @telegram nomini yozing"
+ASK_ADMIN = "👮 Yangi bot adminining @nomini shu xabarga javob qilib yozing. U avval botga kirib /start bosgan bo‘lsin"
+ASK_CENTER = "🏫 Yangi markaz adminini shu xabarga javob qilib yozing: ism familiya, markaz raqami"
 REASONS = ("Chek o‘qilmayapti, aniq rasmini yuboring", "Pul kartaga tushmagan", "Summa chekdagiga mos emas")
 ROLE = {"dev": "Dasturchi", "center": "Markaz admini", "teacher": "O‘qituvchi", "student": "O‘quvchi"}
 
@@ -40,13 +44,44 @@ def menu(c, u: dict | None, cid, day: str) -> tuple[str, dict]:
     if u["is_dev"]:
         opened = one("SELECT COUNT(*) FROM takliflar WHERE done=0")
         text += f"\n📝 Ochiq taklif va xatolar: {opened}"
-        rows += [[key(f"📝 Takliflar ({opened})", "taklif"), key("🤖 AI sarfi", "ai")], [key("💾 Zaxira nusxa olish", "nusxa")], *_bot_keys()]
+        rows += [[key(f"📝 Takliflar ({opened})", "taklif"), key("🤖 AI sarfi", "ai")], [key("💾 Zaxira nusxa olish", "nusxa"), key("🏫 Markaz admini qo‘shish", "markaz")], *_bot_keys()]
     return text, {"inline_keyboard": rows}
 
 
 def _bot_keys() -> list:
     return [[{"text": "📊 Statistika", "callback_data": "/statistika"}, {"text": "📢 Kanal", "callback_data": "/nazorat"}],
-            [{"text": "📣 Hammaga xabar", "callback_data": "/hammaga"}]]
+            [{"text": "📣 Hammaga xabar", "callback_data": "/hammaga"}, {"text": "✍️ Kanalga post", "callback_data": "/post"}]]
+
+
+# ── Bot adminlari: bosh admin botda qo‘shadi ──
+def extra(c) -> list[int]:
+    r = c.execute("SELECT value FROM meta WHERE key='bot_admins'").fetchone()
+    return json.loads(r["value"]) if r else []
+
+
+def save_extra(c, ids: list[int]) -> None:
+    c.execute("INSERT INTO meta(key,value) VALUES('bot_admins',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (json.dumps(ids),))
+
+
+def by_username(c, nom: str) -> list:
+    like = nom.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+    return c.execute("SELECT tg_id, name FROM bot_ism WHERE name LIKE ? ESCAPE '!' ORDER BY tg_id LIMIT 5", (f"%(@{like})",)).fetchall() if nom else []
+
+
+def name_of(c, tg_id: int) -> str:
+    r = c.execute("SELECT name FROM bot_ism WHERE tg_id=?", (tg_id,)).fetchone()
+    return r["name"] if r else f"Raqami {tg_id}"
+
+
+def confirm_admin(tg_id: int, name: str) -> tuple[str, dict]:
+    return (f"👮 {name} bot admini bo‘lsinmi?\n\nU statistikani va odamlar ro‘yxatini ko‘radi, kanalga post yozadi, hammaga xabar yuboradi. "
+            "To‘lov va parollarga tega olmaydi, yangi admin qo‘sha olmaydi.",
+            {"inline_keyboard": [[key("✅ Ha, admin qilish", f"a{tg_id} ha")], [key("⬅️ Orqaga", "adminlar")]]})
+
+
+def admins(c, ids: list[int]) -> tuple[str, dict]:
+    return ("👮 Bot adminlari\n\n" + ("\n".join(f"{i}. {name_of(c, a)}" for i, a in enumerate(ids, 1)) or "Hali qo‘shimcha admin yo‘q"),
+            {"inline_keyboard": [*([key("❌ Olib tashlash: " + name_of(c, a)[:40], f"a{a} yoq")] for a in ids), [key("➕ Admin qo‘shish", "qosh")], BACK]})
 
 
 def role(r) -> str:

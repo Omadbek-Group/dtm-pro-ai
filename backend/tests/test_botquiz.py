@@ -76,7 +76,7 @@ def test_quiz_from_menu_to_site_result(client, main, S, bot):
     assert {"text": "🧩 Quiz", "callback_data": "/quiz"} in buttons(bot.sent[-1][1])
     bot.press("/quiz")
     menu = buttons(bot.sent[-1][1])
-    assert "/quiz Kimyo" in [b.get("callback_data") for b in menu] and menu[-1]["url"] == "https://t.me/dtm_test_bot?startgroup=quiz"
+    assert "/quiz Kimyo" in [b.get("callback_data") for b in menu] and "https://t.me/dtm_test_bot?startgroup=quiz" in [b.get("url") for b in menu]
     bot.press("/quiz Kimyo")
     p = bot.polls()[-1]
     assert p["question"].startswith("1/10. ") and p["type"] == "quiz" and p["is_anonymous"] is False and p["open_period"] == botquiz.SECONDS

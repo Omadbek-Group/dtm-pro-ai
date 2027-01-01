@@ -149,8 +149,8 @@ def confirm(c, u: dict, d: dict, at: str) -> dict:
 MARK = {"file": "", "bank": "", "ai": " 🤖", "ustoz": " ✍️", "": " ❓"}
 
 
-def bot_text(d: dict) -> str:
-    """Telegram xabari 4096 belgi: savol ko‘p bo‘lsa boshi qisqaroq ko‘rsatiladi."""
+def bot_text(d: dict, bank: bool = True) -> str:
+    """Telegram xabari 4096 belgi: savol ko‘p bo‘lsa boshi qisqaroq ko‘rsatiladi. bank — savolni bazadagisiga almashtirsa bo‘ladi."""
     qs = d["questions"]
     size = max(20, min(90, 3000 // len(qs) - 14))
     short = lambda s: " ".join(importer.IMG_RE.sub("🖼", s).split())      # noqa: E731
@@ -160,7 +160,7 @@ def bot_text(d: dict) -> str:
         out += "\n\n🤖 — javobni AI topdi, xato bo‘lishi mumkin. Tekshirib chiqing."
     if gaps := missing(qs):
         out += f"\n❓ Javobi topilmadi: {', '.join(map(str, gaps))}"
-    return out + "\n\n✍️ Shu xabarga javob qilib yozing:\n3c 7a — javobni tuzatish\n2=5 — savollar o‘rnini almashtirish\n4? — bazadan boshqa savol qo‘yish\n\nHammasi to‘g‘ri bo‘lsa, tasdiqlang 👇"
+    return out + "\n\n✍️ Shu xabarga javob qilib yozing:\n3c 7a — javobni tuzatish\n2=5 — savollar o‘rnini almashtirish\n" + ("4? — bazadan boshqa savol qo‘yish\n" if bank else "") + "\nHammasi to‘g‘ri bo‘lsa, tasdiqlang 👇"
 
 
 def bot_keys(d: dict, app: dict | None) -> dict:

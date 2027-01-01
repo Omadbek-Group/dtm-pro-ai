@@ -44,6 +44,7 @@ import lessons
 import level_topics
 import mashq
 import qoralama
+import qorovul
 import odam
 import otish
 import sanalar
@@ -450,7 +451,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_questions_passage ON questions(passage_id)")
@@ -972,13 +973,28 @@ def run_channel(force: bool = False) -> str:
     if not post:
         return ""
     info = kanal.check(ch)
-    err = kanal.publish(ch, post, public_url()) if info["ok"] else info["message"]
+    err, sent = kanal.publish(ch, post, public_url()) if info["ok"] else (info["message"], {})
     with db() as c:
         fresh, chats = kanal.note(c, now(), info, err, None if err else post), dev_chats(c)
+        if not err:
+            kanal.log(c, now(), post, sent)
     if fresh and not force:
         for chat in chats:
             telegram.send(chat, f"⚠️ {ch} kanaliga post chiqmadi: {err}\n\nTekshirish: /nazorat")
     return err
+
+
+def channel_report() -> None:
+    """Yakshanba kechqurun adminlarga kanal tahlili, haftada bir marta."""
+    at = now()
+    if at.weekday() != 6 or at.hour not in kanal.EVENING:
+        return
+    with db() as c:
+        if not platform_channel(c) or not c.execute("INSERT OR IGNORE INTO sent(key,at) VALUES(?,?)", (f"kanal:tahlil:{at.date().isoformat()}", ts(at))).rowcount:
+            return
+        text, chats = kanal.tahlil(c, at, kanal.load(c)), dev_chats(c)
+    for chat in chats:
+        telegram.send(chat, text, {"inline_keyboard": [[{"text": "📢 Kanal nazorati", "callback_data": "/nazorat"}]]})
 
 
 def _send_due_loop() -> None:
@@ -989,6 +1005,7 @@ def _send_due_loop() -> None:
             print("Bot eslatmalari yuborilmadi:", repr(e))
         try:
             run_channel()
+            channel_report()
         except Exception as e:
             print("Kanalga post chiqmadi:", repr(e))
         time.sleep(60)
@@ -5366,9 +5383,14 @@ SUB_FRESH = timedelta(hours=6)     # tasdiqlangan obuna shuncha vaqt qayta teksh
 BOT_CHANNEL = telegram.normalize_channel(os.environ.get("BOT_CHANNEL", "@dtm_pro_ai"))    # admin boshqa kanal yozmagan bo‘lsa, shu majburiy
 
 
-def platform_channel(c) -> str:
+def platform_channels(c) -> list[str]:
+    """Hamma o‘quvchiga majburiy kanallar. Birinchisi asosiy: postlar o‘shanga chiqadi."""
     r = c.execute("SELECT value FROM meta WHERE key='tg_platform'").fetchone()
-    return (r["value"] if r else "") or (BOT_CHANNEL if telegram.enabled() else "")
+    return ((r["value"] if r else "") or (BOT_CHANNEL if telegram.enabled() else "")).split()
+
+
+def platform_channel(c) -> str:
+    return next(iter(platform_channels(c)), "")
 
 
 def required_channels(c, u: dict) -> list:
@@ -5383,10 +5405,11 @@ def required_channels(c, u: dict) -> list:
                   (SELECT t.name FROM users t WHERE t.id=u.teacher2_id) AS tname2
            FROM users u WHERE u.id=?""", (u["id"],)).fetchone()
     out = []
-    for ch, kind, owner in ((platform_channel(c), "platform", "DTM PRO AI"), (row["cch"], "center", row["cname"]),
-                            (row["tch"], "teacher", row["tname"]), (row["tch2"], "teacher", row["tname2"])):
-        if ch and ch not in [x["channel"] for x in out]:
-            out.append({"channel": ch, "link": telegram.link(ch), "kind": kind, "owner": owner or ""})
+    for chans, kind, owner in ((" ".join(platform_channels(c)), "platform", "DTM PRO AI"), (row["cch"], "center", row["cname"]),
+                               (row["tch"], "teacher", row["tname"]), (row["tch2"], "teacher", row["tname2"])):
+        for ch in (chans or "").split():
+            if ch not in [x["channel"] for x in out]:
+                out.append({"channel": ch, "link": telegram.link(ch), "kind": kind, "owner": owner or ""})
     return out
 
 
@@ -5520,11 +5543,10 @@ async def telegram_webhook(request: Request):
 def bot_missing_channels(tg_id: int) -> list[str]:
     """Botdagi odam hali obuna bo‘lmagan kanallar: platformaniki, o‘quvchida markazi va o‘qituvchisiniki ham."""
     with db() as c:
-        ch, u = platform_channel(c), bot_account(c, tg_id, "student")
+        chans, u = platform_channels(c), bot_account(c, tg_id, "student")
         if u:       # refresh: kanaldan chiqib ketgani bot ishlayotganda ham darhol bilinsin
             return [x["channel"] for x in sub_state(c, u, refresh=True)["channels"] if not x["ok"]]
-    first = bot_missing_channel(ch, tg_id)
-    return [first] if first else []
+    return [ch for ch in chans if bot_missing_channel(ch, tg_id)]
 
 
 def bot_missing_channel(ch: str, tg_id: int) -> str:
@@ -5541,34 +5563,64 @@ def bot_missing_channel(ch: str, tg_id: int) -> str:
     return ch if st["ok"] else ""
 
 
+CHANNEL_WHOSE = {"users": "Sizni tanlagan o‘quvchilar", "centers": "Markazingiz o‘quvchilari", "meta": "Hamma o‘quvchilar"}
+
+
+def channel_scopes(c, chat: int) -> dict[str, tuple]:
+    """Bu odam qaysi majburiy kanallarni boshqaradi: {jadval: (egasi, hozirgi kanallari)}. meta — hamma o‘quvchiniki, u adminlar uchun."""
+    t, out = bot_account(c, chat, "teacher"), {}
+    table, key = ("users", t["id"]) if t and t["subject"] else ("centers", t["center_id"] if t else None)
+    if key:
+        out[table] = key, (c.execute(f"SELECT tg_channel FROM {table} WHERE id=?", (key,)).fetchone()["tg_channel"] or "").split()
+    if is_dev_chat(c, chat):
+        out["meta"] = "tg_platform", platform_channels(c)
+    return out
+
+
+def change_channel(chat: int, table: str, ch: str, add: bool) -> list[str]:
+    """Kanalni ro‘yxatga qo‘shadi yoki oladi, yangi ro‘yxatni qaytaradi."""
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if table not in (own := channel_scopes(c, chat)):
+            raise HTTPException(403, "Bu kanallarni siz boshqarmaysiz")
+        key, old = own[table]
+        new = telegram.channels(" ".join([*old, ch])) if add else [x for x in old if x.lower() != ch.lower()]
+        if new != old:
+            if table == "meta":
+                c.execute("INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", (key, " ".join(new)))
+                new = platform_channels(c)          # hammasi olinsa, asosiy kanal qaytadi
+            else:
+                c.execute(f"UPDATE {table} SET tg_channel=? WHERE id=?", (" ".join(new), key))
+            audit(c, bot_account(c, chat, "teacher"), "telegram.channel", key, f"{ch} bot orqali " + ("ulandi" if add else "olindi"))
+    return new
+
+
 def bot_added_to_channel(m: dict) -> None:
-    """O‘qituvchi botni kanaliga admin qildi: kanal o‘sha zahoti uning o‘quvchilariga (markaz adminida — markazga) majburiy bo‘ladi."""
+    """Odam botni kanaliga admin qildi: kanal uning majburiy kanallari ro‘yxatiga qo‘shiladi, oldingilari qoladi."""
     chat, frm, kb = m.get("chat") or {}, m.get("from") or {}, None
     was, new = ((m.get(k) or {}).get("status") for k in ("old_chat_member", "new_chat_member"))
     if chat.get("type") != "channel" or new != "administrator" or was == new or not frm.get("id"):
         return
     ch, title = "@" + (chat.get("username") or ""), chat.get("title") or "Kanal"
     with db() as c:
-        u = bot_account(c, frm["id"], "teacher")
-        table, key = ("users", u["id"]) if u and u["subject"] else ("centers", u["center_id"] if u else None)
-        old = c.execute(f"SELECT tg_channel FROM {table} WHERE id=?", (key,)).fetchone() if key else None
-        old = (old["tg_channel"] or "") if old else ""
-        free = old.lower() in ("", ch.lower())       # boshqa kanal ulangan bo‘lsa, so‘ramasdan almashtirmaymiz
-        if key and ch != "@" and free:
-            c.execute(f"UPDATE {table} SET tg_channel=? WHERE id=?", (ch, key))
-            audit(c, u, "telegram.channel", key, f"{ch} bot orqali ulandi")
-    if not u:
-        text = "Avval /ustoz deb yozib, o‘qituvchi bo‘lib kiring (yoki saytda «Telegram kanal» sahifasidan Telegram’ni ulang), so‘ng botni kanaldan olib, qayta admin qiling."
-    elif not key:
-        text = "Kanalni saytdagi «Telegram kanal» sahifasida yozib ulang."
+        own = channel_scopes(c, frm["id"])
+    mine = next((t for t in own if t != "meta"), None)
+    everyone = [{"text": "📢 Hamma o‘quvchilarga majburiy qilish", "callback_data": f"/kanal hamma {ch}"}]
+    if not own:
+        text = "Avval /ustoz deb yozib, o‘qituvchi bo‘lib kiring, so‘ng botni kanaldan olib, qayta admin qiling."
     elif ch == "@":
         text = f"«{title}» yopiq kanal. Uni ochiq qiling (@nom bering), so‘ng botni olib, qayta admin qiling."
-    elif not free:
-        text = f"Hozir {old} ulangan. {ch} ga almashtiraymi?"
-        kb = {"inline_keyboard": [[{"text": f"✅ {ch} ga almashtirish", "callback_data": f"/kanal {ch}"}]]}
+    elif ch.lower() in [x.lower() for _, chans in own.values() for x in chans]:
+        text, kb = f"✅ «{title}» ({ch}) ulangan, obunani bot tekshiradi.", {"inline_keyboard": [[{"text": "📢 Kanallarim", "callback_data": "/kanal"}]]}
+    elif not mine:          # hammaga taalluqli ish so‘ramasdan qilinmaydi
+        text, kb = f"Bot «{title}» ({ch}) kanalida admin bo‘ldi.", {"inline_keyboard": [everyone]}
     else:
-        whose = "Sizni tanlagan o‘quvchilar" if table == "users" else "Markazingiz o‘quvchilari"
-        text = f"✅ «{title}» ({ch}) majburiy obunaga ulandi.\n{whose} shu kanalga obuna bo‘lgach saytdan foydalanadi, obunani bot tekshiradi."
+        try:
+            change_channel(frm["id"], mine, ch, True)
+            text = f"✅ «{title}» ({ch}) majburiy obunaga ulandi.\n{CHANNEL_WHOSE[mine]} shu kanalga obuna bo‘lgach ishlaydi, obunani bot tekshiradi."
+        except ValueError as e:
+            text = f"⚠️ {e}"
+        kb = {"inline_keyboard": [[{"text": "📢 Kanallarim", "callback_data": "/kanal"}], *([everyone] if "meta" in own else [])]}
     telegram.send(frm["id"], text, kb)
 
 
@@ -5605,7 +5657,12 @@ def telegram_update(upd: dict) -> None:
         if who.get("id") and option is not None and not group_quiz_vote(ans["poll_id"], who, option):
             bot_quiz_next(ans["poll_id"], option, who["id"])
         return
+    if r := upd.get("message_reaction_count"):
+        with db() as c:
+            return kanal.likes(c, platform_channel(c), r)
     if upd.get("poll"):
+        with db() as c:
+            kanal.votes(c, upd["poll"])
         return quiz_timeout(upd["poll"]["id"]) if upd["poll"].get("is_closed") else None
     if (m := upd.get("my_chat_member")) and (m.get("chat") or {}).get("type") == "private":      # botni blokladi yoki qaytib keldi
         with db() as c:
@@ -5613,11 +5670,13 @@ def telegram_update(upd: dict) -> None:
             return odam.bot_left(c, m["chat"]["id"], ts(now())[:10] if (m.get("new_chat_member") or {}).get("status") == "kicked" else "")
     if upd.get("my_chat_member"):
         return bot_added_to_channel(upd["my_chat_member"])
+    if edited := upd.get("edited_message"):      # havolani keyin qo‘shib qo‘yganlar uchun; boshqa narsaga tahrir ta’sir qilmaydi
+        return group_guard(edited) and None
     cb = upd.get("callback_query")         # «Obuna bo‘ldim» tugmasi asl /start matnini qaytaradi
     msg = {**(cb.get("message") or {}), "from": cb.get("from"), "text": cb.get("data")} if cb else upd.get("message") or {}
     frm, text = msg.get("from") or {}, (msg.get("text") or "").strip()
     if frm.get("id") and msg.get("chat", {}).get("type") in ("group", "supergroup"):
-        return group_message(msg, text, cb)
+        return None if not cb and group_guard(msg) else group_message(msg, text, cb)
     if not frm.get("id") or msg.get("chat", {}).get("type") != "private":
         return
     with db() as c:
@@ -5635,13 +5694,16 @@ def telegram_update(upd: dict) -> None:
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
         text = f"/xabar {m[1]} {text}"     # «guruhga xabarni yozing» savoliga javob
-    elif text and not text.startswith("/") and (ask := next((k for k, q in (("yangi", bot_admin.ASK_NEW), ("top", bot_admin.ASK_FIND))
+    elif text and not text.startswith("/") and (ask := next((k for k, q in (("yangi", bot_admin.ASK_NEW), ("top", bot_admin.ASK_FIND),
+                                                                             ("qosh", bot_admin.ASK_ADMIN), ("markaz", bot_admin.ASK_CENTER))
                                                              if ((msg.get("reply_to_message") or {}).get("text") or "").startswith(q)), "")):
         text = f"/admin {ask} {text}"
     elif (m := re.search(r"Qoralama №(\d{1,9}),", (msg.get("reply_to_message") or {}).get("text") or "")) and text and not text.startswith("/"):
         text = f"/qoralama {m[1]} {text}"      # javoblarni tuzatish: «3c 7a»
     elif (msg.get("reply_to_message") or {}).get("text") in (ALL_ASK, alifbo.to_new(ALL_ASK)) and not text.startswith("/") and not cb:
         return bot_announce_ask(frm["id"], msg["message_id"])      # matn, rasm yoki fayl: test deb o‘qilmasin
+    elif (msg.get("reply_to_message") or {}).get("text") in (kanal.POST_ASK, alifbo.to_new(kanal.POST_ASK)) and not text.startswith("/") and not cb:
+        return bot_post_new(frm["id"], msg)
     if not text.startswith("/") and key_test_message(msg):
         return
     # saytga kirish obunadan oldin: kirgandan keyin obunani sayt ham so‘raydi
@@ -5659,8 +5721,9 @@ def telegram_update(upd: dict) -> None:
     close_ask(frm["id"], cb)
     if cb and text == "/start":            # tugmaga sig‘magan matn: so‘rov o‘sha xabarga javob qilib yuborilgan
         text = ((msg.get("reply_to_message") or {}).get("text") or text).strip()
+    text = "/start" if text == "/menyu" else text      # «Orqaga»: /start tugmasi obuna so‘rovi tugmasi deb o‘qiladi
     code = text[7:].strip() if text.startswith("/start ") else ""
-    if text.startswith("/quiz") or code == "quiz":
+    if re.match(r"/quiz\b", text) or code == "quiz":      # «/quizlarim» boshqa buyruq
         return bot_quiz(frm, "" if code else text[5:].strip())
     if m := re.fullmatch(r"/duel (\d{1,15}_[0-9a-f]{16})", text):
         return bot_duel(frm, m[1])
@@ -5715,12 +5778,22 @@ def telegram_update(upd: dict) -> None:
         return telegram.send(frm["id"], f"✅ Endi Telegram bilan kirganda «{mine['name']}» akkaunti ochiladi." if mine else "Bu akkaunt Telegram’ingizga ulanmagan. Saytdagi «Kirish usullari»dan qayta ulang.")
     if m := re.fullmatch(r"/admin(?:\s+(.+))?", text, re.S):
         return bot_panel(frm["id"], (m[1] or "").strip())
-    if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq))?", text):
+    if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq|tahlil))?", text):
         return bot_watch(frm["id"], m[1] or "")
+    if m := re.fullmatch(r"/post(?: (joyla|yana|asl|yoq))?", text):
+        return bot_post(frm["id"], m[1] or "", (cb.get("message") or {}) if cb else {})
     if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
         return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
     if text == "/ota":
         return bot_parent_link(frm["id"])
+    if text in ("/yarat", "/quizyarat"):
+        return telegram.send(frm["id"], QUIZ_HELP, {"inline_keyboard": [[{"text": "📂 Quizlarim", "callback_data": "/quizlarim"}], [{"text": "⬅️ Orqaga", "callback_data": "/yana"}]]})
+    if m := re.fullmatch(r"/quizlarim(?: (\d{5}))?", text):
+        return bot_own_quizzes(frm["id"], m[1] or "")
+    if text == "/himoya":
+        return telegram.send(frm["id"], GUARD_HELP, {"inline_keyboard": [
+            [{"text": "➕ Botni guruhga qo‘shish", "url": telegram.add_to_group(telegram.bot().get("username", ""), "himoya") + "&admin=delete_messages"}],
+            [{"text": "⬅️ Orqaga", "callback_data": "/yana"}]]})
     if text == "/yana":
         return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nSaytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va "
                                         "login-parolingiz bilan kiring.\n\nBarcha buyruqlar: /help", telegram.more_menu())
@@ -5782,14 +5855,18 @@ def announce_people(c) -> list[int]:
 
 
 def is_dev_chat(c, chat: int) -> bool:
-    """Saytning bosh admini yoki bot admini (telegram.BOT_ADMIN)."""
+    """Saytning bosh admini, bot admini (telegram.BOT_ADMIN) yoki ular botda qo‘shgan admin."""
     t = bot_account(c, chat, "teacher")
-    return bool(t and t["is_dev"]) or bool(c.execute("SELECT 1 FROM meta WHERE key='bot_admin' AND value=?", (str(chat),)).fetchone())
+    return bool(t and t["is_dev"]) or chat in bot_admin.extra(c) or is_bot_admin(c, chat)
+
+
+def is_bot_admin(c, chat: int) -> bool:
+    return bool(c.execute("SELECT 1 FROM meta WHERE key='bot_admin' AND value=?", (str(chat),)).fetchone())
 
 
 def dev_chats(c) -> list[int]:
     ids = c.execute("SELECT tg_id FROM users WHERE role='teacher' AND tg_id IS NOT NULL UNION SELECT CAST(value AS INTEGER) FROM meta WHERE key='bot_admin'")
-    return [r[0] for r in ids.fetchall() if is_dev_chat(c, r[0])]
+    return [r for r in dict.fromkeys([x[0] for x in ids.fetchall()] + bot_admin.extra(c)) if is_dev_chat(c, r)]
 
 
 def bot_watch(chat: int, act: str) -> None:
@@ -5812,7 +5889,76 @@ def bot_watch(chat: int, act: str) -> None:
     with db() as c:
         kanal.note(c, now(), info)
         st = kanal.load(c)
+        report = kanal.tahlil(c, now(), st) if act == "tahlil" else ""
+    if report:
+        return telegram.send(chat, report, {"inline_keyboard": [[{"text": "⬅️ Orqaga", "callback_data": "/nazorat"}]]})
     telegram.send(chat, kanal.holat(ch, st, info, now()), kanal.tugmalar(st))
+
+
+def bot_post_new(chat: int, msg: dict) -> None:
+    """Admin post uchun matn, rasm yoki video yubordi. Kanalga hech narsa o‘zi chiqmaydi: avval ko‘rinishi, so‘ng tugma."""
+    with db() as c:
+        if not is_dev_chat(c, chat):
+            return
+    raw = (msg.get("text") or "").strip()
+    if raw and speaking.enabled():
+        telegram.send(chat, "✍️ Yozyapman…")
+        return later(0, bot_post_write, chat, raw, msg["message_id"], False)
+    bot_post_copy(chat, msg["message_id"])
+
+
+def bot_post_copy(chat: int, mid: int) -> None:
+    """Adminning o‘z xabari, o‘zgarishsiz."""
+    try:
+        telegram.api("copyMessage", chat_id=chat, from_chat_id=chat, message_id=mid, reply_markup=kanal.post_keys(False))
+    except telegram.TgError as e:
+        telegram.send(chat, f"⚠️ {e}")
+
+
+def bot_post_write(chat: int, raw: str, mid: int, other: bool) -> None:
+    try:
+        with ai_slot():
+            out = kanal.yoz(speaking.api, raw, other)
+    except (HTTPException, ValueError) as e:
+        telegram.send(chat, f"⚠️ {getattr(e, 'detail', e)}. O‘z matningizni joylashingiz mumkin 👇")
+        return bot_post_copy(chat, mid)
+    try:
+        telegram.api("sendMessage", chat_id=chat, text=out, reply_markup=kanal.post_keys(True), reply_parameters={"message_id": mid, "allow_sending_without_reply": True})
+    except telegram.TgError as e:
+        return telegram.send(chat, f"⚠️ {e}")
+    if extra := kanal.yangi_raqamlar(raw, out):
+        telegram.send(chat, "🔎 Siz yozmagan raqamlar bor, tekshiring: " + ", ".join(extra[:10]))
+
+
+def bot_post(chat: int, act: str, msg: dict) -> None:
+    """Post ko‘rinishi ostidagi tugmalar. msg — tugma turgan xabar: kanalga aynan o‘shaning nusxasi chiqadi."""
+    with db() as c:
+        ch = platform_channel(c) if is_dev_chat(c, chat) else ""
+    if not ch:
+        return telegram.send(chat, "Kanalga postni faqat bosh admin va bot adminlari yozadi.", telegram.app_menu(public_url()))
+    asked, mid = msg.get("reply_to_message") or {}, msg.get("message_id")
+    if not act or not mid:
+        return telegram.send(chat, kanal.POST_ASK, {"force_reply": True})
+    if act in ("yana", "asl"):
+        if not asked.get("text"):
+            return telegram.send(chat, "Asl matn topilmadi. Qaytadan yozing: /post")
+        return later(0, bot_post_write, chat, asked["text"], asked["message_id"], True) if act == "yana" else bot_post_copy(chat, asked["message_id"])
+    if act == "yoq":
+        telegram.delete(chat, mid)
+        return telegram.send(chat, "🗑 Post bekor qilindi", {"inline_keyboard": [[{"text": "⬅️ Orqaga", "callback_data": "/nazorat"}]]})
+    key = f"post:{chat}:{mid}"
+    with db() as c:
+        if not c.execute("INSERT OR IGNORE INTO sent(key,at) VALUES(?,?)", (key, ts(now()))).rowcount:
+            return telegram.send(chat, "Bu post kanalga joylangan.")
+    title = (msg.get("text") or msg.get("caption") or "Rasm yoki video").strip().split("\n")[0][:60]
+    err, sent = kanal.publish(ch, {"method": "copyMessage", "params": {"from_chat_id": chat, "message_id": mid}, "start": "s_kanal"}, public_url())
+    with db() as c:
+        if err:
+            c.execute("DELETE FROM sent WHERE key=?", (key,))
+        else:
+            kanal.log(c, now(), {"kind": "admin", "title": title}, sent)
+            audit(c, bot_account(c, chat, "teacher"), "channel.post", ch, title)
+    telegram.send(chat, f"⚠️ Post chiqmadi: {err}\n\nTekshirish: /nazorat" if err else f"✅ Post {ch} kanaliga joylandi")
 
 
 def admin_chats(c, center_id) -> list[int]:
@@ -5827,15 +5973,50 @@ def bot_panel(chat: int, text: str) -> None:
     with db() as c:
         t = bot_account(c, chat, "teacher")
         u = t if t and t["is_admin"] and any(s["id"] == t["id"] for s in kirish.staff(c, chat)) else None
-        dev = is_dev_chat(c, chat)
+        dev, main = is_dev_chat(c, chat), bool(u and u["is_dev"]) or is_bot_admin(c, chat)      # main — boshqa bot adminini qo‘sha oladi
     if not u and not dev:
         return telegram.send(chat, "Bu bo‘lim adminlar uchun. Admin bo‘lsangiz, parol almashgandan keyin botni qayta ulang: /ustoz", telegram.app_menu(public_url()))
     try:
-        out, kb = _panel(chat, u, act if u else "", arg.strip())
+        if main and (act in ("adminlar", "qosh") or re.fullmatch(r"a\d{1,18}", act)):
+            out, kb = bot_admins(chat, act, arg.strip())
+        else:
+            out, kb = _panel(chat, u, act if u else "", arg.strip())
     except HTTPException as e:
         out, kb = f"⚠️ {e.detail}", {"inline_keyboard": [bot_admin.BACK]}
     if out:
         telegram.send(chat, out, kb, asis=True)      # ichida ism, login va parol bor: alifbosi o‘girilmaydi
+
+
+def bot_admins(chat: int, act: str, arg: str) -> tuple[str, dict]:
+    """Bot adminlari: ro‘yxat, @nom bilan qo‘shish (tasdiq bilan) va olib tashlash. Raqami saqlanadi, @nom keyin boshqaga o‘tsa ham huquq o‘tmaydi."""
+    if act == "qosh" and not arg:
+        return bot_admin.ASK_ADMIN, {"force_reply": True}
+    if act == "qosh":
+        nom = arg.lstrip("@").strip()
+        with db() as c:
+            rows = bot_admin.by_username(c, nom)
+        for r in rows:       # ismiga «(@nom)» deb yozib olgan begona odam o‘tmasin: haqiqiy @nomni Telegram’dan so‘raymiz
+            try:
+                real = telegram.api("getChat", chat_id=r["tg_id"]).get("username") or ""
+            except telegram.TgError:
+                continue
+            if real.lower() == nom.lower():
+                return bot_admin.confirm_admin(r["tg_id"], r["name"])
+        raise HTTPException(404, f"@{nom} topilmadi. U avval shu botga kirib /start bossin, keyin qaytadan yozing")
+    who = int(act[1:]) if act != "adminlar" else 0
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        ids = bot_admin.extra(c)
+        name = bot_admin.name_of(c, who)
+        new = arg == "ha" and who not in ids
+        if new or (arg == "yoq" and who in ids):
+            ids = ids + [who] if new else [i for i in ids if i != who]
+            bot_admin.save_extra(c, ids)
+            audit(c, bot_account(c, chat, "teacher"), "bot.admin", who, f"{name}: " + ("qo‘shildi" if new else "olib tashlandi"))
+        out = bot_admin.admins(c, ids)
+    if new:
+        telegram.send(who, "🛠 Siz bot admini bo‘ldingiz: statistika, kanal nazorati, post yozish va hammaga xabar. Boshlash: /admin")
+    return out
 
 
 def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optional[dict]]:
@@ -5858,6 +6039,16 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
         r = create_teacher(TeacherIn(name=name[:80], subject=subject[:60], center_id=int(center) if center else None), u)
         return (f"✅ {name}, {exams.label(subject)}\n\nLogin: {r['username']}\nParol: {r['password']}\n\n"
                 "Shu ikkisini o‘qituvchiga yuboring, so‘ng bu xabarni o‘chiring. Parolni u birinchi kirganda almashtiradi."), back
+    if act == "markaz" and u["is_dev"]:
+        name, _, num = arg.rpartition(",")
+        if not arg:
+            with db() as c:
+                return f"{bot_admin.ASK_CENTER}\n\n{', '.join(f'{x[0]} — {x[1]}' for x in c.execute('SELECT id, name FROM centers ORDER BY id'))}\n\nMasalan: Aziza Karimova, 1", {"force_reply": True}
+        if len(name.strip()) < 2 or not num.strip().isdigit():
+            raise HTTPException(422, "Mana bunday yozing: Aziza Karimova, 1")
+        r = add_center_admin(int(num), CenterAdminIn(admin_name=name.strip()[:80]), u)
+        return (f"✅ {name.strip()}: markaz admini\n\nLogin: {r['username']}\nParol: {r['password']}\n\n"
+                "Shu ikkisini adminga yuboring, so‘ng bu xabarni o‘chiring. Parolni u birinchi kirganda almashtiradi."), back
     if act == "nusxa" and u["is_dev"]:
         path = backup_db("manual")
         with db() as c:
@@ -5908,7 +6099,10 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
             if kind == "f":
                 c.execute("UPDATE takliflar SET done=1 WHERE id=?", (num,))
             return bot_admin.feedback(taklif.rows(c, None))
-        return bot_admin.menu(c, u, cid, ts(now())[:10])
+        text, kb = bot_admin.menu(c, u, cid, ts(now())[:10])
+        if (u and u["is_dev"]) or is_bot_admin(c, chat):
+            kb["inline_keyboard"].append([bot_admin.key("👮 Bot adminlari", "adminlar")])
+        return text, kb
 
 
 def reset_student_password(sid: int, u: dict) -> str:
@@ -6058,17 +6252,20 @@ def bot_teacher_menu(chat: int, hello: str) -> None:
 
 def bot_command(chat: int, cmd: str, arg: str) -> None:
     with db() as c:
-        t = bot_account(c, chat, "teacher")
+        t = bot_account(c, chat, "teacher") or (bot_account(c, chat, "student") if cmd == "qoralama" else None)
+        known = t or (cmd == "kanal" and is_dev_chat(c, chat))      # bot adminida ustoz akkaunti bo‘lmasligi mumkin
     if cmd == "reyting" and (arg == "men" or not t):
         return bot_my_rating(chat)
     if cmd == "ustozim":
         return bot_my_teacher(chat, int(arg) if re.fullmatch(r"\d{1,12}", arg) else None)
-    if not t:
+    if not known:
         return telegram.send(chat, "👨‍🏫 O‘qituvchi bo‘lib kirish uchun pastdagi tugmani bosing va login-parolingizni kiriting. "
                                    "Parolni bu yerga, chatga yozmang.\n\nLogin-parolni o‘quv markazingiz administratori beradi.",
                              telegram.app_buttons(public_url(), [("🔑 Login-parol bilan kirish", "kirish=ustoz")]))
     try:
-        if cmd == "guruh" and arg:
+        if cmd == "kanal":
+            bot_channel(chat, arg)
+        elif cmd == "guruh" and arg:
             bot_new_group(chat, t, arg)
         elif cmd == "guruh":
             telegram.send(chat, GROUP_ASK, {"force_reply": True, "input_field_placeholder": "11-A"})
@@ -6078,8 +6275,6 @@ def bot_command(chat: int, cmd: str, arg: str) -> None:
             bot_groups(chat, t)
         elif cmd == "reyting":
             bot_rating(chat, t, int(arg[1:]) if re.fullmatch(r"g\d{1,12}", arg) else None)
-        elif cmd == "kanal":
-            bot_channel(chat, t, arg)
         elif cmd == "test":
             telegram.send(chat, KEY_HELP + ("\n\n⚡️ Yoki bazamizdan faningiz bo‘yicha tayyor test oling 👇" if t["subject"] else ""),
                           {"inline_keyboard": [[{"text": f"⚡️ {n} ta savol", "callback_data": f"/tayyor {n}"} for n in qoralama.COUNTS]]} if t["subject"] else None)
@@ -6098,22 +6293,34 @@ def bot_command(chat: int, cmd: str, arg: str) -> None:
         telegram.send(chat, f"⚠️ {e}")
 
 
-def bot_channel(chat: int, t: dict, arg: str) -> None:
-    """Majburiy obuna kanali: ustozniki faqat uning o‘quvchilariga, markaz adminida markaz o‘quvchilariga."""
-    if not t["subject"] and not t.get("center_id"):
-        raise HTTPException(422, "Kanalni saytdagi «Telegram kanal» sahifasida yozib ulang")
-    if arg:
-        x = ChannelIn(channel="" if arg == "olib" else arg[:200])
-        r = set_my_channel(x, t) if t["subject"] else set_center_channel(t["center_id"], x, t)
-        return telegram.send(chat, r["message"] + (f"\n{r['status']['message']}" if r["channel"] else ""))
+def bot_channel(chat: int, arg: str) -> None:
+    """Majburiy obuna kanallari: ustoz, markaz admini va bosh adminniki. «@nom» qo‘shadi, «olib @nom» oladi, «hamma …» — hamma o‘quvchiniki."""
     with db() as c:
-        now_ch = c.execute("SELECT tg_channel FROM users WHERE id=?" if t["subject"] else "SELECT tg_channel FROM centers WHERE id=?",
-                           (t["id"] if t["subject"] else t["center_id"],)).fetchone()["tg_channel"] or ""
-    whose = "Faqat sizni tanlagan o‘quvchilar" if t["subject"] else "Markazingiz o‘quvchilari"
-    add = [{"text": "📢 Boshqa kanalga almashtirish" if now_ch else "📢 Kanal qo‘shish", "url": telegram.add_to_channel(telegram.bot().get("username", ""))}]
-    telegram.send(chat, (f"📢 Majburiy kanal: {now_ch}\n{telegram.channel_status(now_ch)['message']}" if now_ch else "📢 Hozir majburiy kanalingiz yo‘q.")
-                  + f"\n\n{whose} shu kanalga obuna bo‘ladi. Kanal qo‘shish: pastdagi tugmani bosib, kanalni tanlang va botni admin qiling.",
-                  {"inline_keyboard": [add] + ([[{"text": "❌ Olib tashlash", "callback_data": "/kanal olib"}]] if now_ch else [])})
+        own = channel_scopes(c, chat)
+    words = arg.split()
+    every = words[:1] == ["hamma"]
+    table = "meta" if every else next(iter(own))
+    words = words[every:]
+    drop = words[:1] == ["olib"]
+    picked = telegram.channels(" ".join(words[drop:]))
+    note = ""
+    if picked and not drop and table == "meta" and not every:
+        return telegram.send(chat, f"{' '.join(picked)} hamma o‘quvchilarga majburiy bo‘lsinmi? Obuna bo‘lmagan odam botdan ham, saytdan ham foydalana olmaydi.",
+                             {"inline_keyboard": [[{"text": f"✅ Ha, {ch}", "callback_data": f"/kanal hamma {ch}"}] for ch in picked]})
+    for ch in picked or (own[table][1] if drop and table != "meta" and table in own else []):
+        change_channel(chat, table, ch, not drop)
+        note += f"❌ {ch} olib tashlandi\n" if drop else f"✅ {ch} qo‘shildi\n"
+    with db() as c:
+        own = channel_scopes(c, chat)
+    parts, rows = [], []
+    for t, (_, chans) in own.items():
+        parts.append(f"📢 {CHANNEL_WHOSE[t]} uchun majburiy kanallar" + "".join(f"\n\n{n}. {ch}\n{telegram.channel_status(ch)['message']}" for n, ch in enumerate(chans, 1))
+                     + ("" if chans else ": hozir yo‘q") + ("\n\nPostlar birinchi kanalga chiqadi." if t == "meta" and len(chans) > 1 else ""))
+        rows += [[{"text": f"❌ {ch}" + (" (hammaniki)" if t == "meta" else ""), "callback_data": f"/kanal {'hamma ' if t == 'meta' else ''}olib {ch}"}]
+                 for ch in chans if t != "meta" or chans != [BOT_CHANNEL]]
+    telegram.send(chat, (note + "\n" if note else "") + "\n\n".join(parts)
+                  + "\n\n➕ Yana kanal qo‘shish: pastdagi tugmani bosing, kanalni tanlang va botni admin qiling. Yoki yozing: /kanal @kanal_nomi",
+                  {"inline_keyboard": [[{"text": "📢 Kanal qo‘shish", "url": telegram.add_to_channel(telegram.bot().get("username", ""))}], *rows]})
 
 
 def bot_my_teacher(chat: int, tid: Optional[int]) -> None:
@@ -6361,12 +6568,13 @@ def bot_quiz(frm: dict, subject: str = "") -> None:
         kb = telegram.app_buttons(public_url(), [("👨‍💻 IT ustoz va testlar: ilovada", "page=exams&open=dastur")]) or {"inline_keyboard": []}
         telegram.send(chat, f"💻 Qaysi dasturlash tilidan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya. "
                             "Tilni noldan o‘rganmoqchi bo‘lsangiz, ilovada IT ustoz kod yozishni bosqichma-bosqich tushuntiradi.",
-                      {"inline_keyboard": botquiz.menu(list(pool), True)["inline_keyboard"] + kb["inline_keyboard"]})
+                      {"inline_keyboard": [*botquiz.menu(list(pool), True)["inline_keyboard"], *kb["inline_keyboard"], [{"text": "⬅️ Orqaga", "callback_data": "/quiz"}]]})
     else:
         mine = [s for s in (u["study_subject"], u["study_subject2"]) if s in pool]
         telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya, olimpiadada {botquiz.OLIMP_SECONDS} soniya. "
                             "To‘g‘ri javob darhol ko‘rinadi, natija saytda ham saqlanadi. To‘xtab qolsa, fanni qayta tanlang: o‘sha joydan davom etadi.",
-                      {"inline_keyboard": botquiz.menu(mine + [s for s in pool if s not in mine])["inline_keyboard"] + [group]})
+                      {"inline_keyboard": botquiz.menu(mine + [s for s in pool if s not in mine])["inline_keyboard"] + [
+                          [{"text": "➕ O‘z quizimni yaratish", "callback_data": "/yarat"}], group, [{"text": "⬅️ Orqaga", "callback_data": "/menyu"}]]})
 
 
 def bot_duel(frm: dict, tok: str) -> None:
@@ -6458,8 +6666,105 @@ def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int]
 
 
 # ───────────────────────────── Guruhdagi quiz ─────────────────────────────
+GUARD_HELP = ("🛡 Guruhingizni bot qo‘riqlaydi\n\n🚫 Reklama, begona havola va kanallardan uzatilgan xabarlarni o‘chiradi.\n"
+              "👥 Xohlasangiz, guruhga yozish uchun odam qo‘shishni shart qiladi: 1, 3, 5 yoki 10 ta.\n\nIkkalasini alohida yoqasiz va istalgan payt o‘chirasiz. "
+              "Guruh adminlariga tegilmaydi.\n\nBotni guruhga qo‘shing va «Xabarlarni o‘chirish» huquqini bering, so‘ng guruhda /himoya deb yozing.")
+WARNED: dict[tuple[int, int], float] = {}      # (guruh, odam) → oxirgi ogohlantirish vaqti: har xabarga takrorlanmaydi
+
+
+def group_admin(chat: int, msg: dict) -> bool:
+    """Xabar egasi guruh adminimi. Guruh nomidan yozgan admin va ulangan kanal posti ham admin. Bilib bo‘lmasa True: odamga tegilmaydi."""
+    if msg.get("is_automatic_forward") or msg.get("sender_chat"):      # boshqa kanal nomidan yozgan odam admin emas
+        return bool(msg.get("is_automatic_forward")) or msg["sender_chat"].get("id") == chat
+    try:
+        return telegram.api("getChatMember", chat_id=chat, user_id=msg["from"]["id"]).get("status") in ("creator", "administrator")
+    except telegram.TgError as e:
+        print("Guruh admini tekshirilmadi:", chat, e)
+        return True
+
+
+def is_channel(name: str) -> bool:
+    try:
+        return telegram.api("getChat", chat_id=name).get("type") in ("channel", "supergroup", "group")
+    except telegram.TgError:           # odamning @nomi: Telegram uni botga bermaydi
+        return False
+
+
+def group_guard(msg: dict) -> bool:
+    """Guruh himoyasi. True — xabar qoidani buzdi va o‘chirildi, unga boshqa javob kerak emas."""
+    chat, frm = (msg.get("chat") or {}).get("id"), msg.get("from") or {}
+    if (msg.get("chat") or {}).get("type") not in ("group", "supergroup") or not frm.get("id"):
+        return False
+    people = msg.get("new_chat_members") or []
+    with db() as c:
+        if msg.get("migrate_to_chat_id"):
+            return bool(qorovul.moved(c, chat, msg["migrate_to_chat_id"]))
+        r = qorovul.rules(c, chat)
+        if people and r["need"]:
+            before = qorovul.added(c, chat, frm["id"])
+            after = before + qorovul.add(c, chat, frm["id"], people)
+        have = qorovul.added(c, chat, frm["id"]) if r["need"] else 0
+    if people and r["need"] and before < r["need"] <= after:
+        group_note(chat, f"✅ {frm.get('first_name') or 'Rahmat'}, endi guruhga yozishingiz mumkin.")
+    if not (r["links"] or r["need"]) or not qorovul.CONTENT & msg.keys():
+        return False
+    bot, short = telegram.bot().get("username", ""), not msg.get("sender_chat") and have < r["need"] and not msg.get("edit_date")
+    ad = bool(r["links"]) and (qorovul.is_ad(msg, bot, public_url()) or any(map(is_channel, qorovul.mentions(msg, bot))))
+    if not (ad or short) or group_admin(chat, msg) or not telegram.delete(chat, msg["message_id"]):
+        return False
+    who, at = (chat, frm["id"]), time.time()
+    if at - WARNED.get(who, 0) > qorovul.WARN_SECONDS:
+        for k in [k for k, v in WARNED.items() if at - v > qorovul.WARN_SECONDS]:
+            del WARNED[k]
+        WARNED[who] = at
+        name = frm.get("first_name") or "Do‘stim"
+        group_note(chat, f"🚫 {name}, bu guruhda reklama va havola tarqatish mumkin emas." if ad else
+                   f"👥 {name}, guruhga yozish uchun yana {r['need'] - have} ta do‘stingizni qo‘shing. Shundan keyin bemalol yozasiz.")
+    return True
+
+
+def group_note(chat: int, text: str) -> None:
+    """Guruhga qisqa xabar: biroz turib o‘zi o‘chadi."""
+    try:
+        mid = telegram.api("sendMessage", chat_id=chat, text=text).get("message_id")
+    except telegram.TgError as e:
+        return print("Guruhga yozilmadi:", chat, e)
+    if mid:
+        later(qorovul.WARN_SECONDS, telegram.delete, chat, mid)
+
+
+def group_guard_menu(msg: dict, arg: str, cb: Optional[dict]) -> None:
+    """Guruhda /himoya: sozlamani faqat guruh admini ko‘radi va o‘zgartiradi."""
+    chat, note = msg["chat"]["id"], ""
+    if not group_admin(chat, {"from": msg["from"]} if cb else msg):      # tugma bosilganda msg — botning o‘z xabari
+        return answer_button(cb, "Sozlamani faqat guruh admini o‘zgartiradi", True) if cb else group_note(chat, "🛡 Sozlamani faqat guruh admini o‘zgartiradi.")
+    m = re.fullmatch(r"(havola)|odam (\d{1,2})", arg)
+    if m:
+        try:
+            me = telegram.api("getChatMember", chat_id=chat, user_id=telegram.bot()["id"])
+        except telegram.TgError:
+            me = {}
+        if not me.get("can_delete_messages"):
+            note = "Avval botni guruh admini qiling va «Xabarlarni o‘chirish» huquqini bering"
+    with db() as c:
+        r = qorovul.rules(c, chat)
+        if m and m[1] and (not note or r["links"]):                       # o‘chirish huquqsiz ham mumkin
+            r, note = qorovul.save(c, chat, links=0 if r["links"] else 1), ""
+        elif m and m[2] and int(m[2]) in qorovul.NEED and (not note or m[2] == "0"):
+            r, note = qorovul.save(c, chat, need=int(m[2])), ""
+    out, kb = qorovul.text(msg["chat"].get("title") or "guruh", r), qorovul.keys(r)
+    if not cb:
+        return telegram.send(chat, out, kb)
+    answer_button(cb, note or ("✅ Saqlandi" if m else ""), bool(note))
+    if m and not note:
+        try:
+            telegram.api("editMessageText", chat_id=chat, message_id=msg["message_id"], text=out, reply_markup=kb)
+        except telegram.TgError as e:      # o‘sha qiymat qayta bosildi
+            print("Himoya sozlamasi yangilanmadi:", e)
+
+
 def group_message(msg: dict, text: str, cb: Optional[dict]) -> None:
-    """Guruhda bot faqat /quiz, /kod (yoki mavjud test kodi) va /stop ga javob beradi, qolgan yozishmaga aralashmaydi.
+    """Guruhda bot faqat /quiz, /kod (yoki mavjud test kodi), /stop va /himoya ga javob beradi, qolgan yozishmaga aralashmaydi.
     shortcut: mavzuli (forum) guruhda savollar «General»ga tushadi, kerak bo‘lsa message_thread_id saqlansin."""
     if not cb and re.fullmatch(r"\d{5}", text):      # oddiy raqamga aralashmaydi: faqat bor test kodi yoki «kodni yozing» savoliga javob
         with db() as c:
@@ -6467,9 +6772,12 @@ def group_message(msg: dict, text: str, cb: Optional[dict]) -> None:
                 return
         text = "/kod " + text
     text = re.sub(r"^/start(@\w+)?\s+t_(?=\d{5}$)", lambda s: f"/kod{s[1] or ''} ", text)      # «Guruhda boshlash» tugmasi
-    m = re.fullmatch(r"/(quiz|start|stop|kod)(?:@(\w+))?(?:\s+(.+))?", text)
+    text = re.sub(r"^/start(@\w+)?\s+himoya$", lambda s: f"/himoya{s[1] or ''}", text)
+    m = re.fullmatch(r"/(quiz|start|stop|kod|himoya)(?:@(\w+))?(?:\s+(.+))?", text)
     if not m or (m[2] and m[2].lower() != telegram.bot().get("username", "").lower()) or (m[1] == "start" and m[3] != "quiz"):
         return
+    if m[1] == "himoya":
+        return group_guard_menu(msg, (m[3] or "").strip(), cb)
     chat, who, subject = msg["chat"]["id"], msg["from"]["id"], (m[3] or "").strip() if m[1] == "quiz" else ""
     anonymous = not cb and bool(msg.get("sender_chat"))      # guruh nomidan yozgan admin: Telegram uning kimligini bermaydi
     missing = [] if anonymous or m[1] == "stop" else bot_missing_channels(who)
@@ -6532,11 +6840,14 @@ def group_quiz_ask(gid: int) -> None:
         if not g:
             return
         qs, seconds = group_questions(c, g)
+        # to‘g‘ri javob: guruhda hammaga, yakka ishlaganda faqat o‘z quizini ishlayotgan odamga ko‘rinadi
+        t = kalit.find(c, g["subject"][1:]) if g["subject"].startswith("#") else None
+        reveal = g["chat"] < 0 or bool(t and bot_manages(c, g["chat"], t))
     if g["n"] >= len(qs):
         return group_quiz_finish(gid)
     try:
         if g["subject"].startswith("#"):
-            before, images, poll = botquiz.code_poll(qs[g["n"]], g["n"] + 1, len(qs), seconds, reveal=g["chat"] < 0)
+            before, images, poll = botquiz.code_poll(qs[g["n"]], g["n"] + 1, len(qs), seconds, reveal=reveal)
             for i in range(0, len(before), 4000):      # Telegram xabari chegarasi 4096 belgi
                 telegram.api("sendMessage", chat_id=g["chat"], text=before[i:i + 4000], _asis=True)
             for f in images:
@@ -6658,18 +6969,24 @@ def code_tools(t: dict) -> Optional[dict]:
     if not t["quiz"] or t["closed"]:
         return None
     return {"inline_keyboard": [
-        [{"text": "👥 Guruhda boshlash", "url": telegram.add_to_group(telegram.bot().get("username", ""), "t_" + t["code"])}],
+        [{"text": "👥 Guruhda boshlash", "url": telegram.add_to_group(telegram.bot().get("username", ""), "t_" + t["code"])},
+         {"text": "📤 Do‘stga yuborish", "url": telegram.share(code_link(t)["inline_keyboard"][0][0]["url"], f"{t['title']}: {len(t['quiz'])} ta savol. Nechtasini topasiz?")}],
         [{"text": f"{'✅' if s == t['seconds'] else '⏱'} {s} s", "callback_data": f"/vaqt {t['code']} {s}"} for s in kalit.SECONDS]]}
 
 
 def bot_code_seconds(chat: int, code: str, seconds: int) -> None:
     with db() as c:
-        teacher, t = bot_account(c, chat, "teacher"), kalit.find(c, code)
-        if not (teacher and t and t["quiz"] and manages_key_test(teacher, t) and seconds in kalit.SECONDS):
+        t = kalit.find(c, code)
+        if not (t and t["quiz"] and bot_manages(c, chat, t) and seconds in kalit.SECONDS):
             return
         c.execute("UPDATE key_quiz SET seconds=? WHERE test_id=?", (seconds, t["id"]))
         t = kalit.find(c, code)
     telegram.send(chat, f"⏱ {t['title']}: endi har savolga {seconds} soniya beriladi.", code_tools(t))
+
+
+def bot_manages(c, chat: int, t: dict) -> bool:
+    """Testning egasi: uni tuzgan ustoz, markaz admini yoki quizni yaratgan o‘quvchi."""
+    return any(u and manages_key_test(u, t) for u in (bot_account(c, chat, "teacher"), bot_account(c, chat, "student")))
 
 
 def code_run(c, chat: int, who: int, t: dict) -> int:
@@ -6720,11 +7037,11 @@ def group_code_start(chat: int, who: int, code: str) -> None:
         return telegram.send(chat, CODE_ASK, {"force_reply": True, "input_field_placeholder": "12345"})
     gid, files = None, []
     with db() as c:
-        t, teacher = kalit.find(c, code), bot_account(c, who, "teacher")
+        t = kalit.find(c, code)
         if not t:
             note, kb = "Bunday kodli test topilmadi. Kodni tekshiring", None
-        elif not (teacher and manages_key_test(teacher, t)):
-            note, kb = "Bu testni guruhda faqat uni tuzgan ustoz boshlaydi. Siz uni botda shaxsan ishlashingiz mumkin 👇", code_link(t)
+        elif not bot_manages(c, who, t):
+            note, kb = "Bu testni guruhda faqat uni tuzgan odam boshlaydi. Siz uni botda shaxsan ishlashingiz mumkin 👇", code_link(t)
         elif t["closed"]:
             note, kb = bot_invite(t), None
         elif not t["quiz"]:                    # savollari rasm yoki qog‘ozda: fayl guruhga, javob botga shaxsan
@@ -6805,16 +7122,18 @@ def key_test_message(msg: dict) -> bool:
     photo, doc = (msg.get("photo") or [None])[-1], msg.get("document")
     m = re.fullmatch(r"(\d{5})(?:[\s*:#]+(.+))?", text, re.S)
     code, answers = m.groups() if m else (None, None)
+    typed = [] if m or photo or doc else quiz_text(text)
     with db() as c:
         teacher, student = bot_account(c, chat, "teacher"), bot_account(c, chat, "student")
-    if not (m or teacher or photo or doc):
+    if not (m or teacher or photo or doc or typed):
         return False
     try:
-        if photo or doc:
-            if not teacher:
-                telegram.send(chat, "Javobni rasm emas, matn qilib yuboring: test kodi va javoblar. Masalan: 12345 1a2b3c\n\n"
-                                    "Ustoz bo‘lsangiz, avval saytda «Test yaratish» bo‘limidan Telegram’ni ulang.")
-            elif code and not answers:
+        if not teacher and (photo or doc or typed):
+            return bot_own_quiz(msg["from"], student, text, photo, doc, typed) or True
+        if typed:
+            bot_draft_new(chat, teacher, quiz_title(text), typed)
+        elif photo or doc:
+            if code and not answers:
                 with db() as c:
                     staff_key_test(c, teacher, code)       # begona test uchun fayl olinmaydi
                 name = bot_file(photo, doc)
@@ -6846,13 +7165,10 @@ def key_test_message(msg: dict) -> bool:
         elif code:
             with db() as c:
                 t = kalit.find(c, code)
-                rows = kalit.results(c, t) if t and teacher and manages_key_test(teacher, t) else None
             if not t:
                 telegram.send(chat, "Bunday kodli test topilmadi. Kodni tekshiring")
-            elif rows is not None:
-                telegram.send(chat, f"📊 {t['title']} ({code}): {len(rows)} ta javob\n" + "\n".join(
-                    f"{i}. {r['name']}: {r['correct']}/{r['total']}" for i, r in enumerate(rows[:50], 1))
-                    + ("\nQolganlari saytda" if len(rows) > 50 else ""), code_tools(t))
+            elif teacher and manages_key_test(teacher, t):
+                bot_test_results(chat, t)
             elif t["quiz"]:
                 bot_code_start(msg["from"], t)
             else:
@@ -6866,8 +7182,70 @@ def key_test_message(msg: dict) -> bool:
     except HTTPException as e:
         telegram.send(chat, f"⚠️ {e.detail}")
     except (ValueError, telegram.TgError) as e:
-        telegram.send(chat, f"⚠️ {e}\n\n{KEY_HELP}")
+        telegram.send(chat, f"⚠️ {e}\n\n{KEY_HELP}" if teacher else f"⚠️ {e}", None if teacher else QUIZ_BACK)
     return True
+
+
+# ── Quizni hamma yaratadi: egasi oddiy o‘quvchi akkaunti, test esa ustoznikidek kodli ──
+QUIZ_HELP = ("➕ Quiz yaratish\n\nSavollaringizni shu yerga yuboring, farqi yo‘q:\n📄 Word yoki PDF fayl\n📷 savollar yozilgan varaq rasmi\n✍️ oddiy matn\n\n"
+             "Savollar mana bunday yozilgan bo‘lsin:\n\n1. O‘zbekiston poytaxti qaysi shahar?\nA) Samarqand\nB) Toshkent\n\n2. 7 × 8 nechaga teng?\nA) 54\nB) 56\n\n"
+             "Javoblarini yozish shart emas: bot topib beradi, siz tekshirib tasdiqlaysiz. Keyin quizni o‘zingiz ishlaysiz, do‘stlarga yoki guruhga yuborasiz.")
+QUIZ_BACK = {"inline_keyboard": [[{"text": "⬅️ Orqaga", "callback_data": "/yarat"}]]}
+QUIZ_DAILY = 10          # o‘quvchi bir kunda yaratadigan quizlar: fayl o‘qish va AI xarajati
+OCR_SLOTS = threading.BoundedSemaphore(2)      # rasm o‘qish protsessorni band qiladi, sayt sekinlashmasin
+
+
+def quiz_text(text: str) -> list[dict]:
+    """Xabarning o‘zida yozilgan savollar. Variantlari bo‘lmasa [] — bu oddiy savol yoki kalit."""
+    qs = qoralama.read(text)[0] if re.search(r"(?:^|\s)\(?[AaАа]\s*[).]", text) else []
+    return qs if len(qs) > 1 else []      # bitta savol: odam quiz emas, javob so‘rayapti (AI ustoz)
+
+
+def quiz_title(text: str) -> str:
+    """Savollardan oldin yozilgan birinchi qator, bo‘lmasa umumiy nom."""
+    head = text.split("\n")[0].strip()
+    return "Mening quizim" if re.match(r"\d", head) else head[:120]
+
+
+def bot_own_quiz(frm: dict, student: Optional[dict], text: str, photo: Optional[dict], doc: Optional[dict], typed: list[dict]) -> None:
+    """Ustoz bo‘lmagan odam savol yubordi. Har doim qoralama ochiladi: odam savol va javoblarni ko‘rib tasdiqlaydi."""
+    chat, code = frm["id"], text if re.fullmatch(r"\d{5}", text) else ""
+    if missing := bot_missing_channels(chat):
+        return ask_channels(chat, missing, "/yarat")
+    u = student or bot_student(frm)
+    if re.match(r"\d{5}\b", text) and (photo or doc):      # izohda ustoz testining kodi: bu javob varag‘ining surati
+        return telegram.send(chat, f"Javobni rasm emas, matn qilib yuboring: test kodi va javoblar. Masalan: {code or '12345'} 1a2b3c", QUIZ_BACK)
+    with db() as c:
+        use_daily(c, u["id"], "quiz:", QUIZ_DAILY, f"Bugun {QUIZ_DAILY} ta quiz yaratdingiz. Ertaga davom eting")
+    if typed:
+        return bot_draft_new(chat, u, quiz_title(text), typed)
+    name = "rasm.jpg" if photo else doc.get("file_name") or ""
+    raw = telegram.download((photo or doc)["file_id"])
+    telegram.send(chat, "🔎 Savollar o‘qilyapti…")
+    later(0, bot_draft_image, chat, u, (text or ("Rasmdan quiz" if photo else os.path.splitext(name)[0])).split("\n")[0].strip()[:120], name, raw)
+
+
+def bot_own_quizzes(chat: int, code: str = "") -> None:
+    """/quizlarim: odam yaratgan testlar; kod bilan — bittasining natijalari."""
+    with db() as c:
+        mine = [u["id"] for role in ("teacher", "student") if (u := bot_account(c, chat, role))]
+        rows = c.execute("SELECT code, title, (SELECT COUNT(*) FROM key_answers WHERE test_id=k.id) AS n FROM key_tests k "
+                         f"WHERE owner_id IN ({','.join('?' * len(mine))}) ORDER BY id DESC LIMIT 20", mine).fetchall()
+        t = kalit.find(c, code) if code else None
+    if t and t["owner_id"] in mine:
+        return bot_test_results(chat, t)
+    keys = [[{"text": f"{r['title'][:40]} ({r['n']} kishi)", "callback_data": "/quizlarim " + r["code"]}] for r in rows]
+    telegram.send(chat, "📂 Quizlaringiz. Natijani ko‘rish uchun tanlang 👇" if rows else "📂 Hali quiz yaratmagansiz. Savollarni yuboring, qolganini bot qiladi.",
+                  {"inline_keyboard": keys + QUIZ_BACK["inline_keyboard"]})
+
+
+def bot_test_results(chat: int, t: dict) -> None:
+    with db() as c:
+        rows = kalit.results(c, t)
+    kb = code_tools(t) or {"inline_keyboard": []}
+    telegram.send(chat, f"📊 {t['title']} ({t['code']}): {len(rows)} ta javob\n" + "\n".join(
+        f"{i}. {r['name']}: {r['correct']}/{r['total']}" for i, r in enumerate(rows[:50], 1))
+        + (f"\nYana {len(rows) - 50} kishi" if len(rows) > 50 else ""), {"inline_keyboard": kb["inline_keyboard"] + [[{"text": "⬅️ Orqaga", "callback_data": "/quizlarim"}]]})
 
 
 def file_quiz(name: str, raw: bytes, key: str) -> Optional[list[dict]]:
@@ -6954,14 +7332,15 @@ def new_draft(c, u: dict, title: str, qs: list[dict]) -> dict:
 
 
 def bot_draft_image(chat: int, u: dict, title: str, name: str, raw: bytes) -> None:
-    if bot_sheet(chat, u, name, raw):
+    if u["role"] == "teacher" and bot_sheet(chat, u, name, raw):
         return
     try:
-        qs, _ = qoralama.read(test_text(name, raw))
+        with OCR_SLOTS:
+            qs, _ = qoralama.read(test_text(name, raw))
         if not qs:
-            raise ValueError(NO_QUESTIONS + ". Bir nechta sahifa bo‘lsa, saytda birga yuklang")
+            raise ValueError(NO_QUESTIONS + (". Bir nechta sahifa bo‘lsa, saytda birga yuklang" if u["role"] == "teacher" else ""))
     except ValueError as e:
-        return telegram.send(chat, f"⚠️ {e}")
+        return telegram.send(chat, f"⚠️ {e}", None if u["role"] == "teacher" else QUIZ_BACK)
     bot_draft_new(chat, u, title, qs)
 
 
@@ -6990,8 +7369,9 @@ def bot_draft_show(chat: int, u: dict, did: int, solve: bool = False) -> None:
     note = solve_draft(u, d["questions"]) if solve else ""
     with db() as c:
         qoralama.update(c, d)
-    app = telegram.app_buttons(public_url(), [("🖥 Saytda ko‘rish va tahrirlash", "kirish=ustoz&page=t_keys")])
-    telegram.send(chat, qoralama.bot_text(d) + (f"\n\nℹ️ {note}" if note else ""), qoralama.bot_keys(d, app), asis=(u["subject"] or "").endswith(" tili"))
+    own = u["role"] == "student"           # o‘quvchining quizi qaysi tilda ekani noma’lum: savollar alifbosi o‘girilmaydi
+    app = QUIZ_BACK if own else telegram.app_buttons(public_url(), [("🖥 Saytda ko‘rish va tahrirlash", "kirish=ustoz&page=t_keys")])
+    telegram.send(chat, qoralama.bot_text(d, bank=not own) + (f"\n\nℹ️ {note}" if note else ""), qoralama.bot_keys(d, app), asis=own or u["subject"].endswith(" tili"))
 
 
 def bot_draft(chat: int, u: dict, did: int, act: str) -> None:
@@ -7003,7 +7383,8 @@ def bot_draft(chat: int, u: dict, did: int, act: str) -> None:
         if not d:
             raise ValueError("Bu qoralama topilmadi: tasdiqlangan, bekor qilingan yoki eskirgan")
         if act == "ok":
-            t = qoralama.confirm(c, u, d, ts(now()))
+            # o‘quvchi quizi markazga yozilmaydi: markaz admini ro‘yxatida ustozlar testi qolsin
+            t = qoralama.confirm(c, u if u["role"] == "teacher" else {**u, "center_id": None}, d, ts(now()))
         elif act == "yoq":
             c.execute("DELETE FROM key_drafts WHERE id=?", (did,))
         elif cut := re.fullmatch(r"\d{1,2}", act):
@@ -7024,9 +7405,9 @@ def bot_draft(chat: int, u: dict, did: int, act: str) -> None:
                 qoralama.fix(d["questions"], act)
             qoralama.update(c, d)
     if t:
-        bot_test_ready(chat, t)
+        bot_test_ready(chat, t) if u["role"] == "teacher" else bot_quiz_ready(chat, t)
     elif act == "yoq":
-        telegram.send(chat, "🗑 Qoralama bekor qilindi")
+        telegram.send(chat, "🗑 Qoralama bekor qilindi", None if u["role"] == "teacher" else QUIZ_BACK)
     elif cut:
         bot_draft_solve(chat, u, did)
     else:
@@ -7057,6 +7438,13 @@ def bot_test_ready(chat: int, t: dict) -> dict:
                         + "Keyingi xabarni o‘quvchilarga yuboring 👇", code_tools(t))
     telegram.send(chat, bot_invite(t), code_link(t) if t["quiz"] else None)
     return t
+
+
+def bot_quiz_ready(chat: int, t: dict) -> None:
+    kb = code_tools(t)["inline_keyboard"]
+    telegram.send(chat, f"✅ Quiz tayyor: {t['title']}, {len(t['key'])} ta savol. Kodi: {t['code']}\n\nO‘zingiz ishlang, guruhda o‘ynang yoki keyingi xabarni do‘stlaringizga yuboring 👇",
+                  {"inline_keyboard": [[{"text": "▶️ O‘zim ishlayman", "callback_data": "/kod " + t["code"]}], *kb, [{"text": "📂 Quizlarim", "callback_data": "/quizlarim"}]]})
+    telegram.send(chat, bot_invite(t), code_link(t))
 
 
 class DraftIn(BaseModel):
@@ -7439,14 +7827,23 @@ def answer_key_test(code: str, x: KeyAnswersIn, u: dict = Depends(student_only))
 
 
 class ChannelIn(BaseModel):
-    channel: str = Field(default="", max_length=120)
+    channel: str = Field(default="", max_length=600)
 
 
 def _norm_channel(text: str) -> str:
+    """Bir yoki bir nechta kanal: bazada va javobda bo‘sh joy bilan ajratilgan."""
     try:
-        return telegram.normalize_channel(text)
+        return " ".join(telegram.channels(text))
     except ValueError as e:
         raise HTTPException(422, str(e))
+
+
+def channels_status(chans: str) -> dict:
+    """Bitta kanalda — o‘zining holati, bir nechta bo‘lsa — umumiy: bittasi yaroqsiz bo‘lsa ham ko‘rinadi."""
+    rows = [(ch, telegram.channel_status(ch)) for ch in chans.split()] or [("", telegram.channel_status(""))]
+    if len(rows) == 1:
+        return rows[0][1]
+    return {"ok": all(st["ok"] for _, st in rows) if telegram.enabled() else None, "message": "\n".join(f"{ch}: {st['message']}" for ch, st in rows)}
 
 
 @app.get("/api/staff/telegram")
@@ -7460,7 +7857,7 @@ def staff_telegram(u: dict = Depends(teacher_only)):
     with db() as c:
         row = c.execute("SELECT tg_channel, tg_id, tg_username FROM users WHERE id=?", (u["id"],)).fetchone()
         me = row["tg_channel"] or ""
-        if bot["username"] and not u["is_dev"]:       # dasturchining o‘z markazi yo‘q: kanallarni qo‘lda yozadi
+        if bot["username"]:
             bot.update(add_url=telegram.add_to_channel(bot["username"]), linked=bool(row["tg_id"]), tg_username=row["tg_username"] or "")
         centers = []
         if u["is_admin"]:
@@ -7468,11 +7865,11 @@ def staff_telegram(u: dict = Depends(teacher_only)):
                              ("" if u["is_dev"] else " WHERE id=?") + " ORDER BY id",
                              () if u["is_dev"] else (u["center_id"],)).fetchall()
             centers = [{"id": r["id"], "name": r["name"], "channel": r["tg_channel"] or "",
-                        "status": telegram.channel_status(r["tg_channel"] or "")} for r in rows]
-        plat = platform_channel(c)
+                        "status": channels_status(r["tg_channel"] or "")} for r in rows]
+        plat = " ".join(platform_channels(c))
     return {"bot": bot, "can_own": bool(u["subject"]), "channel": me,
-            "status": telegram.channel_status(me), "centers": centers,
-            "platform": {"channel": plat, "status": telegram.channel_status(plat) if u["is_dev"] else None,
+            "status": channels_status(me), "centers": centers,
+            "platform": {"channel": plat, "status": channels_status(plat) if u["is_dev"] else None,
                          "editable": u["is_dev"]}}
 
 
@@ -7482,8 +7879,8 @@ def set_platform_channel(x: ChannelIn, u: dict = Depends(dev_only)):
     with db() as c:
         c.execute("INSERT INTO meta(key,value) VALUES('tg_platform',?) "
                   "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (ch,))
-        ch = platform_channel(c)       # bo‘sh yozilsa asosiy kanal qaytadi
-    return {"channel": ch, "status": telegram.channel_status(ch),
+        ch = " ".join(platform_channels(c))       # bo‘sh yozilsa asosiy kanal qaytadi
+    return {"channel": ch, "status": channels_status(ch),
             "message": f"Platforma kanali saqlandi: {ch} — barcha o‘quvchilar uchun majburiy" if ch
             else "Platforma kanali olib tashlandi"}
 
@@ -7498,6 +7895,7 @@ def purge_student(c, sid: int) -> list[str]:
     for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
         c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
     c.execute("DELETE FROM login_log WHERE user_id=?", (sid,))
+    c.execute("DELETE FROM key_tests WHERE owner_id=?", (sid,))      # botda yaratgan quizlari
     c.execute("DELETE FROM users WHERE id=?", (sid,))
     for t in tg:      # shu Telegram bilan boshqa akkaunt ochilgan bo‘lsa, ismi qoladi
         c.execute("DELETE FROM bot_ism WHERE tg_id=? AND NOT EXISTS(SELECT 1 FROM users WHERE tg_id=? OR tg_login=?)", (t, t, t))
@@ -7552,7 +7950,7 @@ def set_my_channel(x: ChannelIn, u: dict = Depends(teacher_only)):
     ch = _norm_channel(x.channel)
     with db() as c:
         c.execute("UPDATE users SET tg_channel=? WHERE id=?", (ch, u["id"]))
-    return {"channel": ch, "status": telegram.channel_status(ch),
+    return {"channel": ch, "status": channels_status(ch),
             "message": f"Kanal saqlandi: {ch}" if ch else "Kanal olib tashlandi — majburiy obuna o‘chdi"}
 
 
@@ -7564,7 +7962,7 @@ def set_center_channel(cid: int, x: ChannelIn, u: dict = Depends(admin_only)):
     with db() as c:
         if not c.execute("UPDATE centers SET tg_channel=? WHERE id=?", (ch, cid)).rowcount:
             raise HTTPException(404, "O‘quv markazi topilmadi")
-    return {"channel": ch, "status": telegram.channel_status(ch),
+    return {"channel": ch, "status": channels_status(ch),
             "message": f"Markaz kanali saqlandi: {ch}" if ch else "Markaz kanali olib tashlandi"}
 
 

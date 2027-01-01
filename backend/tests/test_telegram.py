@@ -234,7 +234,7 @@ def test_webhook_receives_button_presses(monkeypatch):
     monkeypatch.setattr(telegram, "TOKEN", "123:abc")
     monkeypatch.setattr(telegram, "api", lambda m, **p: calls.update({m: p}) or {})
     telegram.set_webhook("https://dtm.example")
-    assert calls["setWebhook"]["allowed_updates"] == ["message", "callback_query", "my_chat_member", "poll", "poll_answer"]
+    assert calls["setWebhook"]["allowed_updates"] == ["message", "edited_message", "callback_query", "my_chat_member", "poll", "poll_answer", "message_reaction_count"]
 
 
 def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T, monkeypatch):
@@ -250,7 +250,7 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
         assert client.post("/api/telegram/webhook", headers=hook, json={"my_chat_member": m}).status_code == 200
         return client.get("/api/staff/telegram", headers=L).json()["channel"]
 
-    assert add() == "" and "Telegram’ni ulang" in sent[-1][1]["text"]                 # begona odam hech narsani o‘zgartirmaydi
+    assert add() == "" and "Avval /ustoz" in sent[-1][1]["text"]                 # begona odam hech narsani o‘zgartirmaydi
     info = client.get("/api/staff/telegram", headers=L).json()["bot"]
     assert info["linked"] is False and info["add_url"] == "https://t.me/dtm_test_bot?startchannel&admin=invite_users"
     code = client.post("/api/me/telegram/link", headers=L).json()["url"].split("start=")[1]
@@ -261,15 +261,40 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
     assert add(username="") == "" and "yopiq kanal" in sent[-1][1]["text"]
     assert add() == "@lola_yangi" and "majburiy obunaga ulandi" in sent[-1][1]["text"]
     assert "@lola_yangi" in [c["channel"] for c in client.get("/api/me/subscriptions", headers=S).json()["channels"]]
-    assert add("boshqa_kanal") == "@lola_yangi" and "Hozir @lola_yangi ulangan" in sent[-1][1]["text"]        # so‘ramasdan almashmaydi
+    assert add("boshqa_kanal") == "@lola_yangi @boshqa_kanal"                        # ikkinchi kanal qo‘shiladi, birinchisi qoladi
+    assert {"@lola_yangi", "@boshqa_kanal"} <= {c["channel"] for c in client.get("/api/me/subscriptions", headers=S).json()["channels"]}
+    assert add("Boshqa_Kanal") == "@lola_yangi @boshqa_kanal" and "ulangan" in sent[-1][1]["text"]       # takrorlanmaydi
+    r = client.put("/api/staff/telegram/me", json={"channel": "@a_bir, t.me/a_ikki"}, headers=L).json()          # saytda ham bir nechta
+    assert r["channel"] == "@a_bir @a_ikki" and "@a_ikki:" in r["status"]["message"]
+    assert client.put("/api/staff/telegram/me", json={"channel": " ".join(f"@kanal_{i}" for i in range(11))}, headers=L).status_code == 422
 
-    # markaz admini qo‘shsa — kanal markazniki; dasturchida markaz yo‘q, unga tugma chiqmaydi
-    assert "add_url" not in client.get("/api/staff/telegram", headers=T).json()["bot"]
+    # markaz admini qo‘shsa — kanal markazniki
     with main.db() as c:
         c.execute("INSERT INTO users(username,password_hash,name,role,subject,center_id,tg_id,created_at) VALUES('m_admin','x','Admin','teacher','',?,88,'2026-01-01')", (saminov,))
     add("markaz_kanal", who=88)
     assert "Markazingiz" in sent[-1][1]["text"]
     assert client.get("/api/staff/telegram", headers=T).json()["centers"][0]["channel"] == "@markaz_kanal"
+    # bot admini (ustoz akkaunti yo‘q): hammaga majburiy kanalni faqat o‘zi tasdiqlagach qo‘shadi
+    def say(text, who):
+        client.post("/api/telegram/webhook", headers=hook, json={"message": {"chat": {"type": "private", "id": who}, "text": text, "from": {"id": who}}})
+        return sent[-1][1]
+    platform = lambda: client.get("/api/staff/telegram", headers=T).json()["platform"]["channel"]  # noqa: E731
+    with main.db() as c:
+        c.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('bot_admin','89')")
+    add("umumiy_kanal", who=89)
+    assert platform() == main.BOT_CHANNEL and (ask := sent[-1][1]["reply_markup"]["inline_keyboard"][0][0]["callback_data"]) == "/kanal hamma @umumiy_kanal"
+    assert "/kanal hamma @uchinchi_k" in str(say("/kanal @uchinchi_k", 89)) and platform() == main.BOT_CHANNEL
+    assert "@umumiy_kanal" in say(ask, 89)["text"] and platform() == f"{main.BOT_CHANNEL} @umumiy_kanal"
+    assert len(client.get("/api/me/subscriptions", headers=S).json()["channels"]) >= 4
+    say("/kanal hamma @begona_k", 77)                                       # oddiy ustoz hammanikiga qo‘sha olmaydi
+    say("/kanal hamma olib @umumiy_kanal", 88)
+    assert platform() == f"{main.BOT_CHANNEL} @umumiy_kanal" and "⚠️" in sent[-1][1]["text"]
+    with main.db() as c:
+        assert main.platform_channel(c) == main.BOT_CHANNEL                                 # postlar birinchisiga chiqadi
+    say("/kanal hamma olib @umumiy_kanal", 89)
+    assert platform() == main.BOT_CHANNEL
+    with main.db() as c:
+        c.execute("DELETE FROM meta WHERE key IN ('bot_admin','tg_platform')")
     client.put(f"/api/staff/telegram/center/{saminov}", json={"channel": ""}, headers=T)
     client.put("/api/staff/telegram/me", json={"channel": ""}, headers=L)
     telegram._me.clear()

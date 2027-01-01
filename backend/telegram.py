@@ -79,6 +79,17 @@ def normalize_channel(text: str) -> str:
     return "@" + t
 
 
+MAX_CHANNELS = 10
+
+
+def channels(text: str) -> list[str]:
+    """Bitta maydonda bir nechta kanal: «@bir, t.me/ikki» → ['@bir', '@ikki']. Takrori va bo‘shi tushib qoladi."""
+    out = {ch.lower(): ch for ch in reversed([normalize_channel(t) for t in re.split(r"[\s,;]+", text or "") if t])}
+    if len(out) > MAX_CHANNELS:
+        raise ValueError(f"Ko‘pi bilan {MAX_CHANNELS} ta kanal ulanadi")
+    return list(out.values())[::-1]
+
+
 def link(channel: str) -> str:
     return "https://t.me/" + channel.lstrip("@")
 
@@ -91,6 +102,11 @@ def add_to_channel(username: str) -> str:
 def add_to_group(username: str, start: str = "quiz") -> str:
     """Bosilganda Telegram guruhni tanlatadi, botni qo‘shadi va u yerda «/start quiz» yuboradi."""
     return f"{link(username)}?startgroup={start}"
+
+
+def share(url: str, text: str) -> str:
+    """Bosilganda Telegram kimga yuborishni so‘raydi."""
+    return "https://t.me/share/url?" + urllib.parse.urlencode({"url": url, "text": text}, quote_via=urllib.parse.quote)
 
 
 def is_member(channel: str, tg_id: int) -> bool:
@@ -164,9 +180,12 @@ COMMANDS = {
     "start": "Ustozlar, testlar va natijalar",
     "sanalar": "DTM va sertifikat sanalari: necha kun qoldi",
     "quiz": "Fan bo‘yicha 10 savollik quiz",
+    "yarat": "O‘z quizingizni yaratish: Word, PDF, rasm yoki matndan",
+    "quizlarim": "Yaratgan quizlaringiz va natijalari",
     "dasturlash": "Dasturlash tillari: Python, JavaScript, C++ va boshqalar",
     "kod": "Ustoz bergan test kodi bilan test boshlash",
     "prava": "Haydovchilik guvohnomasi testiga tayyorlov",
+    "himoya": "Guruhni reklamadan himoya qilish, odam qo‘shish sharti",
     "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
     "ustozim": "Ustozingiz va guruhingiz",
@@ -184,12 +203,13 @@ def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
-        allowed_updates=["message", "callback_query", "my_chat_member", "poll", "poll_answer"])
+        allowed_updates=["message", "edited_message", "callback_query", "my_chat_member", "poll", "poll_answer", "message_reaction_count"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
                                                                       {"command": "kod", "description": "Test kodi bilan test boshlash"},
-                                                                      {"command": "stop", "description": "Quizni to‘xtatish"}])
+                                                                      {"command": "stop", "description": "Quizni to‘xtatish"},
+                                                                      {"command": "himoya", "description": "Reklama va havolalardan himoya (admin uchun)"}])
     api("setMyCommands", commands=[{"command": k, "description": v} for k, v in COMMANDS.items()])
     api("setMyDescription", description=ABOUT)
     api("setMyShortDescription", short_description="DTM test va har bir fandan ovozli AI ustozlar")
@@ -246,8 +266,10 @@ def app_menu(public_url: str, source: str = "") -> Optional[dict]:
 
 def more_menu() -> dict:
     return {"inline_keyboard": [[{"text": text, "callback_data": data} for text, data in row] for row in (
-        (("🧩 Quiz", "/quiz"), ("🔑 Test kodi", "/kod")),
-        (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")))]}
+        (("🧩 Quiz", "/quiz"), ("➕ Quiz yaratish", "/yarat")),
+        (("🔑 Test kodi", "/kod"), ("🛡 Guruh himoyasi", "/himoya")),
+        (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")),
+        (("⬅️ Orqaga", "/menyu"),))]}
 
 
 def ask_subscribe(chat_id: int, channels: list[str], start: str, reply_to: Optional[int] = None) -> Optional[int]:
@@ -268,11 +290,13 @@ def is_ask_subscribe(cb: Optional[dict]) -> bool:
     return bool(cb) and ("«Obuna b" in ((cb.get("message") or {}).get("text") or "") or (cb.get("data") or "").startswith("/start"))
 
 
-def delete(chat_id: int, message_id: int) -> None:
+def delete(chat_id: int, message_id: int) -> bool:
     try:
         api("deleteMessage", chat_id=chat_id, message_id=message_id)
+        return True
     except TgError as e:       # 48 soatdan eski xabarni Telegram o‘chirtirmaydi
         print("Bot xabari o‘chmadi:", e)
+        return False
 
 
 def send_file(chat_id: int, url: str) -> None:

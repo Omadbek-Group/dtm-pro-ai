@@ -12,6 +12,7 @@ from test_groups import center  # noqa: E402
 from test_ikki_fan import choose, staff  # noqa: E402
 from test_mustaqil import fresh  # noqa: E402
 import bot_admin  # noqa: E402
+import telegram  # noqa: E402
 
 ALFA, BETA = 8101, 8102
 PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
@@ -121,3 +122,38 @@ def test_student_password_and_developer_tools(client, main, bot, panel, T):
 def test_callbacks_fit_telegram():
     assert all(len(b["callback_data"].encode()) <= 64 for row in bot_admin.topup({"id": 10**11, "student_name": "x", "username": "x", "amount": 1, "created_at": "",
                "note": "", "balance": 0})[1]["inline_keyboard"] for b in row)
+
+
+def test_main_admin_adds_and_removes_bot_admins(client, main, bot, panel, monkeypatch):
+    """Bosh admin @nom bilan admin qo‘shadi; ismiga «(@nom)» deb yozib olgan begona o‘tmaydi; yangi admin boshqani qo‘sha olmaydi."""
+    BOSS, NEW, FAKE = 9100, 9101, 9000
+    old = telegram.api
+    monkeypatch.setattr(telegram, "api", lambda m, **p: {"username": "Yordamchi1" if p["chat_id"] == NEW else ""} if m == "getChat" and p["chat_id"] in (NEW, FAKE) else old(m, **p))
+    with main.db() as c:
+        was = c.execute("SELECT value FROM meta WHERE key='bot_admin'").fetchone()
+        c.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('bot_admin',?)", (str(BOSS),))
+        c.executemany("INSERT OR REPLACE INTO bot_ism(tg_id,name) VALUES(?,?)", [(FAKE, "Soxta (@yordamchi1)"), (NEW, "Nodira (@Yordamchi1)")])
+    try:
+        last = lambda: next(p for m, p in reversed(bot.sent) if m == "sendMessage")      # noqa: E731
+        bot.say("/admin adminlar", NEW)
+        assert "adminlar uchun" in last()["text"]
+        bot.say("/admin qosh @yordamchi1", BOSS)
+        assert "Nodira" in last()["text"] and last()["reply_markup"]["inline_keyboard"][0][0]["callback_data"] == f"/admin a{NEW} ha"
+        bot.say("/admin qosh @yoq_odam", BOSS)
+        assert "topilmadi" in last()["text"]
+        bot.say(f"/admin a{NEW} ha", BOSS)
+        assert "1. Nodira" in last()["text"]
+        bot.say("/admin", NEW)
+        assert "Bot admini" in last()["text"]
+        bot.say(f"/admin a{FAKE} ha", NEW)
+        with main.db() as c:
+            assert main.bot_admin.extra(c) == [NEW] and main.is_dev_chat(c, NEW) and not main.is_dev_chat(c, FAKE) and NEW in main.dev_chats(c)
+        bot.say(f"/admin a{NEW} yoq", BOSS)
+        with main.db() as c:
+            assert main.bot_admin.extra(c) == [] and not main.is_dev_chat(c, NEW)
+    finally:
+        with main.db() as c:
+            c.execute("DELETE FROM meta WHERE key IN ('bot_admin','bot_admins')")
+            c.execute("DELETE FROM bot_ism WHERE tg_id IN (?,?)", (NEW, FAKE))
+            if was:
+                c.execute("INSERT INTO meta(key,value) VALUES('bot_admin',?)", (was["value"],))

@@ -494,7 +494,7 @@ function ChannelForm({ label, initial, status, onSave }) {
   const save = async (val) => { setBusy(true); await onSave(val); setBusy(false); };
   return (
     <div className="chform">
-      <label>{label}<input value={v} onChange={(e) => setV(e.target.value)} placeholder="@kanal_nomi yoki havola" /></label>
+      <label>{label}<input value={v} onChange={(e) => setV(e.target.value)} placeholder="@birinchi_kanal @ikkinchi_kanal" /></label>
       <div className="nowrap">
         <button className="primary sm" disabled={busy} onClick={() => save(v)}>Saqlash</button>
         {initial && <button className="ghost sm" disabled={busy} onClick={() => { setV(''); save(''); }}>O‘chirish</button>}
@@ -540,8 +540,8 @@ export function TelegramSettings({ notify }) {
       </div>
       {d.platform.editable ? (
         <div className="panel">
-          <h3>Platforma kanali</h3>
-          <ChannelForm label="Barcha markazlarning barcha o‘quvchilari uchun majburiy" initial={d.platform.channel} status={d.platform.status}
+          <h3>Platforma kanallari</h3>
+          <ChannelForm label="Barcha markazlarning barcha o‘quvchilari uchun majburiy. Bir nechta bo‘lsa, orasiga bo‘sh joy qo‘ying, postlar birinchisiga chiqadi" initial={d.platform.channel} status={d.platform.status}
             onSave={run((v) => put('/staff/telegram/platform', { channel: v }))} />
         </div>
       ) : d.platform.channel && (
@@ -549,16 +549,16 @@ export function TelegramSettings({ notify }) {
       )}
       {d.can_own && (
         <div className="panel">
-          <h3>Mening kanalim</h3>
-          <ChannelForm label="O‘qituvchi kanali (sizni tanlagan o‘quvchilar uchun majburiy)" initial={d.channel} status={d.status}
+          <h3>Mening kanallarim</h3>
+          <ChannelForm label="Sizni tanlagan o‘quvchilar uchun majburiy. Bir nechta bo‘lsa, orasiga bo‘sh joy qo‘ying" initial={d.channel} status={d.status}
             onSave={run((v) => put('/staff/telegram/me', { channel: v }))} />
         </div>
       )}
       {d.centers.length > 0 && (
         <div className="panel">
-          <h3><Building2 size={17} /> O‘quv markazi kanali</h3>
+          <h3><Building2 size={17} /> O‘quv markazi kanallari</h3>
           {d.centers.map((c) => (
-            <ChannelForm key={c.id} label={c.name + ' — markaz kanali (shu markaz o‘quvchilari uchun majburiy)'} initial={c.channel} status={c.status}
+            <ChannelForm key={c.id} label={c.name + ': shu markaz o‘quvchilari uchun majburiy. Bir nechta bo‘lsa, orasiga bo‘sh joy qo‘ying'} initial={c.channel} status={c.status}
               onSave={run((v) => put(`/staff/telegram/center/${c.id}`, { channel: v }))} />
           ))}
         </div>

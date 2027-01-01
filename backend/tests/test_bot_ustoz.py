@@ -140,9 +140,10 @@ def test_key_file_channel_and_choosing_teacher(client, main, T, bot, monkeypatch
     channel = lambda: client.get("/api/staff/telegram", headers=K).json()["channel"]  # noqa: E731
     made_admin("kimyo_bir")
     made_admin("kimyo_ikki")
-    assert channel() == "@kimyo_bir"
-    bot.say(buttons(bot.sent[-1][1])[0]["callback_data"], 9101)
-    assert channel() == "@kimyo_ikki"
+    assert channel() == "@kimyo_bir @kimyo_ikki"
+    bot.say("/kanal", 9101)
+    bot.say(next(b["callback_data"] for b in buttons(bot.sent[-1][1]) if b["text"] == "❌ @kimyo_bir"), 9101)
+    assert channel() == "@kimyo_ikki" and "@kimyo_bir olib tashlandi" in text(bot)
 
     # o‘quvchi ustozini tanlaydi, shundan keyin faqat o‘sha ustozning kanali so‘raladi
     bot.say("/ustozim", 9102)
