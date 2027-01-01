@@ -32,7 +32,7 @@ def _in(cid, col: str = "center_id") -> str:
 def menu(c, u: dict | None, cid, day: str) -> tuple[str, dict]:
     """u None — bot admini, lekin sayt akkaunti ulanmagan: faqat bot ishlari."""
     if not u:
-        return ("🛠 Bot admini\n\nO‘qituvchilar, to‘lovlar va parollarni boshqarish uchun saytdagi admin akkauntingizni ulang: /ustoz",
+        return ("🛠 Bot admini\n\nO‘qituvchilar, to‘lovlar va parollarni boshqarish uchun admin akkauntingizga kiring: /ustoz",
                 {"inline_keyboard": _bot_keys()})
     one = lambda sql, *a: c.execute(sql, a).fetchone()[0]      # noqa: E731
     pend = one("SELECT COUNT(*) FROM topups t JOIN users s ON s.id=t.user_id WHERE t.status='pending'" + _in(cid, "s.center_id"))

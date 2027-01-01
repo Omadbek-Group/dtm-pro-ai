@@ -108,7 +108,7 @@ def test_bot_flow(client, main, T, monkeypatch):
         return "\n".join(p.get("text", "") for _, p in sent)
 
     photo = {"photo": [{"file_id": "kichik"}, {"file_id": "rasm"}]}
-    assert "Ustoz bo‘lsangiz" in say(1, "Kimyo\n1a2b3c", **photo)      # ulanmagan odam test yarata olmaydi
+    assert "yoqilmagan" in say(1, "Kimyo\n1a2b3c", **photo)      # ulanmagan odam o‘ziga quiz tuzadi, ustoz testi yaratolmaydi
     for who, H in ((1, K), (2, h)):
         assert "✅" in say(who, "/start " + client.post("/api/me/telegram/link", headers=H).json()["url"].split("start=")[1])
 

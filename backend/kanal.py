@@ -41,6 +41,7 @@ YANGILANISH = [
     ("varaqa", "Ustozlar uchun: javob varaqasini chop eting, o‘quvchilar doirachalarni bo‘yasin, suratini botga yoki saytga tashlang. Natija bir necha soniyada chiqadi."),
     ("quiz-yaratish", "O‘z quizingiz: savollarni Word, PDF, rasm yoki matn qilib botga yuboring, quiz tayyor. Hamma yarata oladi. Botda: /yarat"),
     ("himoya", "Guruh egalari uchun: bot reklama va begona havolalarni o‘chiradi. Sozlash guruhning o‘zida: /himoya"),
+    ("bot-imtihon", "To‘liq imtihonlar endi botning o‘zida: DTM, sertifikat, IELTS, SAT, olimpiada va boshqalar. Saytda boshlab, botda davom ettirsa ham bo‘ladi. Botda: /imtihon"),
 ]
 # Kanal postlari: «sayt» — nima qila olishi, «maslahat» — o‘qishga foydali gap. Navbat bilan chiqadi.
 MASLAHAT = [

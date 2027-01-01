@@ -8,7 +8,7 @@ CREATE INDEX IF NOT EXISTS idx_takliflar_done ON takliflar(done, id);
 """
 KUNIGA = 10
 MIN, MAX = 5, 1000
-RAHMAT = "Rahmat! Xabaringiz dasturchiga yetdi. Holatini saytdagi «Taklif va xatolar» bo‘limida ko‘rasiz"
+RAHMAT = "Rahmat! Xabaringiz dasturchiga yetdi"
 
 
 def add(c, uid: int, kind: str, text: str, now: str) -> str | None:

@@ -6,6 +6,7 @@ O‘rnatilmasa — o‘quvchi «Obuna bo‘ldim» tugmasi bilan o‘zi tasdiqlay
 import hashlib
 import hmac
 import json
+import mimetypes
 import os
 import re
 import secrets
@@ -29,15 +30,15 @@ def enabled() -> bool:
     return bool(TOKEN)
 
 
-def api(method: str, _file: Optional[bytes] = None, _asis: bool = False, **params) -> dict:
-    """Telegram Bot API chaqiruvi (testlarda almashtiriladi). _file — «attach://file» deb ko‘rsatilgan JPG rasm."""
+def api(method: str, _file: Optional[bytes] = None, _asis: bool = False, _name: str = "photo.jpg", **params) -> dict:
+    """Telegram Bot API chaqiruvi (testlarda almashtiriladi). _file — «attach://file» deb ko‘rsatilgan fayl, _name — uning nomi."""
     if method != "sendPoll" and not _asis:                    # quiz savoli chet tilida bo‘lishi mumkin, uni botquiz.poll o‘zi o‘giradi
         params = alifbo.shown(params)
     data, kind = json.dumps(params).encode(), "application/json"
     if _file is not None:
         mark = secrets.token_hex(16)
         fields = "".join(f'--{mark}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{json.dumps(v)}\r\n' for k, v in params.items())
-        head = f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="photo.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'
+        head = f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="{_name}"\r\nContent-Type: {mimetypes.guess_type(_name)[0] or "application/octet-stream"}\r\n\r\n'
         data, kind = (fields + head).encode() + _file + f"\r\n--{mark}--\r\n".encode(), f"multipart/form-data; boundary={mark}"
     req = urllib.request.Request(f"https://api.telegram.org/bot{TOKEN}/{method}", data=data, headers={"Content-Type": kind})
     try:
@@ -178,6 +179,13 @@ def download(file_id: str) -> bytes:
 BOT_ADMIN = "Teacher_texno"      # bot admini: statistika, yangi obunachi xabari, /hammaga. Birinchi yozganda raqami (tg_id) eslab qolinadi
 COMMANDS = {
     "start": "Ustozlar, testlar va natijalar",
+    "imtihon": "DTM, sertifikat, IELTS, SAT, olimpiada va boshqa to‘liq imtihonlar",
+    "natijalar": "Natijalaringiz va xatolar tahlili",
+    "xatolarim": "Xato qilgan savollaringizni qayta ishlash",
+    "profil": "Fan, o‘quv markazi va ustozni tanlash",
+    "hamyon": "Hamyon qoldig‘i va to‘ldirish",
+    "yozma": "Yozma ishlar: baho va izoh",
+    "yangiliklar": "Imtihon va qabul yangiliklari",
     "sanalar": "DTM va sertifikat sanalari: necha kun qoldi",
     "quiz": "Fan bo‘yicha 10 savollik quiz",
     "yarat": "O‘z quizingizni yaratish: Word, PDF, rasm yoki matndan",
@@ -193,6 +201,9 @@ COMMANDS = {
     "ota": "Ota-onani hisobotga ulash",
     "farzandim": "Ota-ona uchun: farzandim natijalari",
     "ustoz": "O‘qituvchi bo‘lib kirish, guruh ochish",
+    "oquvchilar": "Ustozga: o‘quvchilar va ularning natijasi",
+    "mock": "Mock imtihonlar: yozilish, ustozga yaratish",
+    "kanal": "Ustoz va adminga: majburiy obuna kanallari, istagancha",
     "eslatma": "Eslatmalarni yoqish",
     "taklif": "Taklif yozish (xato topsangiz: /xato)",
     "help": "Bot nimalarni qila oladi",
@@ -256,18 +267,22 @@ def app_buttons(public_url: str, buttons) -> Optional[dict]:
 
 
 def app_menu(public_url: str, source: str = "") -> Optional[dict]:
-    """Botning asosiy tugmalari: ikki asosiy bo‘lim, yana to‘rttasi more_menu da. Qolgani ilovada va /help buyruqlarida."""
+    """Botning asosiy tugmalari, qolgani more_menu da va /help buyruqlarida. Ilovada faqat ovozli va doskali dars ochiladi."""
     src = f"&src={source}" if source else ""
-    kb = app_buttons(public_url, (("👨‍🏫 AI ustoz", "page=speaking" + src), ("📝 Imtihonlar", "page=exams" + src)))
+    kb = app_buttons(public_url, (("👨‍🏫 AI ustoz", "page=speaking" + src),))
     if kb:
-        kb["inline_keyboard"] = [[row[0] for row in kb["inline_keyboard"]], [{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]
+        kb["inline_keyboard"] = [[*kb["inline_keyboard"][0], {"text": "📝 Imtihon", "callback_data": "/im"}],
+                                 [{"text": "📂 Natijalarim", "callback_data": "/natijalar"}, {"text": "👤 Profilim", "callback_data": "/profil"}],
+                                 [{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]
     return kb
 
 
 def more_menu() -> dict:
     return {"inline_keyboard": [[{"text": text, "callback_data": data} for text, data in row] for row in (
         (("🧩 Quiz", "/quiz"), ("➕ Quiz yaratish", "/yarat")),
-        (("🔑 Test kodi", "/kod"), ("🛡 Guruh himoyasi", "/himoya")),
+        (("🔁 Xatolarim", "/xatolarim"), ("🔑 Test kodi", "/kod")),
+        (("📅 Sanalar", "/sanalar"), ("📰 Yangiliklar", "/yangiliklar")),
+        (("💰 Hamyon", "/hamyon"), ("🛡 Guruh himoyasi", "/himoya")),
         (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")),
         (("⬅️ Orqaga", "/menyu"),))]}
 
@@ -301,7 +316,8 @@ def delete(chat_id: int, message_id: int) -> bool:
 
 def send_file(chat_id: int, url: str) -> None:
     """Telegram faylni havoladan o‘zi oladi: rasm va PDF. Boshqa fayl yoki xato bo‘lsa havola yuboriladi."""
-    kind = "photo" if url.endswith((".png", ".jpg", ".gif", ".webp")) else "document"
+    end = url.split("?")[0]
+    kind = "photo" if end.endswith((".png", ".jpg", ".gif", ".webp")) else "audio" if end.endswith(".mp3") else "document"
     try:
         api("send" + kind.capitalize(), chat_id=chat_id, **{kind: url})
     except TgError:

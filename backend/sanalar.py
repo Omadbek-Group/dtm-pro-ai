@@ -97,4 +97,4 @@ def maktab_text() -> str:
     """/maktab: formatlar exams.MAKTAB dan olinadi, saytdagi bilan bir xil."""
     return ("🏫 Maktabga tayyorlov: Prezident va al-Xorazmiy maktablari, 5-sinfga\n\n"
             + "\n".join(f"▫️ {nom}: {sum(sum(n) for _, _, n in bloklar)} savol, {daqiqa} daqiqa" for nom, daqiqa, bloklar in exams.MAKTAB.values())
-            + "\n\nShu yerda 10 savollik mashq qiling yoki to‘liq testni ilovada ishlang. Savollarni o‘zimiz tuzganmiz, rasmiy variant emas.")
+            + "\n\n10 savollik mashqni yoki to‘liq testni shu yerda ishlang. Savollarni o‘zimiz tuzganmiz, rasmiy variant emas.")

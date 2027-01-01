@@ -14,15 +14,15 @@ CREATE TABLE IF NOT EXISTS eslatma_yoq(tg_id INTEGER PRIMARY KEY);
 """
 HOURS = range(18, 21)
 FORGET = 60        # `sent` yozuvi 30 kundan keyin o‘chadi: undan keyin oxirgi eslatma qayta ketmasin
-# necha kundan keyin: (matn, tugma, ilova sahifasi; bo‘sh bo‘lsa botdagi quiz)
+# necha kundan keyin: (matn, tugma, ilova sahifasi yoki «/» bilan bot buyrug‘i; bo‘sh bo‘lsa botdagi quiz)
 STEPS = {
     1: ("Bugun 10 ta savol ishlaymizmi? Eng ko‘pi 10 daqiqa ketadi 👇", "🧩 10 ta savol", ""),
     3: ("Tushunmay qolgan mavzuingiz bormi? AI ustoz uni doskada yozib, ovoz bilan tushuntiradi. "
         "Istalgan joyda to‘xtatib savol berasiz 👇", "👨‍🏫 Darsni boshlash", "page=speaking"),
-    7: ("Bitta imtihon ishlab ko‘ring: hozirgi balingizni va qaysi mavzu oqsayotganini ko‘rasiz. Natija taxminiy 👇", "📝 Imtihonni boshlash", "page=exams"),
+    7: ("Bitta imtihon ishlab ko‘ring: hozirgi balingizni va qaysi mavzu oqsayotganini ko‘rasiz. Natija taxminiy 👇", "📝 Imtihonni boshlash", "/im"),
     14: ("Ovozli ustozlar sizni kutyapti: mikrofonda savol beradi, xatoingizni darrov tuzatadi 👇", "🎙 Ustoz bilan gaplashish", "page=speaking&talk=1"),
     30: ("Anchadan beri ko‘rinmadingiz. Tayyorgarlikni davom ettirsangiz, biz shu yerdamiz. "
-         "Bu oxirgi eslatma, ortiq bezovta qilmaymiz 👇", "📲 Davom etish", "page=exams"),
+         "Bu oxirgi eslatma, ortiq bezovta qilmaymiz 👇", "📲 Davom etish", "/im"),
 }
 STUDENT = f"FROM users WHERE tg_id IS NOT NULL AND role='student' AND username NOT IN {odam.SINOV}"
 
@@ -44,8 +44,8 @@ def text(c, tg_id: int, step: int, today: date) -> str:
 
 def keyboard(public_url: str, step: int) -> dict:
     _, name, page = STEPS[step]
-    app = telegram.app_buttons(public_url, [(name, page)]) if page else None
-    return {"inline_keyboard": [*(app["inline_keyboard"] if app else [[{"text": name, "callback_data": "/quiz"}]]),
+    app = telegram.app_buttons(public_url, [(name, page)]) if page and not page.startswith("/") else None
+    return {"inline_keyboard": [*(app["inline_keyboard"] if app else [[{"text": name, "callback_data": page if page.startswith("/") else "/quiz"}]]),
                                 [{"text": "🔕 Eslatma kerak emas", "callback_data": "/eslatma uzish"}]]}
 
 

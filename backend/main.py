@@ -35,6 +35,7 @@ import eslatma
 import exams
 import importer
 import bot_admin
+import bot_imtihon
 import botquiz
 import kalit
 import kanal
@@ -451,7 +452,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + bot_imtihon.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA).split(";"):
         c.execute(sql)
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
     c.execute("CREATE INDEX IF NOT EXISTS idx_questions_passage ON questions(passage_id)")
@@ -940,7 +941,7 @@ def send_due() -> None:
         finalize_expired(c)      # vaqti tugab yuborilmay qolgan mock ham natija e’loniga kirsin
         todo = xabar.claim(c, now())
         idle = eslatma.claim(c, now())
-    broadcast([(chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]) if page else xabar_stop()) for chat, text, page in todo]
+    broadcast([(chat, text, bot_open(page) if page else xabar_stop()) for chat, text, page in todo]
               + [(chat, text, eslatma.keyboard(public_url(), step)) for chat, text, step in idle])
 
 
@@ -954,14 +955,19 @@ def broadcast(messages: list[tuple], asis: bool = False) -> None:
         time.sleep(0.05)         # Telegram soniyasiga 30 tagacha xabar qabul qiladi
 
 
+def bot_open(page: str) -> dict:
+    """Xabar ostidagi tugma: saytdagi sahifaning botdagi o‘rni."""
+    return {"inline_keyboard": [[{"text": "📲 Ochish", "callback_data": {"exams": "/im mock", "writing": "/yozma", "wallet": "/hamyon"}.get(page, "/natijalar")}]]}
+
+
 def tell(uid: int, text: str, page: str) -> None:
-    """O‘quvchiga botda xabar. Baza yozuvi yopilgandan keyin chaqiriladi; Telegram javobi kutilmaydi."""
+    """O‘quvchiga botda xabar, page — tugma ochadigan bo‘lim. Baza yozuvi yopilgandan keyin chaqiriladi; Telegram javobi kutilmaydi."""
     if not telegram.enabled():
         return
     with db() as c:
         chat = c.execute("SELECT tg_id FROM users WHERE id=?", (uid,)).fetchone()["tg_id"]
     if chat:
-        later(0, telegram.send, chat, text, telegram.app_buttons(public_url(), [("📲 Ochish", "page=" + page)]))
+        later(0, telegram.send, chat, text, bot_open(page))
 
 
 def run_channel(force: bool = False) -> str:
@@ -4244,7 +4250,7 @@ def grade_writing(writing_id: int, x: GradeIn, u: dict = Depends(teacher_only)):
         if w["attempt_id"]:
             recompute_with_writing(c, w["attempt_id"])
     if first:      # bahosi yozilmaydi: mock natijasi hali e’lon qilinmagan bo‘lishi mumkin
-        tell(w["user_id"], f"✍️ Yozma ishingizni {u['name']} tekshirdi: «{w['title'] or 'Yozma ish'}». Izohini saytda o‘qing 👇", "writing")
+        tell(w["user_id"], f"✍️ Yozma ishingizni {u['name']} tekshirdi: «{w['title'] or 'Yozma ish'}». Izohini o‘qing 👇", "writing")
     return {"id": w["id"], "status": w["status"], "score": w["score"], "band": w["band"], "feedback": w["feedback"],
             "graded_from": w["graded_from"], "checked_by_name": u["name"]}
 
@@ -5563,6 +5569,11 @@ def bot_missing_channel(ch: str, tg_id: int) -> str:
     return ch if st["ok"] else ""
 
 
+# bot so‘ragan raqamli xabarga «javob qilib» yozilgan matn: xato savolga javob, yozma ish bahosi, test kaliti
+ANSWER_TO = r".*✍️ №(?P<xato>\d{1,12})\. |✍️ Ish №(?P<ish>\d{1,12})\.|✏️ №(?P<kalit>\d{5})\."
+MOCK_ASK = ("📅 Yangi mock. Shu xabarga javob qilib to‘rt qatorda yozing:\n\nnomi\nturi va fani\nboshlanish vaqti\nnecha soat ochiq turadi\n\nMasalan:\n\n"
+            "Kimyo yanvar sinovi\nDTM Kimyo\n05.01.2027 18:00\n3\n\nTuri: «DTM Kimyo», «DTM Kimyo + Biologiya» (to‘liq DTM) yoki «Sertifikat Kimyo». "
+            "Pullik bo‘lsa, beshinchi qatorga narxini yozing. Natija tugagan zahoti e’lon qilinadi.")
 CHANNEL_WHOSE = {"users": "Sizni tanlagan o‘quvchilar", "centers": "Markazingiz o‘quvchilari", "meta": "Hamma o‘quvchilar"}
 
 
@@ -5690,6 +5701,17 @@ def telegram_update(upd: dict) -> None:
     for chat in devs:      # shortcut: har odamga alohida xabar; reklamadan keyin bir kunda yuzlab odam kelsa, kunlik bitta xabarga o‘tkazilsin
         telegram.send(chat, news, {"inline_keyboard": [[{"text": "📊 To‘liq statistika", "callback_data": "/statistika"}]]})
     text = re.sub(r"^/\w+(@\w+)?", lambda m: m[0].split("@")[0].lower(), text)      # «/Quiz», «/quiz@bot» ham buyruq
+    asked_text, mid = (msg.get("reply_to_message") or {}).get("text") or "", ((cb or {}).get("message") or {}).get("message_id") or 0
+    if text.startswith("/") and not text.startswith("/im "):      # boshqa bo‘limga o‘tdi: endi yozgani imtihon javobi deb olinmaydi
+        with db() as c:
+            c.execute("UPDATE bot_exam SET live=0 WHERE chat=? AND live=1", (frm["id"],))
+    if asked_text in (TOPUP_ASK, alifbo.to_new(TOPUP_ASK)) and not text.startswith("/") and not cb:
+        return bot_receipt(msg)
+    if text and not text.startswith("/") and (m := re.match(ANSWER_TO, asked_text, re.S)):      # «№12» yoki «№12345» so‘ragan xabarga javob
+        kind = next(k for k, v in m.groupdict().items() if v)
+        text = {"xato": "/xatolarim {} {}", "ish": "/yozma {} {}", "kalit": "/quizlarim {} kalit {}"}[kind].format(m[kind], text)
+    elif text and not text.startswith("/") and asked_text in (MOCK_ASK, alifbo.to_new(MOCK_ASK)):
+        text = "/mock yangi " + text
     if (msg.get("reply_to_message") or {}).get("text") in (GROUP_ASK, alifbo.to_new(GROUP_ASK)) and not text.startswith("/"):
         text = "/guruh " + text            # «guruh nomini yozing» savoliga javob
     elif (m := re.match(r"✉️ .*№(\d{1,12})\.", (msg.get("reply_to_message") or {}).get("text") or "")) and not text.startswith("/"):
@@ -5704,6 +5726,8 @@ def telegram_update(upd: dict) -> None:
         return bot_announce_ask(frm["id"], msg["message_id"])      # matn, rasm yoki fayl: test deb o‘qilmasin
     elif (msg.get("reply_to_message") or {}).get("text") in (kanal.POST_ASK, alifbo.to_new(kanal.POST_ASK)) and not text.startswith("/") and not cb:
         return bot_post_new(frm["id"], msg)
+    if text and not cb and not text.startswith("/") and bot_exam_text(frm, text):
+        return
     if not text.startswith("/") and key_test_message(msg):
         return
     # saytga kirish obunadan oldin: kirgandan keyin obunani sayt ham so‘raydi
@@ -5734,22 +5758,43 @@ def telegram_update(upd: dict) -> None:
         return bot_join_group(frm, m[1], bool(m[2]))
     if m := re.fullmatch(r"p_([0-9a-f]{18})", code):
         return bot_join_parent(frm, m[1])
+    if m := re.fullmatch(r"/(?:imtihon|im)(?:\s+(.+))?", text):
+        return bot_exam(frm, (m[1] or "").strip(), mid)
+    if m := re.fullmatch(r"/natijalar(?: (\d{1,4}))?", text):
+        return bot_results(frm, int(m[1] or 0), mid)
+    if m := re.fullmatch(r"/natija (\d{1,12})(?: (\d{1,3}|ai))?", text):
+        u = bot_student(frm)
+        return bot_result(frm["id"], u, int(m[1]), m[2] or "", mid) if u else None
+    if m := re.fullmatch(r"/xatolarim(?: (\d{1,12})(?:\s+(.+))?)?", text, re.S):
+        return bot_mistakes(frm, int(m[1] or 0), (m[2] or "").strip()[:200], mid)
+    if m := re.fullmatch(r"/profil(?:\s+(.+))?", text):
+        return bot_profile(frm, (m[1] or "").strip(), mid)
+    if m := re.fullmatch(r"/hamyon(?: (toldir))?", text):
+        return bot_wallet(frm, bool(m[1]))
+    if text == "/yangiliklar":
+        with db() as c:
+            news = yangilik.latest(c, 8)
+        return telegram.send(frm["id"], "📰 Imtihon va qabul yangiliklari\n\n" + "\n\n".join(f"▫️ {n['title']}\n{n['at'][:10]}, {n['url']}" for n in news) if news else "📰 Hozircha yangilik yo‘q.",
+                             {"inline_keyboard": [[bot_imtihon.key("⬅️ Orqaga", "/yana")]]})
+    if m := re.fullmatch(r"/yozma(?: (\d{1,12})(?:\s+(.+))?)?", text, re.S):
+        return bot_writings(frm, int(m[1] or 0), (m[2] or "").strip())
+    if m := re.fullmatch(r"/(oquvchilar|mock)(?:\s+(.+))?", text, re.S):
+        return bot_staff(frm, m[1], (m[2] or "").strip())
     if text == "/sanalar":
         with db() as c:
             a = bot_account(c, frm["id"], "student") or bot_account(c, frm["id"], "teacher") or {}
         d = sanalar.royxat(now().date(), [a.get(k) for k in ("study_subject", "study_subject2", "subject")])
-        return telegram.send(frm["id"], sanalar.bot_text(d), telegram.app_buttons(public_url(), [("📝 Tayyorlanish", "page=exams")]))
+        return telegram.send(frm["id"], sanalar.bot_text(d), {"inline_keyboard": [[bot_imtihon.key("📝 Tayyorlanish", "/im")]]})
     if m := re.fullmatch(r"/(taklif|xato)(?:\s+(.+))?", text, re.S):
         return bot_feedback(frm, m[1], m[2] or "")
     if text == "/prava":
-        kb = telegram.app_buttons(public_url(), [("🚗 Sinov imtihoni va belgilar: ilovada", "page=exams&open=prava")]) or {"inline_keyboard": []}
-        return telegram.send(frm["id"], exams.prava_text(), {"inline_keyboard": [[{"text": "🧩 Shu yerda 10 ta savol", "callback_data": "/quiz " + bank_prava.SUBJECT}], *kb["inline_keyboard"]]})
+        kb = telegram.app_buttons(public_url(), [("🪧 Yo‘l belgilari", "page=exams&open=prava")]) or {"inline_keyboard": []}
+        return telegram.send(frm["id"], exams.prava_text(), {"inline_keyboard": [[bot_imtihon.key("📝 Sinov imtihoni va mavzular", "/im prava")], [{"text": "🧩 10 ta savol", "callback_data": "/quiz " + bank_prava.SUBJECT}], *kb["inline_keyboard"]]})
     if text == "/dasturlash":
         return bot_quiz(frm, botquiz.LANGS)
     if text == "/maktab":
-        kb = telegram.app_buttons(public_url(), [("📝 To‘liq test: ilovada", "page=exams")]) or {"inline_keyboard": []}
         return telegram.send(frm["id"], sanalar.maktab_text(), {"inline_keyboard": [
-            *([{"text": "🧩 " + s, "callback_data": f"/quiz {botquiz.MAKTAB}{s}"}] for s in bank_maktab.BY_SUBJECT), *kb["inline_keyboard"]]})
+            *([{"text": "🧩 " + s, "callback_data": f"/quiz {botquiz.MAKTAB}{s}"}] for s in bank_maktab.BY_SUBJECT), [bot_imtihon.key("📝 To‘liq test", "/im maktab")]]})
     if m := re.fullmatch(r"t_(\d{5})", code) or re.fullmatch(r"/kod\s+(\d{5})", text):
         key_test_message({"from": frm, "text": m[1]})
         return
@@ -5775,7 +5820,7 @@ def telegram_update(upd: dict) -> None:
             if mine:
                 c.execute("UPDATE users SET tg_login=NULL WHERE tg_login=? AND id<>?", (frm["id"], mine["id"]))
                 c.execute("UPDATE users SET tg_login=? WHERE id=?", (frm["id"], mine["id"]))
-        return telegram.send(frm["id"], f"✅ Endi Telegram bilan kirganda «{mine['name']}» akkaunti ochiladi." if mine else "Bu akkaunt Telegram’ingizga ulanmagan. Saytdagi «Kirish usullari»dan qayta ulang.")
+        return telegram.send(frm["id"], f"✅ Endi Telegram bilan kirganda «{mine['name']}» akkaunti ochiladi." if mine else "Bu akkaunt Telegram’ingizga ulanmagan yoki havola eskirgan.")
     if m := re.fullmatch(r"/admin(?:\s+(.+))?", text, re.S):
         return bot_panel(frm["id"], (m[1] or "").strip())
     if m := re.fullmatch(r"/nazorat(?: (post|toxta|yoq|tahlil))?", text):
@@ -5784,19 +5829,21 @@ def telegram_update(upd: dict) -> None:
         return bot_post(frm["id"], m[1] or "", (cb.get("message") or {}) if cb else {})
     if m := re.fullmatch(r"/hammaga(?: (\d{1,12}))?", text):
         return bot_announce(frm["id"], int(m[1] or 0), msg.get("date") or 0 if cb else 0)
-    if text == "/ota":
-        return bot_parent_link(frm["id"])
+    if text in ("/ota", "/ota uzish"):
+        return bot_parent_link(frm, text != "/ota")
     if text in ("/yarat", "/quizyarat"):
         return telegram.send(frm["id"], QUIZ_HELP, {"inline_keyboard": [[{"text": "📂 Quizlarim", "callback_data": "/quizlarim"}], [{"text": "⬅️ Orqaga", "callback_data": "/yana"}]]})
-    if m := re.fullmatch(r"/quizlarim(?: (\d{5}))?", text):
-        return bot_own_quizzes(frm["id"], m[1] or "")
+    if m := re.fullmatch(r"/quizlarim(?: (\d{5})(?:\s+(.+))?)?", text, re.S):
+        try:
+            return bot_test_manage(frm["id"], m[1], m[2].strip()) if m[2] else bot_own_quizzes(frm["id"], m[1] or "")
+        except (HTTPException, telegram.TgError) as e:
+            return telegram.send(frm["id"], f"⚠️ {getattr(e, 'detail', e)}")
     if text == "/himoya":
         return telegram.send(frm["id"], GUARD_HELP, {"inline_keyboard": [
             [{"text": "➕ Botni guruhga qo‘shish", "url": telegram.add_to_group(telegram.bot().get("username", ""), "himoya") + "&admin=delete_messages"}],
             [{"text": "⬅️ Orqaga", "callback_data": "/yana"}]]})
     if text == "/yana":
-        return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nSaytda akkauntingiz bo‘lsa: ilovada menyudan «Chiqish»ni bosing va "
-                                        "login-parolingiz bilan kiring.\n\nBarcha buyruqlar: /help", telegram.more_menu())
+        return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nBarcha buyruqlar: /help", telegram.more_menu())
     if text == "/help":
         return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
                              + bot_ask_hint() + f"\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi\n👤 Bot admini: @{telegram.BOT_ADMIN}", telegram.app_menu(public_url()))
@@ -5824,14 +5871,14 @@ def telegram_update(upd: dict) -> None:
             [{"text": "⚔️ Bellashuvni qabul qilish", "callback_data": "/duel " + code[5:]}]]})
     elif rival:
         telegram.send(frm["id"], duel.invite_text(rival),
-                      telegram.app_buttons(public_url(), [("⚔️ Bellashuvni qabul qilish", "duel=" + code[5:])]))
+                      {"inline_keyboard": [[bot_imtihon.key("⚔️ Bellashuvni qabul qilish", "/im s " + code[5:])]]})
     elif code.startswith("duel_"):
         telegram.send(frm["id"], "Bu bellashuv havolasi eskirgan. Do‘stingizdan yangisini so‘rang", telegram.app_menu(public_url()))
     elif row and row["role"] == "teacher":
         bot_teacher_menu(frm["id"], f"✅ {row['name']}, bot ustoz akkauntingizga ulandi.")
     elif row:
         telegram.send(frm["id"], f"✅ {row['name']}, Telegram akkauntingiz DTM PRO AI ga ulandi.\n"
-                                 "Endi saytga qayting yoki shu yerda quiz ishlang (/quiz): natijasi saytda ham chiqadi.",
+                                 "Natijalaringiz saytda ham, shu yerda ham bir xil ko‘rinadi. Boshlash: /im",
                       telegram.app_menu(public_url()))
         # parolsiz kirish alohida so‘raladi: begona yuborgan havolani bosgan odamning Telegram’i boshqa akkauntga o‘tib qolmasin
         if row["tg_login"] != frm["id"]:
@@ -6053,7 +6100,7 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
         path = backup_db("manual")
         with db() as c:
             audit(c, u, "db.backup", os.path.basename(path), "bot orqali")
-        return f"💾 Zaxira nusxa serverda saqlandi: {os.path.basename(path)}\nYuklab olish: saytda «Tizim holati».", back
+        return f"💾 Zaxira nusxa serverda saqlandi: {os.path.basename(path)}\nUnda hamma o‘quvchining ma’lumoti bor, shuning uchun fayl Telegram’ga yuborilmaydi.", back
     if act == "ai" and u["is_dev"]:
         r = ai_usage(u)
         return (bot_admin.ai(r["rows"]) if r["enabled"] else "AI ulanmagan"), back
@@ -6072,8 +6119,9 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
             try:
                 telegram.api("sendPhoto", chat_id=chat, photo=public_url() + r["receipt_url"])
             except telegram.TgError as e:
-                print("Chek rasmi yuborilmadi:", e)
-                telegram.send(chat, "⚠️ Chek rasmi botda ochilmadi, uni saytdagi «To‘lovlar» sahifasida ko‘ring.")
+                print("Chek rasmi havoladan yuborilmadi:", e)
+                with open(os.path.join(media_dir(), r["receipt"]), "rb") as f:
+                    bot_send_doc(chat, r["receipt"], f.read())
         return bot_admin.topup(r)
     if kind == "p":
         with db() as c:
@@ -6240,13 +6288,15 @@ def bot_teacher_menu(chat: int, hello: str) -> None:
         admin = (bot_account(c, chat, "teacher") or {}).get("is_admin")
     name, app_kb = telegram.bot().get("username", ""), telegram.app_buttons(public_url(), [("🖥 Ustoz kabineti", "kirish=ustoz")])
     telegram.send(chat, f"{hello}\n\n➕ Guruh oching va havolasini o‘quvchilarga yuboring: ular bir bosishda guruhingizga qo‘shiladi.\n"
-                        "🏆 Reytingda kim yuqorida, kim pastda ekani ko‘rinadi.\n📢 Kanalim: o‘quvchilaringiz kanalingizga obuna bo‘lgach ishlaydi.",
+                        "🏆 Reytingda kim yuqorida, kim pastda ekani ko‘rinadi.\n📢 Kanallarim: o‘quvchilaringiz kanallaringizga obuna bo‘lgach ishlaydi, istagancha kanal ulaysiz.",
                   {"inline_keyboard": [
                       *([[{"text": "🛠 Admin paneli", "callback_data": "/admin"}]] if admin else []),
                       [{"text": "➕ Guruh ochish", "callback_data": "/guruh"}, {"text": "👥 Guruhlarim", "callback_data": "/guruhlar"}],
                       [{"text": "🏆 Reyting", "callback_data": "/reyting"}, {"text": "📝 Test yaratish", "callback_data": "/test"}],
                       [{"text": "🔑 Test kodi", "callback_data": "/kod"}, {"text": "🧩 Guruhda quiz", "url": telegram.add_to_group(name)}],
-                      [{"text": "📢 Kanalim", "callback_data": "/kanal"}],
+                      [{"text": "📊 Natijalar", "callback_data": "/natijalar"}, {"text": "👨‍🎓 O‘quvchilar", "callback_data": "/oquvchilar"}],
+                      [{"text": "✍️ Yozma ishlar", "callback_data": "/yozma"}, {"text": "📅 Mocklar", "callback_data": "/mock"}],
+                      [{"text": "📂 Testlarim", "callback_data": "/quizlarim"}, {"text": "📢 Kanallarim", "callback_data": "/kanal"}],
                       *(app_kb["inline_keyboard"] if app_kb else [])]})
 
 
@@ -6341,7 +6391,7 @@ def bot_my_teacher(chat: int, tid: Optional[int]) -> None:
         return ask_channels(chat, missing, "/start", None) if missing else None
     if not rows:
         return telegram.send(chat, "Ustozingizdan guruh havolasini so‘rang va uni bosing: ustoz o‘zi tanlanadi. "
-                                   "Yoki ilovada o‘quv markazingiz va faningizni tanlang.", telegram.app_buttons(public_url(), [("📱 Ilovani ochish", "page=home")]))
+                                   "Yoki o‘quv markazingiz va faningizni o‘zingiz tanlang 👇", {"inline_keyboard": [[bot_imtihon.key("🏫 Markaz", "/profil markaz"), bot_imtihon.key("📚 Fan", "/profil fan")]]})
     telegram.send(chat, "👨‍🏫 Ustozingizni tanlang:", {"inline_keyboard": [[{
         "text": f"{'✅ ' if r['id'] in (u['teacher_id'], u['teacher2_id']) else ''}{r['name']}, {exams.label(r['subject'])}",
         "callback_data": f"/ustozim {r['id']}"}] for r in rows[:50]]})
@@ -6367,7 +6417,7 @@ def bot_groups(chat: int, t: dict) -> None:
         return telegram.send(chat, "Hali guruhingiz yo‘q. Birinchisini oching 👇", {"inline_keyboard": [new]})
     telegram.send(chat, "👥 Guruhlaringiz\n\n" + "\n\n".join(
         f"{g['name']}: {g['students']} o‘quvchi, paroli {g['code']}\n{group_link(g['code'])}" for g in groups[:25])
-        + ("\n\nQolganlari saytda" if len(groups) > 25 else ""),
+        + (f"\n\nYana {len(groups) - 25} ta guruh: {', '.join(g['name'] for g in groups[25:60])}. Reytingi: /reyting" if len(groups) > 25 else ""),
         {"inline_keyboard": [*([{"text": f"🏆 {g['name']} reytingi", "callback_data": f"/reyting g{g['id']}"},
                                {"text": f"✉️ {g['name']} ga xabar", "callback_data": f"/xabar {g['id']}"}] for g in groups[:25]), new]})
 
@@ -6385,14 +6435,17 @@ def bot_group_message(chat: int, t: dict, arg: str) -> None:
                   {"force_reply": True, "input_field_placeholder": "Uy vazifasi"})
 
 
-def bot_parent_link(chat: int) -> None:
-    with db() as c:
-        u = bot_account(c, chat, "student")
-        url = parent_link(c, u["id"]) if u else ""
+def bot_parent_link(frm: dict, stop: bool) -> None:
+    chat, u = frm["id"], bot_student(frm)
     if not u:
-        return telegram.send(chat, "Avval ilovani bir marta oching, keyin ota-onangizni ulay olasiz.", telegram.app_menu(public_url()))
+        return telegram.send(chat, "Bu havolani o‘quvchi oladi. Farzandingiz natijalari: /farzandim")
+    if stop:
+        return telegram.send(chat, "🔕 " + unlink_parents(u)["message"])
+    with db() as c:
+        url, have = parent_link(c, u["id"]), c.execute("SELECT COUNT(*) FROM parents WHERE student_id=?", (u["id"],)).fetchone()[0]
     telegram.send(chat, "👪 Keyingi xabarni ota-onangizga yuboring. Ular har yakshanba natijalaringiz hisobotini oladi. "
-                        "Havolani faqat ota-onangizga bering. To‘xtatish: saytda «Natijalarim» sahifasi.")
+                        f"Havolani faqat ota-onangizga bering. Hozir ulangan: {have} kishi.",
+                  {"inline_keyboard": [[bot_imtihon.key("🔕 Hisobotni to‘xtatish", "/ota uzish")]]} if have else None)
     telegram.send(chat, f"👪 {u['name']}ning DTM PRO AI dagi natijalarini kuzatib borish uchun havolani bosing va «Start»ni bosing:\n{url}")
 
 
@@ -6417,7 +6470,7 @@ def bot_join_parent(frm: dict, code: str) -> None:
                              else f"Bitta o‘quvchini ko‘pi bilan {xabar.MAX_PARENTS} kishi kuzata oladi")
     telegram.send(chat, f"✅ Ulandi. Har yakshanba kechqurun shunday hisobot olasiz, istagan payt /farzandim deb yozing.\n\n{text}", xabar_stop())
     if chat not in have and st["tg_id"]:
-        telegram.send(st["tg_id"], f"👪 {frm.get('first_name') or 'Ota-ona'} natijalaringiz hisobotiga ulandi. Tanimasangiz, saytda «Natijalarim» sahifasida to‘xtating.")
+        telegram.send(st["tg_id"], f"👪 {frm.get('first_name') or 'Ota-ona'} natijalaringiz hisobotiga ulandi. Tanimasangiz, hoziroq to‘xtating 👇", {"inline_keyboard": [[bot_imtihon.key("🔕 Hisobotni to‘xtatish", "/ota uzish")]]})
 
 
 def bot_children(chat: int, stop: bool) -> None:
@@ -6557,18 +6610,15 @@ def bot_quiz(frm: dict, subject: str = "") -> None:
             c.execute("UPDATE bot_quiz SET misses=0 WHERE attempt_id=?", (aid,))
     group = [{"text": "👥 Guruhda o‘ynash", "url": telegram.add_to_group(telegram.bot().get("username", ""))}]
     if not u:
-        kb = telegram.app_menu(public_url()) or {"inline_keyboard": []}
-        kb["inline_keyboard"].append(group)
-        telegram.send(chat, "Quizni shaxsan ishlash uchun o‘quvchi akkaunti kerak: ilovani bir marta oching, so‘ng /quiz deb yozing. "
-                            "Saytda akkauntingiz bo‘lsa, bosh sahifadagi «Telegram’da quiz» tugmasini bosing.\n\n"
-                            "Ustozlar quizni guruhda o‘tkazishi mumkin: pastdagi tugma botni guruhga qo‘shadi.", kb)
+        telegram.send(chat, "Siz ustoz bo‘lib kirgansiz. Quizni guruhda o‘tkazing: pastdagi tugma botni guruhga qo‘shadi. O‘z testingizni tuzish: /test",
+                      {"inline_keyboard": [group]})
     elif aid:
         bot_quiz_ask(aid)
     elif subject == botquiz.LANGS:
-        kb = telegram.app_buttons(public_url(), [("👨‍💻 IT ustoz va testlar: ilovada", "page=exams&open=dastur")]) or {"inline_keyboard": []}
+        kb = telegram.app_buttons(public_url(), [("👨‍💻 IT ustoz bilan dars", "page=exams&open=dastur")]) or {"inline_keyboard": []}
         telegram.send(chat, f"💻 Qaysi dasturlash tilidan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya. "
-                            "Tilni noldan o‘rganmoqchi bo‘lsangiz, ilovada IT ustoz kod yozishni bosqichma-bosqich tushuntiradi.",
-                      {"inline_keyboard": [*botquiz.menu(list(pool), True)["inline_keyboard"], *kb["inline_keyboard"], [{"text": "⬅️ Orqaga", "callback_data": "/quiz"}]]})
+                            "Tilni noldan o‘rganmoqchi bo‘lsangiz, IT ustoz kod yozishni bosqichma-bosqich tushuntiradi.",
+                      {"inline_keyboard": [*botquiz.menu(list(pool), True)["inline_keyboard"], [bot_imtihon.key("📝 To‘liq test", "/im dastur")], *kb["inline_keyboard"], [{"text": "⬅️ Orqaga", "callback_data": "/quiz"}]]})
     else:
         mine = [s for s in (u["study_subject"], u["study_subject2"]) if s in pool]
         telegram.send(chat, f"🧩 Qaysi fandan quiz ishlaymiz?\n\n{botquiz.COUNT} ta savol, har biriga {botquiz.SECONDS} soniya, olimpiadada {botquiz.OLIMP_SECONDS} soniya. "
@@ -6623,7 +6673,7 @@ def bot_quiz_ask(aid: int) -> None:
         with db() as c:                    # natija yozilib bo‘lgach: media_secret() bazani o‘zi ochadi
             d = duel.find(c, media_secret(), duel.token(media_secret(), a["duel_of"])) if a["duel_of"] else None
             news = duel_news(c, aid, a["friend"])
-        kb = (telegram.app_buttons(public_url(), [("📊 Xatolar tahlili", "page=results"), ("🔁 Xatolarni qayta ishlash", "page=mistakes")]) or {"inline_keyboard": []})["inline_keyboard"]
+        kb = [[bot_imtihon.key("📊 Xatolar tahlili", f"/natija {aid}"), bot_imtihon.key("🔁 Xatolarni qayta ishlash", "/xatolarim")]]
         share = "https://t.me/share/url?" + urllib.parse.urlencode({"url": duel_url(aid), "text": duel.share_text(a)})
         telegram.send(a["chat"], f"🏁 {a['title']}: {a['correct']}/{a['total']} to‘g‘ri ({round(a['percent'])}%)" + (f"\n\n{duel.result_text(d, a)}" if d else ""), {"inline_keyboard": kb + [
             [{"text": "⚔️ Do‘stni chorlash", "url": share}, {"text": "🥇 Reyting", "callback_data": "/reyting men"}],
@@ -6663,6 +6713,523 @@ def bot_quiz_next(poll_id: str, option: Optional[int] = None, who: Optional[int]
         ask_channels(r["chat"], missing, "/quiz " + r["subject"])
     else:
         bot_quiz_ask(r["attempt_id"])
+
+
+# ───────────────────────────── Botdagi to‘liq imtihon va natijalar ─────────────────────────────
+def bot_show(chat: int, mid: int, text: str, kb: dict) -> int:
+    """Tugma turgan xabarni yangilaydi, bo‘lmasa yangisini yuboradi. Matn alifbosi tayyor keladi: savol chet tilida bo‘lishi mumkin."""
+    p = {"chat_id": chat, "text": text, "reply_markup": alifbo.shown(kb), "_asis": True}
+    try:
+        if mid:
+            try:
+                telegram.api("editMessageText", message_id=mid, **p)
+                return mid
+            except telegram.TgError as e:
+                if "not modified" in str(e):      # o‘sha tugma ikki marta bosildi
+                    return mid
+        return telegram.api("sendMessage", **p).get("message_id") or 0
+    except telegram.TgError as e:
+        print("Bot xabari yuborilmadi:", e)
+        return 0
+
+
+def bot_exam(frm: dict, arg: str, mid: int = 0) -> None:
+    """/imtihon: tanlash, boshlash va varaqlash. Urinish saytdagi bilan bitta, shuning uchun huquq, narx va vaqt qoidalari ham bir xil."""
+    chat, u = frm["id"], bot_student(frm)
+    act, _, rest = arg.partition(" ")
+    if not u:
+        return telegram.send(chat, "Imtihonni o‘quvchi akkaunti topshiradi. Siz ustoz bo‘lib kirgansiz: test yaratish — /test, natijalar — /natijalar.")
+    say = lambda text, kb: bot_show(chat, mid, alifbo.to_new(text), {"inline_keyboard": kb})      # noqa: E731
+    try:
+        if act in ("d", "q", "j", "m", "w", "r", "tugat", "ok"):
+            return bot_exam_step(chat, u, act, rest.split(), mid)
+        if act == "mock":
+            return say(*bot_mock(u, rest))
+        if act in ("b", "s"):
+            x = StartIn(**({"duel": rest} if act == "s" and re.fullmatch(r"\d{1,15}_[0-9a-f]{16}", rest) else bot_imtihon.spec(rest)))
+            if act == "s":
+                p = start_attempt(x, u)
+                left = (parse_ts(p["deadline"]) - now()).total_seconds()
+                # shortcut: xotirada turadi; server shu orada qayta yursa, natija keyingi bosishda chiqadi
+                later(left + GRACE_SECONDS + 2, bot_exam_over, chat, u, p["id"])
+                return bot_exam_page(chat, u, p["id"], None, mid)
+            with db() as c:
+                own_exam_only(x.kind, x.subject)
+                price, free = practice_cost(c, u, x.kind, x.part)
+                title, minutes = exams.title_for(x.kind, x.pair, x.subject, x.part), exams.duration_for(x.kind, None, x.part, x.subject, x.pair)
+            cost = f"💳 Narxi: {fmt_som(price)}, hamyondan yechiladi. Qoldiq: {fmt_som(u['balance'])}" if price else "🎁 Bepul sinov imkoniyatingiz ishlatiladi" if free else "🆓 Bepul"
+            return say(f"📝 {title}\n\n⏳ Taxminan {minutes} daqiqa\n{cost}\n\nVaqt boshlangach to‘xtamaydi. Savollarni istagan tartibda ishlaysiz, javobni o‘zgartirsa ham bo‘ladi. "
+                       "Saytda ochsangiz, xuddi shu joydan davom etadi.", [[bot_imtihon.key("▶️ Boshlash", "/im s " + rest)], bot_imtihon.BACK])
+        with db() as c:
+            text, kb = bot_imtihon.menu(c, u, act if act in dict(bot_imtihon.MENU) else "", rest)
+        say(text, kb + [bot_imtihon.BACK if act else [bot_imtihon.key("⬅️ Orqaga", "/menyu")]])
+    except HTTPException as e:
+        telegram.send(chat, f"⚠️ {e.detail}", {"inline_keyboard": [bot_imtihon.BACK]})
+    except (ValueError, LookupError):      # eski tugma yoki qo‘lda yozilgan buyruq
+        telegram.send(chat, "Bu tugma eskirgan. Imtihonni qaytadan tanlang 👇", {"inline_keyboard": [bot_imtihon.BACK]})
+
+
+def bot_mock(u: dict, arg: str) -> tuple[str, list]:
+    """Mocklar: ro‘yxat, yozilish va to‘lash botda. Topshirish oynada ochiladi: u yerda oynadan chiqish nazorat qilinadi, reyting hamma uchun teng bo‘lsin."""
+    num, _, act = arg.partition(" ")
+    note = ""
+    if num.isdigit() and act == "yoz":
+        note = register_mock(int(num), u)["message"]
+    elif num.isdigit() and act == "tola":
+        note = pay_mock(int(num), u)["message"]
+    ms = list_mocks(u)
+    m = next((x for x in ms if str(x["id"]) == num), None)
+    if not m:
+        text, kb = bot_imtihon.mocks(ms)
+        return text, kb + [bot_imtihon.BACK]
+    day = lambda s: s[:16].replace("T", " ")      # noqa: E731
+    kb, a = [], m["attempt"]
+    if a and a["status"] == "submitted":
+        kb.append([bot_imtihon.key("📊 Natijam", f"/natija {a['id']}")])
+    elif not m["registered"] and m["state"] in ("upcoming", "open"):
+        kb.append([bot_imtihon.key("✍️ Ro‘yxatdan o‘tish", f"/im mock {num} yoz")])
+    elif m["registered"] and not m["paid"]:
+        kb.append([bot_imtihon.key(f"💳 Hamyondan to‘lash: {fmt_som(m['price'])}", f"/im mock {num} tola")])
+        kb.append([bot_imtihon.key("💰 Hamyonim", "/hamyon")])
+    elif m["registered"] and m["state"] == "open":
+        kb += (telegram.app_buttons(public_url(), [("▶️ Mockni boshlash", "page=exams")]) or {"inline_keyboard": []})["inline_keyboard"]
+    return ((f"✅ {note}\n\n" if note else "") + f"📅 {m['title']}\n\nBoshlanadi: {day(m['starts_at'])}\nTugaydi: {day(m['ends_at'])}\nNatija: {day(m['results_at'])}\n"
+            f"Narxi: {fmt_som(m['price']) if m['price'] else 'bepul'}" + ("\n\n✅ Ro‘yxatdasiz" if m["registered"] else ""), kb + [[bot_imtihon.key("⬅️ Orqaga", "/im mock")]])
+
+
+def bot_exam_step(chat: int, u: dict, act: str, args: list[str], mid: int) -> None:
+    aid, n = int(args[0]), int(args[1]) if len(args) > 1 else None
+    if act == "j":
+        if not re.fullmatch(r"[A-J]", args[2] if len(args) > 2 else ""):
+            raise ValueError("harf")
+        n += bot_exam_save(u, aid, n, args[2])
+    elif act == "w":
+        bot_exam_save(u, aid, n, "", clear=True)
+    elif act == "ok":
+        with db() as c:
+            a = own_attempt(c, aid, u)
+            late = now() > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS)
+            _finish(c, a, json.loads(a["answers"] or "{}"), submitted_at=a["deadline"] if late else None)
+        if mid:
+            telegram.delete(chat, mid)
+        return bot_result(chat, u, aid, fresh=True)
+    if act in ("r", "tugat"):
+        with db() as c:
+            p = attempt_payload(c, own_attempt(c, aid, u), u)
+        if p["status"] == "in_progress":
+            text, kb = (bot_imtihon.grid if act == "r" else bot_imtihon.sure)(p)
+            bot_show(chat, mid, alifbo.to_new(text), {"inline_keyboard": kb["inline_keyboard"] + ([[bot_imtihon.key("⬅️ Orqaga", f"/im d {aid}")]] if act == "r" else [])})
+            return
+    bot_exam_page(chat, u, aid, n, mid, again=act == "m")
+
+
+def bot_exam_save(u: dict, aid: int, n: int, value: str, clear: bool = False) -> int:
+    """n-savolga javob yoki yozma topshiriq matni. Qaytaradi: keyingi savolga necha qadam (oxirgisida 0). Vaqti o‘tgan bo‘lsa yozilmaydi."""
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")          # tez-tez bosilganda ham oldingi javob yo‘qolmasin
+        a = own_attempt(c, aid, u)
+        if a["status"] != "in_progress" or now() > parse_ts(a["deadline"]) + timedelta(seconds=GRACE_SECONDS):
+            return 0
+        ids, tasks = [q for b in json.loads(a["blocks"]) for q in b["question_ids"]], writing_tasks(a)
+        if 0 <= n < len(ids):
+            c.execute("UPDATE attempts SET answers=? WHERE id=?", (json.dumps({**json.loads(a["answers"] or "{}"), str(ids[n]): value[:200]}), aid))
+        elif 0 <= n - len(ids) < len(tasks):
+            draft, key = json.loads(a["draft"] or "{}"), tasks[n - len(ids)]["key"]
+            draft[key] = "" if clear else f"{draft.get(key, '')}\n\n{value}".strip()
+            c.execute("UPDATE attempts SET draft=? WHERE id=?", (draft_json(draft), aid))
+            return 0
+        return int(n + 1 < len(ids) + len(tasks))
+
+
+def bot_exam_page(chat: int, u: dict, aid: int, n: Optional[int], mid: int = 0, again: bool = False) -> None:
+    """n-savolni ko‘rsatadi (None — to‘xtagan joyidan). Matnli savolda matn yoki audio bir marta oldindan yuboriladi, again — qayta."""
+    with db() as c:
+        finalize_expired(c)
+        a = own_attempt(c, aid, u)
+        p = attempt_payload(c, a, u)
+        if p["status"] == "in_progress":
+            if a["mock_id"] or a["kind"] == "quiz":
+                raise HTTPException(400, "Bu imtihon bu yerda ochilmaydi")
+            c.execute("INSERT INTO bot_exam(attempt_id,chat) VALUES(?,?) ON CONFLICT(attempt_id) DO UPDATE SET chat=excluded.chat, live=1", (aid, chat))
+            s = dict(c.execute("SELECT * FROM bot_exam WHERE attempt_id=?", (aid,)).fetchone())
+    if p["status"] != "in_progress":
+        return bot_result(chat, u, aid)
+    its = bot_imtihon.items(p)
+    n = max(0, min(s["n"] if n is None else n, len(its) - 1))
+    seen, pid, old = s["seen"].split(), its[n].get("passage_id"), 0
+    if pid and (again or str(pid) not in seen):
+        bot_exam_passage(chat, u, p, pid)
+        seen, old, mid = [*seen, str(pid)], mid, 0
+    for f in bot_imtihon.images(its[n]) if "options" in its[n] else []:
+        telegram.send_file(chat, f"{public_url()}/api/media/{f}")
+        old, mid = old or mid, 0
+    if old:      # savol matn yoki rasmdan pastda qaytadan chiqadi
+        telegram.delete(chat, old)
+    text, kb = bot_imtihon.page(p, n, max(0, math.ceil((parse_ts(p["deadline"]) - now()).total_seconds() / 60)))
+    mid = bot_show(chat, mid, text, kb)
+    with db() as c:
+        c.execute("UPDATE bot_exam SET n=?, mid=?, seen=? WHERE attempt_id=?", (n, mid, " ".join(seen), aid))
+
+
+def bot_exam_passage(chat: int, u: dict, p: dict, pid: int) -> None:
+    d = p["passages"].get(str(pid)) or {}
+    if d.get("section") != "listening":
+        subject = next(b["subject"] for b in p["blocks"] for q in b["questions"] if q["passage_id"] == pid)
+        body = bot_imtihon.plain(d.get("body") or "")
+        for part in bot_imtihon.split(f"📖 {d.get('title') or ''}\n\n{bot_imtihon.alif(subject, body)(body)}"):
+            telegram.send(chat, part, asis=True)
+    elif all(ready := [d["audio"]] if d["audio"] else [sertifikat.voice_file(d["lang"], t) for t in sertifikat.voice_chunks(d["body"])]):
+        for f in ready:
+            telegram.send_file(chat, f"{public_url()}/api/media/{os.path.basename(f)}")
+    elif d.get("voices"):
+        later(0, bot_exam_voices, chat, u, p["id"], pid, d["voices"])      # ovoz birinchi marta yaratilayotgan bo‘lishi mumkin
+    else:      # matnini yozib bersak, tinglash emas, o‘qish bo‘lib qoladi
+        telegram.send(chat, "🎧 Bu matnning ovozi botda yo‘q, tugma bilan shu chat ichida tinglang, javobni esa shu yerda belgilayverasiz 👇",
+                      telegram.app_buttons(public_url(), [("🎧 Tinglash", "page=exams")]))
+
+
+def bot_exam_voices(chat: int, u: dict, aid: int, pid: int, count: int) -> None:
+    for i in range(count):
+        try:
+            name = listening_voice(aid, pid, i, u)["name"]
+            if name.endswith(".mp3"):
+                telegram.send_file(chat, f"{public_url()}/api/media/{name}")
+            else:      # wav’ni Telegram havoladan olmaydi, faylning o‘zi yuboriladi
+                with open(os.path.join(media_dir(), name), "rb") as f:
+                    bot_send_doc(chat, f"tinglash_{i + 1}.wav", f.read())
+        except (HTTPException, telegram.TgError, OSError) as e:
+            return telegram.send(chat, f"⚠️ {getattr(e, 'detail', 'Ovoz yuborilmadi')}. «Matnni qayta ko‘rish» tugmasini bosib ko‘ring")
+
+
+def bot_exam_text(frm: dict, text: str) -> bool:
+    """Imtihon ochiq turganda yozilgan oddiy matn: ochiq savol javobi, yozma ish yoki variant harfi. Boshqa narsa bo‘lsa False."""
+    with db() as c:
+        u = bot_account(c, frm["id"], "student")
+        r = u and c.execute("SELECT b.*, a.blocks FROM bot_exam b JOIN attempts a ON a.id=b.attempt_id WHERE b.chat=? AND b.live=1 AND a.user_id=? "
+                            "AND a.status='in_progress' AND a.deadline>? ORDER BY b.attempt_id DESC LIMIT 1", (frm["id"], u["id"], ts(now()))).fetchone()
+        if not r:
+            return False
+        ids = [q for b in json.loads(r["blocks"]) for q in b["question_ids"]]
+        q = c.execute("SELECT IFNULL(qtype,'mcq') AS qtype, options FROM questions WHERE id=?", (ids[r["n"]],)).fetchone() if r["n"] < len(ids) else None
+    if q and q["qtype"] != "text":
+        if not re.fullmatch(r"[A-Ja-j]", text) or ord(text.upper()) - 65 >= len(json.loads(q["options"])):
+            return False
+        text = text.upper()
+    n = r["n"] + bot_exam_save(u, r["attempt_id"], r["n"], text)
+    if r["mid"]:
+        telegram.delete(frm["id"], r["mid"])      # savol javobdan pastda qaytadan chiqadi
+    bot_exam_page(frm["id"], u, r["attempt_id"], n)
+    return True
+
+
+def bot_exam_over(chat: int, u: dict, aid: int) -> None:
+    """Vaqt tugadi: belgilangan javoblar baholanadi. Oldin yakunlagan bo‘lsa, hech narsa yuborilmaydi."""
+    with db() as c:
+        finalize_expired(c)
+        a = c.execute("SELECT status, submitted_at, deadline FROM attempts WHERE id=?", (aid,)).fetchone()
+    if a and a["status"] == "submitted" and a["submitted_at"] == a["deadline"]:
+        telegram.send(chat, "⏰ Imtihon vaqti tugadi. Belgilagan javoblaringiz baholandi 👇")
+        bot_result(chat, u, aid, fresh=True)
+
+
+def bot_result(chat: int, u: dict, aid: int, arg: str = "", mid: int = 0, fresh: bool = False) -> None:
+    """Natija, xatolar sahifasi (arg — raqam) yoki yozma ishni AI bilan baholash (arg = ai)."""
+    try:
+        if arg == "ai":
+            telegram.send(chat, "✍️ Yozma ishingiz baholanyapti…")
+            return later(0, bot_ai_writing, chat, u, aid)
+        with db() as c:
+            a = own_attempt(c, aid, u)
+            p = attempt_payload(c, a, u)
+            d = duel.find(c, media_secret(), duel.token(media_secret(), a["duel_of"])) if a["duel_of"] else None
+            news = duel_news(c, aid, u["name"]) if fresh else None
+    except HTTPException as e:
+        return telegram.send(chat, f"⚠️ {e.detail}")
+    if p["status"] == "in_progress":
+        return bot_exam_page(chat, u, aid, None, mid)
+    text, kb = bot_imtihon.wrongs(p, int(arg)) if arg and not p["hidden"] else bot_imtihon.result(p)
+    if not arg and d and not p["hidden"]:
+        text += "\n\n" + alifbo.to_new(duel.result_text(d, p))
+    if not arg and p.get("duel"):
+        kb["inline_keyboard"].insert(-1, [{"text": "⚔️ Do‘stni chorlash", "url": "https://t.me/share/url?" + urllib.parse.urlencode(p["duel"] and {"url": p["duel"]["url"], "text": p["duel"]["text"]})}])
+    if not arg and not p["hidden"] and (p["speaking"] or {}).get("enabled") and not p["speaking"]["done"]:
+        kb["inline_keyboard"][:0] = (telegram.app_buttons(public_url(), [("🎙 Speaking qismini topshirish", "page=results")]) or {"inline_keyboard": []})["inline_keyboard"]
+    bot_show(chat, mid, text, kb)
+    if news:
+        telegram.send(*news)
+
+
+def bot_ai_writing(chat: int, u: dict, aid: int) -> None:
+    try:
+        ai_writing(aid, u)
+    except HTTPException as e:
+        return telegram.send(chat, f"⚠️ {e.detail}")
+    bot_result(chat, u, aid)
+
+
+def bot_results(frm: dict, n: int, mid: int = 0) -> None:
+    chat = frm["id"]
+    if not (u := bot_student(frm)):
+        with db() as c:
+            t = bot_account(c, chat, "teacher")
+        return bot_staff_results(chat, t)
+    text, kb = bot_imtihon.listing(my_attempts(u), n, my_summary(u))
+    bot_show(chat, mid, alifbo.to_new(text), kb)
+
+
+def bot_mistakes(frm: dict, qid: int = 0, answer: str = "", mid: int = 0) -> None:
+    """Xatolarni qayta ishlash: savollar bittalab, javob darhol tekshiriladi."""
+    chat, u = frm["id"], bot_student(frm)
+    if not u:
+        return telegram.send(chat, "Xatolar mashqi o‘quvchilar uchun. O‘quvchilaringiz natijasi: /natijalar")
+    menu = [bot_imtihon.key("⬅️ Natijalarim", "/natijalar")]
+    try:
+        if qid and answer:
+            with db() as c:
+                q = c.execute("SELECT * FROM questions WHERE id=?", (qid,)).fetchone()
+            r = answer_mistake(qid, MistakeAnswer(answer=answer), u)
+            q = {**dict(q), "options": json.loads(q["options"])}
+            right = r["answer"] if (q["qtype"] or "mcq") == "text" else f"{r['answer']}) " + bot_imtihon.alif(q["subject"], q["prompt"], *q["options"])(bot_imtihon.plain(q["options"][ord(r["answer"]) - 65]))
+            bot_show(chat, mid, bot_imtihon.question(q, q["subject"])[:bot_imtihon.LIMIT - 300] + "\n\n" + ("✅ To‘g‘ri!" if r["ok"] else alifbo.to_new("❌ Noto‘g‘ri. To‘g‘ri javob: ") + right),
+                     {"inline_keyboard": [[bot_imtihon.key("➡️ Keyingi savol", f"/xatolarim {qid}")], menu]})
+            return
+        d = mistakes(skip=qid, u=u)
+    except HTTPException as e:
+        return telegram.send(chat, f"⚠️ {e.detail}", {"inline_keyboard": [menu]})
+    q = d["question"]
+    if not q:
+        bot_show(chat, mid, alifbo.to_new("👏 Tuzatilmagan xatoingiz yo‘q. Imtihon yoki quiz ishlang, xato qilgan savollaringiz shu yerda yig‘iladi."),
+                 {"inline_keyboard": [[bot_imtihon.key("📝 Imtihon", "/im"), bot_imtihon.key("🧩 Quiz", "/quiz")], menu]})
+        return
+    for f in bot_imtihon.images(q):
+        telegram.send_file(chat, f"{public_url()}/api/media/{f}")
+        mid = 0
+    text = alifbo.to_new(f"🔁 Xatolar ustida ishlash: {d['left']} ta qoldi\n{exams.label(q['subject'])}\n\n") + bot_imtihon.question(q, q["subject"])[:bot_imtihon.LIMIT - 300]
+    if q["qtype"] == "text":      # raqam savolning o‘zi: javob shu xabarga «reply» bo‘lib keladi
+        return telegram.send(chat, text + f"\n\n✍️ №{q['id']}. " + alifbo.to_new("Javobni shu xabarga javob qilib yozing"), {"force_reply": True}, asis=True)
+    bot_show(chat, mid, text, {"inline_keyboard": [*bot_imtihon.rows([bot_imtihon.key(chr(65 + i), f"/xatolarim {q['id']} {chr(65 + i)}") for i in range(len(q["options"]))], 5),
+                                                   [bot_imtihon.key("⏭ Keyingisi", f"/xatolarim {q['id']}")], menu]})
+
+
+# ───────────────────────────── Botda profil va hamyon ─────────────────────────────
+TOPUP_ASK = "🧾 Chek rasmini shu xabarga javob qilib yuboring, izohiga summani yozing. Masalan: 50000"
+
+
+def bot_profile(frm: dict, arg: str, mid: int = 0) -> None:
+    """/profil: fan, ikkinchi fan, markaz va ustoz shu yerda almashtiriladi."""
+    chat, u = frm["id"], bot_student(frm)
+    if not u:
+        return telegram.send(chat, "Siz ustoz bo‘lib kirgansiz. Ustoz menyusi: /ustoz")
+    key, (act, _, val), note = bot_imtihon.key, arg.partition(" "), ""
+    show = lambda text, kb: bot_show(chat, mid, alifbo.to_new(text), {"inline_keyboard": kb})      # noqa: E731
+    back = [key("⬅️ Orqaga", "/profil")]
+    with db() as c:
+        fans, centers = all_subjects(c), c.execute("SELECT id, name FROM centers ORDER BY name").fetchall()
+    try:
+        if act in ("fan", "fan2") and not val:
+            other = u["study_subject"] if act == "fan2" else ""
+            kb = bot_imtihon.rows([key(("✅ " if s in (u["study_subject"], u["study_subject2"]) else "") + exams.label(s), f"/profil {act} {s}") for s in fans if s != other])
+            return show("📚 Ikkinchi faningizni tanlang" if other else "📚 Faningizni tanlang", kb + [back])
+        if act == "markaz" and not val:
+            if not u["study_subject"]:
+                return show("Avval faningizni tanlang 👇", [[key("📚 Fan tanlash", "/profil fan")]])
+            return show("🏫 O‘quv markazingizni tanlang", [*[[key(("✅ " if r["id"] == u["center_id"] else "") + r["name"], f"/profil markaz {r['id']}")] for r in centers],
+                                                         [key(("✅ " if u["solo"] else "") + "Mustaqil tayyorlanaman", "/profil markaz 0")], back])
+        if act == "fan":
+            switch_subject(SubjectSwitch(subject=val), u)
+            note = "✅ Fan saqlandi\n\n"
+        elif act in ("fan2", "markaz"):
+            cid = int(val) or None if act == "markaz" else u["center_id"]
+            same = cid == u["center_id"]
+            save_choice(ChoiceIn(subject=u["study_subject"], center_id=cid, teacher_id=u["teacher_id"] if same else None,
+                                 subject2=val if act == "fan2" else u["study_subject2"], teacher2_id=u["teacher2_id"] if same and act != "fan2" else None), u)
+            note = "✅ Saqlandi\n\n"
+    except HTTPException as e:
+        note = f"⚠️ {e.detail}\n\n"
+    except ValueError:
+        note = "⚠️ Avval faningizni tanlang\n\n"
+    with db() as c:
+        u = bot_account(c, chat, "student")
+    fan = ", ".join(exams.label(s) for s in (u["study_subject"], u["study_subject2"]) if s) or "tanlanmagan"
+    ustoz = ", ".join(x for x in (u["teacher_name"], u["teacher2_name"]) if x) or "tanlanmagan"
+    show(f"{note}👤 {u['name']}\n\n📚 Fan: {fan}\n🏫 Markaz: {u['center_name'] or 'mustaqil'}\n👨‍🏫 Ustoz: {ustoz}\n👥 Guruh: {u['group_name'] or 'yo‘q'}\n💰 Hamyon: {fmt_som(u['balance'])}",
+         [[key("📚 Fanni almashtirish", "/profil fan"), *([key("➕ 2-fan", "/profil fan2")] if u["study_subject"] else [])],
+          [key("🏫 Markaz", "/profil markaz"), key("👨‍🏫 Ustozim", "/ustozim")], [key("📂 Natijalarim", "/natijalar"), key("💰 Hamyon", "/hamyon")],
+          [key("👪 Ota-onam uchun", "/ota"), key("⬅️ Orqaga", "/menyu")]])
+
+
+def bot_wallet(frm: dict, fill: bool) -> None:
+    chat, u = frm["id"], bot_student(frm)
+    if not u:
+        return telegram.send(chat, "Hamyon o‘quvchilar uchun. To‘lovlarni tekshirish: /admin")
+    w = my_wallet(u)
+    card = w["pay_to"]
+    if fill and card["card"]:
+        telegram.send(chat, f"💳 {card['card']}\n{card['holder'] or ''}\n{card['note'] or ''}".strip() + f"\n\nShu kartaga {fmt_som(w['limits']['min'])}dan {fmt_som(w['limits']['max'])}gacha o‘tkazing. "
+                            "Chekni administrator tekshiradi, shundan keyin pul hamyoningizga tushadi.")
+        return telegram.send(chat, TOPUP_ASK, {"force_reply": True})
+    state = {"pending": "⏳", "approved": "✅", "rejected": "❌"}
+    telegram.send(chat, f"💰 Hamyoningiz: {fmt_som(w['balance'])}\n"
+                  + ("Hozir hamma imtihon bepul, to‘ldirish shart emas." if not w["practice_paid"] else f"Bepul sinov: {w['free_left']} ta qoldi")
+                  + ("\n\nSo‘nggi to‘ldirishlar\n" + "\n".join(f"{state.get(t['status'], '')} {fmt_som(t['amount'])}, {t['created_at'][:10]}" for t in w["topups"][:5]) if w["topups"] else "")
+                  + ("\n\nSo‘nggi harakatlar\n" + "\n".join(f"{'+' if h['amount'] > 0 else ''}{fmt_som(h['amount'])}: {h['note']}" for h in w["history"][:5]) if w["history"] else "")
+                  + ("" if card["card"] else "\n\nTo‘ldirish uchun karta hali kiritilmagan."),
+                  {"inline_keyboard": [*([[bot_imtihon.key("➕ To‘ldirish", "/hamyon toldir")]] if card["card"] else []), [bot_imtihon.key("⬅️ Profilim", "/profil")]]})
+
+
+def bot_receipt(msg: dict) -> None:
+    """Chek rasmi. Summa izohda bo‘lmasa, hech narsa saqlanmaydi: rasm qaytadan so‘raladi."""
+    frm, photo, doc = msg["from"], (msg.get("photo") or [None])[-1], msg.get("document") or {}
+    u, amount = bot_student(frm), re.sub(r"\D", "", (msg.get("caption") or "").split(",")[0])
+    if not u:
+        return telegram.send(frm["id"], "Hamyon o‘quvchilar uchun.")
+    if not photo and not importer.is_image(doc.get("file_name") or "") or not amount:
+        return telegram.send(frm["id"], TOPUP_ASK, {"force_reply": True})
+    try:
+        raw = telegram.download((photo or doc)["file_id"])
+        r = request_topup(TopupIn(amount=int(amount[:12]), receipt=FileIn(filename=doc.get("file_name") or "chek.jpg", data=base64.b64encode(raw).decode())), u)
+        telegram.send(frm["id"], f"✅ {r['message']}. Summa: {fmt_som(int(amount))}", {"inline_keyboard": [[bot_imtihon.key("💰 Hamyonim", "/hamyon")]]})
+    except HTTPException as e:
+        telegram.send(frm["id"], f"⚠️ {e.detail}")
+    except ValueError:
+        telegram.send(frm["id"], f"⚠️ Summa {fmt_som(TOPUP_MIN)}dan {fmt_som(TOPUP_MAX)}gacha bo‘lsin. Chekni qaytadan yuboring: /hamyon")
+    except telegram.TgError as e:
+        telegram.send(frm["id"], f"⚠️ {e}")
+
+
+# ───────────────────────────── Botda ustoz ishlari: natijalar, o‘quvchilar, yozma ishlar, mocklar ─────────────────────────────
+def bot_send_doc(chat: int, name: str, raw: bytes) -> None:
+    telegram.api("sendDocument", _file=raw, _name=name, chat_id=chat, document="attach://file")
+
+
+def bot_staff_results(chat: int, t: dict) -> None:
+    rows = teacher_results(None, None, None, "date", 20, 0, t)
+    telegram.send(chat, "📊 So‘nggi natijalar\n\n" + "\n".join(
+        f"▫️ {r['student_name']}{' (' + r['group_name'] + ')' if r['group_name'] else ''}: {r['title']}, {f'{x:g}%' if (x := r['foiz']) is not None else r['level'] or ''}, {(r['submitted_at'] or '')[8:10]}.{(r['submitted_at'] or '')[5:7]}"
+        for r in rows) if rows else "📊 Hali natija yo‘q.",
+        {"inline_keyboard": [*([[bot_imtihon.key("📄 Hammasi Excel faylda", "/oquvchilar natijalar")]] if rows else []), [bot_imtihon.key("⬅️ Orqaga", "/ustoz")]]})
+
+
+def bot_staff(frm: dict, what: str, arg: str) -> None:
+    """/oquvchilar va /mock. O‘quvchi /mock yozsa, mocklar ro‘yxati ochiladi."""
+    chat = frm["id"]
+    with db() as c:
+        t = bot_account(c, chat, "teacher")
+    if not t:
+        return bot_exam(frm, "mock") if what == "mock" else bot_command(chat, "ustoz", "")
+    try:
+        if what == "mock":
+            return bot_staff_mock(chat, t, arg)
+        if arg in ("natijalar", "fayl"):
+            raw = (teacher_results_export("xlsx", None, None, None, "rank", None, t) if arg == "natijalar" else teacher_students_export("xlsx", None, t)).body
+            return bot_send_doc(chat, "natijalar.xlsx" if arg == "natijalar" else "oquvchilar.xlsx", raw)
+        people = [s for s in teacher_students(t) if arg.lower() in f"{s['name']} {s['username']} {s['group_name'] or ''}".lower()]
+        people.sort(key=lambda s: (s["avg"] is None, -(s["avg"] or 0), s["name"]))
+        telegram.send(chat, (f"👨‍🎓 O‘quvchilar: {len(people)}\n\n" + "\n".join(
+            f"{i}. {s['name']}{' (' + s['group_name'] + ')' if s['group_name'] else ''}: " + (f"{s['avg']:g}%, {s['attempts']} ta imtihon" if s["avg"] is not None else "hali topshirmagan")
+            for i, s in enumerate(people[:40], 1)) + "\n\n🔎 Qidirish: /oquvchilar Ism yoki guruh") if people else "👨‍🎓 O‘quvchi topilmadi.",
+            {"inline_keyboard": [*([[bot_imtihon.key("📄 Hammasi Excel faylda", "/oquvchilar fayl")]] if people else []), [bot_imtihon.key("👥 Guruhlarim", "/guruhlar"), bot_imtihon.key("⬅️ Orqaga", "/ustoz")]]})
+    except (HTTPException, telegram.TgError) as e:
+        telegram.send(chat, f"⚠️ {getattr(e, 'detail', e)}")
+
+
+def bot_mock_read(text: str) -> MockIn:
+    """To‘rt (narxi bilan besh) qatorli matndan mock. Xato bo‘lsa qaysi qatorligi aytiladi."""
+    rows = [x.strip() for x in text.split("\n") if x.strip()] + [""]
+    if len(rows) < 5:
+        raise HTTPException(422, "To‘rt qator yozing: nomi, turi va fani, boshlanish vaqti, necha soat")
+    title, what, start, hours, price = rows[:5]
+    kind, _, subs = what.partition(" ")
+    plain = lambda s: re.sub(r"[‘’ʻʼ'`]", "", s).strip().lower()      # noqa: E731
+    with db() as c:
+        known = {plain(s): s for s in all_subjects(c)}
+    subjects = [known.get(plain(s)) for s in subs.split("+")]
+    if kind.lower() not in ("dtm", "sertifikat") or not all(subjects) or len(subjects) > (2 if kind.lower() == "dtm" else 1):
+        raise HTTPException(422, "Ikkinchi qator «DTM Kimyo», «DTM Kimyo + Biologiya» yoki «Sertifikat Kimyo» ko‘rinishida bo‘lsin")
+    try:
+        at, long = datetime.strptime(start, "%d.%m.%Y %H:%M"), float(hours.split()[0].replace(",", "."))
+    except ValueError:
+        raise HTTPException(422, "Vaqt «05.01.2027 18:00», davomiyligi «3» ko‘rinishida bo‘lsin")
+    if at < now() or not 0.5 <= long <= 720:
+        raise HTTPException(422, "Boshlanish vaqti kelajakda, davomiyligi yarim soatdan 720 soatgacha bo‘lsin")
+    end = ts(at + timedelta(hours=long))
+    try:
+        return MockIn(title=title, kind="dtm" if kind.lower() == "dtm" else "subject", part="full" if len(subjects) == 2 or kind.lower() != "dtm" else "fan",
+                      pair="|".join(subjects) if len(subjects) == 2 else None, subject=subjects[0] if len(subjects) == 1 else None,
+                      starts_at=ts(at), ends_at=end, results_at=end, price=int(re.sub(r"\D", "", price) or 0))
+    except ValueError:
+        raise HTTPException(422, "Nomi 3–120 belgi, narxi 100 mln so‘mgacha bo‘lsin")
+
+
+def bot_staff_mock(chat: int, t: dict, arg: str) -> None:
+    act, _, rest = arg.partition(" ")
+    key, back = bot_imtihon.key, [bot_imtihon.key("⬅️ Mocklar", "/mock")]
+    if act == "yangi" and not rest:
+        return telegram.send(chat, MOCK_ASK, {"force_reply": True})
+    if act == "yangi":
+        act = str(create_mock(bot_mock_read(rest), t)["id"])
+        telegram.send(chat, "✅ Mock yaratildi, o‘quvchilar endi yozila oladi.")
+    if act == "ochir" and rest.isdigit():
+        return telegram.send(chat, "🗑 " + delete_mock(int(rest), t)["message"], {"inline_keyboard": [back]})
+    ms = list_mocks(t)
+    m = next((x for x in ms if str(x["id"]) == act), None)
+    if not m:
+        text, kb = bot_imtihon.mocks(ms)
+        return telegram.send(chat, text, {"inline_keyboard": [*[[{**b, "callback_data": b["callback_data"].replace("/im mock", "/mock")} for b in row] for row in kb],
+                                                              [key("➕ Mock yaratish", "/mock yangi")], [key("⬅️ Orqaga", "/ustoz")]]})
+    if rest == "ochir" and m["can_manage"]:
+        return telegram.send(chat, f"«{m['title']}» o‘chirilsinmi? Hamyondan to‘laganlarning puli qaytariladi. Qaytarib bo‘lmaydi.",
+                             {"inline_keyboard": [[key("🗑 Ha, o‘chirish", f"/mock ochir {m['id']}")], back]})
+    day = lambda s: s[:16].replace("T", " ")      # noqa: E731
+    top = teacher_results(None, m["id"], None, "rank", 30, 0, t) if m["submitted"] else []
+    telegram.send(chat, f"📅 {m['title']}\n\nBoshlanadi: {day(m['starts_at'])}\nTugaydi: {day(m['ends_at'])}\nNatija: {day(m['results_at'])}\nNarxi: {fmt_som(m['price']) if m['price'] else 'bepul'}\n\n"
+                  f"Yozilgan: {m['registrations']}" + (f", to‘lamagan: {m['unpaid']}" if m["unpaid"] else "") + f"\nTopshirgan: {m['submitted']}, hozir ishlayapti: {m['in_progress']}"
+                  + ("\n\n🏆 Reyting\n" + "\n".join(f"{r['rank']}. {r['student_name']}: {r['foiz'] or 0:g}%" for r in top) if top else ""),
+                  {"inline_keyboard": [*([[key("🗑 O‘chirish", f"/mock {m['id']} ochir")]] if m["can_manage"] and not m["submitted"] else []), back]})
+
+
+def bot_writings(frm: dict, wid: int, act: str) -> None:
+    """/yozma: o‘quvchi ishining bahosi va izohini o‘qiydi, ustoz tekshiradi («ok» — taxminni tasdiqlash, «baho» — so‘rash, aks holda «85 izoh»)."""
+    chat = frm["id"]
+    with db() as c:
+        t = bot_account(c, chat, "teacher")
+    u = t or bot_student(frm)
+    key, back = bot_imtihon.key, [bot_imtihon.key("⬅️ Yozma ishlar", "/yozma")]
+    works = list_writings(u)
+    w = next((x for x in works if x["id"] == wid), None)
+    if not w:
+        todo = [x for x in works if not t or x["status"] == "pending"][:20]
+        text = ("✍️ Tekshirilmagan yozma ishlar 👇" if todo else "✍️ Tekshirilmagan yozma ish yo‘q.") if t else "✍️ Yozma ishlaringiz 👇" if todo else "✍️ Hali yozma ish topshirmagansiz. Ular IELTS, Multilevel va sertifikat imtihonlarida bor."
+        return telegram.send(chat, text, {"inline_keyboard": [*[[key(("" if t else "✅ " if x["status"] == "checked" else "⏳ ") + (f"{x['student_name']}: " if t else "") + (x["title"] or "Yozma ish")[:60], f"/yozma {x['id']}")] for x in todo],
+                                                              [key("⬅️ Orqaga", "/ustoz" if t else "/natijalar")]]})
+    if not t:
+        with db() as c:
+            a = c.execute("SELECT * FROM attempts WHERE id=?", (w["attempt_id"],)).fetchone() if w["attempt_id"] else None
+            hidden = a and not results_visible(c, a, u)[0]
+        return telegram.send(chat, "⏳ Natija mock e’lon qilinganda ochiladi." if hidden else bot_imtihon.writing_text(w)[:bot_imtihon.LIMIT], {"inline_keyboard": [back]}, asis=not hidden)
+    try:
+        if act == "baho":
+            return telegram.send(chat, f"✍️ Ish №{wid}. Shu xabarga javob qilib bahoni, keyin izohni yozing. Masalan: " + ("6.5 Fikrlar yaxshi, grammatikada xato bor" if w["kind"] == "ielts" else "85 Fikrlar yaxshi, xulosa qisqa"), {"force_reply": True})
+        if act:
+            m = re.fullmatch(r"(\d{1,3}(?:[.,]\d)?)\s*(.*)", act, re.S)
+            if not m and act != "ok":
+                raise HTTPException(422, "Avval bahoni raqam bilan yozing. Masalan: 85 Yaxshi")
+            mark = float(m[1].replace(",", ".")) if m else None
+            try:
+                x = GradeIn(from_auto=True) if act == "ok" else GradeIn(**{"band" if w["kind"] == "ielts" else "score": mark}, feedback=m[2][:4000])
+            except ValueError:
+                raise HTTPException(422, "Baho " + ("0 dan 9 gacha" if w["kind"] == "ielts" else "0 dan 100 gacha") + " bo‘lsin")
+            grade_writing(wid, x, t)
+            return telegram.send(chat, f"✅ {w['student_name']}ning ishi baholandi, o‘quvchiga xabar ketdi.", {"inline_keyboard": [back]})
+    except HTTPException as e:
+        return telegram.send(chat, f"⚠️ {e.detail}", {"inline_keyboard": [back]})
+    for part in bot_imtihon.split(f"✍️ {w['student_name']}\n{w['title'] or ''}\n\n{w['body'] or ''}".strip()):
+        telegram.send(chat, part, asis=True)
+    for url in w["file_urls"]:
+        telegram.send_file(chat, public_url() + url)
+    auto = (w["auto"] or {}).get("score")
+    telegram.send(chat, (f"Avtomatik taxmin: {auto}/100" if auto is not None else "Avtomatik taxmin yo‘q") if w["status"] == "pending" else "Bu ish tekshirilgan, bahosini o‘zgartirishingiz mumkin.",
+                  {"inline_keyboard": [*([[key(f"✅ Taxminni tasdiqlash ({auto}/100)", f"/yozma {wid} ok")]] if auto is not None and w["status"] == "pending" else []), [key("✍️ O‘zim baholayman", f"/yozma {wid} baho")], back]})
 
 
 # ───────────────────────────── Guruhdagi quiz ─────────────────────────────
@@ -7003,7 +7570,7 @@ def bot_code_start(frm: dict, t: dict) -> None:
     """O‘quvchi kodni yozdi: savollar shu chatda birma-bir keladi. Tugamagan test o‘sha joyidan davom etadi."""
     chat, u = frm["id"], bot_student(frm)
     if not u:
-        return telegram.send(chat, "Natijangiz ustozga yetib borishi uchun ilovani bir marta oching, so‘ng test kodini qayta yozing.", telegram.app_menu(public_url()))
+        return telegram.send(chat, "Testni o‘quvchi akkaunti topshiradi, siz ustoz bo‘lib kirgansiz.")
     if missing := bot_missing_channels(chat):
         return ask_channels(chat, missing, "/kod " + t["code"])
     gid, note, kb = None, "", None
@@ -7063,7 +7630,7 @@ def group_code_start(chat: int, who: int, code: str) -> None:
 KEY_HELP = ("Test yaratish: savollarning Word, PDF faylini yoki rasmini yuboring, izohiga test nomini yozing. Bot savollarni o‘zi o‘qiydi. "
             "Javoblari belgilanmagan bo‘lsa, ularni AI topadi va sizdan tasdiq so‘raydi. "
             "O‘quvchi test kodini yozsa, savollar botda vaqt bilan birma-bir chiqadi, guruhda ham.\n\n"
-            "📄 Qog‘oz javob varaqasi: uni saytda «Test yaratish» bo‘limidan yuklab chop eting, bo‘yalganini suratga olib shu yerga tashlang.\n\n"
+            "📄 Qog‘oz javob varaqasi: /quizlarim bo‘limida testni tanlab, «Javob varaqasi»ni bosing, chop eting, bo‘yalganini suratga olib shu yerga tashlang.\n\n"
             "Kalitni o‘zingiz bermoqchi bo‘lsangiz, izohga ikki qator yozing:\n\nKimyo, 5-mavzu\n1a2b3c4d\n\n"
             "Savollar qog‘ozda bo‘lsa, faylsiz shu ikki qatorni yozing. Yana bet qo‘shish: rasm izohiga test kodini yozing. "
             "Natijalarni ko‘rish: test kodini yuboring.\n\nUstoz menyusi: /ustoz")
@@ -7156,8 +7723,7 @@ def key_test_message(msg: dict) -> bool:
                 bot_new_test(chat, teacher, title, key, [save_test_file(name, raw)], file_quiz(name, raw, key))
         elif code and answers:
             if not (student := student or bot_student(msg["from"])):
-                telegram.send(chat, "Javobni o‘quvchi akkaunti yuboradi. Ilovani bir marta oching, so‘ng javobni qayta yuboring.",
-                              telegram.app_menu(public_url()))
+                telegram.send(chat, "Javobni o‘quvchi akkaunti yuboradi, siz ustoz bo‘lib kirgansiz.")
                 return True
             with db() as c:
                 r = submit_key_answers(c, student, code, answers)
@@ -7239,13 +7805,43 @@ def bot_own_quizzes(chat: int, code: str = "") -> None:
                   {"inline_keyboard": keys + QUIZ_BACK["inline_keyboard"]})
 
 
+def bot_test_manage(chat: int, code: str, act: str) -> None:
+    """Testni yopish va ochish, kalitini tuzatish, javob varaqasi, o‘chirish. Huquqni saytdagi funksiyalarning o‘zi tekshiradi."""
+    act, _, val = act.partition(" ")
+    with db() as c:
+        t = kalit.find(c, code)
+        u = next((x for role in ("teacher", "student") if (x := bot_account(c, chat, role)) and t and manages_key_test(x, t)), None)
+    if not u:
+        raise HTTPException(404, "Test topilmadi")
+    if act == "varaqa":
+        bot_send_doc(chat, f"varaqa_{code}.pdf", answer_sheet(code, "*" if val else "", u).body)
+        return
+    if act == "kalit" and not val:
+        return telegram.send(chat, f"✏️ №{code}. Hozirgi kalit: {kalit.pretty(t['key'])}\n\nTo‘g‘risini shu xabarga javob qilib yozing. Masalan: 1a2b3c", {"force_reply": True})
+    if act == "ochir" and not val:
+        return telegram.send(chat, f"«{t['title']}» va uning hamma natijalari butunlay o‘chirilsinmi? Qaytarib bo‘lmaydi.",
+                             {"inline_keyboard": [[bot_imtihon.key("🗑 Ha, o‘chirish", f"/quizlarim {code} ochir ha")], [bot_imtihon.key("Bekor qilish", f"/quizlarim {code}")]]})
+    if act == "ochir":
+        telegram.send(chat, "🗑 " + delete_key_test(code, u)["message"])
+        return bot_own_quizzes(chat)
+    r = edit_key_test(code, KeyTestEditIn(title=t["title"], key=val[:3000] if act == "kalit" else t["key"], closed=act == "yop" if act in ("yop", "och") else bool(t["closed"])), u)
+    telegram.send(chat, "✅ " + r["message"])
+    with db() as c:
+        t = kalit.find(c, code)
+    bot_test_results(chat, t)
+
+
 def bot_test_results(chat: int, t: dict) -> None:
     with db() as c:
         rows = kalit.results(c, t)
+        ustoz = bool(bot_account(c, chat, "teacher"))
     kb = code_tools(t) or {"inline_keyboard": []}
     telegram.send(chat, f"📊 {t['title']} ({t['code']}): {len(rows)} ta javob\n" + "\n".join(
         f"{i}. {r['name']}: {r['correct']}/{r['total']}" for i, r in enumerate(rows[:50], 1))
-        + (f"\nYana {len(rows) - 50} kishi" if len(rows) > 50 else ""), {"inline_keyboard": kb["inline_keyboard"] + [[{"text": "⬅️ Orqaga", "callback_data": "/quizlarim"}]]})
+        + (f"\nYana {len(rows) - 50} kishi" if len(rows) > 50 else ""), {"inline_keyboard": [*kb["inline_keyboard"],
+            [bot_imtihon.key("🔓 Ochish" if t["closed"] else "🔒 Yopish", f"/quizlarim {t['code']} {'och' if t['closed'] else 'yop'}"), bot_imtihon.key("✏️ Kalitni tuzatish", f"/quizlarim {t['code']} kalit")],
+            *([[bot_imtihon.key("📄 Javob varaqasi", f"/quizlarim {t['code']} varaqa"), bot_imtihon.key("📄 Ismli varaqalar", f"/quizlarim {t['code']} varaqa ism")]] if ustoz else []),
+            [bot_imtihon.key("🗑 O‘chirish", f"/quizlarim {t['code']} ochir")], [{"text": "⬅️ Orqaga", "callback_data": "/quizlarim"}]]})
 
 
 def file_quiz(name: str, raw: bytes, key: str) -> Optional[list[dict]]:
@@ -7338,7 +7934,7 @@ def bot_draft_image(chat: int, u: dict, title: str, name: str, raw: bytes) -> No
         with OCR_SLOTS:
             qs, _ = qoralama.read(test_text(name, raw))
         if not qs:
-            raise ValueError(NO_QUESTIONS + (". Bir nechta sahifa bo‘lsa, saytda birga yuklang" if u["role"] == "teacher" else ""))
+            raise ValueError(NO_QUESTIONS + (". Bir nechta sahifa bo‘lsa, ularni bitta PDF qilib yuboring" if u["role"] == "teacher" else ""))
     except ValueError as e:
         return telegram.send(chat, f"⚠️ {e}", None if u["role"] == "teacher" else QUIZ_BACK)
     bot_draft_new(chat, u, title, qs)
@@ -7370,7 +7966,7 @@ def bot_draft_show(chat: int, u: dict, did: int, solve: bool = False) -> None:
     with db() as c:
         qoralama.update(c, d)
     own = u["role"] == "student"           # o‘quvchining quizi qaysi tilda ekani noma’lum: savollar alifbosi o‘girilmaydi
-    app = QUIZ_BACK if own else telegram.app_buttons(public_url(), [("🖥 Saytda ko‘rish va tahrirlash", "kirish=ustoz&page=t_keys")])
+    app = QUIZ_BACK if own else telegram.app_buttons(public_url(), [("🖥 Katta oynada tahrirlash", "kirish=ustoz&page=t_keys")])
     telegram.send(chat, qoralama.bot_text(d, bank=not own) + (f"\n\nℹ️ {note}" if note else ""), qoralama.bot_keys(d, app), asis=own or u["subject"].endswith(" tili"))
 
 
@@ -7433,7 +8029,7 @@ def bot_new_test(chat: int, u: dict, title: str, key: str, files: list[str], que
 def bot_test_ready(chat: int, t: dict) -> dict:
     key = t["key"]
     telegram.send(chat, f"✅ Test yaratildi. Kalitni tekshirib oling ({len(key)} ta savol):\n{kalit.pretty(key)}\n\n"
-                        "Xato bo‘lsa, saytda «Test yaratish» bo‘limida tuzating. "
+                        "Xato bo‘lsa, /quizlarim bo‘limida testni tanlab, «Kalitni tuzatish»ni bosing. "
                         + ("Har savolga 60 soniya beriladi, vaqtni pastdagi tugma bilan o‘zgartiring. " if t["quiz"] else "")
                         + "Keyingi xabarni o‘quvchilarga yuboring 👇", code_tools(t))
     telegram.send(chat, bot_invite(t), code_link(t) if t["quiz"] else None)
@@ -7778,7 +8374,7 @@ def bot_sheet(chat: int, u: dict, name: str, raw: bytes) -> bool:
                 + (f"\n⚠️ Ikki belgi qo‘yilgan: {', '.join(map(str, two))}" if two else ""))
         if not p["student"] or p["done"]:
             telegram.send(chat, text + ("\n\nBu o‘quvchi testni oldin topshirgan, natijasi o‘zgarmaydi." if p["done"] else
-                                       "\n\nVaraqada o‘quvchi raqami yo‘q. Saytda «Test yaratish» bo‘limidagi skanerda ismini tanlab saqlang."))
+                                       "\n\nVaraqada o‘quvchi raqami yo‘q, shuning uchun saqlanmadi. Keyingi safar «Ismli varaqalar»ni chop eting: bot kimniki ekanini o‘zi taniydi."))
             continue
         with db() as c:
             c.execute("DELETE FROM sheet_scans WHERE created_at<?", (ts(now() - timedelta(days=7)),))
