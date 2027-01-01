@@ -11,6 +11,7 @@ ASK_FIND = "🔎 Kimni qidiramiz? Shu xabarga javob qilib ism, login, telefon yo
 ASK_ADMIN = "👮 Yangi bot adminining @nomini shu xabarga javob qilib yozing. U avval botga kirib /start bosgan bo‘lsin"
 ASK_CENTER = "🏫 Yangi markaz adminini shu xabarga javob qilib yozing: ism familiya, markaz raqami"
 REASONS = ("Chek o‘qilmayapti, aniq rasmini yuboring", "Pul kartaga tushmagan", "Summa chekdagiga mos emas")
+PAYOUT_REASONS = ("Karta raqami xato", "Karta egasining ismi mos emas")
 ROLE = {"dev": "Dasturchi", "center": "Markaz admini", "teacher": "O‘qituvchi", "student": "O‘quvchi"}
 
 

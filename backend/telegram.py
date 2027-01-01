@@ -204,6 +204,7 @@ COMMANDS = {
     "ota": "Ota-onani hisobotga ulash",
     "farzandim": "Ota-ona uchun: farzandim natijalari",
     "ustoz": "O‘qituvchi bo‘lib kirish, guruh ochish",
+    "daromad": "Ustozga: pullik testlardan tushgan pul",
     "oquvchilar": "Ustozga: o‘quvchilar va ularning natijasi",
     "mock": "Mock imtihonlar: yozilish, ustozga yaratish",
     "kanal": "Ustoz va adminga: majburiy obuna kanallari, istagancha",

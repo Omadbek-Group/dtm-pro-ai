@@ -4,6 +4,7 @@ import { API, call, post, put } from '../api';
 import { Badge, Empty, Stat, fmtDate, Grip, Table } from '../ui';
 import { useLoad } from './Student';
 import { readFile } from './English';
+import { PayoutsAdmin } from './Daromad';
 
 export const som = (n) => `${Number(n || 0).toLocaleString('ru-RU').replace(/,/g, ' ')} so‘m`;
 const mediaUrl = (u) => (u ? API.replace(/\/api$/, '') + u : '');
@@ -14,6 +15,7 @@ const TX = {
   exam: ['Imtihon', 'gray', ArrowUpRight],
   mock: ['Mock to‘lovi', 'gray', ArrowUpRight],
   refund: ['Pul qaytarildi', 'green', ArrowDownLeft],
+  test: ['Ustoz testi', 'gray', ArrowUpRight],
   free: ['Bepul sinov', 'teal', Gift],
   qaytim: ['Payme orqali qaytarildi', 'gray', ArrowUpRight],
 };
@@ -226,6 +228,7 @@ export function PaymentsAdmin({ user, notify }) {
         ) : <Empty>{status === 'pending' ? 'Tekshirilmagan to‘lov yo‘q.' : 'Ro‘yxat bo‘sh.'}</Empty>}
       </div>
 
+      {user.is_dev && <PayoutsAdmin notify={notify} />}
       <PaySettings user={user} notify={notify} />
 
       {view && (
@@ -280,7 +283,7 @@ function PaySettings({ user, notify }) {
             <label>Karta egasi<input value={P.holder} placeholder="ISM FAMILIYA" onChange={(e) => setPf({ ...P, holder: e.target.value })} /></label>
           </div>
           <label>Izoh (o‘quvchiga ko‘rinadi)<input value={P.note} placeholder="Masalan: o‘tkazmada login yoki telefon raqamingizni yozing" onChange={(e) => setPf({ ...P, note: e.target.value })} /></label>
-          <div className="formfoot"><small>Markazning o‘z kartasi kiritilgan bo‘lsa, o‘sha markaz o‘quvchilari markaz kartasini ko‘radi.</small>
+          <div className="formfoot"><small>Markazning o‘z kartasi kiritilgan bo‘lsa, o‘sha markaz o‘quvchilari markaz kartasini ko‘radi. Payme orqali to‘lov esa hamma markazdan platforma kassasiga tushadi.</small>
             <button className="primary" disabled={!pf} onClick={savePlatform}>Saqlash</button></div>
         </div>
       )}

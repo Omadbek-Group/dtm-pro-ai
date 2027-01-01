@@ -165,7 +165,7 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
   1. Payme Business kabinetida veb-kassa oching. Account maydoni: `order_id` (bir martalik buyurtma). Endpoint URL: `https://<sayt>/api/payme`.
   2. Avval sinov: serverda `PAYME_MERCHANT` (kassa ID), `PAYME_KEY` (**test** kaliti) va `PAYME_TEST=1`. «To‘lovlar» → «To‘lov sozlamalari» → «Sinov buyurtmasi» bergan `order_id` bilan test.paycom.uz dagi ssenariylarni o‘tkazing. Bu rejimda o‘quvchilar tugmani ko‘rmaydi, hamyonga pul tushmaydi.
   3. So‘ng `PAYME_KEY` ga haqiqiy kalitni yozib, `PAYME_TEST` ni o‘chiring.
-  Pul qaytarilsa (Payme kabinetidan), hamyondan ham yechiladi; o‘quvchi pulni sarflab bo‘lgan bo‘lsa, qaytarish rad etiladi. O‘z kartasini kiritgan markaz o‘quvchilariga Payme ko‘rinmaydi. Soliq cheki uchun MXIK kodlari (`detail`) hali yuborilmaydi.
+  Pul qaytarilsa (Payme kabinetidan), hamyondan ham yechiladi; o‘quvchi pulni sarflab bo‘lgan bo‘lsa, qaytarish rad etiladi. Payme orqali to‘langan pul hamma markazdan platforma kassasiga tushadi, markaz o‘z kartasini kiritgan bo‘lsa ham. Soliq cheki uchun MXIK kodlari (`detail`) hali yuborilmaydi.
 - **Google orqali kirish**: Railway’da `GOOGLE_CLIENT_ID` o‘zgaruvchisi qo‘yilsa, kirish oynasida «Google bilan davom etish» tugmasi chiqadi.
   Token Google’ning `tokeninfo` manzilida tekshiriladi (auditoriya, emitent, tasdiqlangan email). Yangi foydalanuvchi o‘quvchi sifatida ochiladi.
 
@@ -230,6 +230,9 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 - **Naqd to‘lov**: administrator «O‘quvchilar» ro‘yxatida hamyonga summa qo‘shadi (+) yoki ayiradi (−).
 - **Mocklar**: ro‘yxatdan o‘tgach «Hamyondan to‘lash» — to‘lov darhol tasdiqlanadi (admin qo‘lda tasdiqlashi ham ishlaydi).
 - **Sozlamalar** («To‘lovlar» sahifasi): amaliy testlar pullik/bepul, bepul sinovlar soni, platforma kartasi; har bir markaz o‘z kartasini kiritadi — o‘sha markaz o‘quvchilari markaz kartasini ko‘radi.
+- **Pullik ustoz testi** (`backend/ustoz_pul.py`, «Daromadim», botda `/daromad`): ustoz kodli testiga narx qo‘yadi va kim ishlashini tanlaydi (hamma yoki faqat o‘z o‘quvchilari). O‘quvchi kodni botga yozib, hamyonidan sotib oladi. 70% ustozga, 30% platformaga (`SHARE`). Ulush o‘quvchi testni topshirgach hisobga o‘tadi; test undan oldin yopilsa yoki o‘chirilsa, pul o‘quvchiga qaytadi.
+  - Ustoz testi faqat platformaga haqiqatan tushgan puldan olinadi (`wallet_tx.cash`): Payme, yoki dasturchi tasdiqlagan to‘lov. Markaz admini qo‘shgan qoldiq yaramaydi, aks holda platforma olmagan pulidan ulush to‘lardi.
+  - **Chiqarish**: ustoz karta raqamini yozib so‘rov yuboradi (10 000 so‘mdan), dasturchi pulni o‘z bank ilovasidan **qo‘lda** o‘tkazib, «To‘lovlar»da yoki botda «O‘tkazdim»ni bosadi. Avtomatik o‘tkazish uchun bank yoki Payme bilan alohida shartnoma kerak. Hisobida puli bor ustozni o‘chirib bo‘lmaydi.
 - Har bir harakat `wallet_tx` jurnaliga yoziladi (kirim, chiqim, qoldiq), cheklar `topups` jadvalida.
 
 ## AI ustoz (Gapir bilan ulangan)

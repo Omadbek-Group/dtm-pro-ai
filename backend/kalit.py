@@ -108,6 +108,7 @@ def find(c, code: str) -> dict | None:
 def save(c, t: dict, uid: int, answers: str, at: str) -> tuple[dict, bool]:
     """Javobni bir marta yozadi. Qaytaradi: natija va hozir yozilganmi."""
     new = c.execute("INSERT OR IGNORE INTO key_answers(test_id,user_id,answers,created_at) VALUES(?,?,?,?)", (t["id"], uid, answers, at)).rowcount
+    c.execute("UPDATE test_buys SET done=1 WHERE test_id=? AND user_id=?", (t["id"], uid))      # pullik test topshirildi: ulush ustozniki
     return mine(t, c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], uid)).fetchone()), bool(new)
 
 

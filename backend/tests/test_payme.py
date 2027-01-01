@@ -137,13 +137,14 @@ def test_sandbox_never_gives_money(client, main, pay, S, T, monkeypatch):
     assert pay.rpc("CheckPerformTransaction", amount=100_000, account={"order_id": oid}) == -31050
 
 
-def test_hidden_when_not_connected_or_center_has_card(client, main, pay, S, monkeypatch):
+def test_center_students_pay_too_and_hidden_when_not_connected(client, main, pay, S, monkeypatch):
     assert pay.wallet()["payme"]
     for bad in (999, 5_000_001):
         assert client.post("/api/wallet/payme", json={"amount": bad}, headers=S).status_code == 422
     monkeypatch.setattr(main, "card_for", lambda c, cid: {"card": "8600", "holder": "", "note": "", "owner": "Markaz", "center": True})
-    assert not pay.wallet()["payme"] and client.post("/api/wallet/payme", json={"amount": 5000}, headers=S).status_code == 409
+    assert pay.wallet()["payme"] and client.post("/api/wallet/payme", json={"amount": 5000}, headers=S).status_code == 200      # markaz kartasi bo‘lsa ham
     monkeypatch.delenv("PAYME_KEY")
+    assert not pay.wallet()["payme"] and client.post("/api/wallet/payme", json={"amount": 5000}, headers=S).status_code == 409
     assert pay.rpc("CheckTransaction", key="", id="x") == -32504       # kalit qo‘yilmagan serverga bo‘sh kalit bilan kirib bo‘lmaydi
 
 

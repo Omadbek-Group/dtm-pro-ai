@@ -59,6 +59,7 @@ import sertifikat
 import spets
 import taklif
 import telegram
+import ustoz_pul
 import varaqa
 import xabar
 import xato
@@ -457,9 +458,18 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + bot_imtihon.SCHEMA + chatlar.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA + postlar.SCHEMA + guruh_faol.SCHEMA + payme.SCHEMA).split(";"):
+    if "cash" not in {r[1] for r in c.execute("PRAGMA table_info(wallet_tx)")}:
+        c.execute("ALTER TABLE wallet_tx ADD COLUMN cash INTEGER NOT NULL DEFAULT 0")      # wallet_cash ga qarang
+        # eski qoldiq: platforma kartasiga tushib, dasturchi tasdiqlagan puldan qolgani
+        c.execute("""UPDATE wallet_tx SET cash=MAX(0, MIN(IFNULL((SELECT balance FROM users WHERE id=wallet_tx.user_id),0),
+                         (SELECT IFNULL(SUM(t.amount),0) FROM wallet_tx t WHERE t.user_id=wallet_tx.user_id AND t.kind IN ('topup','admin')
+                          AND t.by_user IN (SELECT id FROM users WHERE role='teacher' AND IFNULL(subject,'')='' AND center_id IS NULL))))
+                     WHERE id IN (SELECT MAX(id) FROM wallet_tx GROUP BY user_id) AND user_id NOT IN
+                         (SELECT u.id FROM users u JOIN centers m ON m.id=u.center_id WHERE IFNULL(m.pay_card,'')<>'')""")
+    c.execute("CREATE INDEX IF NOT EXISTS idx_wallet_user ON wallet_tx(user_id)")
+    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + bot_imtihon.SCHEMA + chatlar.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA + postlar.SCHEMA + guruh_faol.SCHEMA + payme.SCHEMA + ustoz_pul.SCHEMA).split(";"):
         c.execute(sql)
-    for table, col, decl in kanal.COLUMNS + qorovul.COLUMNS:      # jadvali yuqorida ochiladi, shuning uchun MIGRATIONS da emas
+    for table, col, decl in kanal.COLUMNS + qorovul.COLUMNS + ustoz_pul.COLUMNS:      # jadvali yuqorida ochiladi, shuning uchun MIGRATIONS da emas
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
     c.execute("CREATE INDEX IF NOT EXISTS idx_attempts_duel ON attempts(duel_of)")
@@ -781,8 +791,18 @@ def price_for(c, kind: str, part: str = "full") -> int:
     return int(sp.get(kind, {}).get("full", 0))
 
 
-def wallet_move(c, user_id: int, amount: int, kind: str, note: str, ref=None, by=None) -> int:
-    """Hamyon harakati (+ kirim, − chiqim). Chiqimda mablag‘ yetmasa — 402. Yangi qoldiqni qaytaradi."""
+def wallet_cash(c, uid: int) -> int:
+    """Hamyondagi pulning platformaga haqiqatan tushgan qismi: Payme yoki dasturchi tasdiqlagan to‘lov. Markaz admini o‘zi qo‘shgan pul bunga
+    kirmaydi, aks holda u pulsiz to‘ldirib, ustoz ulushini platformadan undirib olardi."""
+    return c.execute("SELECT IFNULL(SUM(cash),0) FROM wallet_tx WHERE user_id=?", (uid,)).fetchone()[0]
+
+
+def wallet_move(c, user_id: int, amount: int, kind: str, note: str, ref=None, by=None, cash: bool = False) -> int:
+    """Hamyon harakati (+ kirim, − chiqim). Chiqimda mablag‘ yetmasa — 402. Yangi qoldiqni qaytaradi.
+    cash — kirim platformaga tushgan pulmi. Ustoz testi va Payme qaytarishi faqat shu puldan olinadi, boshqa chiqim avval qolganidan."""
+    only_cash = amount < 0 and kind in ("test", "qaytim")
+    if only_cash and wallet_cash(c, user_id) < -amount <= c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (user_id,)).fetchone()[0]:
+        raise HTTPException(402, "Ustoz testi Payme yoki platforma kartasi orqali to‘ldirilgan pulga ochiladi. Markaz qo‘shgan pul bunga o‘tmaydi")
     if amount < 0:
         cur = c.execute("UPDATE users SET balance=IFNULL(balance,0)+? WHERE id=? AND IFNULL(balance,0)>=?",
                         (amount, user_id, -amount))
@@ -793,8 +813,9 @@ def wallet_move(c, user_id: int, amount: int, kind: str, note: str, ref=None, by
     else:
         c.execute("UPDATE users SET balance=IFNULL(balance,0)+? WHERE id=?", (amount, user_id))
     bal = c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (user_id,)).fetchone()[0]
-    c.execute("INSERT INTO wallet_tx(user_id,amount,balance_after,kind,note,ref,by_user,created_at) VALUES(?,?,?,?,?,?,?,?)",
-              (user_id, amount, bal, kind, note, ref, by, ts(now())))
+    real = amount if cash or only_cash else min(0, bal - wallet_cash(c, user_id)) if amount < 0 else 0
+    c.execute("INSERT INTO wallet_tx(user_id,amount,balance_after,kind,note,ref,by_user,created_at,cash) VALUES(?,?,?,?,?,?,?,?,?)",
+              (user_id, amount, bal, kind, note, ref, by, ts(now()), real))
     return bal
 
 
@@ -806,6 +827,8 @@ def refund_mock(c, reg, title: str, by: int) -> int:
     if due <= 0:
         return 0
     wallet_move(c, reg["user_id"], due, "refund", f"Qaytarildi: {title}", ref=reg["mock_id"], by=by)
+    c.execute("UPDATE wallet_tx SET cash=-(SELECT IFNULL(SUM(cash),0) FROM wallet_tx WHERE user_id=? AND ref=? AND kind IN ('mock','refund') AND created_at>=?) "
+              "WHERE id=(SELECT MAX(id) FROM wallet_tx WHERE user_id=?)", (reg["user_id"], reg["mock_id"], reg["created_at"] or "", reg["user_id"]))
     return due
 
 
@@ -5155,6 +5178,8 @@ def unlink_teacher(c, tid: int, except_center: int = 0) -> None:
 def delete_teacher(tid: int, u: dict = Depends(admin_only)):
     with db() as c:
         t = _managed_staff(c, u, tid)
+        if ustoz_pul.owed(c, tid):
+            raise HTTPException(409, "Bu ustozning hisobida testlaridan tushgan pul bor. Avval u pulini chiqarib olsin")
         unlink_teacher(c, tid)
         c.execute("DELETE FROM users WHERE id=?", (tid,))
         audit(c, u, "staff.delete", tid, f"login={t['username']}")
@@ -5329,6 +5354,8 @@ def delete_center(cid: int, u: dict = Depends(dev_only)):
         if c.execute("SELECT 1 FROM users WHERE center_id=? AND role='student'", (cid,)).fetchone():
             raise HTTPException(409, "Bu markazda o‘quvchilar bor — o‘chirib bo‘lmaydi")
         staff = [r["id"] for r in c.execute("SELECT id FROM users WHERE center_id=? AND role='teacher'", (cid,))]
+        if any(ustoz_pul.owed(c, tid) for tid in staff):
+            raise HTTPException(409, "Bu markazdagi ustozning hisobida testlaridan tushgan pul bor. Avval u pulini chiqarib olsin")
         for tid in staff:
             unlink_teacher(c, tid)
             c.execute("DELETE FROM users WHERE id=?", (tid,))
@@ -5954,6 +5981,8 @@ def telegram_update(upd: dict) -> None:
     if m := re.fullmatch(r"t_(\d{5})", code) or re.fullmatch(r"/kod\s+(\d{5})", text):
         key_test_message({"from": frm, "text": m[1]})
         return
+    if m := re.fullmatch(r"/kod (\d{5}) sotib (\d{1,9})", text):
+        return bot_buy(frm, m[1], int(m[2]))
     if re.match(r"/kod\b", text):
         return telegram.send(frm["id"], CODE_ASK, {"force_reply": True, "input_field_placeholder": "12345"})
     if m := re.fullmatch(r"/vaqt (\d{5}) (\d{2,3})", text):
@@ -5996,6 +6025,8 @@ def telegram_update(upd: dict) -> None:
             return telegram.send(frm["id"], f"⚠️ {getattr(e, 'detail', e)}")
     if m := re.fullmatch(r"/yubor (\d{5})(?: (-\d{1,20})(?: (havola|savol|bosh))?)?", text):
         return bot_share(frm["id"], m[1], int(m[2] or 0), m[3] or "")
+    if text == "/daromad":
+        return bot_earnings(frm["id"])
     if text == "/chatlarim":
         return bot_chats(frm["id"])
     if text == "/haqida":
@@ -6458,7 +6489,7 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
         return (bot_admin.ai(r["rows"]) if r["enabled"] else "AI ulanmagan"), back
     if act == "tolov":
         return bot_admin.topups(list_topups("pending", u)["rows"])
-    m = re.fullmatch(r"([optf])(\d{1,12})", act)
+    m = re.fullmatch(r"([optfc])(\d{1,12})", act)
     kind, num = (m[1], int(m[2])) if m else ("", 0)
     if kind == "t":
         if arg == "ha" or re.fullmatch(r"r[0-2]", arg):
@@ -6475,6 +6506,14 @@ def _panel(chat: int, u: Optional[dict], act: str, arg: str) -> tuple[str, Optio
                 with open(os.path.join(media_dir(), r["receipt"]), "rb") as f:
                     bot_send_doc(chat, r["receipt"], f.read())
         return bot_admin.topup(r)
+    if kind == "c" and u["is_dev"]:
+        if arg == "ha" or re.fullmatch(r"r[01]", arg):
+            return "✅ " + decide_payout(num, PayoutDecideIn(paid=arg == "ha", reason="" if arg == "ha" else bot_admin.PAYOUT_REASONS[int(arg[1])]), u)["message"], back
+        r = next((x for x in list_payouts(u) if x["id"] == num and x["status"] == "pending"), None)
+        if not r:
+            raise HTTPException(404, "Bu so‘rov allaqachon hal qilingan")
+        return (f"💸 {r['name']} ({r['username']})\n\nSumma: {fmt_som(r['amount'])}\nKarta: {r['card']}\nEgasi: {r['holder']}\n\nAvval pulni o‘z bank ilovangizdan o‘tkazing, so‘ng belgilang.",
+                {"inline_keyboard": [[bot_admin.key("✅ O‘tkazdim", f"c{num} ha")], *[[bot_admin.key("❌ " + why, f"c{num} r{i}")] for i, why in enumerate(bot_admin.PAYOUT_REASONS)], bot_admin.BACK]})
     if kind == "p":
         with db() as c:
             who = c.execute("SELECT id, name, username, role FROM users WHERE id=?", (num,)).fetchone()
@@ -6797,6 +6836,7 @@ def bot_teacher_menu(chat: int, hello: str) -> None:
                       [{"text": "📊 Natijalar", "callback_data": "/natijalar"}, {"text": "👨‍🎓 O‘quvchilar", "callback_data": "/oquvchilar"}],
                       [{"text": "✍️ Yozma ishlar", "callback_data": "/yozma"}, {"text": "📅 Mocklar", "callback_data": "/mock"}],
                       [{"text": "📂 Testlarim", "callback_data": "/quizlarim"}, {"text": "📢 Kanallarim", "callback_data": "/kanal"}],
+                      [{"text": "💰 Daromadim", "callback_data": "/daromad"}],
                       *(app_kb["inline_keyboard"] if app_kb else [])]})
 
 
@@ -8254,6 +8294,39 @@ def bot_code_start(frm: dict, t: dict) -> None:
         group_quiz_ask(gid)
 
 
+def bot_locked(frm: dict, t: dict) -> bool:
+    """Pullik yoki yopiq test: savollar o‘rniga narxi yoki sababi yuboriladi."""
+    if t["closed"] or (t["audience"] == "all" and not t["price"]):
+        return False
+    chat, u = frm["id"], bot_student(frm)
+    if not u:
+        telegram.send(chat, "Testni o‘quvchi akkaunti topshiradi, siz ustoz bo‘lib kirgansiz.")
+        return True
+    with db() as c:
+        try:
+            due = key_due(c, u, t)
+        except HTTPException as e:
+            telegram.send(chat, f"🔒 {e.detail}")
+            return True
+        have = c.execute("SELECT IFNULL(balance,0) FROM users WHERE id=?", (u["id"],)).fetchone()[0]
+    if due:
+        telegram.send(chat, f"📝 {t['title']}\n{len(t['key'])} ta savol, ustoz: {t['owner'] or 'yo‘q'}\n\n💳 Narxi: {fmt_som(due)}\n💰 Hamyoningizda: {fmt_som(have)}\n\n"
+                            "Test bir marta topshiriladi. Sotib olingach pul qaytarilmaydi, faqat ustoz testni siz topshirmasdan yopsa, hamyoningizga qaytadi.",
+                      {"inline_keyboard": [[bot_imtihon.key(f"✅ Sotib olish: {fmt_som(due)}", f"/kod {t['code']} sotib {due}")], [bot_imtihon.key("➕ Hamyonni to‘ldirish", "/hamyon toldir")]]})
+    return bool(due)
+
+
+def bot_buy(frm: dict, code: str, price: int) -> None:
+    if not (u := bot_student(frm)):
+        return telegram.send(frm["id"], "Testni o‘quvchi akkaunti topshiradi, siz ustoz bo‘lib kirgansiz.")
+    try:
+        with db() as c:
+            buy_key_test(c, u, code, price)
+    except HTTPException as e:
+        return telegram.send(frm["id"], f"⚠️ {e.detail}", {"inline_keyboard": [[bot_imtihon.key("➕ Hamyonni to‘ldirish", "/hamyon toldir")]]} if e.status_code == 402 else None)
+    key_test_message({"from": frm, "text": code})
+
+
 def group_code_start(chat: int, who: int, code: str) -> None:
     """Guruhda testni faqat uni tuzgan ustoz (yoki markaz admini) boshlaydi: guruhda to‘g‘ri javoblar ko‘rinadi."""
     if not re.fullmatch(r"\d{5}", code):
@@ -8311,13 +8384,57 @@ def save_test_file(filename: str, raw: bytes) -> str:
     return name
 
 
+def key_due(c, u: dict, t: dict) -> int:
+    """O‘quvchi test uchun to‘laydigan summa; 0 — ochiq (bepul, sotib olingan yoki topshirilgan). Begona o‘quvchiga yopiq test — 403."""
+    if c.execute("SELECT 1 FROM key_answers WHERE test_id=? AND user_id=? UNION ALL SELECT 1 FROM test_buys WHERE test_id=? AND user_id=?",
+                 (t["id"], u["id"]) * 2).fetchone():
+        return 0
+    if t["audience"] == "own" and t["owner_id"] not in (u["teacher_id"], u["teacher2_id"]):
+        # markaz admini tuzgan test: uning o‘quvchilari — butun markaz
+        own = c.execute("SELECT 1 FROM users WHERE id=? AND IFNULL(subject,'')='' AND center_id=?", (t["owner_id"], u["center_id"])).fetchone()
+        if not own:
+            raise HTTPException(403, "Bu test faqat ustozning o‘z o‘quvchilari uchun. Profilda shu ustozni tanlang yoki undan so‘rang")
+    return t["price"]
+
+
+def buy_key_test(c, u: dict, code: str, price: int) -> dict:
+    """Testni hamyondan sotib oladi. price — o‘quvchi ko‘rgan narx. Ikki marta bosilsa ham pul bir marta yechiladi."""
+    c.execute("BEGIN IMMEDIATE")
+    t = kalit.find(c, code)
+    if not t:
+        raise HTTPException(404, "Bunday kodli test topilmadi. Kodni tekshiring")
+    due = key_due(c, u, t)
+    if not due:
+        return t
+    if t["closed"] or not t["owner_id"]:
+        raise HTTPException(409, "Bu test yopilgan")
+    if due != price:
+        raise HTTPException(409, f"Testning narxi o‘zgardi: {fmt_som(due)}. Kodni qaytadan yuboring")
+    wallet_move(c, u["id"], -due, "test", t["title"], ref=t["id"])
+    c.execute("INSERT INTO test_buys(test_id,user_id,owner_id,price,share,at) VALUES(?,?,?,?,?,?)",
+              (t["id"], u["id"], t["owner_id"], due, due * ustoz_pul.SHARE // 100, ts(now())))
+    return t
+
+
+def refund_key_test(c, t: dict, by: int) -> str:
+    """Test yopildi yoki o‘chirilmoqda: sotib olib, hali topshirmaganlarga puli qaytadi."""
+    rows = c.execute("SELECT id, user_id, price FROM test_buys WHERE test_id=? AND done=0", (t["id"],)).fetchall()
+    for r in rows:
+        wallet_move(c, r["user_id"], r["price"], "test", f"Qaytarildi: {t['title']}", ref=t["id"], by=by, cash=True)
+        c.execute("DELETE FROM test_buys WHERE id=?", (r["id"],))
+    return f". Topshirmagan {len(rows)} o‘quvchiga {fmt_som(sum(r['price'] for r in rows))} qaytarildi" if rows else ""
+
+
 def submit_key_answers(c, u: dict, code: str, text: str) -> dict:
     t = kalit.find(c, code)
     if not t:
         raise HTTPException(404, "Bunday kodli test topilmadi. Kodni tekshiring")
     ensure_subscribed(c, u)
+    due = key_due(c, u, t)
     if t["closed"]:
         raise HTTPException(409, "Bu test yopilgan, javob qabul qilinmaydi")
+    if due:
+        raise HTTPException(402, f"Bu test pullik: {fmt_som(due)}. Botga {code} kodini yozib, avval sotib oling")
     try:
         answers = kalit.parse(text, len(t["key"]))
     except ValueError as e:
@@ -8391,12 +8508,14 @@ def key_test_message(msg: dict) -> bool:
                 telegram.send(chat, "Bunday kodli test topilmadi. Kodni tekshiring")
             elif teacher and manages_key_test(teacher, t):
                 bot_test_results(chat, t)
+            elif bot_locked(msg["from"], t):
+                pass
             elif t["quiz"]:
                 bot_code_start(msg["from"], t)
             else:
                 for f in t["files"]:
                     telegram.send_file(chat, f"{public_url()}/api/media/{f}")
-                telegram.send(chat, bot_invite(t))
+                telegram.send(chat, bot_invite({**t, "price": 0}))      # bu yerga yetgan odam to‘lab bo‘lgan
         elif "\n" in text or re.search(r"\d", text):
             bot_new_test(chat, teacher, *kalit.title_and_key(text), [])
         else:
@@ -8473,6 +8592,19 @@ def bot_test_manage(chat: int, code: str, act: str) -> None:
     if act == "varaqa":
         bot_send_doc(chat, f"varaqa_{code}.pdf", answer_sheet(code, "*" if val else "", u).body)
         return
+    if act in ("narx", "kim") and u["role"] == "teacher":
+        if act == "narx" and not val:
+            return telegram.send(chat, f"💰 «{t['title']}» narxi: {fmt_som(t['price']) if t['price'] else 'bepul'}\n\nHar sotuvdan {ustoz_pul.SHARE}% sizniki, {100 - ustoz_pul.SHARE}% platformaniki. "
+                                       f"Boshqa narx uchun shunday yozing: /quizlarim {code} narx 7000",
+                                 {"inline_keyboard": [[bot_imtihon.key("Bepul", f"/quizlarim {code} narx 0")], *[[bot_imtihon.key(fmt_som(n), f"/quizlarim {code} narx {n}") for n in two] for two in ((3000, 5000), (10000, 20000))],
+                                                      [bot_imtihon.key("⬅️ Orqaga", f"/quizlarim {code}")]]})
+        if act == "narx" and not (re.fullmatch(r"[0-9]{1,7}", val) and int(val) <= ustoz_pul.PRICE_MAX) or act == "kim" and val not in ("all", "own"):
+            raise HTTPException(422, f"Mana bunday yozing: /quizlarim {code} narx 7000. Eng ko‘pi {fmt_som(ustoz_pul.PRICE_MAX)}")
+        r = edit_key_test(code, KeyTestEditIn(title=t["title"], key=t["key"], closed=bool(t["closed"]), price=int(val) if act == "narx" else None, audience=val if act == "kim" else None), u)
+        telegram.send(chat, "✅ " + r["message"])
+        with db() as c:
+            t = kalit.find(c, code)
+        return bot_test_results(chat, t)
     if act == "kalit" and not val:
         return telegram.send(chat, f"✏️ №{code}. Hozirgi kalit: {kalit.pretty(t['key'])}\n\nTo‘g‘risini shu xabarga javob qilib yozing. Masalan: 1a2b3c", {"force_reply": True})
     if act == "ochir" and not val:
@@ -8488,6 +8620,20 @@ def bot_test_manage(chat: int, code: str, act: str) -> None:
     bot_test_results(chat, t)
 
 
+def bot_earnings(chat: int) -> None:
+    """/daromad: ustozning sotilgan testlari va hisobi. Karta raqami saytda kiritiladi."""
+    with db() as c:
+        u = bot_account(c, chat, "teacher")
+    if not u:
+        return telegram.send(chat, "Bu bo‘lim ustozlar uchun: pullik test qo‘yib, daromad olasiz. Kirish: /ustoz")
+    e = my_earnings(u)
+    app_kb = telegram.app_buttons(public_url(), [("💸 Kartaga chiqarish", "kirish=ustoz&page=t_money")])
+    telegram.send(chat, f"💰 Hisobingizda: {fmt_som(e['balance'])}\n" + (f"⏳ O‘quvchi topshirgach tushadi: {fmt_som(e['waiting'])}\n" if e["waiting"] else "")
+                  + ("\n" + "\n".join(f"{t['title']}: {t['n']} ta sotildi, sizga {fmt_som(t['share'])}" for t in e["tests"][:20]) if e["tests"] else "\nHali pullik test yo‘q. /quizlarim bo‘limida testni tanlab, «Narxi»ni bosing.")
+                  + f"\n\nHar sotuvdan {e['share']}% sizniki. Chiqarish {fmt_som(e['min'])}dan boshlanadi.",
+                  {"inline_keyboard": [*(app_kb["inline_keyboard"] if app_kb else []), [bot_imtihon.key("📂 Testlarim", "/quizlarim")]]})
+
+
 def bot_test_results(chat: int, t: dict) -> None:
     with db() as c:
         rows = kalit.results(c, t)
@@ -8498,6 +8644,8 @@ def bot_test_results(chat: int, t: dict) -> None:
         + (f"\nYana {len(rows) - 50} kishi" if len(rows) > 50 else ""), {"inline_keyboard": [*kb["inline_keyboard"],
             [bot_imtihon.key("📡 Kanal yoki guruhga chiqarish", f"/yubor {t['code']}")],
             [bot_imtihon.key("🔓 Ochish" if t["closed"] else "🔒 Yopish", f"/quizlarim {t['code']} {'och' if t['closed'] else 'yop'}"), bot_imtihon.key("✏️ Kalitni tuzatish", f"/quizlarim {t['code']} kalit")],
+            *([[bot_imtihon.key(f"💰 Narxi: {fmt_som(t['price']) if t['price'] else 'bepul'}", f"/quizlarim {t['code']} narx"),
+                bot_imtihon.key("👥 Kimga: hammaga" if t["audience"] == "all" else "🔒 Kimga: o‘quvchilarimga", f"/quizlarim {t['code']} kim {'own' if t['audience'] == 'all' else 'all'}")]] if ustoz else []),
             *([[bot_imtihon.key("📄 Javob varaqasi", f"/quizlarim {t['code']} varaqa"), bot_imtihon.key("📄 Ismli varaqalar", f"/quizlarim {t['code']} varaqa ism")]] if ustoz else []),
             [bot_imtihon.key("🗑 O‘chirish", f"/quizlarim {t['code']} ochir")], [{"text": "⬅️ Orqaga", "callback_data": "/quizlarim"}]]})
 
@@ -8546,10 +8694,11 @@ def bot_key_file(chat: int, teacher: dict, title: str, photo: Optional[dict], do
 def bot_invite(t: dict) -> str:
     if t["closed"]:
         return f"📝 {t['title']}\nBu test yopilgan, javob qabul qilinmaydi."
+    price = f"\nNarxi: {fmt_som(t['price'])}" if t["price"] else ""
     if t["quiz"]:
-        return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol\n\n"
+        return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol{price}\n\n"
                 "Botga shu kodni yozing yoki tugmani bosing: test darhol boshlanadi. Bir marta topshiriladi.")
-    return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol\n\n"
+    return (f"📝 {t['title']}\nTest kodi: {t['code']}, {len(t['key'])} ta savol{price}\n\n"
             f"Javobni shu botga bitta xabar qilib yuboring:\n{t['code']} 1a2b3c…\n\nJavob bir marta qabul qilinadi.")
 
 
@@ -8844,6 +8993,8 @@ class KeyTestEditIn(BaseModel):
     title: str = Field(min_length=2, max_length=120)
     key: str = Field(min_length=1, max_length=3000)
     closed: bool = False
+    price: Optional[int] = Field(default=None, ge=0, le=ustoz_pul.PRICE_MAX)      # None — o‘zgarmaydi
+    audience: Optional[Literal["all", "own"]] = None
 
 
 class KeyAnswersIn(BaseModel):
@@ -8905,15 +9056,99 @@ def edit_key_test(code: str, x: KeyTestEditIn, u: dict = Depends(teacher_only)):
         t = staff_key_test(c, u, code)
         if t["quiz"] and (len(key) != len(t["key"]) or any(ord(a) - 65 >= len(q["options"]) for q, a in zip(t["quiz"], key))):
             raise HTTPException(422, f"Bu testda {len(t['key'])} ta savol bor. Kalit har savolning o‘z variantlaridan bo‘lsin")
-        c.execute("UPDATE key_tests SET title=?, key=?, closed=? WHERE id=?", (x.title.strip(), key, x.closed, t["id"]))
-    return {"message": "Saqlandi. Natijalar yangi kalit bilan qayta hisoblandi" if key != t["key"] else "Saqlandi"}
+        price, audience = t["price"] if x.price is None else x.price, x.audience or t["audience"]
+        if 0 < price < ustoz_pul.PRICE_MIN:
+            raise HTTPException(422, f"Narx {fmt_som(ustoz_pul.PRICE_MIN)}dan boshlanadi yoki 0 (bepul)")
+        if price and not c.execute("SELECT 1 FROM users WHERE id=? AND role='teacher'", (t["owner_id"],)).fetchone():
+            raise HTTPException(422, "Faqat ustozning testi pullik bo‘ladi")
+        c.execute("UPDATE key_tests SET title=?, key=?, closed=?, price=?, audience=? WHERE id=?", (x.title.strip(), key, x.closed, price, audience, t["id"]))
+        if (price, audience) != (t["price"], t["audience"]):
+            audit(c, u, "keytest.price", code, f"{t['price']} → {price} so‘m, {audience}")
+        back = refund_key_test(c, t, u["id"]) if x.closed else ""
+    return {"message": ("Saqlandi. Natijalar yangi kalit bilan qayta hisoblandi" if key != t["key"] else "Saqlandi") + back}
 
 
 @app.delete("/api/teacher/keytests/{code}")
 def delete_key_test(code: str, u: dict = Depends(teacher_only)):
     with db() as c:
-        c.execute("DELETE FROM key_tests WHERE id=?", (staff_key_test(c, u, code)["id"],))
-    return {"message": "Test va uning natijalari o‘chirildi"}
+        c.execute("BEGIN IMMEDIATE")
+        t = staff_key_test(c, u, code)
+        if c.execute("SELECT 1 FROM test_buys WHERE test_id=? AND done=1", (t["id"],)).fetchone():
+            raise HTTPException(409, "Bu testni o‘quvchilar sotib olib topshirgan, o‘chirib bo‘lmaydi. Uni yopib qo‘ying")
+        back = refund_key_test(c, t, u["id"])
+        c.execute("DELETE FROM key_tests WHERE id=?", (t["id"],))
+    return {"message": "Test va uning natijalari o‘chirildi" + back}
+
+
+# ───────────────────────────── Ustozning daromadi ─────────────────────────────
+class PayoutIn(BaseModel):
+    amount: int = Field(ge=ustoz_pul.PAYOUT_MIN)
+    card: str = Field(max_length=40)
+    holder: str = Field(min_length=3, max_length=80)
+
+
+class PayoutDecideIn(BaseModel):
+    paid: bool
+    reason: str = Field(default="", max_length=300)
+
+
+@app.get("/api/teacher/earnings")
+def my_earnings(u: dict = Depends(teacher_only)):
+    with db() as c:
+        return {**ustoz_pul.account(c, u["id"]), "share": ustoz_pul.SHARE, "min": ustoz_pul.PAYOUT_MIN, "tests": ustoz_pul.sales(c, u["id"]),
+                "payouts": [dict(r) for r in c.execute("SELECT id, amount, card, holder, status, reason, at, decided_at FROM payouts WHERE user_id=? ORDER BY id DESC LIMIT 50", (u["id"],))]}
+
+
+@app.post("/api/teacher/payouts")
+def ask_payout(x: PayoutIn, u: dict = Depends(teacher_only)):
+    card = re.sub(r"[\s-]", "", x.card)
+    if not re.fullmatch(r"[0-9]{16}", card):
+        raise HTTPException(422, "Karta raqami 16 ta raqamdan iborat bo‘lsin")
+    with db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if c.execute("SELECT 1 FROM payouts WHERE user_id=? AND status='pending'", (u["id"],)).fetchone():
+            raise HTTPException(409, "Oldingi so‘rovingiz hali ko‘rib chiqilmoqda")
+        if x.amount > (have := ustoz_pul.account(c, u["id"])["balance"]):
+            raise HTTPException(402, f"Hisobingizda {fmt_som(have)} bor")
+        pid = c.execute("INSERT INTO payouts(user_id,amount,card,holder,at) VALUES(?,?,?,?,?)", (u["id"], x.amount, card, x.holder.strip(), ts(now()))).lastrowid
+        audit(c, u, "payout.ask", pid, f"{fmt_som(x.amount)}, karta *{card[-4:]}")
+        chats = admin_chats(c, None) if telegram.enabled() else []
+    for chat in chats:
+        later(0, telegram.send, chat, f"💸 Ustoz pul chiqarmoqchi: {u['name']}, {fmt_som(x.amount)}", {"inline_keyboard": [[bot_admin.key("Ko‘rish va o‘tkazish", f"c{pid}")]]})
+    tell_teacher(u["id"], f"💸 Pul chiqarish so‘rovi yuborildi: {fmt_som(x.amount)}, karta *{card[-4:]}. Buni siz qilmagan bo‘lsangiz, darhol parolni almashtiring va adminga yozing.")
+    return {"message": "So‘rov yuborildi. Administrator kartangizga o‘tkazgach xabar keladi"}
+
+
+def tell_teacher(uid: int, text: str) -> None:
+    if not telegram.enabled():
+        return
+    with db() as c:
+        r = c.execute("SELECT tg_id FROM users WHERE id=? AND IFNULL(tg_kirish,1)=1", (uid,)).fetchone()
+    if r and r["tg_id"]:
+        later(0, telegram.send, r["tg_id"], text, {"inline_keyboard": [[{"text": "💰 Daromadim", "callback_data": "/daromad"}]]})
+
+
+@app.get("/api/teacher/payouts")
+def list_payouts(u: dict = Depends(dev_only)):
+    with db() as c:
+        return [dict(r) for r in c.execute("SELECT p.*, t.name, t.username, t.phone FROM payouts p LEFT JOIN users t ON t.id=p.user_id ORDER BY p.status='pending' DESC, p.id DESC LIMIT 100")]
+
+
+@app.post("/api/teacher/payouts/{pid}")
+def decide_payout(pid: int, x: PayoutDecideIn, u: dict = Depends(dev_only)):
+    """Admin pulni o‘zi o‘tkazib bo‘lgach belgilaydi. Rad etilsa, pul ustoz hisobida qoladi."""
+    if not x.paid and not x.reason.strip():
+        raise HTTPException(422, "Rad etish sababini yozing (ustozga ko‘rinadi)")
+    with db() as c:
+        # atomar: ikki marta bosilsa ham bir marta hal bo‘ladi
+        if not c.execute("UPDATE payouts SET status=?, reason=?, decided_at=?, decided_by=? WHERE id=? AND status='pending'",
+                         ("paid" if x.paid else "rejected", "" if x.paid else x.reason.strip(), ts(now()), u["id"], pid)).rowcount:
+            raise HTTPException(409, "Bu so‘rov topilmadi yoki allaqachon hal qilingan")
+        p = c.execute("SELECT * FROM payouts WHERE id=?", (pid,)).fetchone()
+        audit(c, u, "payout.paid" if x.paid else "payout.reject", pid, f"user={p['user_id']} {fmt_som(p['amount'])}" + ("" if x.paid else f" {p['reason']}"))
+    tell_teacher(p["user_id"], f"✅ {fmt_som(p['amount'])} kartangizga (*{p['card'][-4:]}) o‘tkazildi." if x.paid
+                 else f"❌ Pul chiqarish so‘rovi rad etildi: {p['reason']}. Pul hisobingizda qoldi.")
+    return {"message": "O‘tkazildi deb belgilandi" if x.paid else "So‘rov rad etildi, pul ustoz hisobida qoldi"}
 
 
 def key_letters(t: dict) -> int:
@@ -9081,8 +9316,9 @@ def open_key_test(code: str, u: dict = Depends(student_only)):
         t = kalit.find(c, code)
         if not t:
             raise HTTPException(404, "Bunday kodli test topilmadi. Kodni tekshiring")
+        due = key_due(c, u, t)
         a = c.execute("SELECT * FROM key_answers WHERE test_id=? AND user_id=?", (t["id"], u["id"])).fetchone()
-    return {"code": code, "title": t["title"], "owner": t["owner"], "files": t["files"], "closed": bool(t["closed"]),
+    return {"code": code, "title": t["title"], "owner": t["owner"], "price": due, "files": [] if due else t["files"], "closed": bool(t["closed"]),
             "total": len(t["key"]), "letters": "ABCDEF"[:max(4, ord(max(t["key"])) - 64)], "result": kalit.mine(t, a) if a else None}
 
 
@@ -9161,6 +9397,7 @@ def purge_student(c, sid: int) -> list[str]:
     for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
         c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
     c.execute("UPDATE payme_order SET user_id=0 WHERE user_id=?", (sid,))      # Payme bilan hisob-kitob uchun to‘lov yozuvi qoladi, kimligi o‘chadi
+    c.execute("UPDATE test_buys SET user_id=NULL, done=1 WHERE user_id=?", (sid,))      # ustoz ulushi qoladi, kim olgani o‘chadi
     c.execute("DELETE FROM login_log WHERE user_id=?", (sid,))
     c.execute("DELETE FROM key_tests WHERE owner_id=?", (sid,))      # botda yaratgan quizlari
     c.execute("DELETE FROM users WHERE id=?", (sid,))
@@ -9262,8 +9499,8 @@ def my_wallet(u: dict = Depends(student_only)):
             "free_left": max(0, int(ps["free_trials"] or 0) - row["free_used"]),
             "practice_paid": bool(ps["practice_paid"]),
             "prices": section_prices(c),
-            "pay_to": (to := card_for(c, u.get("center_id"))),
-            "payme": payme.enabled() and not payme.test_mode() and not to["center"],      # markaz o‘z kartasini qo‘ygan bo‘lsa, pul markazniki
+            "pay_to": card_for(c, u.get("center_id")),
+            "payme": payme.enabled() and not payme.test_mode(),      # markaz o‘quvchisi ham: Payme puli platforma kassasiga tushadi
             "limits": {"min": TOPUP_MIN, "max": TOPUP_MAX},
             "topups": [topup_out(r) for r in c.execute(
                 "SELECT * FROM topups WHERE user_id=? ORDER BY id DESC LIMIT 30", (u["id"],))],
@@ -9281,7 +9518,7 @@ class PaymeIn(BaseModel):
 def payme_start(x: PaymeIn, u: dict = Depends(student_only)):
     """Payme to‘lov sahifasi havolasi. Pul faqat Payme tasdiqlagach hamyonga tushadi."""
     with db() as c:
-        if not payme.enabled() or payme.test_mode() or card_for(c, u.get("center_id"))["center"]:
+        if not payme.enabled() or payme.test_mode():
             raise HTTPException(409, "Payme orqali to‘lov hozir ulanmagan")
         if c.execute("SELECT COUNT(*) FROM payme_order WHERE user_id=? AND at>?", (u["id"], ts(now() - timedelta(hours=1)))).fetchone()[0] >= 20:
             raise HTTPException(429, "Juda ko‘p urinish. Bir soatdan keyin qayta urinib ko‘ring")
@@ -9303,7 +9540,7 @@ def payme_move(c, order, topup_id: Optional[int]) -> int:
     else:
         topup_id = c.execute("INSERT INTO topups(user_id,amount,note,status,created_at,decided_at) VALUES(?,?,?,'approved',?,?)",
                              (uid, amount, f"Payme, buyurtma {order['id']}", order["at"], ts(now()))).lastrowid
-        wallet_move(c, uid, amount, "topup", "Payme orqali to‘ldirildi", ref=topup_id)
+        wallet_move(c, uid, amount, "topup", "Payme orqali to‘ldirildi", ref=topup_id, cash=True)
     return topup_id
 
 
@@ -9401,7 +9638,7 @@ def list_topups(status: str = "pending", u: dict = Depends(admin_only)):
                 f"SELECT IFNULL(SUM(amount),0) FROM topups WHERE status='approved' AND decided_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
             "month_spent": -c.execute(
-                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE (amount<0 AND kind<>'qaytim' OR kind='refund') AND created_at LIKE ?{msql}",
+                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE (amount<0 AND kind<>'qaytim' OR kind IN ('refund','test')) AND created_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
         }
     return {"rows": [topup_out(r) for r in rows], "summary": summary}
@@ -9441,7 +9678,8 @@ def decide_topup(tid: int, x: DecideIn, u: dict = Depends(admin_only)):
         audit(c, u, "topup.approve" if x.approve else "topup.reject", tid,
               f"user={t['user_id']} amount={amount}" + ("" if x.approve else f" reason={x.reason.strip()}"))
         if x.approve:
-            bal = wallet_move(c, t["user_id"], amount, "topup", "Hamyon to‘ldirildi (chek)", ref=tid, by=u["id"])
+            bal = wallet_move(c, t["user_id"], amount, "topup", "Hamyon to‘ldirildi (chek)", ref=tid, by=u["id"],
+                              cash=u["is_dev"] and not card_for(c, st["center_id"])["center"])
             msg = f"{st['name']} hamyoniga {fmt_som(amount)} tushdi. Qoldiq: {fmt_som(bal)}"
         else:
             msg = f"To‘lov rad etildi — {st['name']}ga sababi ko‘rinadi"
@@ -9463,7 +9701,7 @@ def adjust_balance(sid: int, x: BalanceIn, u: dict = Depends(admin_only)):
     with db() as c:
         st = _student_in_scope(c, u, sid)
         bal = wallet_move(c, sid, x.amount, "admin", x.note.strip() or ("Naqd to‘lov" if x.amount > 0 else "Tuzatish"),
-                          by=u["id"])
+                          by=u["id"], cash=u["is_dev"] and x.amount > 0)
         audit(c, u, "wallet.adjust", sid, f"amount={x.amount} note={x.note.strip()}")
     return {"ok": True, "balance": bal, "message": f"{st['name']}: hamyon qoldig‘i {fmt_som(bal)}"}
 

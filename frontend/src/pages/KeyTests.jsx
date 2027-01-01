@@ -4,6 +4,7 @@ import { API, call, del, post, put } from '../api';
 import { Badge, Empty, Table, fmtDate } from '../ui';
 import { readFile, textFile } from './English';
 import { useLoad } from './Student';
+import { som } from './Wallet';
 import { TezTest } from './Qoralama';
 import { Skaner, VaraqaYukla } from './Skaner';
 
@@ -58,7 +59,7 @@ export function KeyTestsAdmin({ notify }) {
     if (ok) { setF(empty); setFiles([]); }
     setBusy(false);
   };
-  const saveEdit = async (e) => { e.preventDefault(); if (await run(() => put('/teacher/keytests/' + edit.code, edit))) { setEdit(null); setOpen(null); } };
+  const saveEdit = async (e) => { e.preventDefault(); if (await run(() => put('/teacher/keytests/' + edit.code, { ...edit, price: Number(edit.price) }))) { setEdit(null); setOpen(null); } };
   const link = async () => {
     try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); notify('Telegram’da «Start» bosing, so‘ng sahifani yangilang.'); } catch (e) { notify(e.message, true); }
   };
@@ -99,14 +100,14 @@ export function KeyTestsAdmin({ notify }) {
             <div className="keyhead">
               <b className="keycode">{t.code}</b>
               <div>
-                <b>{t.title}</b> {t.closed && <Badge color="gray">Yopilgan</Badge>}
+                <b>{t.title}</b> {t.closed && <Badge color="gray">Yopilgan</Badge>} {t.price > 0 && <Badge color="green">{som(t.price)}</Badge>} {t.audience === 'own' && <Badge color="indigo">O‘z o‘quvchilarim</Badge>}
                 <p className="muted small">{t.key.length} ta savol, {t.n} ta javob. {fmtDate(t.created_at)}{t.owner && `, ${t.owner}`}</p>
               </div>
               <div className="qactions">
                 <button className="ghost sm" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? 'Yopish' : 'Natijalar'}</button>
                 {t.key.length <= 90 && <button className="ghost sm" onClick={() => setPaper(paper === t.code ? null : t.code)}>Varaqa</button>}
                 {!!t.quiz && <button className="ghost sm" onClick={async () => { try { setCopy(await post(`/teacher/keytests/${t.code}/copy`)); window.scrollTo(0, 0); } catch (e) { notify(e.message, true); } }}>Boshqa variant</button>}
-                <button className="iconbtn" title="Nomi va kalitini tahrirlash" onClick={() => setEdit({ code: t.code, title: t.title, key: pretty(t.key), closed: t.closed })}><Pencil size={15} /></button>
+                <button className="iconbtn" title="Narxi, nomi va kalitini tahrirlash" onClick={() => setEdit({ code: t.code, title: t.title, key: pretty(t.key), closed: t.closed, price: t.price, audience: t.audience })}><Pencil size={15} /></button>
                 <button className="iconbtn" title="O‘chirish" onClick={() => window.confirm(`«${t.title}» va uning ${t.n} ta natijasi o‘chirilsinmi?`) && run(() => del('/teacher/keytests/' + t.code))}><Trash2 size={15} /></button>
               </div>
             </div>
@@ -115,6 +116,12 @@ export function KeyTestsAdmin({ notify }) {
               <form className="form" onSubmit={saveEdit}>
                 <label>Test nomi<input required minLength={2} maxLength={120} value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} /></label>
                 <label>Javoblar kaliti<textarea required rows={3} value={edit.key} onChange={(e) => setEdit({ ...edit, key: e.target.value })} /></label>
+                <div className="row3">
+                  <label>Kim ishlaydi<select value={edit.audience} onChange={(e) => setEdit({ ...edit, audience: e.target.value })}>
+                    <option value="all">Ommaviy: kodni bilgan hamma</option><option value="own">Faqat o‘z o‘quvchilarim</option></select></label>
+                  <label>Narxi, so‘m (0 bo‘lsa bepul)<input type="number" min={0} max={1000000} step={500} required value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></label>
+                </div>
+                <p className="muted small">Pullik testni o‘quvchi botda sotib oladi. Har sotuvdan 70% sizga, 30% platformaga. Pulni «Daromadim» bo‘limida kartaga chiqarasiz.</p>
                 <label className="check"><input type="checkbox" checked={edit.closed} onChange={(e) => setEdit({ ...edit, closed: e.target.checked })} /> Testni yopish (javob qabul qilinmaydi, topshirganlarga to‘g‘ri javoblar ko‘rinadi)</label>
                 <div className="formfoot"><button type="button" className="ghost" onClick={() => setEdit(null)}>Bekor qilish</button><button className="primary">Saqlash</button></div>
               </form>

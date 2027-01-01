@@ -24,6 +24,7 @@ import { TeacherHome, TeacherResults, TeacherMocks, TeacherWritings, QuestionBan
 import { TeacherLive, TeachersAdmin, TelegramSettings } from './pages/TeacherExtra';
 import { TutorPage } from './pages/Tutor';
 import { NewsPage } from './pages/Yangilik';
+import { DaromadPage } from './pages/Daromad';
 import { MashqPage } from './pages/Mashq';
 import { SystemPage } from './pages/System';
 import { TaklifPage } from './pages/Taklif';
@@ -51,6 +52,7 @@ const TEACHER_NAV = [
   ['t_students', 'O‘quvchilar', Users],
   ['t_questions', 'Savollar bazasi', Database],
   ['t_keys', 'Test yaratish', ListChecks],
+  ['t_money', 'Daromadim', Wallet],
   ['t_teachers', 'O‘qituvchilar', UserCog],
   ['news', 'Yangiliklar', Newspaper],
   ['fikr', 'Taklif va xatolar', MessageSquareText],
@@ -78,7 +80,7 @@ const askedPage = query.get('page');
 // Telegram ilovasi to‘liq balandlikda ochiladi; sahifani pastga sudrash uni yopib qo‘ymaydi
 const tgEvent = (name, data = {}) => window.TelegramWebviewProxy?.postEvent(name, JSON.stringify(data));
 if (tgInitData) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
-const startPage = (u) => (u.role === 'teacher' ? (askedPage === 't_keys' ? 't_keys' : 't_home') : ['writing', 'mistakes'].includes(askedPage) || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
+const startPage = (u) => (u.role === 'teacher' ? (['t_keys', 't_money'].includes(askedPage) ? askedPage : 't_home') : ['writing', 'mistakes'].includes(askedPage) || STUDENT_NAV.some(([id]) => id === askedPage) ? askedPage : 'home');
 // botdagi «O‘qituvchi bo‘lib kirish» tugmasi: o‘quvchi akkaunti o‘zi ochilib ketmasin, login oynasi chiqsin
 const asTeacher = query.get('kirish') === 'ustoz';
 const attachTelegram = () => post('/me/telegram/app', { init_data: tgInitData });
@@ -391,6 +393,7 @@ function App() {
             {page === 't_students' && <StudentsList user={user} notify={notify} />}
             {page === 't_questions' && <QuestionBank notify={notify} user={user} />}
             {page === 't_keys' && <KeyTestsAdmin notify={notify} />}
+            {page === 't_money' && <DaromadPage nav={nav} notify={notify} />}
             {page === 't_plans' && user.is_admin && <PlansEditor notify={notify} />}
             {page === 't_payments' && user.is_admin && <PaymentsAdmin user={user} notify={notify} />}
             {page === 't_system' && user.is_admin && <SystemPage user={user} notify={notify} />}
