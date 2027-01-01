@@ -40,7 +40,8 @@ def test_only_real_people_are_counted(client, main, S, T, monkeypatch):
     write(902, "/start"), write(902, "/statistika"), write(903, "salom", "group")
     now = people()
     assert now["bot"] == was["bot"] + 2 and now["bot_today"] == was["bot_today"] + 2
-    assert f"Botga jami kirgan: {now['bot_all']} kishi, hozir botda: {now['bot']} " in sent[-1][1]["text"] and f"Saytda: {now['web']} o‘quvchi" in sent[-1][1]["text"]
+    stat = [p["text"] for m, p in sent if m == "sendMessage"][-1]
+    assert f"Botga jami kirgan: {now['bot_all']} kishi, hozir botda: {now['bot']} " in stat and f"Saytda: {now['web']} o‘quvchi" in stat
     assert client.get("/api/admin/system", headers=T).json()["people"] == now
 
 
