@@ -159,6 +159,9 @@ def test_listening_voice_only_for_own_exam(client, main, S, T, monkeypatch):
     p = next(iter(a["passages"].values()))
     assert p["lang"] == "de" and p["voices"] >= 1
     url = f"/api/attempts/{a['id']}/voice/{p['id']}/"
+    tayyor = client.get(url + "0", headers=S).json()["name"]      # oldindan yozilgani bor: AI ga murojaat yo‘q
+    assert tayyor.endswith(".mp3") and client.get("/api/media/" + tayyor).status_code == 200
+    monkeypatch.setattr(sertifikat, "voice_file", lambda lang, text: "")      # yozuvi yo‘q matnni AI o‘qiydi
     assert client.get(url + "0", headers=S).json()["name"].endswith(".wav")
     assert client.get(url + "99", headers=S).status_code == 404 and client.get(url + "0", headers=T).status_code == 403
     with main.db() as c:

@@ -56,11 +56,14 @@ def test_closed_without_secret(client, S, monkeypatch):
     assert client.post("/api/speaking/start", json={}, headers=S).status_code == 503
 
 
-def test_exam_flow_and_daily_limit(client, S, T, gapir):
+def test_exam_flow_and_daily_limit(client, main, S, T, gapir, monkeypatch):
     assert client.get("/api/speaking/live", headers=S).json()["url"].startswith(speaking.URL + "/?lang=")
     assert client.post("/api/speaking/start", json={"lang": "en"}, headers=T).status_code == 403
     ex = client.post("/api/speaking/start", json={"lang": "en"}, headers=S).json()
-    # ovoz bir marta yaratiladi va ochiq media sifatida beriladi
+    # oldindan yozilgan savol AI siz beriladi; yozuvi yo‘g‘i bir marta yaratiladi va ochiq media sifatida beriladi
+    tayyor = client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"]
+    assert tayyor.endswith(".mp3") and not gapir and client.get("/api/media/" + tayyor).status_code == 200
+    monkeypatch.setattr(main.sertifikat, "voice_file", lambda lang, text: "")
     v = client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"]
     assert client.get(f"/api/speaking/{ex['id']}/voice/0", headers=S).json()["name"] == v
     assert [p for p, _ in gapir].count("/api/tts") == 1 and client.get("/api/media/" + v).status_code == 200
