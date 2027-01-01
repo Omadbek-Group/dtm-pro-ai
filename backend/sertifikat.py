@@ -136,7 +136,8 @@ def auto_grade(subject: str, task: dict, text: str) -> dict | None:
 
 def voice_file(lang: str, text: str) -> str:
     """Oldindan yozib qo‘yilgan ovoz (sert/audio); nomi — matn xeshi, matn o‘zgarsa eski yozuv ishlatilmaydi. Yo‘q bo‘lsa — bo‘sh."""
-    name = hashlib.sha1(f"{lang}|{text}".encode()).hexdigest()[:20] + ".mp3"
+    # zh2: 2027-yil yanvarda yangi ovozda yozilgan; brauzer eski yozuvni eslab qolgani uchun nomi ham yangi
+    name = hashlib.sha1(f"{'zh2' if lang == 'zh' else lang}|{text}".encode()).hexdigest()[:20] + ".mp3"
     return name if os.path.isfile(os.path.join(SERT_DIR, "audio", name)) else ""
 
 
