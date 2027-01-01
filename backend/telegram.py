@@ -196,6 +196,7 @@ COMMANDS = {
     "kod": "Ustoz bergan test kodi bilan test boshlash",
     "prava": "Haydovchilik guvohnomasi testiga tayyorlov",
     "himoya": "Guruhni reklamadan himoya qilish, odam qo‘shish sharti",
+    "faollik": "Guruhda kunlik savol, quiz, bellashuv va reyting",
     "maktab": "Prezident va al-Xorazmiy maktabiga tayyorlov",
     "reyting": "Guruhdagi o‘rningiz",
     "ustozim": "Ustozingiz va guruhingiz",
@@ -216,12 +217,16 @@ def set_webhook(public_url: str) -> Optional[str]:
     if not enabled() or not public_url:
         return None
     api("setWebhook", url=public_url.rstrip("/") + "/api/telegram/webhook", secret_token=webhook_secret(),
-        allowed_updates=["message", "edited_message", "callback_query", "my_chat_member", "poll", "poll_answer", "message_reaction_count"])
+        allowed_updates=["message", "edited_message", "callback_query", "my_chat_member", "poll", "poll_answer", "message_reaction_count", "chat_member"])
     if public_url.startswith("https://"):
         api("setChatMenuButton", menu_button={"type": "web_app", "text": "Ilova", "web_app": {"url": public_url.rstrip("/") + "/"}})
     api("setMyCommands", scope={"type": "all_group_chats"}, commands=[{"command": "quiz", "description": "Guruhda quiz boshlash"},
                                                                       {"command": "kod", "description": "Test kodi bilan test boshlash"},
                                                                       {"command": "stop", "description": "Quizni to‘xtatish"},
+                                                                      {"command": "savol", "description": "AI ustozga savol berish"},
+                                                                      {"command": "reyting", "description": "Guruhning eng faollari"},
+                                                                      {"command": "qoidalar", "description": "Guruh qoidalari"},
+                                                                      {"command": "faollik", "description": "Kunlik savol, quiz va bellashuv (admin uchun)"},
                                                                       {"command": "himoya", "description": "Reklama va havolalardan himoya (admin uchun)"}])
     api("setMyCommands", commands=[{"command": k, "description": v} for k, v in COMMANDS.items()])
     api("setMyDescription", description=ABOUT)
@@ -285,6 +290,7 @@ def more_menu() -> dict:
         (("🔁 Xatolarim", "/xatolarim"), ("🔑 Test kodi", "/kod")),
         (("📅 Sanalar", "/sanalar"), ("📰 Yangiliklar", "/yangiliklar")),
         (("💰 Hamyon", "/hamyon"), ("🛡 Guruh himoyasi", "/himoya")),
+        (("⚡️ Guruh faolligi", "/faollik"), ("🏆 Reyting", "/reyting")),
         (("📡 Kanal va guruhlarim", "/chatlarim"), ("ℹ️ DTM PRO AI haqida", "/haqida")),
         (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")),
         (("⬅️ Orqaga", "/menyu"),))]}

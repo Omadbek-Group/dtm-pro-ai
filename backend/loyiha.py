@@ -47,10 +47,11 @@ def parse(page: str, channel: str) -> list[dict]:
     return out[-POSTS:]
 
 
-def fetch(channel: str) -> list[dict]:
+def fetch(channel: str) -> str:
+    """Kanalning ochiq sahifasi."""
     req = urllib.request.Request("https://t.me/s/" + channel.lstrip("@"), headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        return parse(r.read(3_000_000).decode("utf-8", "replace"), channel)
+        return r.read(3_000_000).decode("utf-8", "replace")
 
 
 def save(c, posts: list[dict]) -> None:

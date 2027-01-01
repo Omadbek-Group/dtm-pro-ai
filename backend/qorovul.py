@@ -9,6 +9,8 @@ CREATE TABLE IF NOT EXISTS group_rules(chat INTEGER PRIMARY KEY, links INTEGER N
 CREATE TABLE IF NOT EXISTS group_adds(chat INTEGER NOT NULL, added INTEGER NOT NULL, who INTEGER NOT NULL, PRIMARY KEY(chat, added));
 CREATE INDEX IF NOT EXISTS idx_group_adds ON group_adds(chat, who);
 """
+COLUMNS = (("group_rules", "mute", "INTEGER NOT NULL DEFAULT 0"),)
+MUTE_AFTER, MUTE_HOURS = 3, 24      # shuncha reklamadan keyin shuncha soat yoza olmaydi
 NEED = (0, 1, 3, 5, 10)       # yozish uchun nechta odam qo‘shish kerak; 0 — shart emas
 WARN_SECONDS = 30             # ogohlantirish shundan keyin o‘chadi, guruh to‘lib ketmaydi
 # odam yozgan xabar turlari. Qolgani («guruhga qo‘shildi», «rasm almashdi») Telegram’ning o‘z xabari
@@ -17,14 +19,14 @@ CONTENT = {"text", "caption", "photo", "video", "animation", "document", "audio"
 
 
 def rules(c, chat: int) -> dict:
-    r = c.execute("SELECT links, need FROM group_rules WHERE chat=?", (chat,)).fetchone()
-    return dict(r) if r else {"links": 0, "need": 0}
+    r = c.execute("SELECT links, need, mute FROM group_rules WHERE chat=?", (chat,)).fetchone()
+    return dict(r) if r else {"links": 0, "need": 0, "mute": 0}
 
 
 def save(c, chat: int, **new) -> dict:
     r = {**rules(c, chat), **new}
-    c.execute("INSERT INTO group_rules(chat,links,need) VALUES(?,?,?) ON CONFLICT(chat) DO UPDATE SET links=excluded.links, need=excluded.need",
-              (chat, r["links"], r["need"]))
+    c.execute("INSERT INTO group_rules(chat,links,need,mute) VALUES(?,?,?,?) ON CONFLICT(chat) DO UPDATE SET links=excluded.links, need=excluded.need, mute=excluded.mute",
+              (chat, r["links"], r["need"], r["mute"]))
     return r
 
 
@@ -72,6 +74,7 @@ def mentions(msg: dict, bot: str) -> list[str]:
 def text(title: str, r: dict) -> str:
     return (f"🛡 Guruh himoyasi: {title}\n\n"
             + ("✅ Reklama va havolalar o‘chiriladi" if r["links"] else "▫️ Reklama va havolalarga tegilmaydi") + "\n"
+            + (f"✅ {MUTE_AFTER} marta reklama tashlagan odam {MUTE_HOURS} soat yoza olmaydi\n" if r["mute"] else "")
             + (f"✅ Yozish uchun {r['need']} ta odam qo‘shish kerak" if r["need"] else "▫️ Yozish uchun odam qo‘shish shart emas")
             + "\n\nQoidalar guruh adminlariga tegishli emas. Odam qo‘shish sharti yoqilgandan keyin qo‘shilganlar sanaladi. Sozlamani faqat guruh admini o‘zgartiradi.")
 
@@ -79,5 +82,6 @@ def text(title: str, r: dict) -> str:
 def keys(r: dict) -> dict:
     return {"inline_keyboard": [
         [{"text": "🚫 Reklamani o‘chirish: " + ("yoqilgan" if r["links"] else "o‘chiq"), "callback_data": "/himoya havola"}],
+        [{"text": f"🔇 {MUTE_AFTER} ta reklamaga {MUTE_HOURS} soat jim: " + ("yoqilgan" if r["mute"] else "o‘chiq"), "callback_data": "/himoya jim"}],
         [{"text": "👥 Odam qo‘shish sharti:", "callback_data": "/himoya"}],
         [{"text": ("✅ " if n == r["need"] else "") + (str(n) if n else "Shart emas"), "callback_data": f"/himoya odam {n}"} for n in NEED]]}

@@ -1,5 +1,6 @@
 """Bot asosiy kanalni o‘zi yuritadi: vaqtida bitta post, yangilanishlar bir martadan, xato bo‘lsa adminga xabar."""
 import os
+import re
 import sys
 from datetime import datetime
 
@@ -42,6 +43,8 @@ def ch(client, main, bot, monkeypatch):
         c.execute("DELETE FROM meta WHERE key IN ('bot_admin','kanal')")
         c.execute("DELETE FROM sent WHERE key LIKE 'kanal:%' OR key LIKE 'post:%'")
         c.execute("DELETE FROM kanal_post")
+        c.execute("DELETE FROM kanal_reja")
+        c.execute("DELETE FROM chat_move")
 
 
 def posts(bot, main):
@@ -125,7 +128,7 @@ def test_report_counts_votes_reactions_and_growth(main, bot, ch):
     ch["time"] = datetime(2027, 1, 10, 19, 0)               # yakshanba kechqurun
     main.channel_report()
     main.channel_report()
-    (text,) = [p["text"] for _, p in bot.sent if p.get("chat_id") == ADMIN]
+    (text,) = [p["text"] for m, p in bot.sent if p.get("chat_id") == ADMIN and m == "sendMessage"]
     assert "118, 7 kunda +18" in text and "1. Poytaxt qaysi?: 9" in text and "2. Xato daftari: 4" in text and "«Kun savoli»" in text
     bot.say("/nazorat tahlil")
     assert "faqat bosh admin" in bot.sent[-1][1]["text"]
@@ -151,21 +154,29 @@ def test_admin_writes_a_post_and_publishes_it_once(main, bot, ch, writer):
     who = {"type": "private", "id": ADMIN}
     reply = lambda uid, **kw: bot.update(message={"chat": {"type": "private", "id": uid}, "from": {"id": uid}, "message_id": 70,      # noqa: E731
                                                   "reply_to_message": {"text": kanal.POST_ASK}, **kw})
-    press = lambda data, **kw: bot.update(callback_query={"id": "q", "from": {"id": ADMIN}, "data": data, "message": {"chat": who, "message_id": 71, **kw}})      # noqa: E731
+    press = lambda data, uid=ADMIN: bot.update(callback_query={"id": "q", "from": {"id": uid}, "data": data, "message": {"chat": {"type": "private", "id": uid}, "message_id": 71}})      # noqa: E731
+    last = lambda: bot.sent[-1][1]["text"]      # noqa: E731
     reply(ME, text="begona odam posti")
     assert not [p for _, p in bot.sent if "Yangi guruh" in p.get("text", "")]
     reply(ADMIN, text="yangi guruh, ertaga soat 15 da")
-    shown = [p for _, p in bot.sent if "Yangi guruh ochildi" in p.get("text", "")]
-    assert len(shown) == 1 and "**" not in shown[0]["text"] and shown[0]["reply_parameters"]["message_id"] == 70
-    assert bot.sent[-1][1]["text"].endswith("tekshiring: 20") and not posts(bot, main)      # AI qo‘shgan raqam aytiladi, post o‘zi chiqmaydi
-    press("/post joyla", text="🎉 Yangi guruh ochildi\n\nErtaga")
-    press("/post joyla", text="🎉 Yangi guruh ochildi\n\nErtaga")
+    shown = next(p for _, p in bot.sent if "Yangi guruh ochildi</b>" in p.get("text", ""))
+    assert "**" not in shown["text"] and shown["parse_mode"] == "HTML" and shown["chat_id"] == ADMIN
+    assert last().endswith("tekshiring: 20") and not posts(bot, main)      # AI qo‘shgan raqam aytiladi, post o‘zi chiqmaydi
+    rid = num(bot)
+    press(f"/post {rid} joyla", ME)
+    assert not posts(bot, main)
+    press(f"/post {rid} joyla")
+    press(f"/post {rid} joyla")
     (method, p), = posts(bot, main)
-    assert method == "copyMessage" and p["message_id"] == 71 and "joylangan" in bot.sent[-1][1]["text"]
-    press("/post asl", text="x", reply_to_message={"message_id": 70, "text": "xom matn"})
-    assert bot.sent[-1][0] == "copyMessage" and bot.sent[-1][1]["message_id"] == 70 and bot.sent[-1][1]["chat_id"] == ADMIN
+    assert method == "sendMessage" and p["text"] == shown["text"] and len(buttons(p)) == 3
     writer["down"] = True
-    reply(ADMIN, text="boshqa gap")
-    assert "O‘z matningizni" in bot.sent[-2][1]["text"] and bot.sent[-1][0] == "copyMessage"
-    bot.update(callback_query={"id": "q", "from": {"id": ME}, "data": "/post joyla", "message": {"chat": {"type": "private", "id": ME}, "message_id": 5, "text": "reklama"}})
-    assert len(posts(bot, main)) == 1
+    reply(ADMIN, text="Boshqa gap <b>", entities=[{"type": "bold", "offset": 0, "length": 6}])
+    assert "O‘z matningizni" in "".join(p.get("text", "") for _, p in bot.sent[-3:])
+    press(f"/post {num(bot)} joyla")                      # AI ishlamasa ham o‘z matni, qalin joylari bilan chiqadi
+    p = posts(bot, main)[-1][1]
+    assert p["text"] == "Boshqa gap <b>" and p["entities"][0]["type"] == "bold" and "parse_mode" not in p and p["_asis"]
+
+
+def num(bot):
+    """Oxirgi boshqaruv xabaridagi post raqami."""
+    return next(int(re.search(r"Post №(\d+)", p["text"])[1]) for _, p in reversed(bot.sent) if "📌 Post №" in p.get("text", ""))

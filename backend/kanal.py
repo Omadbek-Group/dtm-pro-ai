@@ -1,4 +1,5 @@
-"""Bot asosiy kanalni o‘zi yuritadi: kuniga faqat bitta post. Savol, foydali maslahat, imtihon sanalari yoki saytdagi yangilanish.
+"""Bot asosiy kanalni yuritadi: har kuni uch postlik reja tuzib, adminga tasdiqlatadi. Reja tasdiqlanmasa yoki AI ishlamasa, kuniga bitta tayyor post o‘zi chiqadi:
+savol, foydali maslahat, imtihon sanalari yoki saytdagi yangilanish. Admin yozgan va rejalangan postlar postlar.py da.
 
 Har post va unga kelgan ovoz, reaksiyalar kanal_post jadvalida: haftada bir marta adminga tahlil boradi.
 
@@ -12,19 +13,23 @@ from datetime import datetime, timedelta
 
 import botquiz
 import exams
+import odam
 import sanalar
 import telegram
 import yangilik
+import postlar
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS kanal_post(
     message_id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, poll_id TEXT DEFAULT '', votes INTEGER DEFAULT 0, likes INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS chat_move(chat INTEGER NOT NULL, day TEXT NOT NULL, joined INTEGER NOT NULL DEFAULT 0, gone INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(chat, day));
 """
+COLUMNS = (("kanal_post", "views", "INTEGER DEFAULT 0"), ("kanal_post", "ok", "INTEGER DEFAULT 0"))
 KEY = "kanal"
 MORNING, EVENING = range(9, 13), range(18, 22)      # server shu payt qisqa o‘chsa ham post keyinroq chiqadi
 SITE, BOT = "🌐 Saytni ochish", "🤖 Botni ochish"
 WEEK = ("sana", "savol", "maslahat", "savol", "yangilanish", "savol", "maslahat")      # dushanbadan boshlab; kuniga bitta post
-KINDS = {"savol": "Kun savoli", "maslahat": "Maslahat", "sana": "Sanalar va yangiliklar", "yangilanish": "Yangilanish", "admin": "Admin posti"}
+KINDS = {"savol": "Kun savoli", "maslahat": "Maslahat", "sana": "Sanalar va yangiliklar", "yangilanish": "Yangilanish", "admin": "Admin posti", "ai": "AI posti", "natija": "Kun natijasi"}
 
 # Saytga yangi narsa qo‘shilganda shu ro‘yxat OXIRIGA qator qo‘shing: bot juma kuni aytilmagan 3 tasini bitta postda e’lon qiladi.
 YANGILANISH = [
@@ -43,6 +48,7 @@ YANGILANISH = [
     ("himoya", "Guruh egalari uchun: bot reklama va begona havolalarni o‘chiradi. Sozlash guruhning o‘zida: /himoya"),
     ("bot-imtihon", "To‘liq imtihonlar endi botning o‘zida: DTM, sertifikat, IELTS, SAT, olimpiada va boshqalar. Saytda boshlab, botda davom ettirsa ham bo‘ladi. Botda: /imtihon"),
     ("bot-yordamchi", "Mavzu matnini yoki faylini botga yuboring, savollarni AI tuzadi. Quizni o‘z kanalingiz yoki guruhingizga chiqarasiz, istalgan fandan savol berasiz. Botda: /yarat"),
+    ("guruh-faolligi", "Guruhingiz uchun: bot har kuni savol beradi, kechqurun quiz va yakshanba kuni bellashuv o‘tkazadi, reytingni o‘zi yuritadi. Guruhda /faollik deb yozing."),
 ]
 # Kanal postlari: «sayt» — nima qila olishi, «maslahat» — o‘qishga foydali gap. Navbat bilan chiqadi.
 MASLAHAT = [
@@ -82,7 +88,7 @@ MASLAHAT = [
 
 def load(c) -> dict:
     r = c.execute("SELECT value FROM meta WHERE key=?", (KEY,)).fetchone()
-    return {"on": True, "done": [], "asked": [], "turn": 0, "news": 0, "subs": [], "error": "", "last": "", **(json.loads(r["value"]) if r else {})}
+    return {"on": True, "done": [], "asked": [], "turn": 0, "news": 0, "subs": [], "error": "", "last": "", "reja": True, **(json.loads(r["value"]) if r else {})}
 
 
 def save(c, st: dict) -> None:
@@ -95,13 +101,13 @@ def buttons(site: str, bot: str, start: str = "s_kanal") -> dict | None:
     return {"inline_keyboard": [row, *([[{"text": "📤 Do‘stga yuborish", "url": channel}]] if channel else [])]} if row else None
 
 
-def savol(c, st: dict, day: int) -> dict | None:
+def savol(c, st: dict, day: int, subject: str = "") -> dict | None:
     """Kun savoli: har kuni boshqa fandan. Faqat umumiy baza, markazlarning o‘z savoli kanalga chiqmaydi."""
     with exams.center_scope(None):
         pool = {s: ids for s, ids in botquiz.pool(c).items() if s == botquiz.base(s)}
     if not pool:
         return None
-    subject = sorted(pool)[day % len(pool)]
+    subject = subject if subject in pool else sorted(pool)[day % len(pool)]
     ids = [i for i in pool[subject] if i not in st["asked"]] or pool[subject]
     for qid in random.sample(ids, min(len(ids), 20)):
         r = c.execute("SELECT prompt, options, answer FROM questions WHERE id=?", (qid,)).fetchone()
@@ -163,6 +169,8 @@ def claim(c, now: datetime, force: bool = False) -> dict | None:
     """Hozir chiqadigan post. Vaqt oralig‘i bir marta band qilinadi. force — admin «Hozir post» bosdi.
     Yangi holat (post["st"]) post chiqqandagina saqlanadi: chiqmagan yangilanish yo‘qolib ketmaydi."""
     st, slot = load(c), "kech" if force else navbat(now)
+    if not force and (rows := postlar.plan(c, now.date().isoformat())):      # kunlik reja tuzilgan: faqat kechgacha tasdiqlanmasa, bitta tayyor post chiqadi
+        slot = "kech" if now.hour in EVENING and not any(r["status"] in ("kutmoqda", "chiqmoqda", "chiqdi") for r in rows) else ""
     if not slot or not (st["on"] or force):
         return None
     if not force and not c.execute("INSERT OR IGNORE INTO sent(key,at) VALUES(?,?)",
@@ -175,9 +183,11 @@ def claim(c, now: datetime, force: bool = False) -> dict | None:
 
 def publish(channel: str, post: dict, site: str) -> tuple[str, dict]:
     """(xato matni yoki '', Telegram qaytargan xabar)."""
-    kb = buttons(site, telegram.bot().get("username", ""), post["start"])
+    kb = buttons(site, telegram.bot().get("username", ""), post["start"]) if post["start"] else None
+    if post.get("keys"):
+        kb = {"inline_keyboard": [*post["keys"], *(kb["inline_keyboard"] if kb else [])]}
     try:
-        return "", telegram.api(post["method"], chat_id=channel, **post["params"], **({"reply_markup": kb} if kb else {}))
+        return "", telegram.api(post["method"], chat_id=channel, **post["params"], **({"reply_markup": kb} if kb else {}), **({"_asis": True} if post.get("asis") else {}))
     except telegram.TgError as e:
         return str(e), {}
 
@@ -189,8 +199,71 @@ def log(c, now: datetime, post: dict, sent: dict) -> None:
 
 
 def votes(c, poll: dict) -> None:
-    c.execute("UPDATE kanal_post SET votes=? WHERE poll_id=? AND poll_id<>''", (poll.get("total_voter_count") or 0, poll["id"]))
+    right = poll.get("correct_option_ids") or [poll.get("correct_option_id")]
+    ok = sum(o.get("voter_count") or 0 for i, o in enumerate(poll.get("options") or []) if i in right)
+    c.execute("UPDATE kanal_post SET votes=?, ok=? WHERE poll_id=? AND poll_id<>''", (poll.get("total_voter_count") or 0, ok, poll["id"]))
 
+
+def views(c, channel: str, page: str) -> None:
+    """Ko‘rishlar soni: Telegram uni botga bermaydi, lekin ochiq kanal sahifasida yozadi («1.2K»)."""
+    for m in page.split("tgme_widget_message_wrap")[1:]:
+        post, n = re.search(rf'data-post="{re.escape(channel.lstrip("@"))}/(\d+)"', m, re.I), re.search(r'tgme_widget_message_views">([\d.]+)([KM]?)<', m)
+        if post and n:
+            c.execute("UPDATE kanal_post SET views=? WHERE message_id=?", (round(float(n[1]) * {"": 1, "K": 1000, "M": 1_000_000}[n[2]]), int(post[1])))
+
+
+def move(c, chat: int, day: str, upd: dict) -> None:
+    """Kanal yoki guruhga kim kirgani emas, faqat kunlik soni yoziladi. Kanal raqami — 0."""
+    here = [(upd.get(k) or {}).get("status") in ("member", "administrator", "creator") or bool((upd.get(k) or {}).get("is_member")) for k in ("old_chat_member", "new_chat_member")]
+    if here[0] != here[1]:
+        c.execute("INSERT INTO chat_move(chat,day,joined,gone) VALUES(?,?,?,?) ON CONFLICT(chat,day) DO UPDATE SET joined=joined+excluded.joined, gone=gone+excluded.gone",
+                  (chat, day, int(here[1]), int(here[0])))
+
+
+def moves(c, chat: int, now: datetime) -> str:
+    row = lambda n: c.execute("SELECT IFNULL(SUM(joined),0), IFNULL(SUM(gone),0) FROM chat_move WHERE chat=? AND day>=?",      # noqa: E731
+                              (chat, (now.date() - timedelta(days=n)).isoformat())).fetchone()
+    return "\n".join(f"{name}: +{a}, −{b}" for name, (a, b) in (("📅 Bugun qo‘shildi va chiqdi", row(0)), ("📆 7 kunda", row(6)), ("🗓 30 kunda", row(29))))
+
+
+def grafik(title: str, panels: list[tuple[str, list[tuple[str, float]]]]) -> bytes:
+    """Ustunli grafik (PNG). panels: [(nomi, [(kun, son)])]. Shrift oddiy lotin harflarini biladi."""
+    import pymupdf
+    plain = lambda s: s.replace("‘", "'").replace("’", "'")      # noqa: E731
+    blue, ink, grey = (0.16, 0.31, 0.89), (0.07, 0.11, 0.3), (0.5, 0.54, 0.64)
+    with pymupdf.open() as doc:
+        p = doc.new_page(width=720, height=70 + 230 * len(panels))
+        p.insert_text((30, 42), plain(title), fontsize=20, fontname="hebo", color=ink)
+        for i, (name, data) in enumerate(panels):
+            top, bottom = 105 + 230 * i, 255 + 230 * i
+            p.insert_text((30, top - 16), plain(name), fontsize=13, fontname="helv", color=grey)
+            vals = [v for _, v in data]
+            step, span = 660 / max(1, len(data)), max(vals, default=0) or 1
+            for j, (day, v) in enumerate(data):
+                x, h = 30 + step * j, (bottom - top - 16) * v / span
+                p.draw_rect(pymupdf.Rect(x + step * 0.12, bottom - max(h, 1.5), x + step * 0.88, bottom), color=None, fill=blue)
+                if len(data) <= 10 or j in (0, len(data) - 1) or v == max(vals):
+                    p.insert_text((x + 2, bottom - h - 4), f"{v:g}", fontsize=11, fontname="hebo", color=ink)
+                if len(data) <= 10 or j % 5 == 0:
+                    p.insert_text((x + 2, bottom + 16), day, fontsize=10, fontname="helv", color=grey)
+        return p.get_pixmap(dpi=110).tobytes("png")
+
+
+def rasm(c, now: datetime, st: dict) -> bytes | None:
+    """Obunachilar o‘sishi: 30 kun va 7 kun. Ikki kunlik son yig‘ilmaguncha chizadigan narsa yo‘q."""
+    day = lambda n: (now.date() - timedelta(days=n)).isoformat()      # noqa: E731
+    subs = [(d[8:10] + "." + d[5:7], n) for d, n in st["subs"] if d >= day(29)]
+    new = {r["day"]: r["joined"] for r in c.execute("SELECT day, joined FROM chat_move WHERE chat=0 AND day>=?", (day(6),))}
+    return grafik("Kanal o‘sishi", [("Obunachilar, 30 kun", subs), ("Yangi obunachilar, 7 kun", [(day(n)[8:10] + "." + day(n)[5:7], new.get(day(n), 0)) for n in range(6, -1, -1)])]) if len(subs) > 1 else None
+
+
+def natija(c, now: datetime) -> dict:
+    """Kechki post: bugungi haqiqiy natijalar. Chiqadigan paytda hisoblanadi, kam son aytilmaydi."""
+    day = now.date().isoformat()
+    n, ok = c.execute("SELECT IFNULL(SUM(votes),0), IFNULL(SUM(ok),0) FROM kanal_post WHERE poll_id<>'' AND substr(at,1,10)=?", (day,)).fetchone()
+    exams_n = c.execute(f"SELECT COUNT(*) FROM attempts WHERE status='submitted' AND substr(started_at,1,10)=? AND user_id IN (SELECT id FROM users WHERE username NOT IN {odam.SINOV})", (day,)).fetchone()[0]
+    facts = ([f"🧠 Bugungi savollarga {n} ta javob keldi, {round(100 * ok / n)}% to‘g‘ri."] if n >= 5 else []) + ([f"📝 Bugun saytda va botda {exams_n} ta test yechildi."] if exams_n >= 5 else [])
+    return {**_matn("\n\n".join(["🌙 Kun yakuni", *facts, MUHOKAMA[now.date().toordinal() % len(MUHOKAMA)]]), "natija"), "dyn": "natija"}
 
 def likes(c, channel: str, upd: dict) -> None:
     """Postdagi reaksiyalar soni. Boshqa kanaldagi bir xil raqamli post adashmasin."""
@@ -206,8 +279,11 @@ def tahlil(c, now: datetime, st: dict) -> str:
     came = [c.execute("SELECT COUNT(*) FROM users WHERE source='kanal' AND substr(created_at,1,10)>=?", (day(n),)).fetchone()[0] for n in (6, 29)]
     rows = c.execute("SELECT kind, COUNT(*) AS n, AVG(votes+likes) AS act FROM kanal_post WHERE at>=? GROUP BY kind ORDER BY act DESC", (day(29),)).fetchall()
     top = c.execute("SELECT title, votes+likes AS act FROM kanal_post WHERE at>=? AND votes+likes>0 ORDER BY act DESC LIMIT 3", (day(29),)).fetchall()
+    seen = c.execute("SELECT COUNT(*), IFNULL(SUM(views),0), IFNULL(SUM(likes),0), IFNULL(SUM(votes),0) FROM kanal_post WHERE at>=? AND views>0", (day(29),)).fetchone()
     out = ["📈 Kanal tahlili\n", f"👥 Obunachilar: {last if last is not None else 'hali sanalmagan'}" + "".join(f", {n} kunda {d:+d}" for n, d in grow.items()),
-           f"🚪 Kanaldan saytga kelganlar: 7 kunda {came[0]}, 30 kunda {came[1]}"]
+           f"🚪 Kanaldan saytga kelganlar: 7 kunda {came[0]}, 30 kunda {came[1]}", "\n" + moves(c, 0, now)]
+    if seen[0]:
+        out += [f"\n👁 30 kunda {seen[0]} ta post: o‘rtacha {round(seen[1] / seen[0])} ko‘rish, jami {seen[2]} reaksiya, {seen[3]} ovoz"]
     if rows:
         out += ["\n📝 30 kunlik postlar (o‘rtacha ovoz va reaksiya):"] + [f"▫️ {KINDS.get(r['kind'], r['kind'])}: {r['n']} ta post, {r['act']:.1f}" for r in rows]
     if top:
@@ -221,7 +297,7 @@ def tahlil(c, now: datetime, st: dict) -> str:
         tips.append("Bu hafta o‘sish bo‘lmadi. O‘quvchilaringiz guruhlariga kun savolini uzating, u eng oson ulashiladigan post")
     if tips:
         out += ["\n💡 Maslahat:"] + ["▫️ " + x for x in tips]
-    return "\n".join(out) + "\n\nKo‘rishlar sonini Telegram botga bermaydi, uni kanalning o‘z statistikasidan ko‘rasiz."
+    return "\n".join(out) + "\n\nKo‘rishlar kanalning ochiq sahifasidan soatiga bir marta olinadi. Qo‘shilgan va chiqqanlar bot ishga tushgan kundan sanaladi."
 
 
 # ── Admin posti: bot xom matnni chiroyli yozib beradi, admin ko‘rib joylaydi ──
@@ -250,10 +326,52 @@ def yangi_raqamlar(raw: str, post: str) -> list[str]:
     return [x for x in dict.fromkeys(nums(post)) if x not in nums(raw)]
 
 
-def post_keys(ai: bool) -> dict:
-    return {"inline_keyboard": [[{"text": "✅ Kanalga joylash", "callback_data": "/post joyla"}],
-                                *([[{"text": "🔁 Boshqacha yozish", "callback_data": "/post yana"}, {"text": "📝 O‘z matnim", "callback_data": "/post asl"}]] if ai else []),
-                                [{"text": "🗑 Bekor qilish", "callback_data": "/post yoq"}]]}
+PAKET = ("Doskadagi mavzuda Telegram kanal uchun post tayyorlang. Doskada 4 qator bo‘lsin, text shunday boshlansin: «SARLAVHA || qisqa sarlavha va bitta smaylik», "
+         "«MATN || 2-3 qisqa abzas», «RASM || rasm uchun dizayn tavsifi», «MUHOKAMA || obunachiga bitta savol». Sodda, maqtanchoqsiz. "
+         "Aniq bilmagan raqam, sana va narxni yozmang. Test savollarini yozmang, ular alohida tuziladi.")
+MUHOKAMA = ["💬 Bugun qaysi mavzu sizga eng qiyin tuyuldi? Izohda yozing.", "💬 Bugun o‘rgangan bitta yangi narsangizni yozing, boshqalarga ham foydasi tegadi.",
+            "💬 Ertaga qaysi fandan savol bo‘lsin? Izohda yozing.", "💬 Kuniga necha soat tayyorlanasiz? O‘zingizga qulay vaqtni yozing.",
+            "💬 Qaysi fanda yordam kerak? Yozing, kanalda shu haqda post qilamiz.", "💬 Bugungi savolni qanday yechdingiz? Yo‘lingizni izohda yozing.",
+            "💬 Imtihonda sizni ko‘proq nima hayajonga soladi: vaqtmi, savollarmi? Yozing."]
+
+
+def nechta(topic: str) -> int:
+    """«... 5 ta test tayyorla» → 5. Test so‘ralib, soni aytilmasa 3. Test so‘ralmasa 0."""
+    if not re.search(r"test|savol|quiz|viktorina", topic, re.I):
+        return 0
+    m = re.search(r"(?<!\d)(\d{1,2})\s*(?:ta\b|dona\b|(?=test|savol|quiz|viktorina))", topic, re.I)
+    return min(10, max(1, int(m[1]))) if m else 3
+
+
+def paket(ask, topic: str) -> dict:
+    """Mavzudan post: {sarlavha, matn, rasm, muhokama}. Javob o‘qilmasa ValueError."""
+    reply = ask("/api/ask", {"subject": "Umumiy", "title": "Kanal posti", "level": "DTM", "board": topic[:1000], "text": PAKET}, timeout=65)
+    out = {}
+    try:
+        for b in json.loads(reply)["board"]:
+            name, _, text = str(b["text"]).replace("**", "").partition("||")
+            if name.strip(" «»:").upper() in ("SARLAVHA", "MATN", "RASM", "MUHOKAMA") and text.strip(" «»\n"):
+                out.setdefault(name.strip(" «»:").lower(), []).append(text.strip(" «»\n"))
+    except (ValueError, KeyError, TypeError):
+        raise ValueError("AI javobini o‘qib bo‘lmadi")
+    if not (out.get("sarlavha") and out.get("matn")):
+        raise ValueError("AI post yoza olmadi, qayta urinib ko‘ring")
+    return {k: ("\n\n" if k == "matn" else " ").join(v)[:2500 if k == "matn" else 400] for k, v in out.items()}
+
+
+def paket_posti(p: dict) -> dict:
+    text = "\n\n".join(filter(None, (p["sarlavha"], p["matn"], f"💬 {p['muhokama']}" if p.get("muhokama") else "")))
+    return postlar.set_text({"method": "sendMessage", "params": {}, "start": "s_kanal", "kind": "ai"}, text, ai=True)
+
+
+def testlar(qs: list[dict]) -> list[dict]:
+    """AI tuzgan savollar → kanal viktorinalari. Sig‘magan uzun savol tashlab ketiladi."""
+    out = []
+    for q in [q for q in qs if botquiz.fits(q["prompt"], q["options"])]:
+        _, _, p = botquiz.code_poll(q, len(out) + 1, 1, 60, reveal=True)
+        p = {k: v for k, v in p.items() if k != "open_period"} | {"is_anonymous": True, "question": f"🧩 {len(out) + 1}. {q['prompt']}"} | ({"explanation": q["why"][:200]} if q.get("why") else {})
+        out.append({"method": "sendPoll", "params": p, "start": "", "kind": "savol", "title": q["prompt"][:60], "ai": True})
+    return out
 
 
 def check(channel: str) -> dict:
@@ -275,7 +393,7 @@ def note(c, now: datetime, info: dict, error: str = "", post: dict | None = None
     """Kunlik obunachilar soni va oxirgi holat yoziladi; post — hozir chiqqani. True — xato endi paydo bo‘ldi, adminga aytish kerak."""
     st, day = post["st"] if post else load(c), now.date().isoformat()
     if info["subs"] is not None:
-        st["subs"] = ([x for x in st["subs"] if x[0] != day] + [[day, info["subs"]]])[-40:]
+        st["subs"] = ([x for x in st["subs"] if x[0] != day] + [[day, info["subs"]]])[-400:]
     error = error or ("" if info["ok"] else info["message"])
     fresh = bool(error) and error != st["error"]
     st["error"] = error
@@ -293,14 +411,16 @@ def holat(channel: str, st: dict, info: dict, now: datetime) -> str:
         out.append(f"👥 Obunachilar: {info['subs']}" + (f" (shu hafta {info['subs'] - old:+d})" if old is not None else ""))
     left = sum(slug not in st["done"] for slug, _ in YANGILANISH)
     out += [f"🕘 Oxirgi post: {st['last'].replace('T', ', ') or 'hali yo‘q'}",
-            "▶️ Yoqilgan: kuniga bitta post (savol, maslahat, sanalar yoki yangilanish)" if st["on"] else "⏸ To‘xtatilgan: bot kanalga o‘zi yozmaydi"]
+            "▶️ Yoqilgan: kunlik reja siz tasdiqlagach chiqadi, tasdiqlanmasa kechqurun bitta tayyor post" if st["on"] else "⏸ To‘xtatilgan: bot kanalga o‘zi yozmaydi"]
     if left:
         out.append(f"🆕 E’lon qilinmagan yangilanish: {left} ta, juma kunlari 3 tadan chiqadi")
     return "\n".join(out)
 
 
 def tugmalar(st: dict) -> dict:
-    return {"inline_keyboard": [[{"text": "✍️ Post yozish", "callback_data": "/post"}, {"text": "📨 Navbatdagisini joylash", "callback_data": "/nazorat post"}],
-                                [{"text": "📈 Kanal tahlili", "callback_data": "/nazorat tahlil"}],
+    return {"inline_keyboard": [[{"text": "✍️ Post yozish", "callback_data": "/post"}, {"text": "🤖 AI post va test", "callback_data": "/post ai"}],
+                                [{"text": "🧩 Bazadan test", "callback_data": "/post test"}, {"text": "🗂 Postlar va navbat", "callback_data": "/post royxat"}],
+                                [{"text": "🗓 Kunlik reja", "callback_data": "/nazorat reja"}, {"text": "📈 Statistika", "callback_data": "/nazorat tahlil"}],
+                                [{"text": "👥 Guruhlar", "callback_data": "/nazorat guruh"}, {"text": "📨 Navbatdagisini joylash", "callback_data": "/nazorat post"}],
                                 [{"text": "⏸ To‘xtatish" if st["on"] else "▶️ Yoqish", "callback_data": "/nazorat " + ("toxta" if st["on"] else "yoq")},
                                  {"text": "🔄 Yangilash", "callback_data": "/nazorat"}]]}
