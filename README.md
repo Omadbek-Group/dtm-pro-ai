@@ -161,6 +161,11 @@ O‘qituvchi kim hozir yechayotganini, nechta savol belgilaganini va qolgan vaqt
 
 - Login sifatida lotin harfli nom, email yoki telefon raqam (`+998 90 123-45-67` → `998901234567`) qabul qilinadi.
 - Xatolar o‘zbekcha chiqadi. Parol kamida 8 belgi, harf va raqam (ro‘yxatdan o‘tishda ham, almashtirishda ham).
+- **Payme orqali to‘lov** (`backend/payme.py`): o‘quvchi «Hamyon»da (saytda yoki botda) summani tanlaydi, Payme sahifasida to‘laydi, hamyon o‘zi to‘ladi. Ulash:
+  1. Payme Business kabinetida veb-kassa oching. Account maydoni: `order_id` (bir martalik buyurtma). Endpoint URL: `https://<sayt>/api/payme`.
+  2. Avval sinov: serverda `PAYME_MERCHANT` (kassa ID), `PAYME_KEY` (**test** kaliti) va `PAYME_TEST=1`. «To‘lovlar» → «To‘lov sozlamalari» → «Sinov buyurtmasi» bergan `order_id` bilan test.paycom.uz dagi ssenariylarni o‘tkazing. Bu rejimda o‘quvchilar tugmani ko‘rmaydi, hamyonga pul tushmaydi.
+  3. So‘ng `PAYME_KEY` ga haqiqiy kalitni yozib, `PAYME_TEST` ni o‘chiring.
+  Pul qaytarilsa (Payme kabinetidan), hamyondan ham yechiladi; o‘quvchi pulni sarflab bo‘lgan bo‘lsa, qaytarish rad etiladi. O‘z kartasini kiritgan markaz o‘quvchilariga Payme ko‘rinmaydi. Soliq cheki uchun MXIK kodlari (`detail`) hali yuborilmaydi.
 - **Google orqali kirish**: Railway’da `GOOGLE_CLIENT_ID` o‘zgaruvchisi qo‘yilsa, kirish oynasida «Google bilan davom etish» tugmasi chiqadi.
   Token Google’ning `tokeninfo` manzilida tekshiriladi (auditoriya, emitent, tasdiqlangan email). Yangi foydalanuvchi o‘quvchi sifatida ochiladi.
 

@@ -51,6 +51,7 @@ import qoralama
 import qorovul
 import odam
 import otish
+import payme
 import sanalar
 import security
 import speaking
@@ -456,7 +457,7 @@ def migrate(c: sqlite3.Connection) -> None:
     for table, col, decl in MIGRATIONS:
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
             c.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
-    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + bot_imtihon.SCHEMA + chatlar.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA + postlar.SCHEMA + guruh_faol.SCHEMA).split(";"):
+    for sql in (kalit.SCHEMA + varaqa.SCHEMA + kirish.SCHEMA + qoralama.SCHEMA + guruh.SCHEMA + botquiz.SCHEMA + bot_imtihon.SCHEMA + chatlar.SCHEMA + xabar.SCHEMA + xato.SCHEMA + yangilik.SCHEMA + odam.SCHEMA + eslatma.SCHEMA + taklif.SCHEMA + qorovul.SCHEMA + kanal.SCHEMA + postlar.SCHEMA + guruh_faol.SCHEMA + payme.SCHEMA).split(";"):
         c.execute(sql)
     for table, col, decl in kanal.COLUMNS + qorovul.COLUMNS:      # jadvali yuqorida ochiladi, shuning uchun MIGRATIONS da emas
         if col not in {r[1] for r in c.execute(f"PRAGMA table_info({table})")}:
@@ -5924,8 +5925,8 @@ def telegram_update(upd: dict) -> None:
         return bot_mistakes(frm, int(m[1] or 0), (m[2] or "").strip()[:200], mid)
     if m := re.fullmatch(r"/profil(?:\s+(.+))?", text):
         return bot_profile(frm, (m[1] or "").strip(), mid)
-    if m := re.fullmatch(r"/hamyon(?: (toldir))?", text):
-        return bot_wallet(frm, bool(m[1]))
+    if m := re.fullmatch(r"/hamyon(?: (toldir|chek|\d{4,7}))?", text):
+        return bot_wallet(frm, m[1] or "")
     if text == "/yangiliklar":
         with db() as c:
             news = yangilik.latest(c, 8)
@@ -7557,13 +7558,24 @@ def bot_profile(frm: dict, arg: str, mid: int = 0) -> None:
           [key("👪 Ota-onam uchun", "/ota"), key("⬅️ Orqaga", "/menyu")]])
 
 
-def bot_wallet(frm: dict, fill: bool) -> None:
+def bot_wallet(frm: dict, act: str) -> None:
     chat, u = frm["id"], bot_student(frm)
     if not u:
         return telegram.send(chat, "Hamyon o‘quvchilar uchun. To‘lovlarni tekshirish: /admin")
     w = my_wallet(u)
     card = w["pay_to"]
-    if fill and card["card"]:
+    if act.isdigit() and w["payme"]:
+        try:
+            url = payme_start(PaymeIn(amount=int(act)), u)["url"]
+        except (HTTPException, ValueError) as e:
+            return telegram.send(chat, f"⚠️ {getattr(e, 'detail', '') or 'Summa ' + fmt_som(TOPUP_MIN) + 'dan ' + fmt_som(TOPUP_MAX) + 'gacha bo‘lsin'}")
+        return telegram.send(chat, f"💳 {fmt_som(int(act))}. Payme sahifasida to‘lang, pul hamyoningizga o‘zi tushadi va shu yerga xabar keladi.",
+                             {"inline_keyboard": [[{"text": "💳 Payme’da to‘lash", "url": url}], [bot_imtihon.key("⬅️ Hamyonim", "/hamyon")]]})
+    if act == "toldir" and w["payme"]:
+        keys = [bot_imtihon.key(fmt_som(n), f"/hamyon {n}") for n in (10000, 20000, 50000, 100000)]
+        return telegram.send(chat, "💳 Payme orqali qancha to‘ldirasiz?\n\nBoshqa summa uchun shunday yozing: /hamyon 35000",
+                             {"inline_keyboard": [keys[:2], keys[2:], *([[bot_imtihon.key("🧾 Karta va chek orqali", "/hamyon chek")]] if card["card"] else []), [bot_imtihon.key("⬅️ Hamyonim", "/hamyon")]]})
+    if act in ("toldir", "chek") and card["card"]:
         telegram.send(chat, f"💳 {card['card']}\n{card['holder'] or ''}\n{card['note'] or ''}".strip() + f"\n\nShu kartaga {fmt_som(w['limits']['min'])}dan {fmt_som(w['limits']['max'])}gacha o‘tkazing. "
                             "Chekni administrator tekshiradi, shundan keyin pul hamyoningizga tushadi.")
         return telegram.send(chat, TOPUP_ASK, {"force_reply": True})
@@ -7572,8 +7584,8 @@ def bot_wallet(frm: dict, fill: bool) -> None:
                   + ("Hozir hamma imtihon bepul, to‘ldirish shart emas." if not w["practice_paid"] else f"Bepul sinov: {w['free_left']} ta qoldi")
                   + ("\n\nSo‘nggi to‘ldirishlar\n" + "\n".join(f"{state.get(t['status'], '')} {fmt_som(t['amount'])}, {t['created_at'][:10]}" for t in w["topups"][:5]) if w["topups"] else "")
                   + ("\n\nSo‘nggi harakatlar\n" + "\n".join(f"{'+' if h['amount'] > 0 else ''}{fmt_som(h['amount'])}: {h['note']}" for h in w["history"][:5]) if w["history"] else "")
-                  + ("" if card["card"] else "\n\nTo‘ldirish uchun karta hali kiritilmagan."),
-                  {"inline_keyboard": [*([[bot_imtihon.key("➕ To‘ldirish", "/hamyon toldir")]] if card["card"] else []), [bot_imtihon.key("⬅️ Profilim", "/profil")]]})
+                  + ("" if card["card"] or w["payme"] else "\n\nTo‘ldirish uchun karta hali kiritilmagan."),
+                  {"inline_keyboard": [*([[bot_imtihon.key("➕ To‘ldirish", "/hamyon toldir")]] if card["card"] or w["payme"] else []), [bot_imtihon.key("⬅️ Profilim", "/profil")]]})
 
 
 def bot_receipt(msg: dict) -> None:
@@ -9148,6 +9160,7 @@ def purge_student(c, sid: int) -> list[str]:
     c.execute("DELETE FROM attempt_events WHERE attempt_id IN (SELECT id FROM attempts WHERE user_id=?)", (sid,))
     for t in ("tokens", "registrations", "attempts", "writings", "topups", "wallet_tx"):
         c.execute(f"DELETE FROM {t} WHERE user_id=?", (sid,))
+    c.execute("UPDATE payme_order SET user_id=0 WHERE user_id=?", (sid,))      # Payme bilan hisob-kitob uchun to‘lov yozuvi qoladi, kimligi o‘chadi
     c.execute("DELETE FROM login_log WHERE user_id=?", (sid,))
     c.execute("DELETE FROM key_tests WHERE owner_id=?", (sid,))      # botda yaratgan quizlari
     c.execute("DELETE FROM users WHERE id=?", (sid,))
@@ -9228,8 +9241,8 @@ def card_for(c, center_id) -> dict:
     if center_id:
         r = c.execute("SELECT pay_card, pay_holder, pay_note, name FROM centers WHERE id=?", (center_id,)).fetchone()
         if r and (r["pay_card"] or "").strip():
-            return {"card": r["pay_card"], "holder": r["pay_holder"], "note": r["pay_note"], "owner": r["name"]}
-    return {"card": ps["card"], "holder": ps["holder"], "note": ps["note"], "owner": "DTM PRO AI"}
+            return {"card": r["pay_card"], "holder": r["pay_holder"], "note": r["pay_note"], "owner": r["name"], "center": True}
+    return {"card": ps["card"], "holder": ps["holder"], "note": ps["note"], "owner": "DTM PRO AI", "center": False}
 
 
 def topup_out(r) -> dict:
@@ -9249,7 +9262,8 @@ def my_wallet(u: dict = Depends(student_only)):
             "free_left": max(0, int(ps["free_trials"] or 0) - row["free_used"]),
             "practice_paid": bool(ps["practice_paid"]),
             "prices": section_prices(c),
-            "pay_to": card_for(c, u.get("center_id")),
+            "pay_to": (to := card_for(c, u.get("center_id"))),
+            "payme": payme.enabled() and not payme.test_mode() and not to["center"],      # markaz o‘z kartasini qo‘ygan bo‘lsa, pul markazniki
             "limits": {"min": TOPUP_MIN, "max": TOPUP_MAX},
             "topups": [topup_out(r) for r in c.execute(
                 "SELECT * FROM topups WHERE user_id=? ORDER BY id DESC LIMIT 30", (u["id"],))],
@@ -9257,6 +9271,81 @@ def my_wallet(u: dict = Depends(student_only)):
                 "SELECT id, amount, balance_after, kind, note, created_at FROM wallet_tx WHERE user_id=? "
                 "ORDER BY id DESC LIMIT 50", (u["id"],))],
         }
+
+
+class PaymeIn(BaseModel):
+    amount: int = Field(ge=TOPUP_MIN, le=TOPUP_MAX)
+
+
+@app.post("/api/wallet/payme")
+def payme_start(x: PaymeIn, u: dict = Depends(student_only)):
+    """Payme to‘lov sahifasi havolasi. Pul faqat Payme tasdiqlagach hamyonga tushadi."""
+    with db() as c:
+        if not payme.enabled() or payme.test_mode() or card_for(c, u.get("center_id"))["center"]:
+            raise HTTPException(409, "Payme orqali to‘lov hozir ulanmagan")
+        if c.execute("SELECT COUNT(*) FROM payme_order WHERE user_id=? AND at>?", (u["id"], ts(now() - timedelta(hours=1)))).fetchone()[0] >= 20:
+            raise HTTPException(429, "Juda ko‘p urinish. Bir soatdan keyin qayta urinib ko‘ring")
+        oid = payme.new_order(c, u["id"], x.amount, ts(now()))
+    return {"url": payme.checkout(oid, x.amount, public_url() and public_url() + "/?page=wallet")}
+
+
+def payme_move(c, order, topup_id: Optional[int]) -> int:
+    """Payme to‘lovini hamyonga tushiradi; topup_id berilsa — qaytarib oladi (pul sarflangan bo‘lsa, Payme’ga rad javobi)."""
+    uid, amount = order["user_id"], order["amount"]
+    if not c.execute("SELECT 1 FROM users WHERE id=?", (uid,)).fetchone():
+        raise payme.Error(-31007 if topup_id else -31008)
+    if topup_id:
+        try:
+            wallet_move(c, uid, -amount, "qaytim", "Payme orqali qaytarildi", ref=topup_id)
+        except HTTPException:
+            raise payme.Error(-31007)
+        c.execute("UPDATE topups SET status='rejected', reason='Payme orqali qaytarildi' WHERE id=?", (topup_id,))
+    else:
+        topup_id = c.execute("INSERT INTO topups(user_id,amount,note,status,created_at,decided_at) VALUES(?,?,?,'approved',?,?)",
+                             (uid, amount, f"Payme, buyurtma {order['id']}", order["at"], ts(now()))).lastrowid
+        wallet_move(c, uid, amount, "topup", "Payme orqali to‘ldirildi", ref=topup_id)
+    return topup_id
+
+
+def payme_handle(header: str, raw: bytes) -> dict:
+    try:
+        body = json.loads(raw[:65536])
+    except (ValueError, RecursionError):
+        return payme.error(payme.Error(-32504 if not payme.authorized(header) else -32700), None)
+    if not payme.authorized(header):
+        return payme.error(payme.Error(-32504), body.get("id") if isinstance(body, dict) else None)
+    done = []
+
+    def move(c, order, topup_id):
+        r = payme_move(c, order, topup_id)
+        done.append((order["user_id"], f"✅ Payme to‘lovi qabul qilindi: hamyoningizga {fmt_som(order['amount'])} tushdi." if not topup_id
+                     else f"↩️ Payme orqali to‘lov bekor qilindi: hamyondan {fmt_som(order['amount'])} qaytarildi."))
+        return r
+    try:
+        with db() as c:
+            out = payme.handle(c, body, int(time.time() * 1000), move)
+    except Exception as e:      # Payme -32400 ni ko‘rib, so‘rovni qayta yuboradi; baza o‘zgarishsiz qoladi
+        print("Payme so‘rovi bajarilmadi:", repr(e))
+        return payme.error(payme.Error(-32400), body.get("id") if isinstance(body, dict) else None)
+    for uid, text in done:
+        tell(uid, text, "wallet")
+    return out
+
+
+@app.post("/api/payme")
+async def payme_rpc(request: Request):
+    """Payme serveri chaqiradi. HTTP holati doim 200: xato JSON ichida (Payme talabi)."""
+    return await run_in_threadpool(payme_handle, request.headers.get("authorization") or "", await request.body())
+
+
+@app.post("/api/teacher/payme/sinov")
+def payme_test_order(u: dict = Depends(dev_only)):
+    """Payme sinov kabineti (test.paycom.uz) uchun buyurtma. Hamyonga tegmaydi."""
+    if not payme.enabled() or not payme.test_mode():
+        raise HTTPException(409, "Sinov rejimi yoqilmagan: serverda PAYME_TEST=1 bo‘lishi kerak")
+    with db() as c:
+        oid = payme.new_order(c, u["id"], 1000, ts(now()))
+    return {"order_id": oid, "message": f"Sinov buyurtmasi: order_id = {oid}, summa = 100000 tiyin (1 000 so‘m)"}
 
 
 class TopupIn(BaseModel):
@@ -9312,7 +9401,7 @@ def list_topups(status: str = "pending", u: dict = Depends(admin_only)):
                 f"SELECT IFNULL(SUM(amount),0) FROM topups WHERE status='approved' AND decided_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
             "month_spent": -c.execute(
-                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE (amount<0 OR kind='refund') AND created_at LIKE ?{msql}",
+                f"SELECT IFNULL(SUM(amount),0) FROM wallet_tx WHERE (amount<0 AND kind<>'qaytim' OR kind='refund') AND created_at LIKE ?{msql}",
                 [month + "%"] + margs).fetchone()[0],
         }
     return {"rows": [topup_out(r) for r in rows], "summary": summary}
@@ -9387,7 +9476,8 @@ def get_pay_settings(u: dict = Depends(admin_only)):
         centers = [dict(r) for r in c.execute(
             "SELECT id, name, pay_card, pay_holder, pay_note FROM centers" + (" WHERE id=?" if cid else "") + " ORDER BY name",
             (cid,) if cid else ())]
-    return {"platform": ps, "editable": bool(u["is_dev"]), "centers": centers}
+    return {"platform": ps, "editable": bool(u["is_dev"]), "centers": centers,
+            "payme": {"state": ("sinov" if payme.test_mode() else "ishlayapti") if payme.enabled() else "yoq", "endpoint": public_url() + "/api/payme"} if u["is_dev"] else None}
 
 
 class PaySettingsIn(BaseModel):

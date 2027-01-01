@@ -15,6 +15,7 @@ const TX = {
   mock: ['Mock to‘lovi', 'gray', ArrowUpRight],
   refund: ['Pul qaytarildi', 'green', ArrowDownLeft],
   free: ['Bepul sinov', 'teal', Gift],
+  qaytim: ['Payme orqali qaytarildi', 'gray', ArrowUpRight],
 };
 const TSTATE = { pending: ['Tekshirilmoqda', 'amber', Clock], approved: ['Tasdiqlandi', 'green', Check], rejected: ['Rad etildi', 'red', XCircle] };
 
@@ -51,6 +52,16 @@ export function WalletPage({ notify }) {
     } catch (er) { notify(er.message, true); }
     setBusy(false);
   };
+  const payme = async () => {
+    setBusy(true);
+    try { window.location.href = (await post('/wallet/payme', { amount: Number(amount) })).url; } catch (er) { notify(er.message, true); setBusy(false); }
+  };
+  const sums = (
+    <div className="quickamt">
+      {QUICK.map((q) => <button type="button" key={q} className={Number(amount) === q ? 'on' : ''} onClick={() => setAmount(q)}>{som(q)}</button>)}
+      <input type="number" aria-label="Summa, so‘m" min={w.limits.min} max={w.limits.max} step={1000} value={amount} onChange={(e) => setAmount(e.target.value)} />
+    </div>
+  );
   const p = w.prices || {};
   return (
     <>
@@ -80,15 +91,20 @@ export function WalletPage({ notify }) {
         </div>
       </div>
 
-      <form className="panel topupform" onSubmit={send}>
-        <h3><CreditCard size={18} /> Hamyonni to‘ldirish</h3>
+      {w.payme && (
+        <form className="panel topupform" onSubmit={(e) => { e.preventDefault(); payme(); }}>
+          <h3><CreditCard size={18} /> Payme orqali to‘ldirish</h3>
+          {sums}
+          <div className="formfoot"><small><ShieldCheck size={14} /> Karta ma’lumotini Payme sahifasida kiritasiz. Pul hamyonga o‘zi tushadi, chek kerak emas.</small>
+            <button className="primary" disabled={busy}>{busy ? 'Ochilmoqda…' : 'Payme’da to‘lash'}</button></div>
+        </form>
+      )}
+      {(!w.payme || card.card) && <form className="panel topupform" onSubmit={send}>
+        <h3><CreditCard size={18} /> {w.payme ? 'Karta va chek orqali' : 'Hamyonni to‘ldirish'}</h3>
         <ol className="paysteps">
           <li>
             <b>Summani tanlang</b>
-            <div className="quickamt">
-              {QUICK.map((q) => <button type="button" key={q} className={Number(amount) === q ? 'on' : ''} onClick={() => setAmount(q)}>{som(q)}</button>)}
-              <input type="number" min={w.limits.min} max={w.limits.max} step={1000} value={amount} onChange={(e) => setAmount(e.target.value)} />
-            </div>
+            {sums}
           </li>
           <li>
             <b>Kartaga o‘tkazing</b> (Click, Payme, Uzum yoki bank ilovasi orqali)
@@ -111,7 +127,7 @@ export function WalletPage({ notify }) {
         </ol>
         <div className="formfoot"><small><ShieldCheck size={14} /> Administrator chekni tekshirib tasdiqlaydi — odatda bir necha daqiqada.</small>
           <button className="primary" disabled={busy || !card.card}>{busy ? 'Yuborilmoqda…' : 'To‘lovni yuborish'}</button></div>
-      </form>
+      </form>}
 
       {w.topups.length > 0 && (
         <div className="panel">
@@ -174,7 +190,7 @@ export function PaymentsAdmin({ user, notify }) {
       {s && (
         <div className="stats">
           <Stat icon={Clock} tone="orange" label="Tekshirilmagan to‘lovlar" value={s.pending} />
-          <Stat icon={ArrowDownLeft} tone="green" label="Shu oy tushum (cheklar)" value={som(s.month_income)} />
+          <Stat icon={ArrowDownLeft} tone="green" label="Shu oy tushum" value={som(s.month_income)} />
           <Stat icon={ArrowUpRight} label="Shu oy imtihonlarga sarflandi" value={som(s.month_spent)} />
         </div>
       )}
@@ -247,9 +263,14 @@ function PaySettings({ user, notify }) {
     const v = cf[c.id] || { card: c.pay_card, holder: c.pay_holder, note: c.pay_note };
     try { const r = await put(`/teacher/pay_settings/center/${c.id}`, v); notify(r.message); reload(); } catch (e) { notify(e.message, true); }
   };
+  const sinov = async () => {
+    try { window.alert((await post('/teacher/payme/sinov')).message); } catch (e) { notify(e.message, true); }
+  };
   return (
     <div className="panel">
       <h3>To‘lov sozlamalari</h3>
+      {d.payme && <p className="muted">Payme: {{ yoq: 'ulanmagan, serverga PAYME_MERCHANT va PAYME_KEY yoziladi', sinov: 'sinov rejimi, o‘quvchilarga ko‘rinmaydi', ishlayapti: 'ulangan' }[d.payme.state]}. Kassa manzili (Endpoint URL): <b translate="no">{d.payme.endpoint}</b>
+        {d.payme.state === 'sinov' && <> <button type="button" className="ghost sm" onClick={sinov}>Sinov buyurtmasi</button></>}</p>}
       {d.editable && (
         <div className="form paysettings">
           <label className="check"><input type="checkbox" checked={!!P.practice_paid} onChange={(e) => setPf({ ...P, practice_paid: e.target.checked })} /> Amaliy testlar pullik (har bir urinish bo‘lim narxida hamyondan yechiladi)</label>
