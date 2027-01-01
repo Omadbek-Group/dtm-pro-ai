@@ -96,7 +96,7 @@ export function WalletPage({ notify }) {
           <h3><CreditCard size={18} /> Payme orqali to‘ldirish</h3>
           {sums}
           <div className="formfoot"><small><ShieldCheck size={14} /> Karta ma’lumotini Payme sahifasida kiritasiz. Pul hamyonga o‘zi tushadi, chek kerak emas.</small>
-            <button className="primary" disabled={busy}>{busy ? 'Ochilmoqda…' : 'Payme’da to‘lash'}</button></div>
+            <button className="primary nowrap" disabled={busy}>{busy ? 'Ochilmoqda…' : 'Payme’da to‘lash'}</button></div>
         </form>
       )}
       {(!w.payme || card.card) && <form className="panel topupform" onSubmit={send}>
