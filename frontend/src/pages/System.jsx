@@ -47,12 +47,12 @@ function DevStatus({ notify }) {
         <p className="muted">Demo va sinov akkauntlari hisoblanmaydi. Botdagi son: botga yozganlar va Telegram’i ulanganlar.</p>
         <div className="tablewrap"><Table className="compact"><thead><tr><th></th><th>Jami</th><th>Bugun kirgan</th><th>Bugun yangi</th></tr></thead><tbody>
           <tr><td>Sayt, o‘quvchilar</td><td>{s.people.web}</td><td>{s.people.web_today}</td><td>{s.people.web_new}</td></tr>
-          <tr><td>Telegram bot</td><td>{s.people.bot}</td><td>{s.people.bot_today}</td><td>{s.people.bot_new}</td></tr>
+          <tr><td>Telegram bot</td><td>{s.people.bot_all}</td><td>{s.people.bot_today}</td><td>{s.people.bot_new}</td></tr>
         </tbody></Table></div>
       </div>
       <div className="panel">
         <h3>Telegram bot: kirgan, chiqqan, faol</h3>
-        <p className="muted">Hozir botda <b>{b.now}</b> kishi, jami chiqib ketgan (botni bloklagan) <b>{b.left_all}</b> kishi. {b.sub + b.unsub > 0
+        <p className="muted">Botga jami <b>{b.all}</b> kishi kirgan: <b>{b.now}</b> kishi hozir botda, <b>{b.left_all}</b> kishi botni bloklagan. Nofaol: 7 kundan beri kirmagan <b>{b.idle[0]}</b>, 30 kundan beri <b>{b.idle[1]}</b> kishi. {b.sub + b.unsub > 0
           ? <>Asosiy kanalga obuna: <b>{b.sub}</b>, obuna emas: <b>{b.unsub}</b>.</> : 'Kanal obunasi hali tekshirilmagan.'} Bot hammani kuniga bir marta o‘zi tekshiradi{b.checked && <>, oxirgisi {fmtDate(b.checked)}</>}.</p>
         <div className="tablewrap"><Table className="compact"><thead><tr><th></th><th>Bugun</th><th>7 kunda</th><th>30 kunda</th></tr></thead><tbody>
           {[['Yangi kirgan', b.new], ['Faol', b.active], ['Chiqib ketgan', b.left]].map(([name, v]) => <tr key={name}><td>{name}</td>{v.map((n, i) => <td key={i}>{n}</td>)}</tr>)}

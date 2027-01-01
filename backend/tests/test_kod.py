@@ -144,7 +144,7 @@ def test_group(client, main, bot, group, test_code):
     group.say("10000" if code != "10000" else "10001", who=UZTOZ)
     assert not bot.sent                                # guruhdagi oddiy raqamlarga aralashmaydi
     group.say(code, who=ME)
-    assert "faqat uni tuzgan ustoz" in texts(bot)[-1] and not bot.polls()
+    assert "faqat uni tuzgan odam" in texts(bot)[-1] and not bot.polls()
     group.say("/kod", who=UZTOZ)
     assert bot.sent[-1][1]["reply_markup"]["force_reply"]
     group.say(f"/start@dtm_test_bot t_{code}", who=UZTOZ)      # «Guruhda boshlash» tugmasi

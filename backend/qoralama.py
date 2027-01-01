@@ -83,6 +83,57 @@ def solve(subject: str, qs: list[dict]) -> bool:
     return None not in res
 
 
+TUZ = ("Doskadagi matndan {n} ta test savoli tuzing. Har savolga doskada BITTA qator: text — «savol || variant || variant || variant || variant || to‘g‘ri variant raqami (1-4)», "
+       "uz — sababi bir jumlada. Savol va javob faqat shu matnga asoslansin, savol matnsiz ham tushunarli bo‘lsin, variantlar qisqa va har xil, tili matn tilida.")      # Gapir chegarasi: 500 belgi
+MAVZU = TUZ.replace("Doskadagi matndan", "Doskadagi mavzudan").replace("Savol va javob faqat shu matnga asoslansin", "Faqat aniq bilgan, darslikda bor ma’lumotdan foydalaning")
+MATERIAL = 200         # shundan uzun matndan savol tuzsa bo‘ladi
+MAKE = (5, 10, 20)
+
+
+def _tuz(piece: str, n: int, part: str, topic: bool) -> list[dict]:
+    raw = speaking.api("/api/ask", {"subject": "Umumiy", "title": "Test tuzish", "level": "DTM", "board": piece + part, "text": (MAVZU if topic else TUZ).format(n=n)}, timeout=65)
+    try:
+        rows = [(str(b["text"]), str(b.get("uz") or "")) for b in json.loads(raw)["board"]]
+    except (ValueError, KeyError, TypeError) as e:
+        print("AI savollari o‘qilmadi:", repr(e))
+        raise speaking.GapirError("AI javobini o‘qib bo‘lmadi, qayta urinib ko‘ring")
+    out = []
+    for text, why in rows:
+        p = [x.strip() for x in text.replace("**", "").split("||")]
+        if len(p) != 6 or not all(p) or not re.fullmatch(r"\D{0,3}[1-4]\D{0,2}", p[5]) or len({x.lower() for x in p[1:5]}) < 4:
+            continue                                   # chala yoki takror variantli savol testga tushmaydi
+        right, opts = p[int(re.search(r"[1-4]", p[5])[0])], random.sample(p[1:5], 4)
+        out.append({"prompt": re.sub(r"^\d{1,2}[.)]\s*", "", p[0])[:600], "options": [o[:200] for o in opts], "answer": chr(65 + opts.index(right)), "by": "ai", "why": why.replace("**", "").strip()[:300]})
+    return out
+
+
+def tuz(text: str, n: int) -> list[dict]:
+    """Tayyor savoli yo‘q matndan (yoki qisqa mavzu nomidan) AI savol tuzadi. Javoblarni ham AI belgilaydi, shuning uchun qoralamada 🤖 turadi va odam tasdiqlaydi.
+    shortcut: matnning birinchi 12000 belgisi olinadi, butun kitobdan kerak bo‘lsa bo‘limlab yuboriladi."""
+    text, topic, k = text[:12000], len(text) < MATERIAL, -(-n // BATCH)
+    size = max(1, -(-len(text) // k))
+    whole = len(text) <= BOARD                         # qisqa matn hamma qismga to‘liq beriladi
+    jobs = [(text if whole else text[i * size:(i + 1) * size][:BOARD], f"\n\n({i + 1}-qism, jami {k}. Boshqa qismlar boshqa jihatlarini so‘raydi, takrorlamang.)" if whole and k > 1 else "") for i in range(k)]
+
+    def run(job):
+        try:
+            return _tuz(job[0], BATCH, job[1], topic)
+        except speaking.GapirError:
+            return None
+    with ThreadPoolExecutor(3) as pool:
+        res = list(pool.map(run, jobs))
+    if not any(r is not None for r in res):
+        raise speaking.GapirError("AI hozir savol tuza olmadi, birozdan keyin qayta urinib ko‘ring")
+    seen = {}
+    for q in (q for r in res for q in r or []):
+        seen.setdefault(re.sub(r"\W+", "", q["prompt"].lower()), q)
+    return list(seen.values())[:n]
+
+
+def make_keys(ask: bool = False) -> dict:
+    return {"inline_keyboard": [[{"text": f"🤖 {n} ta savol", "callback_data": f"/tuz {n}"} for n in MAKE], *([[{"text": "🦉 Savolimga javob bering", "callback_data": "/javob"}]] if ask else [])]}
+
+
 def bank(c, subject: str, center_id, count: int, topic: str = "", skip=()) -> list[dict]:
     """Savollar bazasidan tasodifiy test: javoblari ma’lum. Botda so‘rovnoma bo‘lib chiqadigan savollar olinadi. skip — testda bor savollar."""
     with exams.center_scope(center_id):

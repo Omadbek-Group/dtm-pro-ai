@@ -250,7 +250,7 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
         assert client.post("/api/telegram/webhook", headers=hook, json={"my_chat_member": m}).status_code == 200
         return client.get("/api/staff/telegram", headers=L).json()["channel"]
 
-    assert add() == "" and "Avval /ustoz" in sent[-1][1]["text"]                 # begona odam hech narsani o‘zgartirmaydi
+    assert add() == "" and "quizlaringizni shu kanalga" in sent[-1][1]["text"]      # oddiy odam majburiy kanallarga tegmaydi
     info = client.get("/api/staff/telegram", headers=L).json()["bot"]
     assert info["linked"] is False and info["add_url"] == "https://t.me/dtm_test_bot?startchannel&admin=invite_users"
     code = client.post("/api/me/telegram/link", headers=L).json()["url"].split("start=")[1]

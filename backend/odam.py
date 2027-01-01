@@ -17,18 +17,32 @@ def save_name(c, who: dict) -> None:
                   (who["id"], name.strip()))
 
 
-def bot_seen(c, tg_id: int, day: str) -> bool:
-    """True — botga birinchi marta yozdi (hisob boshlanishidan oldin ulanganlar yangi emas)."""
+def bot_seen(c, tg_id: int, day: str, wrote: bool = True) -> bool:
+    """True — birinchi marta keldi (oldin ma’lum bo‘lganlar yangi emas: ular jami songa allaqachon kirgan). wrote=False — faqat ilovani ochdi."""
     new = not c.execute("SELECT 1 FROM bot_odam WHERE tg_id=? UNION SELECT 1 FROM parents WHERE tg_id=? "
                         "UNION SELECT 1 FROM users WHERE tg_id=? AND IFNULL(created_at,'')<?", (tg_id, tg_id, tg_id, day)).fetchone()
+    # oldin ma’lum odamning kelgan kuni bugun emas, aks holda «yangi» soni jamidan ko‘p chiqadi
+    first = day if new else c.execute("SELECT IFNULL(MIN(substr(created_at,1,10)),'') FROM (SELECT created_at FROM users WHERE tg_id=? "
+                                      "UNION ALL SELECT created_at FROM parents WHERE tg_id=?)", (tg_id, tg_id)).fetchone()[0]
     c.execute("INSERT INTO bot_odam(tg_id,first_day,last_day) VALUES(?,?,?) "
-              "ON CONFLICT(tg_id) DO UPDATE SET last_day=excluded.last_day WHERE last_day<>excluded.last_day", (tg_id, day, day))
+              "ON CONFLICT(tg_id) DO UPDATE SET last_day=excluded.last_day WHERE last_day<>excluded.last_day", (tg_id, first, day))
+    if wrote:                    # yozayotgan odam botni bloklagan bo‘lishi mumkin emas
+        c.execute("UPDATE bot_holat SET left_day='' WHERE tg_id=? AND left_day<>''", (tg_id,))
     return new
 
 
+def active(c, tg_id: int, day: str) -> None:
+    """Quizga ovoz berdi: ma’lum odamning faol kuni. Guruhda ovoz bergan begona odam bot foydalanuvchisi hisoblanmaydi."""
+    c.execute("UPDATE bot_odam SET last_day=? WHERE tg_id=? AND last_day<?", (day, tg_id, day))
+
+
 # hisob boshlanishidan oldin kelganlar ham: Telegram’i akkauntga yoki farzandiga ulanganlar
-KNOWN = f"SELECT tg_id FROM bot_odam UNION SELECT tg_id FROM parents UNION SELECT tg_id FROM users WHERE tg_id IS NOT NULL AND username NOT IN {SINOV}"
+KNOWN = (f"SELECT tg_id FROM bot_odam UNION SELECT tg_id FROM parents UNION SELECT tg_id FROM bot_holat "
+         f"UNION SELECT tg_id FROM users WHERE tg_id IS NOT NULL AND username NOT IN {SINOV}")
 GONE = "SELECT tg_id FROM bot_holat WHERE left_day<>''"
+# oxirgi faol kuni: botda yozgan yoki shu akkaunt bilan saytni ochgan
+LAST = (f"SELECT tg_id, MAX(day) AS day FROM (SELECT tg_id, last_day AS day FROM bot_odam UNION ALL "
+        f"SELECT tg_id, IFNULL(seen,'') FROM users WHERE tg_id IS NOT NULL AND username NOT IN {SINOV}) GROUP BY tg_id")
 
 
 def bot_left(c, tg_id: int, day: str) -> None:
@@ -50,9 +64,11 @@ def bot_stats(c, day: str) -> dict:
     left = "SELECT COUNT(*) FROM bot_holat WHERE left_day<>'' AND left_day>=?"
     sub = f"SELECT COUNT(*) FROM bot_holat WHERE sub=? AND left_day='' AND tg_id IN ({KNOWN})"
     checked = c.execute("SELECT value FROM meta WHERE key='bot_check'").fetchone()
-    return {"now": one(f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE})"),
+    idle = f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE}) AND tg_id NOT IN (SELECT tg_id FROM ({LAST}) WHERE day>=?)"
+    return {"all": one(f"SELECT COUNT(*) FROM ({KNOWN})"), "idle": [one(idle, d) for d in (week, month)],      # all = now + left_all
+            "now": one(f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE})"),
             "new": [one("SELECT COUNT(*) FROM bot_odam WHERE first_day>=?", d) for d in (day, week, month)],
-            "active": [one("SELECT COUNT(*) FROM bot_odam WHERE last_day>=?", d) for d in (day, week, month)],
+            "active": [one(f"SELECT COUNT(*) FROM ({LAST}) WHERE day>=?", d) for d in (day, week, month)],
             "left": [one(left, d) for d in (day, week, month)], "left_all": one(left, ""),
             "sub": one(sub, 1), "unsub": one(sub, 0), "checked": checked["value"] if checked else None}
 
@@ -60,7 +76,7 @@ def bot_stats(c, day: str) -> dict:
 # tugma: (nomi, kim va qaysi kun)
 LISTS = {
     "kirgan": ("➕ Kirganlar", "SELECT tg_id, first_day AS day FROM bot_odam"),
-    "faol": ("🟢 Faol odamlar", f"SELECT tg_id, last_day AS day FROM bot_odam WHERE tg_id NOT IN ({GONE})"),
+    "faol": ("🟢 Faol odamlar", f"SELECT tg_id, day FROM ({LAST}) WHERE day<>'' AND tg_id NOT IN ({GONE})"),
     "chiqqan": ("🚪 Chiqib ketganlar", "SELECT tg_id, left_day AS day FROM bot_holat WHERE left_day<>''"),
     "obunasiz": ("📢 Obuna emas", f"SELECT tg_id, '' AS day FROM bot_holat WHERE sub=0 AND left_day='' AND tg_id IN ({KNOWN})"),
 }
@@ -93,8 +109,9 @@ def stats(c, day: str) -> dict:
         "web_new": one(f"SELECT COUNT(*) {real} AND substr(created_at,1,10)=?", day),
         "web_today": one(f"SELECT COUNT(*) {real} AND seen=?", day),
         "bot": one(f"SELECT COUNT(*) FROM ({KNOWN}) WHERE tg_id NOT IN ({GONE})"),
+        "bot_all": one(f"SELECT COUNT(*) FROM ({KNOWN})"),
         "bot_new": one("SELECT COUNT(*) FROM bot_odam WHERE first_day=?", day),
-        "bot_today": one("SELECT COUNT(*) FROM bot_odam WHERE last_day=?", day),
+        "bot_today": one(f"SELECT COUNT(*) FROM ({LAST}) WHERE day=?", day),
         "exams": one(f"SELECT COUNT(*) FROM attempts WHERE status='submitted' AND user_id IN (SELECT id {real})"),
     }
 
@@ -102,7 +119,7 @@ def stats(c, day: str) -> dict:
 def new_text(c, tg_id: int, day: str) -> str:
     name = c.execute("SELECT name FROM bot_ism WHERE tg_id=?", (tg_id,)).fetchone()
     b = bot_stats(c, day)
-    return f"🆕 Yangi obunachi qo‘shildi: {name[0] if name else 'Ismi noma’lum'}\n\n👤 Botda jami: {b['now']} kishi, bugun yangi: {b['new'][0]}"
+    return f"🆕 Yangi obunachi qo‘shildi: {name[0] if name else 'Ismi noma’lum'}\n\n👤 Jami kirgan: {b['all']} kishi, bugun yangi: {b['new'][0]}, hozir botda: {b['now']}"
 
 
 def site_text(c, day: str) -> str:
@@ -127,12 +144,13 @@ def site_text(c, day: str) -> str:
 
 
 def dev_text(b: dict) -> str:
-    row = lambda name, v: f"{name}: bugun {v[0]}, 7 kunda {v[1]}, 30 kunda {v[2]}"      # noqa: E731
-    return ("🔒 Faqat sizga ko‘rinadi\n\n" + f"👤 Hozir botda: {b['now']} kishi\n" + row("➕ Yangi kirgan", b["new"]) + "\n" + row("🟢 Faol", b["active"]) + "\n"
-            + row("🚪 Chiqib ketgan", b["left"]) + f" (jami {b['left_all']})\n"
+    days = "\n\n".join(f"{name}\n➕ Yangi: {b['new'][i]}\n🟢 Faol: {b['active'][i]}\n🚪 Chiqib ketgan: {b['left'][i]}"
+                       for i, name in enumerate(("📅 Bugun", "📆 Oxirgi 7 kun", "🗓 Oxirgi 30 kun")))
+    return ("🔒 Faqat sizga ko‘rinadi\n\n" + f"👥 Botga jami kirgan: {b['all']} kishi\n👤 Hozir botda: {b['now']} kishi\n🚪 Botni bloklagan: {b['left_all']} kishi\n\n{days}\n\n"
+            + f"😴 Nofaol: 7 kundan beri kirmagan {b['idle'][0]} kishi, 30 kundan beri {b['idle'][1]} kishi\n"
             + (f"📢 Kanalga obuna: {b['sub']}, obuna emas: {b['unsub']}" if b["sub"] or b["unsub"] else "📢 Kanal obunasi hali tekshirilmagan"))
 
 
 def bot_text(s: dict) -> str:
     return (f"📊 DTM PRO AI statistikasi\n\n👥 Saytda: {s['web']} o‘quvchi (bugun kirgan: {s['web_today']}, yangi: {s['web_new']})\n"
-            f"🤖 Botda: {s['bot']} kishi (bugun kirgan: {s['bot_today']})\n📝 Yechilgan imtihonlar: {s['exams']}\n\nDemo va sinov akkauntlari hisoblanmagan.")
+            f"🤖 Botga jami kirgan: {s['bot_all']} kishi, hozir botda: {s['bot']} (bugun kirgan: {s['bot_today']}, yangi: {s['bot_new']})\n📝 Yechilgan imtihonlar: {s['exams']}\n\nDemo va sinov akkauntlari hisoblanmagan.")

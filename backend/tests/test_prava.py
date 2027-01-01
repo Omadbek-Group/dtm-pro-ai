@@ -57,7 +57,7 @@ def test_stays_apart_from_dtm(client, main, S):
 def test_bot_command(client, main, bot):
     bot.say("/prava")
     p = bot.sent[-1][1]
-    assert "20 savol" in p["text"] and buttons(p)[0]["callback_data"] == "/quiz Prava" and "open=prava" in json.dumps(p["reply_markup"])
+    assert "20 savol" in p["text"] and {"/quiz Prava", "/im prava"} <= {b.get("callback_data") for b in buttons(p)} and "open=prava" in json.dumps(p["reply_markup"])
     bot.press("/quiz Prava")
     assert bot.polls()[-1]["question"].startswith("1/10. ")
 

@@ -56,7 +56,7 @@ def test_only_linked_admins(client, main, bot, panel):
     with main.db() as c:
         c.execute("INSERT OR REPLACE INTO meta(key,value) VALUES('bot_admin','8104')")
     limited = panel.tap("tolov", 8104)      # bot admini, sayt akkaunti yo‘q
-    assert "admin akkauntingizni ulang" in limited["text"] and "/hammaga" in acts(limited)
+    assert "admin akkauntingizga kiring" in limited["text"] and "/hammaga" in acts(limited)
     with main.db() as c:
         c.execute("DELETE FROM meta WHERE key='bot_admin'")
 

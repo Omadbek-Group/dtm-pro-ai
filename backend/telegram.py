@@ -95,9 +95,9 @@ def link(channel: str) -> str:
     return "https://t.me/" + channel.lstrip("@")
 
 
-def add_to_channel(username: str) -> str:
-    """Bosilganda Telegram o‘qituvchining kanallarini ko‘rsatadi va botni admin qilib qo‘shadi (admin= kanal uchun majburiy)."""
-    return f"{link(username)}?startchannel&admin=invite_users"
+def add_to_channel(username: str, right: str = "invite_users") -> str:
+    """Bosilganda Telegram odamning kanallarini ko‘rsatadi va botni admin qilib qo‘shadi (admin= kanal uchun majburiy). Post chiqarishga post_messages kerak."""
+    return f"{link(username)}?startchannel&admin={right}"
 
 
 def add_to_group(username: str, start: str = "quiz") -> str:
@@ -190,6 +190,8 @@ COMMANDS = {
     "quiz": "Fan bo‘yicha 10 savollik quiz",
     "yarat": "O‘z quizingizni yaratish: Word, PDF, rasm yoki matndan",
     "quizlarim": "Yaratgan quizlaringiz va natijalari",
+    "chatlarim": "Kanal va guruhingizni ulash, quizni o‘sha yerga chiqarish",
+    "haqida": "DTM PRO AI: imkoniyatlari, narxi, sayti va kanali",
     "dasturlash": "Dasturlash tillari: Python, JavaScript, C++ va boshqalar",
     "kod": "Ustoz bergan test kodi bilan test boshlash",
     "prava": "Haydovchilik guvohnomasi testiga tayyorlov",
@@ -283,6 +285,7 @@ def more_menu() -> dict:
         (("🔁 Xatolarim", "/xatolarim"), ("🔑 Test kodi", "/kod")),
         (("📅 Sanalar", "/sanalar"), ("📰 Yangiliklar", "/yangiliklar")),
         (("💰 Hamyon", "/hamyon"), ("🛡 Guruh himoyasi", "/himoya")),
+        (("📡 Kanal va guruhlarim", "/chatlarim"), ("ℹ️ DTM PRO AI haqida", "/haqida")),
         (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")),
         (("⬅️ Orqaga", "/menyu"),))]}
 

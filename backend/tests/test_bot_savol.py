@@ -20,26 +20,27 @@ def test_question_goes_to_ai_teacher(client, main, S, bot, gapir, monkeypatch):
     assert "**" not in text(bot) and len(gapir) == 1 and gapir[0][1]["text"] == "Mol nima degani?"
     bot.say("Mol nima degani")                                        # bir xil savolga token ketmaydi
     assert len(gapir) == 1
-    for t in ("salom", "1234567 1a2b", "/yoq buyruq", "a " * 300):     # savol emas yoki juda uzun
+    for t in ("salom", "1234567 1a2b", "/yoq buyruq", "a " * 300):     # savol emas yoki uzun matn (quiz tuzish taklif qilinadi)
         bot.say(t)
     assert len(gapir) == 1
     monkeypatch.setattr(lessons, "DAILY_ASKS", 1)
     bot.say("Atom nima?")
     assert "tugadi" in text(bot) and len(gapir) == 1
-    bot.say("Mol nima degani?", 777)                                  # akkaunti yo‘q odam AI limitini yemaydi
-    assert "qaysi fandan" in text(bot) and len(gapir) == 1
 
 
-def test_newcomer_picks_subject_and_gets_the_answer(client, main, S, bot, gapir, monkeypatch):
+def test_newcomer_gets_the_answer_at_once(client, main, S, bot, gapir, monkeypatch):
+    """Fan tanlash shart emas: istalgan fandan savol beradi."""
     monkeypatch.setattr(main, "later", lambda s, fn, *a: fn(*a))
     who = {"chat": {"type": "private", "id": 778}, "from": {"id": 778}}
     bot.update(message={**who, "message_id": 5, "text": "Valentlik nima degani?"})
-    ask = bot.sent[-1][1]
-    assert ask["reply_parameters"]["message_id"] == 5
-    assert "/fan Kimyo" in [b["callback_data"] for r in ask["reply_markup"]["inline_keyboard"] for b in r]
+    assert gapir[-1][1]["text"] == "Valentlik nima degani?" and gapir[-1][1]["subject"] == "Umumiy"
+    long = "Quyidagi test savolini yeching. " * 25 + "Javob qaysi?"
+    bot.update(message={**who, "message_id": 6, "text": long})
+    assert len(gapir[-1][1]["text"]) <= 500 and long in gapir[-1][1]["board"]      # Gapir savol maydoni 500 belgi
+    # obuna so‘ralgan eski xabardagi fan tugmasi ham ishlaydi
     bot.update(callback_query={"id": "q", "from": {"id": 778}, "data": "/fan Kimyo", "message": {
-        "chat": who["chat"], "message_id": 6, "text": ask["text"], "reply_to_message": {"message_id": 5, "text": "Valentlik nima degani?"}}})
-    assert gapir[-1][1]["text"] == "Valentlik nima degani?"
+        "chat": who["chat"], "message_id": 6, "text": "?", "reply_to_message": {"message_id": 5, "text": "Atom nima degani?"}}})
+    assert gapir[-1][1]["text"] == "Atom nima degani?" and gapir[-1][1]["subject"] == "Kimyo"
     with main.db() as c:
         c.execute("DELETE FROM users WHERE tg_id=778")
 

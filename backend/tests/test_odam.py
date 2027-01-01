@@ -40,7 +40,7 @@ def test_only_real_people_are_counted(client, main, S, T, monkeypatch):
     write(902, "/start"), write(902, "/statistika"), write(903, "salom", "group")
     now = people()
     assert now["bot"] == was["bot"] + 2 and now["bot_today"] == was["bot_today"] + 2
-    assert f"Botda: {now['bot']} kishi" in sent[-1][1]["text"] and f"Saytda: {now['web']} o‘quvchi" in sent[-1][1]["text"]
+    assert f"Botga jami kirgan: {now['bot_all']} kishi, hozir botda: {now['bot']} " in sent[-1][1]["text"] and f"Saytda: {now['web']} o‘quvchi" in sent[-1][1]["text"]
     assert client.get("/api/admin/system", headers=T).json()["people"] == now
 
 
@@ -90,6 +90,7 @@ def test_who_came_left_and_is_active(client, main, S, T, monkeypatch):
     main.check_bot_people()
     s = stats()                                              # 802 oldin bloklagan: qachonligi noma’lum, faqat jamida
     assert (s["now"], s["left"], s["left_all"], s["sub"], s["unsub"]) == (3, [0, 0, 0], 1, 2, 1) and s["checked"]
+    assert s["all"] == 4 and s["idle"] == [1, 0]            # jami kamaymaydi: 803 bir haftadan beri kirmagan
     n = len(sent)
     main.check_bot_people()                                  # kuniga bir marta
     assert len(sent) == n
@@ -155,7 +156,7 @@ def test_owner_hears_about_new_people(client, main, monkeypatch):
         main.telegram_update({"message": {"text": "/start", "chat": {"type": "private", "id": who}, "from": {"id": who, **frm}}})
         return [p["text"] for _, p in sent if p.get("chat_id") == 901 and "Yangi obunachi" in p.get("text", "")]
     note, = notes(904, first_name="Vali", username="vali_1")
-    assert "Vali (@vali_1)" in note and "Botda jami: 4 kishi, bugun yangi: 1" in note
+    assert "Vali (@vali_1)" in note and "Jami kirgan: 4 kishi, bugun yangi: 1, hozir botda: 4" in note
     assert notes(904, first_name="Vali") == []                 # ikkinchi xabar yangi odam emas
     assert notes(905) == [] and len(notes(906)) == 1           # hisobdan oldin ulangan odam yangi emas, bugun ilovadan kirgan — yangi
     assert notes(901) == []                                    # bosh adminning o‘zi haqida xabar kelmaydi
@@ -240,3 +241,44 @@ def test_message_to_everyone(client, main, T, monkeypatch):
     waits.clear(), calls.clear()
     main.announce(901, 56)
     assert 8 in waits and copies().count(904) == 2             # Telegram so‘ragan vaqt kutib, yana bir marta uriniladi
+
+
+def test_total_grows_with_every_new_person(client, main, monkeypatch):
+    """Xato shunday edi: bugun yangi 5 deb turib, umumiy son o‘zgarmasdi."""
+    monkeypatch.setattr(telegram, "TOKEN", "123:abc")
+    monkeypatch.setattr(telegram, "api", lambda method, **p: {})
+    monkeypatch.setattr(main, "bot_missing_channels", lambda tg_id: [])
+    day = main.ts(main.now())[:10]
+    with main.db() as c:
+        c.execute("DELETE FROM bot_odam"), c.execute("DELETE FROM bot_holat"), c.execute("DELETE FROM parents"), c.execute("UPDATE users SET tg_id=NULL")
+        add(c, "ilova_eski", tg=921)                           # oldin ilovadan kirgan, botga hali yozmagan
+
+    def b():
+        with main.db() as c:
+            return odam.bot_stats(c, day)
+
+    def write(who, text="/help"):
+        main.telegram_update({"message": {"text": text, "chat": {"type": "private", "id": who}, "from": {"id": who, "first_name": "A"}}})
+    assert (b()["all"], b()["new"][0]) == (1, 0)
+    write(921)                                                # eski odam: jami ham, yangi ham o‘zgarmaydi
+    assert (b()["all"], b()["new"], b()["active"][0]) == (1, [0, 0, 0], 1)      # akkaunti 2026-01-01 da ochilgan, 30 kundan eski
+    for who in (922, 923, 922):
+        write(who)
+    assert (b()["all"], b()["new"][0], b()["now"]) == (3, 2, 3)      # qayta yozgan ikki marta sanalmaydi
+    main.bot_visit({"id": 924, "first_name": "B"}, wrote=False)      # faqat ilovani ochdi, keyin botga yozdi
+    write(924)
+    assert (b()["all"], b()["new"][0]) == (4, 3)
+    main.telegram_update({"my_chat_member": {"chat": {"type": "private", "id": 922}, "from": {"id": 922}, "new_chat_member": {"status": "kicked"}}})
+    s = b()
+    assert (s["all"], s["now"], s["left_all"]) == (4, 3, 1) and s["all"] == s["now"] + s["left_all"]
+    write(922)
+    assert b()["now"] == 4
+    with main.db() as c:
+        c.execute("UPDATE bot_odam SET last_day='2026-01-02' WHERE tg_id=923")
+    assert b()["idle"] == [1, 1]
+    main.telegram_update({"poll_answer": {"poll_id": "yo‘q", "user": {"id": 923}, "option_ids": [0]}})
+    main.telegram_update({"poll_answer": {"poll_id": "yo‘q", "user": {"id": 999}, "option_ids": [0]}})      # guruhdagi begona: botga kirmagan
+    assert b()["idle"] == [0, 0] and b()["all"] == 4
+    with main.db() as c:
+        text = odam.dev_text(odam.bot_stats(c, day))
+    assert "Botga jami kirgan: 4" in text and all(x in text for x in ("Bugun", "7 kun", "30 kun", "Nofaol"))
