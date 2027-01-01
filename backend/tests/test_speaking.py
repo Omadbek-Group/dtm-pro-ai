@@ -155,8 +155,9 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
     upd = {"message": {"text": "/start", "chat": {"type": "private", "id": 5}, "from": {"id": 5}}}
     assert client.post("/api/telegram/webhook", json=upd, headers=hook).status_code == 200
     rows = sent[-1][1]["reply_markup"]["inline_keyboard"]
-    assert [b["web_app"]["url"].split("?")[1] for b in rows[0]] == ["page=speaking", "page=exams"]
-    assert rows[1:] == [[{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]      # asosiy menyu qisqa turadi
+    assert rows[0][0]["web_app"]["url"].endswith("?page=speaking")                       # ilovada faqat ovozli dars, qolgani botning o‘zida
+    menu = [b["callback_data"] for r in rows for b in r if "callback_data" in b]
+    assert menu == ["/im", "/natijalar", "/profil", "/yana"]
 
     # qolgan bo‘limlar «/yana» ichida, har bir tugmasi javob beradi
     def press(data):
@@ -165,8 +166,8 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
         assert client.post("/api/telegram/webhook", json={"callback_query": cb}, headers=hook).status_code == 200
         return [p for m, p in sent[n:] if m == "sendMessage"]
     more = [b["callback_data"] for r in press("/yana")[0]["reply_markup"]["inline_keyboard"] for b in r]
-    assert sorted(more) == sorted(["/quiz", "/kod", "/ota", "/ustoz"])
-    assert all(press(data) for data in (*more, "/sanalar", "/dasturlash", "/reyting", "/ustozim", "/maktab"))      # tugmasi olingani ham buyruq bo‘lib ishlaydi
+    assert {"/quiz", "/yarat", "/kod", "/ota", "/ustoz", "/chatlarim", "/haqida", "/menyu"} <= set(more)
+    assert all(press(data) for data in (*menu, *more, "/sanalar", "/dasturlash", "/reyting", "/ustozim", "/maktab"))      # tugmasi olingani ham buyruq bo‘lib ishlaydi
 
 
 def test_bot_profile_within_telegram_limits(monkeypatch):

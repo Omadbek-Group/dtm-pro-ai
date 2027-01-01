@@ -258,7 +258,7 @@ def test_teacher_channel_links_itself_when_bot_becomes_admin(client, main, S, T,
     assert "/kanal" in [b.get("callback_data") for row in sent[-1][1]["reply_markup"]["inline_keyboard"] for b in row]
     n = len(sent)
     assert add(new="left") == add(kind="supergroup") == add(old="administrator") == "" and len(sent) == n     # olib tashlash, guruh, huquq tahriri
-    assert add(username="") == "" and "yopiq kanal" in sent[-1][1]["text"]
+    assert add(username="") == "" and "kanal ochiq bo‘lishi kerak" in sent[-1][1]["text"]
     assert add() == "@lola_yangi" and "majburiy obunaga ulandi" in sent[-1][1]["text"]
     assert "@lola_yangi" in [c["channel"] for c in client.get("/api/me/subscriptions", headers=S).json()["channels"]]
     assert add("boshqa_kanal") == "@lola_yangi @boshqa_kanal"                        # ikkinchi kanal qo‘shiladi, birinchisi qoladi
