@@ -1,11 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BookOpen, Headphones, Mic, PenLine } from 'lucide-react';
 import { API } from './api';
 import Belgi from './Belgi';
 import BubbleField from './BubbleField';
 import { switchNight, useNight } from './tema';
 import { newLetters, switchLetters } from './alifbo';
-import { slideDown } from './motion';
+import { calm, slideDown } from './motion';
 
 const PULL = 70;      // shuncha piksel tortilsa oyna yopiladi
 
@@ -72,6 +72,26 @@ export function Badge({ color = 'gray', children }) {
 
 export function Empty({ children }) {
   return <div className="empty"><span className="abcd" aria-hidden="true"><i>A</i><i>B</i><i>C</i><i>D</i></span>{children}</div>;
+}
+
+/* Yuklanayotgan joy: kulrang bloklar (harakat.css) */
+export const Yuk = () => <div className="yuk" role="status" aria-label="Yuklanmoqda"><i /><i /><i /></div>;
+
+/* 0 dan songacha sanaydi. Ekran o‘quvchi dasturga tayyor sonning o‘zi aytiladi */
+export function Sanoq({ son, ms = 1700, kut = 350, yoz }) {
+  const [n, setN] = useState(calm() ? son : 0);
+  useEffect(() => {
+    if (calm()) { setN(son); return undefined; }
+    let raf; const bosh = performance.now() + kut;
+    const qadam = (t) => {
+      const p = Math.max(0, Math.min(1, (t - bosh) / ms));
+      setN(son * (p < 0.5 ? 4 * p ** 3 : 1 - ((-2 * p + 2) ** 3) / 2));
+      if (p < 1) raf = requestAnimationFrame(qadam);
+    };
+    raf = requestAnimationFrame(qadam);
+    return () => cancelAnimationFrame(raf);
+  }, [son, ms, kut]);
+  return <><span aria-hidden="true">{yoz(n)}</span><span className="sr">{yoz(son)}</span></>;
 }
 
 /* Sahifa boshidagi varaq: asosiy raqam doirachalar bilan yoziladi */

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Headphones, BookOpen, Play, Square, Trash2, Plus, Upload, Sparkles } from 'lucide-react';
 import { API, call, post, del } from '../api';
-import { Badge, Empty, RichText, sk, Table } from '../ui';
+import { Badge, Empty, RichText, sk, Table, Yuk } from '../ui';
 import { Fixes } from './Daraja';
 import { SPEECH_LANG, voicesFor } from '../ovoz';
 
@@ -289,7 +289,7 @@ export function PassagesAdmin({ notify }) {
         </form>
       )}
 
-      {list == null ? <p className="muted">Yuklanmoqda…</p> : list.length ? (
+      {list == null ? <Yuk /> : list.length ? (
         <Table className="compact">
           <thead><tr><th>Bo‘lim</th><th>Sarlavha</th><th>Daraja</th><th>Savollar</th><th>Audio</th><th /></tr></thead>
           <tbody>

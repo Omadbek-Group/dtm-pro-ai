@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Database, HardDrive, ShieldCheck, Users, Download, AlertTriangle } from 'lucide-react';
 import { call, post, download } from '../api';
-import { Badge, Empty, Stat, fmtDate, Table } from '../ui';
+import { Badge, Empty, Stat, fmtDate, Table, Yuk } from '../ui';
 
 const ACTIONS = {
   'topup.approve': 'To‘lov tasdiqlandi', 'topup.reject': 'To‘lov rad etildi', 'wallet.adjust': 'Hamyon o‘zgartirildi',
@@ -21,7 +21,7 @@ function DevStatus({ notify }) {
   const [busy, setBusy] = useState(false);
   const load = () => call('/admin/system').then(setS).catch((e) => notify(e.message, true));
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!s) return <p className="muted">Yuklanmoqda…</p>;
+  if (!s) return <Yuk />;
   const backup = async () => {
     setBusy(true);
     try { const r = await post('/admin/backup'); notify(r.message); await load(); } catch (e) { notify(e.message, true); }
@@ -89,7 +89,7 @@ export function SystemPage({ user, notify }) {
       {user.is_dev && <DevStatus notify={notify} />}
       <div className="panel">
         <h3>Muhim harakatlar tarixi</h3>
-        {!a ? <p className="muted">Yuklanmoqda…</p> : a.rows.length ? (
+        {!a ? <Yuk /> : a.rows.length ? (
           <div className="tablewrap"><Table>
             <thead><tr><th>Vaqt</th><th>Kim</th><th>Harakat</th><th>Tafsilot</th></tr></thead>
             <tbody>{a.rows.map((r) => (

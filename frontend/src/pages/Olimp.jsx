@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Atom, Code, Dna, FlaskConical, Lightbulb, Play, Puzzle, Sigma } from 'lucide-react';
 import { call } from '../api';
-import { Badge, Empty, levelTone, Table } from '../ui';
+import { Badge, Empty, levelTone, Table, Yuk } from '../ui';
 import { num } from './English';
 import { SkillTile } from './Daraja';
 import { useLoad } from './Student';
@@ -17,7 +17,7 @@ const MANBA = 'https://gov.uz/oz/edu/news/view/234608';
 
 function Ranking({ subject }) {
   const [d] = useLoad(() => call('/olimp/ranking?subject=' + encodeURIComponent(subject)), [subject]);
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d) return <Yuk />;
   if (!d.rows.length) return <Empty>Bu oy hali hech kim qatnashmadi. Birinchi bo‘ling!</Empty>;
   return (
     <div className="tablewrap">

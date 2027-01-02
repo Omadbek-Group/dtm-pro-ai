@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   Home, ClipboardList, CalendarClock, Trophy, PenLine, Wallet, LogOut, GraduationCap,
@@ -9,11 +9,13 @@ import './style.css';
 import './app.css';
 import './phone.css';
 import './maqsad.css';
+import './harakat.css';
+import './boyqush.css';
 import './tungi.css';
 import { call, post, getToken, setToken, duelToken, source, inApp } from './api';
-import { Credit, Grip, Logo } from './ui';
+import { Credit, Grip, Logo, Yuk } from './ui';
 import { startLetters } from './alifbo';
-import { wipe } from './motion';
+import { tebran } from './motion';
 import Landing, { GoogleButton } from './pages/Landing';
 import ExamRunner, { ExamRules, enterFullscreen } from './pages/ExamRunner';
 import ResultView from './pages/ResultView';
@@ -91,7 +93,7 @@ function Logins({ notify }) {
   const [d, setD] = useState(null);
   const load = () => call('/me/logins').then(setD).catch(() => {});
   useEffect(() => { load(); window.addEventListener('focus', load); return () => window.removeEventListener('focus', load); }, []);
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d) return <Yuk />;
   const google = async (credential) => { try { notify((await post('/me/google', { credential })).message); load(); } catch (e) { notify(e.message, true); } };
   const telegram = async () => { try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); } catch (e) { notify(e.message, true); } };
   return (
@@ -219,7 +221,7 @@ function App() {
     // bot ichida parol bilan kirildi: bot endi shu akkauntni taniydi
     if (tgInitData) attachTelegram().then((r) => r.message && notify(r.message)).catch((e) => u.role === 'teacher' && notify(e.message, true));
     resumeOpen(u);
-    wipe(() => { setUser(u); setPage(startPage(u)); window.scrollTo(0, 0); });
+    setUser(u); setPage(startPage(u)); window.scrollTo(0, 0);
   };
 
   const logout = async () => {
@@ -233,13 +235,14 @@ function App() {
 
   const nav = (id) => {
     if (id === 'wallet' || id === 'exams') call('/auth/me').then(setUser).catch(() => {});
-    wipe(() => {
-      setPage(id);
-      setResult(null);
-      setNotice(null);
-      setMenu(false);
-      window.scrollTo(0, 0);
-    });
+    const order = (user.role === 'teacher' ? TEACHER_NAV : STUDENT_NAV).map(([x]) => x);
+    const at = (x) => order.indexOf(PARENT_TAB[x] || x) + (PARENT_TAB[x] ? 0.5 : 0);      // ichki sahifa bo‘limidan keyin turadi
+    setYon(at(id) < at(page) ? -1 : 1);
+    setPage(id);
+    setResult(null);
+    setNotice(null);
+    setMenu(false);
+    window.scrollTo(0, 0);
   };
 
   const learnTopic = (t) => { setLearn(t); nav('speaking'); };
@@ -252,6 +255,7 @@ function App() {
       .then((d) => (d.done ? openAttempt(d.done).then(() => setDuel(null)) : setDuel(d)))
       .catch((e) => { setDuel(null); notify(e.message, true); });
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [yon, setYon] = useState(1);           // sahifa qaysi tomondan kiradi (harakat.css)
   const [rules, setRules] = useState(null);   // imtihon oldidan qoidalar oynasi
   // shortcut: ilovada pullik imtihon yopiq, Google Play Billing ulansa ochiladi
   const startExam = (body) => (inApp && body.cost?.price ? Promise.resolve(notify('Bu imtihon ilovada hozircha yo‘q.', true))
@@ -274,7 +278,7 @@ function App() {
     try {
       const a = await call('/attempts/' + id);
       if (a.status === 'in_progress' && user.role === 'student') setAttempt(a);
-      else wipe(() => { setResult(a); window.scrollTo(0, 0); });
+      else { setYon(1); setResult(a); window.scrollTo(0, 0); }
     } catch (e) {
       notify(e.message, true);
     }
@@ -297,7 +301,7 @@ function App() {
       <ExamRunner
         key={attempt.id}
         attempt={attempt}
-        onFinish={(r) => { setAttempt(null); setResult(r); window.scrollTo(0, 0); }}
+        onFinish={(r) => { setAttempt(null); setYon(1); setResult({ ...r, yangi: true }); window.scrollTo(0, 0); tebran(true); }}
       />
     );
   }
@@ -366,8 +370,9 @@ function App() {
           <div className="notice"><span>Siz admin bergan vaqtinchalik parol bilan kirdingiz. Uni o‘zingiz biladigan parolga almashtiring.</span>
             <span><button className="primary sm" onClick={() => setPwOpen(true)}>Parolni o‘zgartirish</button></span></div>
         )}
+        <div className="sahifa" style={{ '--yon': yon }}>
         {result ? (
-          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => { setRetryKind(result.kind); nav('mistakes'); }} onBack={() => wipe(() => { setResult(null); if (user.role === 'student') setPage('results'); })} />
+          <ResultView key={result.id} notify={notify} result={result} onLearn={user.role === 'student' ? learnTopic : null} onRetry={() => { setRetryKind(result.kind); nav('mistakes'); }} onBack={() => { setYon(-1); setResult(null); if (user.role === 'student') setPage('results'); }} />
         ) : (
           <>
             {/* key: fan almashsa sahifa yangi fan bilan qaytadan ochiladi */}
@@ -400,16 +405,38 @@ function App() {
             {page === 't_telegram' && <TelegramSettings notify={notify} />}
           </>
         )}
+        </div>
         <Credit />
       </main>
-      <nav className="tabbar" aria-label="Asosiy bo‘limlar">
-        {tabs.map(([id, label, Icon]) => (
-          <button key={id} className={tab === id ? 'on' : ''} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => nav(id)}>
-            <Icon size={21} /><span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      <TabBar tabs={tabs} tab={tab} nav={nav} />
     </div>
+  );
+}
+
+/* Telefondagi pastki menyu: ko‘k belgi bosilgan bo‘limga suriladi */
+function TabBar({ tabs, tab, nav }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const bar = ref.current;
+    const joyla = () => {
+      const on = bar.querySelector('.on');
+      bar.classList.toggle('belgili', !!on?.offsetWidth);
+      if (on) { bar.style.setProperty('--x', `${on.offsetLeft}px`); bar.style.setProperty('--w', `${on.offsetWidth}px`); }
+    };
+    joyla();
+    const raf = requestAnimationFrame(() => bar.classList.add('suriladi'));      // birinchi ochilishda o‘z joyida turadi
+    const ro = new ResizeObserver(joyla);      // shrift yuklanishi yoki ekran burilishi
+    for (const b of bar.children) ro.observe(b);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [tab, tabs.length]);
+  return (
+    <nav className="tabbar" aria-label="Asosiy bo‘limlar" ref={ref}>
+      {tabs.map(([id, label, Icon]) => (
+        <button key={id} className={tab === id ? 'on' : ''} aria-label={label} aria-current={tab === id ? 'page' : undefined} onClick={() => nav(id)}>
+          <Icon size={21} /><span>{label}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
 

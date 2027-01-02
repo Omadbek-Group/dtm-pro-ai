@@ -1,0 +1,119 @@
+/* Harakatlar. Hammasi shu yerda: sahifa, oyna, tugma, javob. Qoidasi: tez (0,1–0,4 s), bosilgan narsa darrov javob beradi.
+   --yon: 1 — keyingisiga (o‘ngdan kiradi), -1 — orqaga (chapdan kiradi) */
+:root { --silliq: cubic-bezier(.22, 1, .36, 1); --prujina: cubic-bezier(.35, 1.8, .35, .83); }
+
+/* tugmaning «labi»: bosilsa tugma o‘z labiga cho‘kadi */
+.primary, .certstart, .tile, .xbtn:not(.line) { --lab: 4px; --soya: #1d2f9c; box-shadow: 0 var(--lab) 0 var(--soya); }
+.primary.sm { --lab: 3px; }
+.certstart, .lead .primary, .xtutor .xbtn, .xplans .hot .xbtn { --soya: #b9c4f2; }
+.tileai { --soya: #ecd9a4; }
+.at-listening .listen .primary { --soya: #d6a93a; }
+@media (hover: hover) { .primary:hover:not(:disabled), .xbtn:not(.line):hover { --soya: #060b26; } }
+:is(.primary, .certstart):disabled { box-shadow: none; }
+:is(.primary, .certstart, .tile, .xbtn:not(.line)):active:not(:disabled) { translate: 0 var(--lab); box-shadow: 0 0 0 var(--soya); }
+.tabbar { isolation: isolate; }
+/* pastki menyudagi ko‘k belgi bosilgan bo‘limga suriladi (main.jsx: TabBar o‘lchab beradi) */
+.tabbar.belgili::before { content: ''; position: absolute; z-index: -1; left: 0; top: 7px; bottom: 7px; width: var(--w); translate: var(--x) 0; border-radius: 99px; background: var(--brand-fon, var(--brand)); }
+.tabbar.belgili .on { background: none; }
+
+/* imtihon tepasidagi chiziq: nechta savolga javob berilgani */
+.runbar { height: 8px; margin: 0 3%; border-radius: 99px; background: #e4e8f4; overflow: hidden; }
+.runbar i { display: block; height: 100%; border-radius: 99px; background: var(--brand); }
+
+.main { overflow-x: clip; }      /* yondan kirayotgan blok sahifani kengaytirmasin */
+
+/* yuklanayotgan joy: 0,25 soniyadan tez kelsa umuman ko‘rinmaydi */
+.yuk { display: grid; gap: 14px; }
+.yuk i { height: 92px; border-radius: var(--r, 12px); background: #e9ecf5; } .yuk i:first-child { height: 148px; }
+
+/* mashqdagi javob oynasi: ichi fonli, boyo‘g‘li uning ustida, orqasidan chiqadi */
+.javob { position: relative; isolation: isolate; margin-top: 96px; color: #12563a; } .javob.bad { color: #8f1f37; }
+.javobich { position: relative; padding: 20px 18px; border-radius: 24px; background: #dcf6ea; } .javob.bad .javobich { background: #fde3e8; }
+.javob.korildi { color: #24357f; } .javob.korildi .javobich { background: #e6ebff; } .javob.korildi .primary { --soya: #1d2f9c; background: #2f4be0; }
+.javobqush { position: absolute; z-index: -1; right: 22px; bottom: calc(100% - 20px); }
+.javobich > b { display: block; padding-right: 48px; font: 600 27px/1.15 var(--display); letter-spacing: -.03em; } .javob p { margin: 6px 0 0; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.ovozbtn { position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: inherit; opacity: .75; }
+.qator { display: inline-flex; align-items: center; gap: 5px; margin-bottom: 9px; padding: 5px 13px 5px 9px; border-radius: 99px; background: #ffb020; color: #131d4b; font-size: 15px; font-weight: 700; }
+.javob .mlinks { align-items: center; } .javob .link { color: inherit; }
+.javob .primary { --soya: #17613f; background: #1f7f57; color: #fff; } .javob.bad .primary { --soya: #7d1a30; background: #b52c49; }
+.javob .primary:hover:not(:disabled) { background: #17613f; } .javob.bad .primary:hover:not(:disabled) { background: #8f1f37; } .javob.korildi .primary:hover:not(:disabled) { background: #2339c2; }
+.uchqun { position: absolute; left: 50%; top: 42%; } .uchqun i { position: absolute; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--c); opacity: 0; }
+
+/* savol kartasi orqasidan mo‘ralab turgan boyo‘g‘li; javob chiqqanda yashirinadi */
+.sahna { position: relative; isolation: isolate; width: 100%; } .sahna > .sheet { position: relative; z-index: 1; }
+.qorovul { position: absolute; z-index: 0; top: -74px; right: 16px; } .qorovul.yashir { transform: translateY(92px); visibility: hidden; }
+@media (max-width: 860px) {      /* telefonda pastdan chiqadi, «Keyingi» doim barmoq ostida */
+  .javob { position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; margin: 0; }
+  .javobich { max-height: 62dvh; overflow-y: auto; padding-bottom: calc(22px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; }
+  .javob .primary { width: 100%; justify-content: center; min-height: 52px; font-size: 17px; }
+  .app:has(.javob) .tabbar { display: none; } .app:has(.javob) > .main { padding-bottom: 300px; }
+}
+
+/* natija ochilgach chiqadigan boyo‘g‘li: kompyuterda burchakda turadi */
+@media (min-width: 861px) { .resultpage > .javob { position: fixed; z-index: 40; right: 24px; bottom: 24px; width: 420px; margin: 0; } }
+@media print { .javob { display: none; } }
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* bosish */
+  .primary, .certstart, .tile, .xbtn { transition: background .2s, color .2s, translate .08s ease-out, box-shadow .08s ease-out; }
+  .ghost, .outline, .lightbtn, .iconbtn, .xbtn.line, .seg button, .blocktabs button, .qgrid button, .subjswitch, .balancechip, .partpick button, .signs button { transition: background .2s, color .2s, border-color .2s, scale .15s ease-out; }
+  .skill, .coach, .quizrow, .mtopics button, .pick, .navitem { transition: background .2s, color .2s, border-color .2s, scale .15s ease-out; }
+  :is(.ghost, .outline, .lightbtn, .iconbtn, .xbtn.line, .seg button, .blocktabs button, .qgrid button, .subjswitch, .balancechip, .partpick button, .signs button):active:not(:disabled) { scale: .96; }
+  :is(.skill, .coach, .quizrow, .mtopics button, .pick, .navitem):active:not(:disabled) { scale: .98; }
+  .tabbar button { transition: color .2s; } .tabbar svg { transition: scale .3s var(--prujina); } .tabbar button:active svg { scale: .8; transition-duration: .08s; }
+  .tabbar.suriladi::before { transition: translate .35s var(--silliq), width .35s var(--silliq); }
+  .tabbar .on span { animation: paydo .25s ease-out backwards .08s; }
+
+  /* variant doirachasi bosilganda kichrayib, qo‘yib yuborilganda sakrab qaytadi */
+  .option b { transition: background .15s, color .15s, border-color .15s, scale .35s var(--prujina); }
+  .option:active:not(:disabled) b { scale: .8; transition-duration: .08s; }
+  .option.isright b { animation: sakra .4s ease-out; }
+
+  /* sahifa: bloklari ketma-ket, ochilgan tomonidan kiradi */
+  .sahifa > :not(.modalbg, .yiltugma, dialog) { animation: kir .32s var(--silliq) backwards; }
+  .sahifa > :nth-child(2) { animation-delay: 35ms; } .sahifa > :nth-child(3) { animation-delay: 70ms; } .sahifa > :nth-child(n+4) { animation-delay: 105ms; }
+  .qslide, .sheet { animation: kir .28s var(--silliq) backwards; }
+  header h2 { animation: paydo .2s ease-out backwards; }
+  .notice { animation: tush .3s var(--silliq) backwards; }
+
+  /* oynalar: fon xiralashadi, oyna telefonda pastdan, kompyuterda joyida ochiladi */
+  .modalbg { animation: paydo .2s ease-out backwards; }
+  .modalbg.closing { animation: yop .16s ease-out forwards; }      /* alohida nom: bir xil nomli animatsiya qayta boshlanmaydi, Landing esa tugashini kutadi */
+  .modal { animation: och .3s var(--silliq) backwards; }
+  .authmain .error { animation: shake .4s; }
+
+  /* raqam va chiziqlar */
+  .runbar i, .bar i { transition: width .45s var(--silliq); }
+  .bar i, .road > i, .goalparts em { animation: grow .6s var(--silliq) backwards .1s; transform-origin: left; }
+  .trendbar i { animation: growup .5s var(--silliq) backwards; transform-origin: bottom; } .trendbar:nth-child(2) i { animation-delay: 40ms; } .trendbar:nth-child(3) i { animation-delay: 80ms; } .trendbar:nth-child(4) i { animation-delay: .12s; } .trendbar:nth-child(n+5) i { animation-delay: .16s; }
+  .ring { animation: toldir .9s var(--silliq) backwards; }
+
+  .yuk { animation: paydo .2s ease-out backwards .25s; } .yuk i { animation: pulse 1.4s ease-in-out infinite; } .yuk i:nth-child(2) { animation-delay: .12s; } .yuk i:nth-child(3) { animation-delay: .24s; }
+
+  .javob { animation: kotaril .35s var(--silliq) backwards; transition: translate .2s ease-in, opacity .2s ease-in; } .javob.ketdi { translate: 0 60%; opacity: 0; }
+  .javobqush { animation: otil .5s var(--silliq) .12s backwards; } .javobich > b { animation: pop .45s ease-out .2s backwards; } .qator { animation: pop .45s ease-out .45s backwards; }
+  .uchqun i { animation: uchqun .75s ease-out .52s; }
+  .qorovul { transition: transform .5s var(--prujina), visibility 0s; } .qorovul.yashir { transition: transform .22s ease-in, visibility 0s .22s; }
+  .option.isright b { position: relative; } .option.isright b::after { content: ''; position: absolute; inset: -2px; border: 3px solid var(--green); border-radius: 50%; opacity: 0; animation: halqa .6s ease-out; }
+  .option.iswrong { animation: shake .4s; }
+  .manswer.wrong { animation: shake .4s; }
+
+}
+@media screen and (prefers-reduced-motion: no-preference) and (max-width: 600px) { .modal { animation-name: kotaril; animation-duration: .38s; } }
+
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes paydo { from { opacity: 0; } }
+@keyframes yop { to { opacity: 0; } }
+@keyframes kir { from { opacity: 0; translate: calc(var(--yon, 1) * 28px) 0; } }
+@keyframes tush { from { opacity: 0; translate: 0 -12px; } }
+@keyframes och { from { opacity: 0; translate: 0 12px; scale: .98; } }
+@keyframes kotaril { from { translate: 0 70%; opacity: 0; } }
+@keyframes sakra { 40% { scale: 1.22; } 70% { scale: .95; } }
+@keyframes otil { from { translate: 0 90%; } }
+@keyframes pop { from { opacity: 0; scale: .6; } 60% { scale: 1.08; } }
+@keyframes uchqun { from { opacity: 1; transform: rotate(var(--b)) translateX(34px) scale(.4); } 60% { opacity: 1; } to { opacity: 0; transform: rotate(var(--b)) translateX(calc(var(--u) * 118px)) scale(1); } }
+@keyframes halqa { from { opacity: 1; } to { opacity: 0; scale: 1.9; } }
+@keyframes toldir { from { --p: 0; } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes growup { from { transform: scaleY(0); } }
+@keyframes shake { 20%, 60% { translate: -6px; } 40%, 80% { translate: 6px; } }

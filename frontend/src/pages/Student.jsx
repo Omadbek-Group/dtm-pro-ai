@@ -23,7 +23,7 @@ import { GoalCard, GoalPick, LEVELS, PURPOSES } from './Goal';
 import { YilTugma } from './Yilnoma';
 import { call, del, post, put, inApp } from '../api';
 import { slideDown } from '../motion';
-import { Badge, Bar, Empty, fmtDate, fmtMoney, Grip, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table } from '../ui';
+import { Badge, Bar, Empty, fmtDate, fmtMoney, Grip, levelTone, KIND, STATE, PART_LABEL, ml75, Sheet, Table, Yuk } from '../ui';
 
 export function PairSelect({ pairs, value, onChange }) {
   const dirs = pairs.filter((p) => p.group === 'direction');
@@ -131,7 +131,7 @@ export function ChoiceModal({ user, onSaved, onClose }) {
         {!setup && <Grip onClose={onClose} />}
         <h2>{!setup ? 'Universitet, daraja va fanlar' : step ? `${f.subjects.join(' va ')}: darajangiz?` : 'Qaysi fandan tayyorlanasiz?'}</h2>
         <p className="muted">{setup && !step ? 'Bitta yoki ikkitasini bosing.' : 'Keyin istalgan payt almashtirasiz.'}</p>
-        {!d && !err && <p className="muted">Yuklanmoqda…</p>}
+        {!d && !err && <Yuk />}
         {d && setup && step === 1 && LEVELS.map(([v, title, sub]) => { const Ic = LEVEL_ICON[v]; return (
           <button key={v} type="button" className="pick" disabled={busy} onClick={(e) => save(e, v)}><i><Ic size={20} /></i><span><b>{title}</b><small>{sub}</small></span><ArrowRight size={18} /></button>
         ); })}
@@ -389,7 +389,7 @@ export function ExamsPage({ startExam, openAttempt, notify, user, nav, onLearn }
   const saveCerts = (v) => { setCerts(v); localStorage.setItem('dtm_certs', JSON.stringify(v)); };
   const go = async (body, key) => { setBusy(key); await startExam({ ...body, cost: cost(body.kind, body.part) }); setBusy(''); reloadW(); };
 
-  if (!f) return <p className="muted">Yuklanmoqda…</p>;
+  if (!f) return <Yuk />;
   const show = (set, v) => { set(v); window.scrollTo(0, 0); };
   if (speak) return <DarajaSpeaking {...speak} notify={notify} onBack={() => show(setSpeak, null)} />;
   if (open === 'olimp') return <Olimp f={f.olimp} mine={subjs} go={go} busy={busy} onBack={() => show(setOpen, null)} />;
@@ -647,7 +647,7 @@ export function MyResults({ openAttempt, resume, user, notify, nav }) {
   const [all, setAll] = useState(false);
   const mine = every?.filter((r) => mySubjects(user).some((s) => r.subjects.includes(s)));
   const rows = all ? every : mine;
-  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  if (!rows) return <Yuk />;
   const best = rows.filter((r) => r.percent != null && !r.hidden && r.status !== 'in_progress').sort((a, b) => b.foiz - a.foiz)[0];
   return (
     <>

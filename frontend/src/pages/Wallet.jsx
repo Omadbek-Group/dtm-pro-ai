@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Wallet, Upload, Copy, Check, Clock, XCircle, Gift, ArrowDownLeft, ArrowUpRight, CreditCard, ShieldCheck, Plus, Minus } from 'lucide-react';
 import { API, call, post, put } from '../api';
-import { Badge, Empty, Stat, fmtDate, Grip, Table } from '../ui';
+import { Badge, Empty, Stat, fmtDate, Grip, Table, Yuk } from '../ui';
 import { useLoad } from './Student';
 import { readFile } from './English';
 import { PayoutsAdmin } from './Daromad';
@@ -38,7 +38,7 @@ export function WalletPage({ notify }) {
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  if (!w) return <p className="muted">Yuklanmoqda…</p>;
+  if (!w) return <Yuk />;
   const card = w.pay_to || {};
   const copy = async () => {
     try { await navigator.clipboard.writeText((card.card || '').replace(/\s/g, '')); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* */ }
@@ -205,7 +205,7 @@ export function PaymentsAdmin({ user, notify }) {
             ))}
           </div>
         </div>
-        {!d ? <p className="muted">Yuklanmoqda…</p> : d.rows.length ? (
+        {!d ? <Yuk /> : d.rows.length ? (
           <div className="tablewrap"><Table className="compact">
             <thead><tr><th>O‘quvchi</th><th>Summa</th><th>Chek</th><th>Sana</th><th>Holat</th><th></th></tr></thead>
             <tbody>{d.rows.map((t) => {

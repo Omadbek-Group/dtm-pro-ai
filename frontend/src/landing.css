@@ -142,19 +142,16 @@
 
 /* Scroll sahnalari: --e ni motion.js yozadi */
 @media (prefers-reduced-motion: no-preference) {
-  .xintro h1 { animation: xline 1s cubic-bezier(.2,.7,.2,1) backwards .1s; }
+  .xintro h1 { animation: xline .6s cubic-bezier(.2,.7,.2,1) backwards .1s; }
   .xpanel strong { transform: translateY(calc((1 - clamp(0, var(--e, 1) * 3, 1)) * 70%)); }
   .xsplit li { clip-path: inset(0 calc(100% - clamp(0, var(--e, 1) * 2.5, 1) * 100%) 0 0); }
   @supports (animation-timeline: view()) {
     .xnav::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--red); transform-origin: left; animation: xbar linear both; animation-timeline: scroll(); }
-    .xband > h2, .xsteps li, .xschedule article, .xplans { animation: xup linear backwards; animation-timeline: view(); animation-range: cover 0px cover 220px; }
-    .xband > h2 { animation-name: xline; animation-range: cover 0px cover 38svh; }
     .xboard { animation: xtilt linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
     .xboard p { animation: xwrite linear both; animation-timeline: view(); animation-range: cover 12% cover 38%; }
   }
 }
 @keyframes xbar { from { transform: scaleX(0); } }
-@keyframes xup { from { opacity: 0; translate: 0 70px; } }
 @keyframes xline { from { clip-path: inset(-12% 0 112% 0); translate: 0 90%; } to { clip-path: inset(-12% 0 -12% 0); } }
 @keyframes xtilt { from { transform: translateY(80px) rotate(7deg); } }
 @keyframes xwrite { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% 0 -10% 0); } }

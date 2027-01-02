@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { call } from '../api';
-import { Empty, fmtDate } from '../ui';
+import { Empty, fmtDate, Yuk } from '../ui';
 import { useLoad } from './Student';
 import { Sanalar } from './Sanalar';
 
@@ -26,7 +26,7 @@ export function NewsPage() {
 function Xabarlar() {
   const [rows, , err] = useLoad(() => call('/news'));
   if (err) return <p className="error">{err}</p>;
-  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  if (!rows) return <Yuk />;
   if (!rows.length) return <Empty>Yangiliklar hali yuklanmadi. Birozdan keyin qayta kiring.</Empty>;
   return (
     <>

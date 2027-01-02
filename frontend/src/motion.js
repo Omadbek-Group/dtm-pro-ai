@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { flushSync } from 'react-dom';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
@@ -35,27 +34,18 @@ export function useScrollScenes(root, paused) {
   };
 }
 
-/* Oxirgi bosilgan joy: sahifa va oynalar shu nuqtadan ochiladi (CSS: --wx, --wy) */
-let at = [0, 0];
+/* Oxirgi bosilgan joy: Yilnoma shu nuqtadan ochiladi (yilnoma.css: --wx, --wy) */
 document.addEventListener('click', (e) => {
   const r = e.target.getBoundingClientRect(); // klaviaturadan bosilsa clientX/Y = 0
-  at = e.clientX || e.clientY ? [e.clientX, e.clientY] : [r.left + r.width / 2, r.top + r.height / 2];
-  document.documentElement.style.setProperty('--wx', `${at[0]}px`);
-  document.documentElement.style.setProperty('--wy', `${at[1]}px`);
+  const [x, y] = e.clientX || e.clientY ? [e.clientX, e.clientY] : [r.left + r.width / 2, r.top + r.height / 2];
+  document.documentElement.style.setProperty('--wx', `${x}px`);
+  document.documentElement.style.setProperty('--wy', `${y}px`);
 }, true);
 
-/* Yangi sahifa bosilgan joydan doirachalar to‘lqini bo‘lib ochiladi (niqob: app.css, --wr) */
-export function wipe(change) {
-  if (!document.startViewTransition || calm()) { change(); return; }
-  const far = Math.hypot(Math.max(at[0], window.innerWidth - at[0]), Math.max(at[1], window.innerHeight - at[1])) + 260;
-  const t = document.startViewTransition(() => flushSync(change));
-  t.ready.then(() => {
-    const wave = document.documentElement.animate(
-      { '--wr': ['0px', `${far}px`] },
-      { duration: 750, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' },
-    );
-    t.finished.finally(() => wave.cancel()); // qolib ketsa, keyingi o‘tishga aralashadi
-  }).catch(() => {}); // tez-tez bosilganda brauzer oldingi o‘tishni bekor qiladi
+/* Bosilgani qo‘lda ham sezilsin: Telegram ilovasida uning o‘z titrashi, boshqa telefonda brauzerniki (iPhone brauzerida yo‘q) */
+export function tebran(ok) {
+  if (window.TelegramWebviewProxy) window.TelegramWebviewProxy.postEvent('web_app_trigger_haptic_feedback', JSON.stringify({ type: 'notification', notification_type: ok ? 'success' : 'error' }));
+  else navigator.vibrate?.(ok ? 15 : [25, 60, 25]);
 }
 
 /* Telefonda oyna pastga tushib yopiladi. from — barmoq bilan tortilgan masofa */

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowDownLeft, Check, Clock, Copy, CreditCard, Wallet } from 'lucide-react';
 import { call, post } from '../api';
-import { Badge, Empty, Stat, Table, fmtDate } from '../ui';
+import { Badge, Empty, Stat, Table, fmtDate, Yuk } from '../ui';
 import { useLoad } from './Student';
 import { som } from './Wallet';
 
@@ -13,7 +13,7 @@ export function DaromadPage({ nav, notify }) {
   const [d, reload] = useLoad(() => call('/teacher/earnings'));
   const [f, setF] = useState(null);
   const [busy, setBusy] = useState(false);
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d) return <Yuk />;
   const last = d.payouts[0] || {};
   const v = f || { amount: Math.max(0, d.balance), card: last.card || '', holder: last.holder || '' };
   const set = (k) => (e) => setF({ ...v, [k]: e.target.value });

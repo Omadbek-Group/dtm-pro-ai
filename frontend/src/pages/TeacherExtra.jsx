@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Upload, FileText, RefreshCw, Trash2, KeyRound, UserPlus, Radio, Building2, Send, BookPlus, X } from 'lucide-react';
 import { call, post, put, del } from '../api';
-import { Badge, Bar, Empty, fmtDate, Grip, RichText, Table } from '../ui';
+import { Badge, Bar, Empty, fmtDate, Grip, RichText, Table, Yuk } from '../ui';
 import { useLoad } from './Student';
 import { readFile, textFile, uploadPhoto } from './English';
 import { KeyField } from './KeyTests';
@@ -266,7 +266,7 @@ export function TeachersAdmin({ notify }) {
   const setCenter = async (t, cid) => {
     try { const r = await put(`/admin/teachers/${t.id}/center`, { center_id: Number(cid) }); notify(r.message); reload(); } catch (er) { notify(er.message, true); }
   };
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d) return <Yuk />;
   const myCenter = d.centers.find((c) => c.id === d.my_center);
   return (
     <>
@@ -508,7 +508,7 @@ export function TelegramSettings({ notify }) {
   const [d, reload] = useLoad(() => call('/staff/telegram'));
   // Telegram’dan qaytganda ulangan kanal o‘zi ko‘rinadi
   useEffect(() => { window.addEventListener('focus', reload); return () => window.removeEventListener('focus', reload); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!d) return <div className="panel"><p className="muted">Yuklanmoqda…</p></div>;
+  if (!d) return <div className="panel"><Yuk /></div>;
   const link = async () => {
     try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); notify('Telegram’da «Start» bosing, so‘ng shu sahifaga qayting.'); } catch (e) { notify(e.message, true); }
   };

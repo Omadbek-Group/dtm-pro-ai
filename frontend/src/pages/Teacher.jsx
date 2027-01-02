@@ -4,7 +4,7 @@ import {
   Users, ClipboardCheck, PenLine, Pencil, Wallet, Download, Plus, Trash2, Search, Database, Activity, Check, FileUp, ArrowUpRight,
 } from 'lucide-react';
 import { call, post, put, del, download } from '../api';
-import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, Grip, langLevel, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table } from '../ui';
+import { Badge, Bar, Empty, Stat, fmtDate, fmtMoney, Grip, langLevel, levelTone, KIND, STATE, RichText, PartPick, ml75, Sheet, Table, Yuk } from '../ui';
 import { BalanceButton } from './Wallet';
 import { isLang } from './Admission';
 import { PURPOSES } from './Goal';
@@ -20,7 +20,7 @@ const num = (n) => (n == null ? '—' : String(n).replace('.', ','));
 
 export function TeacherHome({ nav, user, notify }) {
   const [s] = useLoad(() => call('/teacher/stats'));
-  if (!s) return <p className="muted">Yuklanmoqda…</p>;
+  if (!s) return <Yuk />;
   const kinds = Object.values(s.by_kind);
   const total = kinds.reduce((a, k) => a + k.count, 0);
   const mean = Math.round(kinds.reduce((a, k) => a + k.avg * k.count, 0) / total);
@@ -122,7 +122,7 @@ export function TeacherResults({ openAttempt, notify }) {
         </div>
       </div>
       <div className="panel">
-        {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? (
+        {!rows ? <Yuk /> : rows.length ? (
           <div className="tablewrap">
             <Table className="resultstable">
               <thead><tr>{sort === 'rank' && <th>O‘rin</th>}<th>O‘quvchi</th><th>Imtihon</th><th>Ball</th><th>Foiz</th><th>Daraja</th><th>Rasch (75)</th><th>Vaqt</th><th>Sana</th><th></th></tr></thead>
@@ -681,7 +681,7 @@ export function StudentsList({ user, notify }) {
     if (!window.confirm(`${r.name} (${r.username}) butunlay o‘chirilsinmi? Natijalari va yozma ishlari ham o‘chadi.`)) return;
     try { const x = await del(`/teacher/students/${r.id}`); notify?.(x.message); reload(); } catch (e) { notify?.(e.message, true); }
   };
-  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  if (!rows) return <Yuk />;
   const place = (r) => (group ? r.group_place : r.place);
   const list = rows.filter((r) => !group || r.group === group);
   if (!byName) list.sort((a, b) => (place(a) ?? Infinity) - (place(b) ?? Infinity) || 0);

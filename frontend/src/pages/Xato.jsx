@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, GraduationCap } from 'lucide-react';
+import { Check, GraduationCap } from 'lucide-react';
 import { call, post } from '../api';
-import { Empty, KIND, RichText } from '../ui';
+import { Empty, KIND, RichText, Yuk } from '../ui';
 import { speller } from '../alifbo';
+import { tebran } from '../motion';
+import { chal } from '../tovush';
+import Boyqush from '../Boyqush';
+import Javob from '../Javob';
 
 /* Imtihonda xato qilingan savollar bittalab qayta chiqadi; to‘g‘ri topilgani ro‘yxatdan tushadi.
    Har bir imtihon turining xatolari alohida turadi. */
@@ -14,6 +18,7 @@ export function MistakesPage({ kind: opened, notify, onLearn }) {
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [qator, setQator] = useState(0);      // ketma-ket to‘g‘ri javoblar
 
   const turn = useRef(0);      // tez almashtirilganda oldingi imtihonning kechikkan javobi chiqib qolmasin
   const next = (skip = 0) => {
@@ -30,12 +35,12 @@ export function MistakesPage({ kind: opened, notify, onLearn }) {
   const send = async (value) => {
     if (busy || res) return;
     const mine = turn.current;
-    setBusy(true); setAnswer(value);
-    try { const r = await post('/me/mistakes/' + q.id, { answer: value }); if (mine === turn.current) setRes(r); } catch (e) { notify(e.message, true); setAnswer(''); }
+    setBusy(true); setAnswer(value); chal('bos');
+    try { const r = await post('/me/mistakes/' + q.id, { answer: value }); if (mine === turn.current) { setRes(r); setQator(r.ok ? qator + 1 : 0); tebran(r.ok); } } catch (e) { notify(e.message, true); setAnswer(''); }
     setBusy(false);
   };
   if (err) return <p className="error">{err}</p>;
-  if (!d) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d) return <Yuk />;
   if (!d.kinds.length) return <Empty>Tuzatilmagan xatongiz yo‘q. Imtihon ishlang: xato qilgan savollaringiz shu yerda yig‘iladi.</Empty>;
   const say = q && speller(q.subject, q);
   const label = (k) => KIND[k]?.label || k;
@@ -54,6 +59,8 @@ export function MistakesPage({ kind: opened, notify, onLearn }) {
       </div>
       {!q && <Empty>{label(kind)}: {subject ? 'bu fandagi' : 'bu imtihondagi'} hamma xatoni tuzatdingiz. {subject ? 'Boshqa fanni' : 'Boshqa imtihonni'} tanlang.</Empty>}
       {q && (
+        <div className="sahna">
+        <div className={'qorovul' + (res ? ' yashir' : '')}><Boyqush size={92} /></div>
         <article className="sheet" key={q.id}>
           <small>{q.subject}{q.topic ? ' · ' + q.topic : ''}</small>
           <RichText as="h3" text={say(q.prompt)} />
@@ -72,15 +79,14 @@ export function MistakesPage({ kind: opened, notify, onLearn }) {
             </div>
           )}
           <div role="status">
-            {res?.ok && <p className="msay ok"><b>To‘g‘ri!</b> Bu savol ro‘yxatdan tushdi.</p>}
-            {res && !res.ok && <p className="msay bad"><b>To‘g‘ri javob:</b> <RichText text={say(res.answer)} />. Savol keyinroq yana chiqadi.</p>}
+            {res && <Javob ok={res.ok} qator={qator} title="Hechqisi yo‘q!" next="Keyingi savol" onNext={() => next(q.id)}
+              more={!res.ok && q.topic && <button className="link" onClick={() => onLearn({ subject: q.subject, topic: q.topic })}><GraduationCap size={16} /> Mavzuni AI ustoz tushuntirsin</button>}>
+              {res.ok ? <p>Bu savol ro‘yxatdan tushdi.</p> : <p>To‘g‘ri javob: <strong><RichText text={say(res.answer)} /></strong>. Savol keyinroq yana chiqadi.</p>}
+            </Javob>}
           </div>
-          <div className="mlinks">
-            {res && <button className="primary" onClick={() => next(q.id)}>Keyingi savol <ArrowRight size={17} /></button>}
-            {res && !res.ok && q.topic && <button className="link" onClick={() => onLearn({ subject: q.subject, topic: q.topic })}><GraduationCap size={16} /> Mavzuni AI ustoz tushuntirsin</button>}
-            {!res && d.left > 1 && <button className="link" onClick={() => next(q.id)}>Boshqa savol</button>}
-          </div>
+          {!res && d.left > 1 && <div className="mlinks"><button className="link" onClick={() => next(q.id)}>Boshqa savol</button></div>}
         </article>
+        </div>
       )}
     </div>
   );

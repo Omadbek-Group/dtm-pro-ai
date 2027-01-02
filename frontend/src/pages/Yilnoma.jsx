@@ -4,7 +4,7 @@ import '../yilnoma.css';
 import BubbleField from '../BubbleField';
 import { call } from '../api';
 import { calm } from '../motion';
-import { KIND, fmtDate } from '../ui';
+import { KIND, Sanoq, fmtDate } from '../ui';
 import { fon } from '../yilfon';
 import { rasm } from '../yilkarta';
 import kitob from '../assets/yil/kitob.webp';
@@ -30,23 +30,8 @@ const XARAKTER = {
 };
 const xarakter = ({ tur, son }) => { const [surat, nom, rang, gap] = XARAKTER[tur]; return { nom, rang, gap: gap(son), rasm: surat }; };
 const sonlar = (n) => n.toLocaleString('ru-RU');
-
-/* 0 dan songacha sanaydi. Ekran o‘quvchi dasturga tayyor sonning o‘zi aytiladi */
-function Sanoq({ son, ms = 1700, belgi = '' }) {
-  const [n, setN] = useState(calm() ? son : 0);
-  useEffect(() => {
-    if (calm()) return undefined;
-    let raf; const bosh = performance.now() + 350;
-    const qadam = (t) => {
-      const p = Math.max(0, Math.min(1, (t - bosh) / ms));
-      setN(Math.round(son * (p < 0.5 ? 4 * p ** 3 : 1 - ((-2 * p + 2) ** 3) / 2)));
-      if (p < 1) raf = requestAnimationFrame(qadam);
-    };
-    raf = requestAnimationFrame(qadam);
-    return () => cancelAnimationFrame(raf);
-  }, [son, ms]);
-  return <><span aria-hidden="true">{sonlar(n)}{belgi}</span><span className="sr">{son}{belgi}</span></>;
-}
+const butun = (n) => sonlar(Math.round(n));
+const foiz = (n) => `${butun(n)}%`;
 
 const kech = (d) => ({ style: { '--d': `${d}ms` } });
 const uzun = (matn) => Math.max(...matn.split(' ').map((s) => s.length));
@@ -66,7 +51,7 @@ function Mehnat({ d }) {
   return (
     <>
       <h2 className="yengil k">Siz javob bergan savollar</h2>
-      <p className="katta k"><Sanoq son={d.savollar} /></p>
+      <p className="katta k"><Sanoq son={d.savollar} yoz={butun} /></p>
       <div className="yvaraq" aria-hidden="true" style={{ '--n': Math.min(d.varaq.length, Math.max(10, Math.ceil(Math.sqrt(d.varaq.length * 2.2)))), '--q': `${Math.min(4, 1500 / d.varaq.length)}ms` }}>
         {[...d.varaq].map((v, i) => <i key={i} className={v === '1' ? 'ha' : ''} style={{ '--i': i }} />)}
       </div>
@@ -119,7 +104,7 @@ function Osish({ d }) {
   return (
     <>
       <p className="yengil k">{o.fan ? `${o.fan}, ` : ''}{KIND[o.tur]?.label || 'test'}</p>
-      <p className="katta k">{farq > 0 ? <>+<Sanoq son={farq} belgi="%" /></> : <Sanoq son={o.eng} belgi="%" />}</p>
+      <p className="katta k">{farq > 0 ? <>+<Sanoq son={farq} yoz={foiz} /></> : <Sanoq son={o.eng} yoz={foiz} />}</p>
       <Chiziq nuqtalar={o.nuqtalar} />
       <h2 className="k" {...kech(1500)}>{farq > 0 ? `${o.birinchi}%\u00a0dan ${o.eng}%\u00a0gacha ko‘tarildingiz` : o.soni > 1 ? 'Birinchi natijangiz hali ham rekord' : 'Bu sizning boshlanish nuqtangiz'}</h2>
       <p className="s" {...kech(2100)}>{farq > 0 ? `${o.soni} ta urinish ichida.` : o.soni > 1 ? 'Uni keyingi testda yangilaysiz.' : 'Keyingi test bilan chiziq yuqoriga boshlanadi.'} Natijalar taxminiy.</p>

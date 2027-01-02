@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, CalendarClock, CheckCircle2, XCircle, MinusCircle, Printer } from 'lucide-react';
 import { speller } from '../alifbo';
-import { Badge, Bar, FOREIGN_EXAMS, fmtDate, levelTone, RichText, ml75, sk, Table } from '../ui';
+import { Badge, Bar, Sanoq, FOREIGN_EXAMS, fmtDate, levelTone, RichText, ml75, sk, Table } from '../ui';
 import { call } from '../api';
+import Javob from '../Javob';
 import { AutoEstimate, IeltsBands } from './English';
 import { SpeakingExam } from './Speaking';
 import { TopicChips } from './Student';
@@ -25,6 +26,16 @@ const LEVEL_NOTE = {
   ielts: 'Taxminiy IELTS band: Listening va Reading — 40 savollik rasmiy jadval bo‘yicha, Writing — Task 2 ikki barobar hisoblanadi. Overall — o‘rtacha, 0,5 gacha yaxlitlangan.',
 };
 
+const YAXSHI = 70;      // ichki foiz shundan past bo‘lmasa, boyo‘g‘li quvonadi
+const TABRIK = 1100;      // ms: ball sanab bo‘lgach chiqadi
+
+/* Natijadagi katta raqam 0 dan sanab chiqadi, oxirida aynan o‘sha yozuv turadi */
+function Ball({ matn }) {
+  const kasr = (matn.split(',')[1] || '').length;
+  const son = Number(matn.replace(',', '.'));
+  return Number.isFinite(son) ? <Sanoq son={son} ms={900} kut={150} yoz={(n) => n.toFixed(kasr).replace('.', ',')} /> : matn;
+}
+
 /* Eng ko‘p xato qilingan mavzular */
 function weakTopics(blocks) {
   const wrong = blocks.filter((b) => !['listening', 'reading'].includes(b.section)).flatMap((b) => b.questions.filter((q) => !q.is_correct && q.topic).map((q) => `${b.subject}|${q.topic}`));
@@ -35,6 +46,12 @@ function weakTopics(blocks) {
 export default function ResultView({ result: opened, onBack, onLearn, onRetry, notify }) {
   const [result, setResult] = useState(opened);
   const [filter, setFilter] = useState('all');
+  const [tabrik, setTabrik] = useState(false);
+  useEffect(() => {
+    if (!opened.yangi) return undefined;
+    const t = setTimeout(() => setTabrik(true), TABRIK);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (result.status === 'in_progress') {
     return <div className="panel"><p>Bu imtihon hali yakunlanmagan.</p><button className="primary" onClick={onBack}>Orqaga</button></div>;
@@ -78,6 +95,11 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
         <button className="ghost noprint" onClick={() => window.print()}><Printer size={16} /> Chop etish / PDF</button>
       </div>
 
+      {tabrik && (
+        <Javob ok={result.percent >= YAXSHI} korildi title="Imtihon tugadi!" next="Natijani ko‘rish" onNext={() => setTabrik(false)}>
+          <p>Natijangiz: <strong>{bigScore}</strong>. {result.percent >= YAXSHI ? 'Zo‘r ishladingiz!' : 'Xatolarni ko‘rib chiqsangiz, keyingisi yaxshiroq chiqadi.'}</p>
+        </Javob>
+      )}
       <div className="scorecard">
         <BubbleField text={bigScore} line="#ffffff" fill="#ffffff" />
         <div className="scoreinfo">
@@ -88,11 +110,11 @@ export default function ResultView({ result: opened, onBack, onLearn, onRetry, n
         </div>
         <div className="bigscore">
           {['dtm', 'daraja', 'sat', 'quiz', 'olimp', 'maktab', 'dastur', 'prava'].includes(result.kind) ? (
-            <><b>{num(result.score)}</b><span>/ {num(result.max_score)} ball</span></>
+            <><b><Ball matn={num(result.score)} /></b><span>/ {num(result.max_score)} ball</span></>
           ) : result.kind === 'ielts' ? (
-            <><b>{num(result.score)}</b><span>IELTS band (Overall)</span></>
+            <><b><Ball matn={num(result.score)} /></b><span>IELTS band (Overall)</span></>
           ) : (
-            <><b>{ml75(result.percent)}</b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
+            <><b><Ball matn={ml75(result.percent)} /></b><span>/ 75 ball{result.total ? ` · ${result.correct} / ${result.total} to‘g‘ri` : ''}</span></>
           )}
           {result.level && result.kind !== 'ielts' && !(result.daraja && !result.daraja.complete && result.part === 'full') && <Badge color={levelTone(result.kind, result.level)}>{result.level}</Badge>}
         </div>

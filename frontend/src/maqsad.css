@@ -46,14 +46,6 @@ button + .mashq { margin-top: 16px; } .mashq > .filters { margin: 0; }
 .option.iswrong b { background: var(--mark); border-color: var(--mark); color: #fff; } .option.iswrong { color: var(--mark); } .mlinks .primary { min-height: 48px; }
 .mlinks { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 16px; } .mlinks .link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 
-@media screen and (prefers-reduced-motion: no-preference) {
-  .manswer.wrong { animation: shake .4s; } .manswer.right input { animation: fillin .5s cubic-bezier(.2,.7,.2,1); }
-  .sheet { animation: page .45s cubic-bezier(.2,.7,.2,1) backwards; }
-  .road > i, .goalparts em { animation: grow .9s cubic-bezier(.2,.7,.2,1) backwards; transform-origin: left; }
-}
-@keyframes fillin { from { background: var(--bg); color: var(--ink); box-shadow: inset 0 0 0 0 var(--brand-fon, var(--brand)); } }
-@keyframes page { from { opacity: 0; transform: translateX(28px) rotate(.6deg); } }
-
 .credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 14.5px; line-height: 1.5; }
 .credit span { display: flex; flex-wrap: wrap; gap: 2px 18px; } .credit button { min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 99px; background: none; color: inherit; font-size: 14px; font-weight: 600; }
 .main .credit { margin-top: 40px; padding-top: 18px; border-top: 1.5px solid var(--line); color: var(--ink2); }

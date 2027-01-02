@@ -254,7 +254,8 @@ export default function ExamRunner({ attempt, onFinish }) {
   // bir xil variantlar ro‘yxati (moslashtirish) bir marta ko‘rsatiladi, savolda faqat harflar
   const shared = group.length > 1 && group[0].options.length > 3 && group.every((x) => x.options.join('|') === group[0].options.join('|'));
   useEffect(() => { if (grouped && !onWriting && q) document.getElementById('q' + q.id)?.scrollIntoView({ block: q.id === group[0]?.id ? 'end' : 'center' }); }, [idx, onWriting]); // eslint-disable-line react-hooks/exhaustive-deps
-  const go = (i) => { setOnWriting(false); setIdx(Math.max(0, Math.min(flat.length - 1, i))); };
+  const yon = useRef(1);      // keyingi savol o‘ngdan, oldingisi chapdan kiradi
+  const go = (i) => { yon.current = i < idx ? -1 : 1; setOnWriting(false); setIdx(Math.max(0, Math.min(flat.length - 1, i))); };
 
   // klaviatura: A–D / 1–4 tanlash, ← → o‘tish
   useEffect(() => {
@@ -324,6 +325,7 @@ export default function ExamRunner({ attempt, onFinish }) {
         </div>
       </div>
 
+      {flat.length > 0 && <div className="runbar" aria-hidden="true"><i style={{ width: (answered / flat.length) * 100 + '%' }} /></div>}
       <div className="blocktabs">
         {attempt.blocks.map((b, bi) => {
           const firstIdx = flat.findIndex((x) => x.block === bi);
@@ -370,6 +372,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                 <span>{attempt.kind === 'subject' ? `${q.no}-topshiriq` : grouped ? `Savollar ${group[0].no}–${group.at(-1).no}` : `Savol ${idx + 1} / ${flat.length}`}</span>
                 <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
+              <div key={from} className="qslide" style={{ '--yon': yon.current }}>
               {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={say(q)(o)} /></li>)}</ol>}
               {group.map((q) => { const cut = ['sat', 'daraja'].includes(attempt.kind) ? q.prompt.lastIndexOf('\n\n') : -1;      // matn oddiy, savolning o‘zi qalin
               return <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
@@ -389,6 +392,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                 })}
               </div>}
               </div>; })}
+              </div>
               <div className="qnav">
                 <button className="ghost" onClick={() => go(prev)} disabled={from === 0}><ChevronLeft size={16} /> Oldingi</button>
                 {!grouped && <button className={'ghost ' + (flags[q.id] ? 'flagged' : '')} onClick={() => setFlags((f) => ({ ...f, [q.id]: !f[q.id] }))}>

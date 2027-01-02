@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Lock, Mic, ClipboardList, PenLine, Play, Volume2 } from 'lucide-react';
 import { call, post, put } from '../api';
-import { Empty } from '../ui';
+import { Empty, Yuk } from '../ui';
 import { useLoad, TopicChips } from './Student';
 import { BoardLesson, Owl } from './Board';
 import { LiveTalk, SpeakingExam } from './Speaking';
@@ -191,7 +191,7 @@ function Tutor({ user, setUser, notify, nav, start, onStarted }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loadErr) return <p className="error">{loadErr}</p>;
-  if (!data) return <p className="muted">Yuklanmoqda…</p>;
+  if (!data) return <Yuk />;
   if (!data.enabled) return <Empty>AI ustoz tez orada ishga tushadi. Hozircha DTM testlarni yeching.</Empty>;
 
   const { subject, code, lessons, pass_percent: pass } = data;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUpRight, MessageSquareText } from 'lucide-react';
 import { call, post, put } from '../api';
-import { Badge, Empty, fmtDate } from '../ui';
+import { Badge, Empty, fmtDate, Yuk } from '../ui';
 import { useLoad } from './Student';
 
 const TUR = { xato: ['Xato', 'red'], taklif: ['Taklif', 'indigo'] };
@@ -47,7 +47,7 @@ export function TaklifPage({ user, notify }) {
       )}
       <div className="panel">
         <h3>{user.is_dev ? 'Kelgan xabarlar' : 'Yuborgan xabarlarim'}</h3>
-        {!rows ? <p className="muted">Yuklanmoqda…</p> : rows.length ? rows.map((r) => <Xabar key={r.id} r={r} dev={user.is_dev} onDone={done} />)
+        {!rows ? <Yuk /> : rows.length ? rows.map((r) => <Xabar key={r.id} r={r} dev={user.is_dev} onDone={done} />)
           : <Empty>{user.is_dev ? 'Hali xabar yo‘q. O‘quvchi yoki o‘qituvchi yozsa, shu yerda ko‘rinadi.' : 'Hali hech narsa yubormagansiz.'}</Empty>}
       </div>
     </>

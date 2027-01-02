@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Mic, SkipForward, X, Volume2, Hourglass } from 'lucide-react';
 import { API, call, post } from '../api';
-import { Badge, Empty, fmtDate, levelTone, ml75, RichText, SecBand } from '../ui';
+import { Badge, Empty, fmtDate, levelTone, ml75, RichText, SecBand, Yuk } from '../ui';
 import { num, readFile } from './English';
 import { Fixes } from './Daraja';
 import { useLoad } from './Student';
@@ -276,7 +276,7 @@ export function SpeakingExam({ notify, lang, level = '', title, attemptId, onSco
   };
 
   if (loadErr) return <p className="error">{loadErr}</p>;
-  if (!data) return <p className="muted">Yuklanmoqda…</p>;
+  if (!data) return <Yuk />;
   if (!data.enabled) return <Empty>Speaking bo‘limi hali yoqilmagan. Administrator serverda GAPIR_SECRET ni o‘rnatishi kerak.</Empty>;
   if (exam) {
     return <Runner exam={exam.exam} media={exam.media} onExit={() => setExam(null)}

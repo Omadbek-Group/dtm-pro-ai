@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Eye } from 'lucide-react';
+import { Check, Eye } from 'lucide-react';
 import { call, post } from '../api';
-import { Empty, RichText } from '../ui';
+import { Empty, RichText, Yuk } from '../ui';
+import { tebran } from '../motion';
+import { chal } from '../tovush';
+import Javob from '../Javob';
 import { Lines, Owl } from './Board';
 import { useLoad } from './Student';
 
@@ -47,6 +50,7 @@ export function MashqPage({ user, notify }) {
   const [answer, setAnswer] = useState('');
   const [res, setRes] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [qator, setQator] = useState(0);      // ketma-ket to‘g‘ri javoblar
 
   const next = (skip = '') => {
     setTask(undefined); setRes(null); setAnswer('');
@@ -55,12 +59,16 @@ export function MashqPage({ user, notify }) {
   useEffect(() => { next(); }, [topic, level]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const check = async (value) => {
-    setBusy(true);
-    try { setRes({ ...(await post('/mashq/' + task.id, { answer: value })), asked: !value }); reload(); } catch (e) { notify(e.message, true); }
+    setBusy(true); chal('bos');
+    try {
+      const r = await post('/mashq/' + task.id, { answer: value });
+      setRes({ ...r, asked: !value }); setQator(r.ok ? qator + 1 : 0); reload();
+      if (value) tebran(r.ok);
+    } catch (e) { notify(e.message, true); }
     setBusy(false);
   };
   if (err) return <p className="error">{err}</p>;
-  if (!home) return <p className="muted">Yuklanmoqda…</p>;
+  if (!home) return <Yuk />;
   const closed = res?.ok || res?.solution;
   return (
     <div className="mashq">
@@ -84,15 +92,14 @@ export function MashqPage({ user, notify }) {
           <form className={'manswer' + (res?.ok ? ' right' : res ? ' wrong' : '')} key={res && !res.ok ? 'x' + answer : 'a'} onSubmit={(e) => { e.preventDefault(); check(answer.trim()); }}>
             <label>{task.answers > 1 ? 'Javoblar' : 'Javob'}
               <input value={answer} maxLength={200} required readOnly={!!closed} autoComplete="off" placeholder={task.answers > 1 ? 'Masalan: 2 va −5' : 'Masalan: 2,5'} onChange={(e) => { setAnswer(e.target.value); if (!closed) setRes(null); }} /></label>
-            {closed
-              ? <button type="button" className="primary" onClick={() => next(task.id)}>Keyingi masala <ArrowRight size={17} /></button>
-              : <button className="primary" disabled={busy || !answer.trim()}><Check size={17} /> Tekshirish</button>}
+            {!closed && <button className="primary" disabled={busy || !answer.trim()}><Check size={17} /> Tekshirish</button>}
           </form>
           <div role="status">
-            {res?.ok && <p className="msay ok"><b>To‘g‘ri!</b> Javob: {res.answer}</p>}
             {res && !res.ok && !res.solution && <p className="msay bad"><b>Hali to‘g‘ri emas.</b> Hisobni yana bir tekshirib, qayta yozing.</p>}
-            {res && !res.ok && res.solution && <p className="msay bad"><b>{res.asked ? 'Javob:' : 'To‘g‘ri javob:'}</b> {res.answer}</p>}
             {res?.solution && <div className="msolution"><b>Yechim</b><RichText as="p" text={res.solution} translate="yes" /></div>}
+            {closed && <Javob ok={!!res.ok} korildi={res.asked} qator={qator} title={res.asked ? 'Yechimni o‘qib chiqing' : 'Hechqisi yo‘q!'} next="Keyingi masala" onNext={() => next(task.id)}>
+              <p>{res.ok || res.asked ? 'Javob' : 'To‘g‘ri javob'}: <strong>{res.answer}</strong></p>
+            </Javob>}
           </div>
           {!closed && (
             <div className="mlinks">

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Paperclip, Pencil, Send, Trash2, X } from 'lucide-react';
 import { API, call, del, post, put } from '../api';
-import { Badge, Empty, Table, fmtDate } from '../ui';
+import { Badge, Empty, Table, fmtDate, Yuk } from '../ui';
 import { readFile, textFile } from './English';
 import { useLoad } from './Student';
 import { som } from './Wallet';
@@ -63,7 +63,7 @@ export function KeyTestsAdmin({ notify }) {
   const link = async () => {
     try { window.open((await post('/me/telegram/link', {})).url, '_blank', 'noopener'); notify('Telegram’da «Start» bosing, so‘ng sahifani yangilang.'); } catch (e) { notify(e.message, true); }
   };
-  if (!d || !info) return <p className="muted">Yuklanmoqda…</p>;
+  if (!d || !info) return <Yuk />;
   return (
     <>
       <TezTest key={copy?.id || 0} open={copy} info={info} bot={d.bot} notify={notify} onChange={() => { setCopy(null); reload(); reloadInfo(); }} />
@@ -136,7 +136,7 @@ export function KeyTestsAdmin({ notify }) {
 
 function Results({ code }) {
   const [rows] = useLoad(() => call('/teacher/keytests/' + code));
-  if (!rows) return <p className="muted">Yuklanmoqda…</p>;
+  if (!rows) return <Yuk />;
   if (!rows.length) return <Empty>Hali hech kim javob yubormagan.</Empty>;
   return (
     <div className="tablewrap"><Table>

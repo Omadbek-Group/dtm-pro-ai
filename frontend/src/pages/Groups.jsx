@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Download, TrendingDown, TrendingUp } from 'lucide-react';
 import { call, del, download, post } from '../api';
-import { Badge, Bar, Empty, RichText, fmtDate, Table } from '../ui';
+import { Badge, Bar, Empty, RichText, fmtDate, Table, Yuk } from '../ui';
 import { speller } from '../alifbo';
 import { useLoad } from './Student';
 
@@ -153,7 +153,7 @@ export function GroupsPage({ nav, notify }) {
           {(mocks || []).map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}
         </select>
       </div>
-      {!d ? <p className="muted">Yuklanmoqda…</p> : <>
+      {!d ? <Yuk /> : <>
         {!named && d.groups.length > 0 && (
           <div className="pendingbox">Hali guruhda o‘quvchi yo‘q. Guruh parolini o‘quvchilarga bering yoki «O‘quvchilar» sahifasida guruhini o‘zingiz yozing, tahlil shu yerda paydo bo‘ladi. <button className="link" onClick={() => nav('t_students')}>O‘quvchilarga o‘tish</button></div>
         )}
