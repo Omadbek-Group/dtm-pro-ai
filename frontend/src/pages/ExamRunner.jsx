@@ -247,12 +247,18 @@ export default function ExamRunner({ attempt, onFinish }) {
   const choose = (letter) => q && pick(q.id, letter);
   // darajali til imtihonida bitta qism (Teil) savollari haqiqiy varaqdagidek birga turadi
   const grouped = attempt.kind === 'daraja';
-  const group = !q ? [] : grouped ? flat.filter((x) => x.block === q.block && x.passage_id === q.passage_id) : [q];
+  const qism = q?.passage_id ? flat.filter((x) => x.block === q.block && x.passage_id === q.passage_id) : q ? [q] : [];
+  const group = grouped ? qism : q ? [q] : [];
   const from = flat.indexOf(group[0]);
   const next = from + group.length;
   const prev = grouped && from > 0 ? flat.findIndex((x) => x.block === flat[from - 1].block && x.passage_id === flat[from - 1].passage_id) : from - 1;
   // bir xil variantlar ro‘yxati (moslashtirish) bir marta ko‘rsatiladi, savolda faqat harflar
   const shared = group.length > 1 && group[0].options.length > 3 && group.every((x) => x.options.join('|') === group[0].options.join('|'));
+  // variantlar soni qismdan qismga o‘zgaradi: sababi yozilmasa, o‘quvchi buni xato deb o‘ylaydi
+  const soni = q?.options.length;
+  const shart = soni === 2 && q.passage_id && group.every((x) => x.options.length === 2) ? 'Bu qismda 2 ta javob bor, bittasini tanlang.'
+    : soni > 4 && qism.length > 1 && qism.every((x) => x.options.join('|') === q.options.join('|'))
+      ? `Moslashtirish: ${q.options[0] === 'A' ? `javoblar matnda A–${q.options.at(-1)} harflari bilan yozilgan, mosini tanlang` : `${qism.length} ta savolga shu ${soni} ta javobdan mosini tanlang`}${soni > qism.length ? `, ${soni - qism.length} tasi ortiqcha` : ''}.` : '';
   useEffect(() => { if (grouped && !onWriting && q) document.getElementById('q' + q.id)?.scrollIntoView({ block: q.id === group[0]?.id ? 'end' : 'center' }); }, [idx, onWriting]); // eslint-disable-line react-hooks/exhaustive-deps
   const yon = useRef(1);      // keyingi savol o‘ngdan, oldingisi chapdan kiradi
   const go = (i) => { yon.current = i < idx ? -1 : 1; setOnWriting(false); setIdx(Math.max(0, Math.min(flat.length - 1, i))); };
@@ -373,6 +379,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                 <span>{q.blockName}{q.ball || q.weight !== 1 ? ` · ${String(q.weight).replace('.', ',')} ball` : ''}{q.level ? ` · ${q.level}` : ''}</span>
               </div>
               <div key={from} className="qslide" style={{ '--yon': yon.current }}>
+              {shart && <p className="qshart">{shart}</p>}
               {shared && <ol className="sharedopts">{q.options.map((o, j) => <li key={o}><b>{String.fromCharCode(65 + j)}</b> <RichText text={say(q)(o)} /></li>)}</ol>}
               {group.map((q) => { const cut = ['sat', 'daraja'].includes(attempt.kind) ? q.prompt.lastIndexOf('\n\n') : -1;      // matn oddiy, savolning o‘zi qalin
               return <div key={q.id} id={'q' + q.id} className={grouped ? 'gq' : undefined}>
@@ -386,7 +393,7 @@ export default function ExamRunner({ attempt, onFinish }) {
                   const letter = String.fromCharCode(65 + j);
                   return (
                     <button key={letter} className={'option ' + (answers[q.id] === letter ? 'chosen' : '')} aria-pressed={answers[q.id] === letter} onClick={() => pick(q.id, letter)}>
-                      <b>{letter}</b>{!shared && <RichText text={say(q)(opt)} />}
+                      <b>{letter}</b>{!shared && opt !== letter && <RichText text={say(q)(opt)} />}
                     </button>
                   );
                 })}

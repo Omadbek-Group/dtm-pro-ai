@@ -718,6 +718,7 @@ tr.lowrow td { background: #fff7f8; }
 .gq .option { padding: 9px 4px; font-size: 16px; }
 .gq .option b { width: 34px; height: 34px; font-size: 14px; }
 .gq .options { grid-template-columns: 1fr; }
+.qshart { margin: 10px 0 14px; padding: 8px 14px; border-radius: 12px; background: #e6ebff; color: #24357f; font-size: 14px; line-height: 1.45; }
 .options.letters { display: flex; flex-wrap: wrap; gap: 8px; }
 .options.letters .option { border: 0; padding: 0; }
 .options.letters .option b { width: 42px; height: 42px; }
