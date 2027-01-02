@@ -6046,11 +6046,7 @@ def telegram_update(upd: dict) -> None:
             [{"text": "➕ Botni guruhga qo‘shish", "url": telegram.add_to_group(telegram.bot().get("username", ""), "himoya") + "&admin=delete_messages"}],
             [{"text": "⬅️ Orqaga", "callback_data": "/yana"}]]})
     if text == "/yana":
-        with db() as c:
-            ch, kb = platform_channel(c), telegram.more_menu()
-        if ch:
-            kb["inline_keyboard"].insert(-1, [{"text": "📢 Kanalimiz", "url": telegram.link(ch)}])
-        return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nBarcha buyruqlar: /help", kb)
+        return telegram.send(frm["id"], "☰ Boshqa bo‘limlar\n\nBarcha buyruqlar: /help", telegram.more_menu())
     if text == "/help":
         return telegram.send(frm["id"], "🤖 Bot nimalarni qila oladi\n\n" + "\n".join(f"/{k} — {v}" for k, v in telegram.COMMANDS.items())
                              + bot_ask_hint() + f"\n\n✍️ Ustoz bergan test kodini yozsangiz, test ochiladi\n👤 Bot admini: @{telegram.BOT_ADMIN}", telegram.app_menu(public_url()))

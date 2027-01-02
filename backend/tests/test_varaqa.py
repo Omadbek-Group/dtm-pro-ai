@@ -52,6 +52,15 @@ def test_not_a_sheet():
     assert varaqa.read("a.png", page.get_pixmap(dpi=120).tobytes("png"), lambda c: (10, 4)) == [{}]
 
 
+def test_long_screenshot_is_skipped(monkeypatch):
+    """Juda uzun rasm o‘qilmaydi: 400 MB xotira olardi, serverda esa 500 MB."""
+    import pymupdf
+    pix = pymupdf.Pixmap(pymupdf.csRGB, pymupdf.IRect(0, 0, 200, 4000))
+    pix.clear_with(255)
+    monkeypatch.setattr(varaqa, "_locate", lambda page: pytest.fail("uzun rasm o‘qilmasin"))
+    assert varaqa.read("a.jpg", pix.tobytes("jpg"), lambda c: (10, 4)) == [{}]
+
+
 @pytest.fixture
 def school(client, main, T, monkeypatch):
     monkeypatch.setattr(main, "later", lambda s, fn, *a: fn(*a) if s == 0 else None)

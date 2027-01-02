@@ -106,7 +106,7 @@ def test_subscription_first_and_menu_has_back(main, bot, me):
     bot.left.add(main.BOT_CHANNEL)
     assert "obuna" in me.send(text=savol(1) + savol(2))["text"].lower()
     bot.left.clear()
-    assert {"/yarat", "/himoya", "/menyu"} <= set(data(me.press("/yana")))
+    assert all(x in me.press("/help")["text"] for x in ("/yarat", "/himoya"))
     assert "Assalomu alaykum" in me.press("/menyu")["text"]
     assert "/menyu" in data(me.press("/quiz")) and "AI" not in me.send(text=savol(1) + savol(2))["text"][:2]
     assert "admin=delete_messages" in buttons(me.press("/himoya"))[0]["url"]

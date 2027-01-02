@@ -275,26 +275,19 @@ def app_buttons(public_url: str, buttons) -> Optional[dict]:
 
 
 def app_menu(public_url: str, source: str = "") -> Optional[dict]:
-    """Botning asosiy tugmalari, qolgani more_menu da va /help buyruqlarida. Ilovada faqat ovozli va doskali dars ochiladi."""
+    """Botning asosiy tugmalari: ikki asosiy bo‘lim, yana to‘rttasi more_menu da. Qolgani /help buyruqlarida: menyu ataylab qisqa."""
     src = f"&src={source}" if source else ""
     kb = app_buttons(public_url, (("👨‍🏫 AI ustoz", "page=speaking" + src),))
     if kb:
         kb["inline_keyboard"] = [[*kb["inline_keyboard"][0], {"text": "📝 Imtihon", "callback_data": "/im"}],
-                                 [{"text": "📂 Natijalarim", "callback_data": "/natijalar"}, {"text": "👤 Profilim", "callback_data": "/profil"}],
                                  [{"text": "☰ Boshqa bo‘limlar", "callback_data": "/yana"}]]
     return kb
 
 
 def more_menu() -> dict:
     return {"inline_keyboard": [[{"text": text, "callback_data": data} for text, data in row] for row in (
-        (("🧩 Quiz", "/quiz"), ("➕ Quiz yaratish", "/yarat")),
-        (("🔁 Xatolarim", "/xatolarim"), ("🔑 Test kodi", "/kod")),
-        (("📅 Sanalar", "/sanalar"), ("📰 Yangiliklar", "/yangiliklar")),
-        (("💰 Hamyon", "/hamyon"), ("🛡 Guruh himoyasi", "/himoya")),
-        (("⚡️ Guruh faolligi", "/faollik"), ("🏆 Reyting", "/reyting")),
-        (("📡 Kanal va guruhlarim", "/chatlarim"), ("ℹ️ DTM PRO AI haqida", "/haqida")),
-        (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")),
-        (("⬅️ Orqaga", "/menyu"),))]}
+        (("🧩 Quiz", "/quiz"), ("🔑 Test kodi", "/kod")),
+        (("👪 Ota-onam uchun", "/ota"), ("👨‍🏫 O‘qituvchiman", "/ustoz")))]}
 
 
 def ask_subscribe(chat_id: int, channels: list[str], start: str, reply_to: Optional[int] = None) -> Optional[int]:

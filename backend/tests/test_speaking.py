@@ -157,7 +157,7 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
     rows = sent[-1][1]["reply_markup"]["inline_keyboard"]
     assert rows[0][0]["web_app"]["url"].endswith("?page=speaking")                       # ilovada faqat ovozli dars, qolgani botning o‘zida
     menu = [b["callback_data"] for r in rows for b in r if "callback_data" in b]
-    assert menu == ["/im", "/natijalar", "/profil", "/yana"]
+    assert menu == ["/im", "/yana"]
 
     # qolgan bo‘limlar «/yana» ichida, har bir tugmasi javob beradi
     def press(data):
@@ -166,8 +166,8 @@ def test_bot_menu_opens_app(client, main, monkeypatch):
         assert client.post("/api/telegram/webhook", json={"callback_query": cb}, headers=hook).status_code == 200
         return [p for m, p in sent[n:] if m == "sendMessage"]
     more = [b["callback_data"] for r in press("/yana")[0]["reply_markup"]["inline_keyboard"] for b in r]
-    assert {"/quiz", "/yarat", "/kod", "/ota", "/ustoz", "/chatlarim", "/haqida", "/menyu"} <= set(more)
-    assert all(press(data) for data in (*menu, *more, "/sanalar", "/dasturlash", "/reyting", "/ustozim", "/maktab"))      # tugmasi olingani ham buyruq bo‘lib ishlaydi
+    assert more == ["/quiz", "/kod", "/ota", "/ustoz"]      # menyu ataylab qisqa, qolgani /help da
+    assert all(press(data) for data in (*menu, *more, "/natijalar", "/profil", "/hamyon", "/yarat", "/chatlarim", "/haqida", "/menyu", "/sanalar", "/dasturlash", "/reyting", "/ustozim", "/maktab"))      # tugmasi olingani ham buyruq bo‘lib ishlaydi
 
 
 def test_bot_profile_within_telegram_limits(monkeypatch):

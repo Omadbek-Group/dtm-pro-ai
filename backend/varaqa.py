@@ -17,6 +17,7 @@ CORNERS = ((34, 34), (561, 34), (34, 808), (561, 808))
 MARK, SIDE = 20, (64, 34)       # burchak kvadrati; chap yuqoridagisining yonida kichik kvadrat — varaqa boshi shu tomonda
 CODE, WHO = 5, 7                # test kodi va o‘quvchi raqami xonalari
 FILLED, GAP = 0.3, 0.12         # qoralik ulushi: bo‘yalgan deb hisoblash va eng yaqin raqibidan farqi
+TALL = 3                        # bo‘yi enidan shuncha barobar uzun rasm (skrinshot) varaqa emas: o‘qilsa server xotirasi tugaydi
 TWO = "?"                       # bitta savolga ikki belgi
 
 
@@ -201,7 +202,7 @@ def read(name: str, data: bytes, test) -> list[dict]:
     out = []
     doc = pymupdf.open(stream=data, filetype=os.path.splitext(name.lower())[1].lstrip(".") or "jpg")
     for page in list(doc)[:40]:
-        found = _locate(page)
+        found = _locate(page) if page.rect.height <= TALL * page.rect.width else None
         if not found:
             out.append({})
             continue

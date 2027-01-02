@@ -257,5 +257,6 @@ def test_one_message_is_edited(client, main, tg, monkeypatch, tmp_path):
     monkeypatch.setattr(main, "media_dir", lambda: str(tmp_path))
     (tmp_path / "ai.wav").write_bytes(b"RIFF")
     monkeypatch.setattr(main, "ai_voice", lambda lang, text: {"name": "ai.wav"})
+    monkeypatch.setattr(main.sertifikat, "voice_file", lambda code, text: "")
     calls = press("/im s cefr listening Arab tili", 70)
     assert any(m == "sendDocument" and p["_file"] == b"RIFF" for m, p in calls)
